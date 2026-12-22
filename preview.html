@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>进化卡包 · 设计预览 v2</title>
+<script>try{if(localStorage.getItem('evolve_cards_theme_v1')==='light')document.documentElement.dataset.theme='light';var p=new URLSearchParams(location.search),m=p.get('mode'),t=p.get('text');if(m==='text'||t==='1'||(m!=='visual'&&t!=='0'&&localStorage.getItem('evolve_cards_text_mode_v1')==='1'))document.documentElement.dataset.textMode='1';}catch(e){}</script>
+<style>
+  body { margin: 0; padding: 28px; background: #0d0f14; color: #e8ecf1; font: 14px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 32px 0 12px; }
+  .muted { color: #8a94a0; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .card { width: 230px; border-radius: 14px; padding: 7px; background: var(--c); box-shadow: 0 0 22px var(--c); }
+  .inner { background: #15181f; border-radius: 9px; overflow: hidden; }
+  .inner img { display: block; width: 100%; aspect-ratio: 1199/1312; object-fit: cover; }
+  .meta { padding: 9px 11px 11px; } .name { font-weight: 700; font-size: 15px; }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 99px; background: var(--c); color: #111; font-size: 12px; font-weight: 700; margin-right: 6px; }
+  .sub { color: #9aa3ad; font-size: 12px; margin-top: 3px; }
+  table { border-collapse: collapse; font-size: 13px; } td, th { border: 1px solid #262b35; padding: 5px 9px; text-align: center; }
+  th { background: #171b23; }
+  .tier { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+  .tier b { width: 110px; } .dots { display: flex; flex-wrap: wrap; gap: 3px; }
+  .dot { width: 14px; height: 14px; border-radius: 3px; background: var(--c); opacity: .9; }
+  :root[data-theme="light"] body { background: #f3f6fb; color: #0f172a; }
+  :root[data-theme="light"] .muted, :root[data-theme="light"] .sub { color: #475569; }
+  :root[data-theme="light"] .inner { background: #ffffff; }
+  :root[data-theme="light"] td, :root[data-theme="light"] th { border-color: #cbd5e1; }
+  :root[data-theme="light"] th { background: #e2e8f0; }
+</style>
+<h1>进化卡包 · 设计预览 v2</h1>
+<div class="muted">数据来自 cards.json（node gen-cards.mjs 生成）</div>
+
+<h2>卡面试图（原始汤：化学分子，不是种子）</h2>
+<div class="row" id="arts"></div>
+
+<h2>金字塔：低阶多、高阶少</h2>
+<div id="pyramid"></div>
+
+<h2>卡包出货率</h2>
+<table id="packs"></table>
+
+<script>
+fetch('cards.json').then(r => r.json()).then(d => {
+  const isText = document.documentElement.dataset.textMode === '1';
+  const arts = ['glycine-mote', 'lipid-bubble'];
+  document.getElementById('arts').innerHTML = isText
+    ? arts.map(id => {
+        const c = d.cards.find(x => x.id === id);
+        return `<div style="border:1px solid #64748b;border-left:4px solid ${c.color};border-radius:8px;padding:10px 14px;min-width:240px">
+          <b>${c.zh}</b> <span class="muted">${c.name}</span> · [${c.rarity} ${c.rarityZh}]
+          <div class="sub">${c.affZh.join('/')} · ${c.eraZh} · ${c.traitZh} · ${c.rate} ${c.resZh}/秒</div></div>`;
+      }).join('')
+    : arts.map(id => {
+        const c = d.cards.find(x => x.id === id);
+        return `<div class="card" style="--c:${c.color}"><div class="inner"><img src="art-webp/${id}.webp" alt="${c.name}"><div class="meta">
+          <div class="name">${c.name} · ${c.zh}</div><span class="tag">${c.rarity} ${c.rarityZh}</span>${c.affZh.join('/')} · ${c.eraZh}
+          <div class="sub">${c.traitZh} · ${c.rate} ${c.resZh}/秒</div></div></div></div>`;
+      }).join('');
+  document.getElementById('pyramid').innerHTML = d.tiers.map(t => {
+    const list = d.cards.filter(c => c.stage === t.stage);
+    return `<div class="tier"><b>${t.stage}. ${t.eraZh} ${t.rarity}</b><span style="width:36px">×${list.length}</span>
+      <div class="dots">${list.map(c => `<span class="dot" title="${c.zh} ${c.name}" style="--c:${t.color}"></span>`).join('')}</div></div>`;
+  }).join('');
+  const rs = d.tiers.slice(0, 6).map(t => t.rarity);
+  document.getElementById('packs').innerHTML =
+    `<tr><th>卡包</th><th>张数</th><th>价格</th>${rs.map(r => `<th>${r}</th>`).join('')}<th>保底</th></tr>` +
+    d.packs.map(p => `<tr><td>${p.zh}</td><td>${p.cards}</td><td>${Object.entries(p.cost).map(([k,v]) => v + ' ' + k).join('')}${p.free_every_hours ? '（每 ' + p.free_every_hours + ' 小时免费）' : ''}</td>
+      ${rs.map(r => `<td>${p.odds[r] ? (p.odds[r] * 100).toFixed(1) + '%' : '—'}</td>`).join('')}
+      <td>${[p.guarantee ? '末张至少 ' + p.guarantee.min : '', p.pity ? p.pity.packs + ' 包必出 ' + p.pity.min : ''].filter(Boolean).join('；') || '—'}</td></tr>`).join('');
+});
+</script>
+</html>
