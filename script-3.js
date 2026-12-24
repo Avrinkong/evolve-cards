@@ -1,3 +1,9 @@
+    \u5DF2\u5207\u56DE\u5B8C\u6574\u89C6\u89C9\u6A21\u5F0F: "Switched to full Visual Mode",
+    "\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Switched to Guest save (your account is kept safe)",
+    "\u5DF2\u5207\u6362\u81F3\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7279\u6548\uFF09": "Switched to Text-Only Mode (zero images & FX)",
+    "\u5DF2\u53D1\u653E +": "Granted +",
+    \u5DF2\u53D1\u73B0: "Discovered",
+    \u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0: "Badge unequipped",
     "\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C": 'Deactivated "',
     "\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A": "Expedition recalled; cards unlocked",
     "\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C": 'Equipped badge "',
@@ -451,7 +457,6 @@
     \u901A\u5C42\u540E: "After clear:",
     \u5269: "left:",
     \u9009: "pick",
-    \u6B21: "x",
     // === v12 长周期深度扩展与反速通重平衡 ===
     \u6F14\u5316\u6210\u957F\u4E2D\u67A2: "Evolution Growth Hub",
     "\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B": "Milestones, 16-node Gene Research Lab & Cosmic Rebirth \u03A9 talents",
@@ -582,11 +587,26 @@
     \u6C38\u6052\u4F11\u7720\u8231: "Eternal Offline Pod",
     "\u79BB\u7EBF\u6302\u673A\u4E0A\u9650\u6C38\u4E45 +6 \u5C0F\u65F6 / \u7EA7": "Offline cap +6h / Lv",
     \u5347\u7EA7: "Upgrade",
-    \u539F\u59CB\u6C64\u5361\u5305\u5238: "Soup Ticket",
-    \u539F\u6838\u5361\u5305\u5238: "Prokaryote Ticket",
-    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Ticket",
-    \u591A\u7EC6\u80DE\u5361\u5305\u5238: "Multicell Ticket",
-    \u5BD2\u6B66\u7EAA\u5361\u5305\u5238: "Cambrian Ticket"
+    // === v13/v14 清除最后 4 处 EN 拼接碎片 ===
+    "\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A": "Next milestone: ",
+    "\uFF08\u5956\u52B1\uFF1A": " (Reward: ",
+    \u5347\u661F: "Stars",
+    \u6C38\u4E45\u56FE\u9274: "Perm Codex",
+    \u6700\u5F3A\u6218\u529B: "Top Power",
+    \u6700\u9AD8\u5C42: "Best Floor",
+    "\xB7 \u{1F30C} \u8F6E\u56DE": "\xB7 \u{1F30C} Rebirth",
+    "\xB7 \u{1F52C} \u79D1\u6280": "\xB7 \u{1F52C} Tech",
+    "\xB7 \u2B50 \u5347\u661F": "\xB7 \u2B50 Stars",
+    "\xB7 \u{1F4DA} \u6C38\u4E45\u56FE\u9274": "\xB7 \u{1F4DA} Perm Codex",
+    "\xB7 \u2694\uFE0F \u6700\u5F3A\u6218\u529B": "\xB7 \u2694\uFE0F Top Power",
+    "\xB7 \u{1F5FC} \u6700\u9AD8\u5C42": "\xB7 \u{1F5FC} Best Floor",
+    \u540E\u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: " to collapse for ",
+    \u4E5F\u63D0\u4F9B\u88AB\u52A8: " also boosts ",
+    "\uFF0C\u6BCF\u9897\u672A\u82B1\u8D39": ". Unspent ",
+    "\u589E\u76CA\uFF08\u5F53\u524D": " (+",
+    \u8FBE\u5230: "Reach ",
+    \u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: "collapse for ",
+    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Pack Ticket"
   };
 
   // i18n.js
@@ -1507,8 +1527,8 @@
     return Object.entries(reward).map(([k, v]) => `+${fmtNum(v)} ${engine.resById[k]?.zh || k}`).join(" \xB7 ");
   }
   function getCardSourceHint(card) {
-    let packs = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => p.zh.replace("\u5361\u5305", ""));
-    return packs.length ? packs.length > 2 ? `${packs[0]}/${packs[1]}\u7B49\u5305` : `${packs.join("/")}\u5305` : `\u9700 ${card.stage} \u9636\u5408\u6210`;
+    let packs = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => p.zh);
+    return packs.length ? packs.length > 2 ? `${packs[0]} / ${packs[1]}` : packs.join(" / ") : `\u9700 ${card.stage} \u9636\u5408\u6210`;
   }
   function getPackPeekColor(pulls) {
     if (!pulls || !pulls.length) return "#fde68a";
@@ -1538,13 +1558,13 @@
     ui.lastRankSyncAt = now;
     let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
     (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
-    let lead = getLang() === "en" && prof.leadEn || prof.lead;
-    return await submitGlobalRankProfile(prof, {
+    let lead = getLang() === "en" && prof.leadEn || prof.lead, out = await submitGlobalRankProfile(prof, {
       avatar: pMeta.avatar || "\u{1F464}",
       badge: badgeStr,
       lead,
       force
     });
+    return out?.ok && out.submitted > 0 && trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), out;
   }
   async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
     let key = boardKey || "score";
@@ -2341,7 +2361,7 @@
         }
         try {
           let res = engine.startExpedition(uid, team);
-          sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
+          trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -2457,7 +2477,7 @@
         picked.length = 0, renderBody();
       }, document.getElementById("btnConfirmExp").onclick = () => {
         try {
-          engine.startExpedition(uid, picked), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
+          engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -2549,7 +2569,9 @@
   }
   function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1 }) {
     try {
-      let pulls = engine.openPack(packId, { useFree, useTicket, count }), consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+      let pulls = engine.openPack(packId, { useFree, useTicket, count });
+      trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
+      let consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
       if (mutEntries.length) {
         let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
         toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
@@ -3048,7 +3070,7 @@
         if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
           try {
             let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
-            if (res && res.incubated) {
+            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
               sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
               return;
             }
@@ -3149,30 +3171,3 @@
       });
     }
     let btnBatch = document.getElementById("btnBatchRecycle");
-    btnBatch && (preview.totalCards > 0 ? (btnBatch.disabled = !1, btnBatch.className = "good", btnBatch.textContent = `\u267B \u4E00\u952E\u63D0\u7EAF ${preview.totalCards} \u5F20 (${formatRewardText(preview.gained)})`) : (btnBatch.disabled = !0, btnBatch.className = "", btnBatch.textContent = "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361"));
-    let ownGroup = document.getElementById("codexOwnGroup");
-    ownGroup.innerHTML = [
-      ["all", "\u5168\u90E8"],
-      ["discovered", "\u5DF2\u53D1\u73B0"],
-      ["locked", "\u672A\u53D1\u73B0"],
-      ["variant", "\u542B\u7A00\u6709\u53D8\u4F53"],
-      ["star", "\u2B50\u53EF\u5347\u661F"]
-    ].map(([k, lbl]) => `<button class="pill ${ui.codexOwn === k ? "active" : ""}" data-cx-own="${k}">${lbl}</button>`).join(""), ownGroup.querySelectorAll("[data-cx-own]").forEach((b) => {
-      b.onclick = () => {
-        ui.codexOwn = b.dataset.cxOwn, sfx.click(), renderCodexGrid();
-      };
-    });
-    let stageGroup = document.getElementById("codexStageGroup");
-    stageGroup.innerHTML = ["all", ...engine.data.tiers.map((t) => t.stage)].map((s) => {
-      if (s === "all") return `<button class="pill ${ui.codexStage === "all" ? "active" : ""}" data-cx-stage="all">\u5168\u90E8 (${summary.discovered}/${summary.total})</button>`;
-      let t = engine.tierByStage[s], st = summary.byStage[s];
-      return `<button class="pill ${ui.codexStage === s ? "active" : ""}" data-cx-stage="${s}">${s}\u9636 ${t.rarity} (${st.discovered}/${st.total})</button>`;
-    }).join(""), stageGroup.querySelectorAll("[data-cx-stage]").forEach((b) => {
-      b.onclick = () => {
-        ui.codexStage = b.dataset.cxStage === "all" ? "all" : Number(b.dataset.cxStage), sfx.click(), renderCodexGrid();
-      };
-    });
-    let affGroup = document.getElementById("codexAffGroup");
-    affGroup.innerHTML = ["all", ...engine.data.affinities.map((a) => a.id)].map((a) => {
-      if (a === "all") return `<button class="pill ${ui.codexAff === "all" ? "active" : ""}" data-cx-aff="all">\u5168\u90E8\u8C31\u7CFB</button>`;
-      let aff = engine.affById[a], bonus = affCounts[a] * 3;

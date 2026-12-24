@@ -5985,3 +5985,90 @@ body.is-direct-app #mainView {
     width: calc(100% - 32px);
   }
 }
+
+/* PWA 安装提示、Web Push、邮件订阅与在线反馈工单 */
+.app-ios-tip {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--site-text);
+  font-size: 13px;
+}
+.site-newsletter-box {
+  background: var(--site-card);
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+  padding: 18px 20px;
+}
+.site-newsletter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  align-items: center;
+}
+.site-newsletter-form input[type="email"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--site-border);
+  background: var(--site-bg);
+  color: var(--site-text);
+  font-size: 14px;
+}
+.site-newsletter-form[data-gf-done] button[type="submit"] {
+  opacity: 0.7;
+}
+.site-newsletter-msg {
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--site-accent);
+}
+.gf-ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--site-radius);
+  border: 1px solid var(--site-border);
+  background: var(--site-card);
+  max-width: 640px;
+}
+.gf-ticket-form input,
+.gf-ticket-form textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--site-border);
+  background: var(--site-bg);
+  color: var(--site-text);
+  font: inherit;
+  font-size: 14px;
+}
+.gf-ticket-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.gf-ticket-form button[type="submit"] {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--site-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gf-ticket-form button[type="submit"]:hover {
+  background: var(--site-primary-hover);
+}
+.gf-ticket-msg {
+  margin: 0;
+  font-size: 13px;
+  color: var(--site-accent);
+}

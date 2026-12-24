@@ -3195,6 +3195,12 @@
   function hasGfs() {
     return typeof window < "u" && !!window.GFS;
   }
+  function trackGameEvent(name, props = {}) {
+    try {
+      typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
+    } catch {
+    }
+  }
   async function loadCardsData(embeddedFallback = null) {
     if (embeddedFallback && Array.isArray(embeddedFallback.cards) && embeddedFallback.cards.length > 0)
       return embeddedFallback;
@@ -3318,7 +3324,9 @@
     [/需达第\s*(\d+)\s*阶解锁/g, "Unlock at S$1"],
     [/🔒\s*当前最高第\s*(\d+)\s*阶，需达到第\s*(\d+)\s*阶「([^」]+)」才可触发轮回。/g, '\u{1F512} Highest stage S$1 \u2014 reach S$2 "$3" to trigger Rebirth.'],
     [/宇宙大坍缩轮回（当前\s*Ω(\d+)\s*纪元）/g, "Cosmic Rebirth (\u03A9$1)"],
-    [/达到第\s*(\d+)\s*阶「([^」]+)」后可主动坍缩宇宙换取暗物质（DM），每颗未花费暗物质也提供被动产出增益（当前\s*\+(\d+)%）。/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/达到第\s*(\d+)\s*阶「([^」]+)」后可主动坍缩宇宙换取(?:暗物质|DM)[（(]DM[)）]，每颗未花费(?:暗物质|DM)也提供被动(?:产出|Output)增益[（(]当前\s*\+(\d+)%[)）]。/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/达到#\s*(\d+)\s*"([^"]+)"后可主动坍缩宇宙换取DM\s*\(DM\),\s*每颗未花费DM也提供被动Output增益\s*\(当前\s*\+(\d+)%[)）]。?/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/下一档目标[：:]\s*(\d+)\s*\/\s*488[（(](?:奖励|Reward)[：:]([^）)]+)[）)]/g, "Next milestone: $1 / 488 (Reward: $2)"],
     [/收益构成：阶段基础\s*(\d+)\s*\+\s*图鉴\s*(\d+)\s*\+\s*升星\s*(\d+)\s*\+\s*深渊\s*(\d+)/g, "Breakdown: Stage $1 + Codex $2 + Stars $3 + Abyss $4"],
     [/耗时\s*([\d:]+)/g, "Time $1"],
     [/下一档目标：(\d+)\s*\/\s*488（奖励：([^）]+)）/g, "Next milestone: $1 / 488 (Reward: $2)"],
@@ -3593,9 +3601,3 @@
     "\u5C42\uFF09": ")",
     "\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65": "Saved locally; syncs automatically when online",
     "\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387": " dispatched! Great success ",
-    \u5DF2\u5207\u56DE\u5B8C\u6574\u89C6\u89C9\u6A21\u5F0F: "Switched to full Visual Mode",
-    "\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Switched to Guest save (your account is kept safe)",
-    "\u5DF2\u5207\u6362\u81F3\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7279\u6548\uFF09": "Switched to Text-Only Mode (zero images & FX)",
-    "\u5DF2\u53D1\u653E +": "Granted +",
-    \u5DF2\u53D1\u73B0: "Discovered",
-    \u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0: "Badge unequipped",

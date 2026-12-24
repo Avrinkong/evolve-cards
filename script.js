@@ -5653,6 +5653,12 @@
   function hasGfs() {
     return typeof window < "u" && !!window.GFS;
   }
+  function trackGameEvent(name, props = {}) {
+    try {
+      typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
+    } catch {
+    }
+  }
   async function loadCardsData(embeddedFallback = null) {
     if (embeddedFallback && Array.isArray(embeddedFallback.cards) && embeddedFallback.cards.length > 0)
       return embeddedFallback;
@@ -5776,7 +5782,9 @@
     [/需达第\s*(\d+)\s*阶解锁/g, "Unlock at S$1"],
     [/🔒\s*当前最高第\s*(\d+)\s*阶，需达到第\s*(\d+)\s*阶「([^」]+)」才可触发轮回。/g, '\u{1F512} Highest stage S$1 \u2014 reach S$2 "$3" to trigger Rebirth.'],
     [/宇宙大坍缩轮回（当前\s*Ω(\d+)\s*纪元）/g, "Cosmic Rebirth (\u03A9$1)"],
-    [/达到第\s*(\d+)\s*阶「([^」]+)」后可主动坍缩宇宙换取暗物质（DM），每颗未花费暗物质也提供被动产出增益（当前\s*\+(\d+)%）。/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/达到第\s*(\d+)\s*阶「([^」]+)」后可主动坍缩宇宙换取(?:暗物质|DM)[（(]DM[)）]，每颗未花费(?:暗物质|DM)也提供被动(?:产出|Output)增益[（(]当前\s*\+(\d+)%[)）]。/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/达到#\s*(\d+)\s*"([^"]+)"后可主动坍缩宇宙换取DM\s*\(DM\),\s*每颗未花费DM也提供被动Output增益\s*\(当前\s*\+(\d+)%[)）]。?/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/下一档目标[：:]\s*(\d+)\s*\/\s*488[（(](?:奖励|Reward)[：:]([^）)]+)[）)]/g, "Next milestone: $1 / 488 (Reward: $2)"],
     [/收益构成：阶段基础\s*(\d+)\s*\+\s*图鉴\s*(\d+)\s*\+\s*升星\s*(\d+)\s*\+\s*深渊\s*(\d+)/g, "Breakdown: Stage $1 + Codex $2 + Stars $3 + Abyss $4"],
     [/耗时\s*([\d:]+)/g, "Time $1"],
     [/下一档目标：(\d+)\s*\/\s*488（奖励：([^）]+)）/g, "Next milestone: $1 / 488 (Reward: $2)"],
@@ -6510,7 +6518,6 @@
     \u901A\u5C42\u540E: "After clear:",
     \u5269: "left:",
     \u9009: "pick",
-    \u6B21: "x",
     // === v12 长周期深度扩展与反速通重平衡 ===
     \u6F14\u5316\u6210\u957F\u4E2D\u67A2: "Evolution Growth Hub",
     "\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B": "Milestones, 16-node Gene Research Lab & Cosmic Rebirth \u03A9 talents",
@@ -6641,11 +6648,26 @@
     \u6C38\u6052\u4F11\u7720\u8231: "Eternal Offline Pod",
     "\u79BB\u7EBF\u6302\u673A\u4E0A\u9650\u6C38\u4E45 +6 \u5C0F\u65F6 / \u7EA7": "Offline cap +6h / Lv",
     \u5347\u7EA7: "Upgrade",
-    \u539F\u59CB\u6C64\u5361\u5305\u5238: "Soup Ticket",
-    \u539F\u6838\u5361\u5305\u5238: "Prokaryote Ticket",
-    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Ticket",
-    \u591A\u7EC6\u80DE\u5361\u5305\u5238: "Multicell Ticket",
-    \u5BD2\u6B66\u7EAA\u5361\u5305\u5238: "Cambrian Ticket"
+    // === v13/v14 清除最后 4 处 EN 拼接碎片 ===
+    "\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A": "Next milestone: ",
+    "\uFF08\u5956\u52B1\uFF1A": " (Reward: ",
+    \u5347\u661F: "Stars",
+    \u6C38\u4E45\u56FE\u9274: "Perm Codex",
+    \u6700\u5F3A\u6218\u529B: "Top Power",
+    \u6700\u9AD8\u5C42: "Best Floor",
+    "\xB7 \u{1F30C} \u8F6E\u56DE": "\xB7 \u{1F30C} Rebirth",
+    "\xB7 \u{1F52C} \u79D1\u6280": "\xB7 \u{1F52C} Tech",
+    "\xB7 \u2B50 \u5347\u661F": "\xB7 \u2B50 Stars",
+    "\xB7 \u{1F4DA} \u6C38\u4E45\u56FE\u9274": "\xB7 \u{1F4DA} Perm Codex",
+    "\xB7 \u2694\uFE0F \u6700\u5F3A\u6218\u529B": "\xB7 \u2694\uFE0F Top Power",
+    "\xB7 \u{1F5FC} \u6700\u9AD8\u5C42": "\xB7 \u{1F5FC} Best Floor",
+    \u540E\u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: " to collapse for ",
+    \u4E5F\u63D0\u4F9B\u88AB\u52A8: " also boosts ",
+    "\uFF0C\u6BCF\u9897\u672A\u82B1\u8D39": ". Unspent ",
+    "\u589E\u76CA\uFF08\u5F53\u524D": " (+",
+    \u8FBE\u5230: "Reach ",
+    \u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: "collapse for ",
+    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Pack Ticket"
   };
 
   // i18n.js
@@ -7566,8 +7588,8 @@
     return Object.entries(reward).map(([k, v]) => `+${fmtNum(v)} ${engine.resById[k]?.zh || k}`).join(" \xB7 ");
   }
   function getCardSourceHint(card) {
-    let packs = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => p.zh.replace("\u5361\u5305", ""));
-    return packs.length ? packs.length > 2 ? `${packs[0]}/${packs[1]}\u7B49\u5305` : `${packs.join("/")}\u5305` : `\u9700 ${card.stage} \u9636\u5408\u6210`;
+    let packs = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => p.zh);
+    return packs.length ? packs.length > 2 ? `${packs[0]} / ${packs[1]}` : packs.join(" / ") : `\u9700 ${card.stage} \u9636\u5408\u6210`;
   }
   function getPackPeekColor(pulls) {
     if (!pulls || !pulls.length) return "#fde68a";
@@ -7597,13 +7619,13 @@
     ui.lastRankSyncAt = now;
     let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
     (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
-    let lead = getLang() === "en" && prof.leadEn || prof.lead;
-    return await submitGlobalRankProfile(prof, {
+    let lead = getLang() === "en" && prof.leadEn || prof.lead, out = await submitGlobalRankProfile(prof, {
       avatar: pMeta.avatar || "\u{1F464}",
       badge: badgeStr,
       lead,
       force
     });
+    return out?.ok && out.submitted > 0 && trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), out;
   }
   async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
     let key = boardKey || "score";
@@ -8400,7 +8422,7 @@
         }
         try {
           let res = engine.startExpedition(uid, team);
-          sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
+          trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -8516,7 +8538,7 @@
         picked.length = 0, renderBody();
       }, document.getElementById("btnConfirmExp").onclick = () => {
         try {
-          engine.startExpedition(uid, picked), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
+          engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -8608,7 +8630,9 @@
   }
   function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1 }) {
     try {
-      let pulls = engine.openPack(packId, { useFree, useTicket, count }), consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+      let pulls = engine.openPack(packId, { useFree, useTicket, count });
+      trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
+      let consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
       if (mutEntries.length) {
         let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
         toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
@@ -9107,7 +9131,7 @@
         if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
           try {
             let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
-            if (res && res.incubated) {
+            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
               sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
               return;
             }
@@ -9387,7 +9411,7 @@
     btnStar && (btnStar.onclick = () => {
       try {
         let res = engine.upgradeCardStar(cardId);
-        sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
+        trackGameEvent("star_upgraded", { stage: card.stage, star: res.star }), sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -9979,7 +10003,7 @@
       btn.onclick = () => {
         try {
           let job = engine.startResearch(btn.dataset.startResearch);
-          sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+          trackGameEvent("research_started", { tech: btn.dataset.startResearch, level: (engine.state.research?.levels?.[btn.dataset.startResearch] || 0) + 1 }), sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -9991,7 +10015,7 @@
 \u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)\uFF0C\u5E76\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488\u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238\uFF01`))
         try {
           let res = engine.triggerPrestige();
-          sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
+          trackGameEvent("cosmic_rebirth", { count: res.count, dm: res.gainedDM }), sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -10541,7 +10565,7 @@
       btn.onclick = () => {
         try {
           let res = engine.challengeExtinctionBoss(btn.dataset.fightBoss);
-          toastNewBadges(res.newBadges), openBattleModal({
+          trackGameEvent("trial_battle", { mode: "boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
             title: `${res.boss.icon} ${res.boss.name}`,
             enemyName: res.boss.name,
             battle: res.battle,
@@ -10590,7 +10614,7 @@
     btnFightFloor && (btnFightFloor.onclick = () => {
       try {
         let res = engine.fightTowerFloor();
-        toastNewBadges(res.newBadges), openBattleModal({
+        trackGameEvent("trial_battle", { mode: res.enemy?.isAbyss ? "abyss" : "tower", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F5FC} ${res.enemy.name}`,
           enemyName: res.enemy.shortName || res.enemy.name,
           battle: res.battle,
@@ -10657,7 +10681,7 @@
     btnDailyBoss && (btnDailyBoss.onclick = () => {
       try {
         let res = engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
-        toastNewBadges(res.newBadges), openBattleModal({
+        trackGameEvent("trial_battle", { mode: "daily_boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
           enemyName: res.challenge.boss.shortName,
           battle: res.battle,
@@ -10673,7 +10697,7 @@
     btnDailyTower && (btnDailyTower.onclick = () => {
       try {
         let res = engine.playDailyTower(ui.dailySquad, getPlayerMeta());
-        toastNewBadges(res.newBadges);
+        trackGameEvent("trial_battle", { mode: "daily_tower", won: !!res.wonAll }), toastNewBadges(res.newBadges);
         let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
         for (let fr of res.floorResults) {
           mergedLog.push({ round: `F${fr.enemy.floor}`, text: `=== ${fr.enemy.name}\uFF08\u5C42\u5206 ${fr.floorScore}\uFF09===`, tone: "info", teamHpPct: 100, enemyHpPct: 100 });
@@ -11097,7 +11121,7 @@
       };
     }), document.getElementById("detailOverlay").onclick = (e) => {
       e.target.id === "detailOverlay" && (ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), e.currentTarget.classList.add("hidden")));
-    }, syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
+    }, syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang() }), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
       updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
     }).catch(() => {
     });

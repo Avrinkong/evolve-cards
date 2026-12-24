@@ -1,3 +1,30 @@
+    btnBatch && (preview.totalCards > 0 ? (btnBatch.disabled = !1, btnBatch.className = "good", btnBatch.textContent = `\u267B \u4E00\u952E\u63D0\u7EAF ${preview.totalCards} \u5F20 (${formatRewardText(preview.gained)})`) : (btnBatch.disabled = !0, btnBatch.className = "", btnBatch.textContent = "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361"));
+    let ownGroup = document.getElementById("codexOwnGroup");
+    ownGroup.innerHTML = [
+      ["all", "\u5168\u90E8"],
+      ["discovered", "\u5DF2\u53D1\u73B0"],
+      ["locked", "\u672A\u53D1\u73B0"],
+      ["variant", "\u542B\u7A00\u6709\u53D8\u4F53"],
+      ["star", "\u2B50\u53EF\u5347\u661F"]
+    ].map(([k, lbl]) => `<button class="pill ${ui.codexOwn === k ? "active" : ""}" data-cx-own="${k}">${lbl}</button>`).join(""), ownGroup.querySelectorAll("[data-cx-own]").forEach((b) => {
+      b.onclick = () => {
+        ui.codexOwn = b.dataset.cxOwn, sfx.click(), renderCodexGrid();
+      };
+    });
+    let stageGroup = document.getElementById("codexStageGroup");
+    stageGroup.innerHTML = ["all", ...engine.data.tiers.map((t) => t.stage)].map((s) => {
+      if (s === "all") return `<button class="pill ${ui.codexStage === "all" ? "active" : ""}" data-cx-stage="all">\u5168\u90E8 (${summary.discovered}/${summary.total})</button>`;
+      let t = engine.tierByStage[s], st = summary.byStage[s];
+      return `<button class="pill ${ui.codexStage === s ? "active" : ""}" data-cx-stage="${s}">${s}\u9636 ${t.rarity} (${st.discovered}/${st.total})</button>`;
+    }).join(""), stageGroup.querySelectorAll("[data-cx-stage]").forEach((b) => {
+      b.onclick = () => {
+        ui.codexStage = b.dataset.cxStage === "all" ? "all" : Number(b.dataset.cxStage), sfx.click(), renderCodexGrid();
+      };
+    });
+    let affGroup = document.getElementById("codexAffGroup");
+    affGroup.innerHTML = ["all", ...engine.data.affinities.map((a) => a.id)].map((a) => {
+      if (a === "all") return `<button class="pill ${ui.codexAff === "all" ? "active" : ""}" data-cx-aff="all">\u5168\u90E8\u8C31\u7CFB</button>`;
+      let aff = engine.affById[a], bonus = affCounts[a] * 3;
       return `<button class="pill ${ui.codexAff === a ? "active" : ""}" data-cx-aff="${a}" style="border-color:${ui.codexAff === a ? AFF_COLORS[a] : ""}">${aff.zh} +${bonus}%</button>`;
     }).join(""), affGroup.querySelectorAll("[data-cx-aff]").forEach((b) => {
       b.onclick = () => {
@@ -150,7 +177,7 @@
     btnStar && (btnStar.onclick = () => {
       try {
         let res = engine.upgradeCardStar(cardId);
-        sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
+        trackGameEvent("star_upgraded", { stage: card.stage, star: res.star }), sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -742,7 +769,7 @@
       btn.onclick = () => {
         try {
           let job = engine.startResearch(btn.dataset.startResearch);
-          sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+          trackGameEvent("research_started", { tech: btn.dataset.startResearch, level: (engine.state.research?.levels?.[btn.dataset.startResearch] || 0) + 1 }), sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -754,7 +781,7 @@
 \u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)\uFF0C\u5E76\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488\u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238\uFF01`))
         try {
           let res = engine.triggerPrestige();
-          sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
+          trackGameEvent("cosmic_rebirth", { count: res.count, dm: res.gainedDM }), sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -1304,7 +1331,7 @@
       btn.onclick = () => {
         try {
           let res = engine.challengeExtinctionBoss(btn.dataset.fightBoss);
-          toastNewBadges(res.newBadges), openBattleModal({
+          trackGameEvent("trial_battle", { mode: "boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
             title: `${res.boss.icon} ${res.boss.name}`,
             enemyName: res.boss.name,
             battle: res.battle,
@@ -1353,7 +1380,7 @@
     btnFightFloor && (btnFightFloor.onclick = () => {
       try {
         let res = engine.fightTowerFloor();
-        toastNewBadges(res.newBadges), openBattleModal({
+        trackGameEvent("trial_battle", { mode: res.enemy?.isAbyss ? "abyss" : "tower", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F5FC} ${res.enemy.name}`,
           enemyName: res.enemy.shortName || res.enemy.name,
           battle: res.battle,
@@ -1420,7 +1447,7 @@
     btnDailyBoss && (btnDailyBoss.onclick = () => {
       try {
         let res = engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
-        toastNewBadges(res.newBadges), openBattleModal({
+        trackGameEvent("trial_battle", { mode: "daily_boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
           enemyName: res.challenge.boss.shortName,
           battle: res.battle,
@@ -1436,7 +1463,7 @@
     btnDailyTower && (btnDailyTower.onclick = () => {
       try {
         let res = engine.playDailyTower(ui.dailySquad, getPlayerMeta());
-        toastNewBadges(res.newBadges);
+        trackGameEvent("trial_battle", { mode: "daily_tower", won: !!res.wonAll }), toastNewBadges(res.newBadges);
         let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
         for (let fr of res.floorResults) {
           mergedLog.push({ round: `F${fr.enemy.floor}`, text: `=== ${fr.enemy.name}\uFF08\u5C42\u5206 ${fr.floorScore}\uFF09===`, tone: "info", teamHpPct: 100, enemyHpPct: 100 });
@@ -1860,7 +1887,7 @@
       };
     }), document.getElementById("detailOverlay").onclick = (e) => {
       e.target.id === "detailOverlay" && (ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), e.currentTarget.classList.add("hidden")));
-    }, syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
+    }, syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang() }), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
       updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
     }).catch(() => {
     });
