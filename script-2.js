@@ -1,3 +1,1037 @@
+      let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchFactor = high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15;
+      return card.rate * vMult * affMult * benchFactor;
+    }
+    getProductionRates() {
+      let rates = Object.fromEntries(this.resList.map((r) => [r.id, 0])), affCounts = this.getAffinityCounts(), ev = this.getBoardEvaluation();
+      for (let c of this.data.cards) {
+        let r = this.getCardRate(c.id, affCounts, ev);
+        r > 0 && (rates[c.res] += r);
+      }
+      if (ev.astralOverflowRatio > 0) {
+        let high = this.getHighestUnlockedStage();
+        if (high >= 2) {
+          let highRes = this.tierByStage[high]?.res;
+          highRes && rates[highRes] !== void 0 && (rates[highRes] += ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * ev.astralOverflowRatio);
+        }
+      }
+      return rates;
+    }
+    getBoardRateSummary() {
+      let ev = this.getBoardEvaluation(), relicBoardMult = 1 + this.getRelicBonuses().boardRateBonus, affCounts = this.getAffinityCounts(), benchTotal = 0;
+      for (let c of this.data.cards)
+        ev.rateById[c.id] === void 0 && this.getAvailableCopiesForAction(c.id) > 0 && (benchTotal += this.getCardRate(c.id, affCounts, ev));
+      return {
+        boardTotal: ev.totalBoardRate * relicBoardMult,
+        benchTotal,
+        activeSynergies: ev.activeSynergies,
+        capacity: this.getBoardCapacity(),
+        count: ev.slots.length,
+        relicBoardMult,
+        eval: ev
+      };
+    }
+    equipCard(cardId, slotIdx = null) {
+      if (!this.cardById[cardId] || this.getTotalCopies(cardId) <= 0)
+        throw new Error("\u5C1A\u672A\u6301\u6709\u8BE5\u7269\u79CD\u5361\u724C");
+      if (this.isOnBoard(cardId)) return;
+      let cap = this.getBoardCapacity();
+      if (slotIdx !== null && slotIdx >= 0 && slotIdx < this.state.board.length)
+        this.state.board[slotIdx] = cardId;
+      else {
+        if (this.state.board.length >= cap)
+          throw new Error(`\u751F\u6001\u76D8\u5DF2\u6EE1\uFF08${cap}/${cap}\uFF09\uFF0C\u8BF7\u5148\u4E0B\u9635\u4E00\u5F20\u5361\u724C\u6216\u63D0\u5347\u6F14\u5316\u9636\u6BB5\u6269\u5BB9`);
+        this.state.board.push(cardId);
+      }
+      this.state.presets[this.state.activePreset || 0] = [...this.state.board], this.save();
+    }
+    unequipCard(cardId) {
+      let idx = this.state.board.indexOf(cardId);
+      idx !== -1 && (this.state.board.splice(idx, 1), this.state.presets[this.state.activePreset || 0] = [...this.state.board], this.save());
+    }
+    moveBoardSlot(fromIdx, toIdx) {
+      let b = this.state.board;
+      if (fromIdx < 0 || fromIdx >= b.length || toIdx < 0 || toIdx >= b.length || fromIdx === toIdx) return;
+      let tmp = b[fromIdx];
+      b[fromIdx] = b[toIdx], b[toIdx] = tmp, this.state.presets[this.state.activePreset || 0] = [...b], this.save();
+    }
+    clearBoard() {
+      this.state.board = [], this.state.presets[this.state.activePreset || 0] = [], this.save();
+    }
+    autoBuildBoard({ silent = !1 } = {}) {
+      let cap = this.getBoardCapacity(), affCounts = this.getAffinityCounts(), owned = this.data.cards.filter((c) => this.getTotalCopies(c.id) > 0).map((c) => {
+        let best = this.getBestOwnedVariant(c.id), score = c.rate * (this.variantById[best]?.mult || 1) * this.getCardAffinityMultiplier(c, affCounts);
+        return { card: c, score };
+      }).sort((a, b) => b.score - a.score), picked = [], affCnt = {}, pool = [...owned];
+      for (; picked.length < cap && pool.length > 0; ) {
+        let bestIdx = 0, bestVal = -1;
+        for (let i = 0; i < Math.min(pool.length, 24); i++) {
+          let it = pool[i], bonus = 1;
+          for (let a of it.card.aff)
+            affCnt[a] === 1 ? bonus += 0.22 : affCnt[a] === 3 && (bonus += 0.18);
+          it.card.trait === "prolific" && (bonus += 0.12), it.card.trait === "vigorous" && (bonus += 0.08);
+          let val = it.score * bonus;
+          val > bestVal && (bestVal = val, bestIdx = i);
+        }
+        let chosen = pool.splice(bestIdx, 1)[0];
+        picked.push(chosen.card.id);
+        for (let a of chosen.card.aff) affCnt[a] = (affCnt[a] || 0) + 1;
+      }
+      return this.state.board = picked, this.state.presets[this.state.activePreset || 0] = [...picked], silent || this.save(), [...picked];
+    }
+    switchPreset(idx) {
+      if (idx < 0 || idx > 2) return;
+      this.state.presets[this.state.activePreset || 0] = [...this.state.board], this.state.activePreset = idx;
+      let cap = this.getBoardCapacity(), target = Array.isArray(this.state.presets[idx]) ? this.state.presets[idx] : [], seen = /* @__PURE__ */ new Set();
+      this.state.board = target.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.save();
+    }
+    // ---- 派遣委托 API ----
+    getExpeditions() {
+      return this._ensureExpeditions(), this.state.expeditions;
+    }
+    getCompletedExpeditionCount() {
+      return (this.state.expeditions || []).filter((e) => e.status === "completed").length;
+    }
+    getExpeditionRelicSpeedMult() {
+      return 1 + this.getRelicBonuses().expeditionSpeedBonus;
+    }
+    startExpedition(uid, cardIds) {
+      let exp = this.state.expeditions.find((e) => e.uid === uid);
+      if (!exp || exp.status !== "open") throw new Error("\u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u51FA\u53D1");
+      let ev = evaluateExpeditionTeam(exp, cardIds, this);
+      if (!ev.ok) throw new Error(ev.reason);
+      let relicSpd = this.getExpeditionRelicSpeedMult(), finalSpeedMult = ev.speedMult * relicSpd;
+      return exp.status = "running", exp.assigned = [...cardIds], exp.elapsedSec = 0, exp.speedMult = finalSpeedMult, exp.greatChance = ev.greatChance, this.save(), { exp, eval: { ...ev, speedMult: finalSpeedMult, effectiveSec: Math.max(15, Math.ceil(exp.durationSec / finalSpeedMult)) } };
+    }
+    autoPickExpeditionTeam(uid) {
+      let exp = this.state.expeditions.find((e) => e.uid === uid);
+      if (!exp || exp.status !== "open") return [];
+      let availMap = {}, candidates = [];
+      for (let c of this.data.cards) {
+        if (c.stage < exp.minStage) continue;
+        let avail = this.getAvailableForExpedition(c.id);
+        if (avail <= 0) continue;
+        availMap[c.id] = avail;
+        let score = 0;
+        exp.reqAff && c.aff.includes(exp.reqAff) && (score += 30), exp.reqTrait && c.trait === exp.reqTrait && (score += 28), c.trait === "sluggish" ? score += 24 : c.trait === "balanced" && (score += 16), this.getBestOwnedVariant(c.id) === "shiny" && (score += 4), score -= c.stage * 0.5;
+        for (let k = 0; k < Math.min(avail, exp.slotsNeed); k++)
+          candidates.push({ id: c.id, score: score - k * 1 });
+      }
+      return candidates.sort((a, b) => b.score - a.score), candidates.slice(0, exp.slotsNeed).map((x) => x.id);
+    }
+    _pickMissingParentCardForReward() {
+      let high = Math.max(1, this.getHighestUnlockedStage()), targets = this.data.cards.filter((c) => c.recipe && c.stage <= high + 1 && c.stage >= 2), missing = [];
+      for (let tc of targets)
+        for (let p of tc.recipe.parents) {
+          let have = this.getTotalCopies(p.id);
+          have < p.copies && missing.push({ id: p.id, gap: p.copies - have, stage: this.cardById[p.id].stage });
+        }
+      if (missing.length)
+        return missing.sort((a, b) => a.stage - b.stage || b.gap - a.gap), this.cardById[missing[0].id];
+      let pool = this.data.cards.filter((c) => c.stage <= Math.max(1, high));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    claimExpedition(uid) {
+      let idx = this.state.expeditions.findIndex((e) => e.uid === uid);
+      if (idx === -1) throw new Error("\u672A\u77E5\u59D4\u6258");
+      let exp = this.state.expeditions[idx];
+      if (exp.status !== "completed") throw new Error("\u59D4\u6258\u5C1A\u672A\u5B8C\u6210");
+      let isGreat = Math.random() < (exp.greatChance || 0.15), resGain = Math.round(exp.rewardResAmt * (isGreat ? 1.35 : 1));
+      this.state.res[exp.rewardRes] = (this.state.res[exp.rewardRes] || 0) + resGain;
+      let bonusCards = [], ticketGained = null;
+      if (exp.rewardType === "card") {
+        let c = this._pickMissingParentCardForReward(), variant = isGreat && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(c.id, variant, 1);
+        if (bonusCards.push({ card: c, variant, isNew }), isGreat) {
+          let c2 = this._pickMissingParentCardForReward(), n2 = this.addCard(c2.id, "normal", 1);
+          bonusCards.push({ card: c2, variant: "normal", isNew: n2 });
+        }
+      } else if (exp.rewardType === "ticket" && exp.rewardPackId) {
+        if (this.state.tickets[exp.rewardPackId] = (this.state.tickets[exp.rewardPackId] || 0) + 1, ticketGained = { packId: exp.rewardPackId, zh: this.packById[exp.rewardPackId]?.zh || exp.rewardPackId, count: 1 }, isGreat) {
+          let c = this._pickMissingParentCardForReward(), v = Math.random() < 0.3 ? "shiny" : "normal";
+          bonusCards.push({ card: c, variant: v, isNew: this.addCard(c.id, v, 1) });
+        }
+      } else if (isGreat) {
+        let c = this._pickMissingParentCardForReward();
+        bonusCards.push({ card: c, variant: "normal", isNew: this.addCard(c.id, "normal", 1) });
+      }
+      for (let bc of bonusCards)
+        this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(bc.card.id) && this.state.board.push(bc.card.id);
+      this._syncBoardPreset(), this.state.stats.expeditionsDone = (this.state.stats.expeditionsDone || 0) + 1;
+      let high = Math.max(1, this.getHighestUnlockedStage());
+      return this.state.expeditions[idx] = generateExpedition(high, this.data, this.state.expeditionSeq++, exp.kind), this.save(), {
+        title: exp.title,
+        isGreat,
+        res: exp.rewardRes,
+        resZh: this.resById[exp.rewardRes]?.zh || exp.rewardRes,
+        resGain,
+        bonusCards,
+        ticketGained
+      };
+    }
+    recallExpedition(uid) {
+      let exp = this.state.expeditions.find((e) => e.uid === uid);
+      if (!exp || exp.status !== "running") throw new Error("\u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u53EC\u56DE");
+      exp.status = "open", exp.assigned = [], exp.elapsedSec = 0, exp.speedMult = 1, exp.greatChance = 0.15, this.save();
+    }
+    getExpeditionRefreshCooldownMs() {
+      return Math.max(0, (this.state.lastExpRefreshAt || 0) + 6e5 - Date.now());
+    }
+    getExpeditionRefreshCost() {
+      if (this.getExpeditionRefreshCooldownMs() === 0) return 0;
+      let n = Math.min(6, this.state.expRefreshCount || 0);
+      return Math.round(60 * Math.pow(2, n));
+    }
+    refreshOpenExpeditions({ free = !1 } = {}) {
+      let cd = this.getExpeditionRefreshCooldownMs();
+      if (free) {
+        if (cd > 0) throw new Error("\u514D\u8D39\u5237\u65B0\u51B7\u5374\u4E2D");
+        this.state.lastExpRefreshAt = Date.now(), this.state.expRefreshCount = 0;
+      } else if (cd > 0) {
+        let costRna = this.getExpeditionRefreshCost();
+        if ((this.state.res.rna || 0) < costRna) throw new Error(`\u5237\u65B0\u9700\u8981 ${costRna} RNA`);
+        this.state.res.rna -= costRna, this.state.expRefreshCount = (this.state.expRefreshCount || 0) + 1;
+      } else
+        this.state.lastExpRefreshAt = Date.now(), this.state.expRefreshCount = 0;
+      let high = Math.max(1, this.getHighestUnlockedStage());
+      for (let i = 0; i < this.state.expeditions.length; i++)
+        if (this.state.expeditions[i].status === "open") {
+          let keepKind = this.state.expeditions[i].kind;
+          this.state.expeditions[i] = generateExpedition(high, this.data, this.state.expeditionSeq++, keepKind);
+        }
+      this.save();
+    }
+    drainBreedEvents() {
+      if (!this._breedEvents.length) return [];
+      let out = [...this._breedEvents];
+      return this._breedEvents = [], out;
+    }
+    getCollectionSummary() {
+      let discovered = 0, totalCopies = 0, variantHits = { shiny: 0, mutant: 0, primal: 0 }, byStage = {};
+      for (let t of this.data.tiers) byStage[t.stage] = { discovered: 0, total: 0 };
+      for (let c of this.data.cards) {
+        byStage[c.stage].total++;
+        let e = this.state.cards[c.id];
+        e?.discovered && (discovered++, byStage[c.stage].discovered++), e && (totalCopies += this.getTotalCopies(c.id), variantHits.shiny += e.shiny || 0, variantHits.mutant += e.mutant || 0, variantHits.primal += e.primal || 0);
+      }
+      return { discovered, total: this.data.cards.length, totalCopies, variantHits, byStage };
+    }
+    // ---- 挂机、派遣计时、生机繁衍与离线收益 ----
+    tick(dtSeconds) {
+      if (dtSeconds <= 0) return;
+      let eff = dtSeconds, rates = this.getProductionRates();
+      for (let [k, v] of Object.entries(rates))
+        v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v * eff);
+      for (let exp of this.state.expeditions || [])
+        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed"));
+      let ev = this.getBoardEvaluation();
+      if (ev.verdantBreedInterval > 0 && ev.slots.length > 0) {
+        this.state.breedTimer = (this.state.breedTimer || 0) + eff;
+        let due = Math.floor(this.state.breedTimer / ev.verdantBreedInterval);
+        if (due > 0) {
+          this.state.breedTimer -= due * ev.verdantBreedInterval;
+          let cap = Math.min(due, 3), maxBreedStage = Math.max(1, this.getHighestUnlockedStage() - 2), pool = ev.slots.filter((s) => s.card.stage <= maxBreedStage);
+          if (!pool.length) {
+            let minStage = Math.min(...ev.slots.map((s) => s.card.stage));
+            pool = ev.slots.filter((s) => s.card.stage === minStage);
+          }
+          for (let b = 0; b < cap; b++) {
+            let chosen = pool[Math.floor(Math.random() * pool.length)], variant = Math.random() < ev.verdantBreedShinyChance ? "shiny" : "normal";
+            this.addCard(chosen.id, variant, 1), this.state.stats.bredCards = (this.state.stats.bredCards || 0) + 1, this._breedEvents.push({ card: chosen.card, variant });
+          }
+          this._breedEvents.length > 20 && (this._breedEvents = this._breedEvents.slice(-20));
+        }
+      }
+      this.state.lastTick = Date.now();
+    }
+    applyOfflineEarnings() {
+      let now = Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
+      if (rawSec < 15) return null;
+      let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
+      for (let exp of this.state.expeditions || [])
+        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + sec * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", completedOffline++));
+      let rates = this.getProductionRates(), gained = {}, any = !1;
+      for (let [k, v] of Object.entries(rates))
+        if (v > 0) {
+          let amt = v * sec;
+          this.state.res[k] = (this.state.res[k] || 0) + amt, gained[k] = amt, any = !0;
+        }
+      return this.state.lastTick = now, !any && completedOffline === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, gained });
+    }
+    getHighestUnlockedStage() {
+      let maxStage = 0;
+      for (let c of this.data.cards)
+        this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
+      return maxStage;
+    }
+    getMilestonesStatus() {
+      let claimedSet = new Set(this.state.claimedMilestones || []);
+      return MILESTONES.map((m) => {
+        let done = !!m.check(this), claimed = claimedSet.has(m.id);
+        return {
+          id: m.id,
+          title: m.title,
+          desc: m.desc,
+          reward: m.reward,
+          done,
+          claimed,
+          claimable: done && !claimed,
+          progressText: m.progress(this)
+        };
+      });
+    }
+    getClaimableMilestoneCount() {
+      return this.getMilestonesStatus().filter((m) => m.claimable).length;
+    }
+    claimMilestone(id) {
+      let m = MILESTONES.find((x) => x.id === id);
+      if (!m) throw new Error("\u672A\u77E5\u91CC\u7A0B\u7891");
+      if (Array.isArray(this.state.claimedMilestones) || (this.state.claimedMilestones = []), this.state.claimedMilestones.includes(id)) throw new Error("\u8BE5\u91CC\u7A0B\u7891\u5956\u52B1\u5DF2\u9886\u53D6");
+      if (!m.check(this)) throw new Error("\u8BE5\u91CC\u7A0B\u7891\u5C1A\u672A\u8FBE\u6210");
+      for (let [k, v] of Object.entries(m.reward))
+        this.state.res[k] = (this.state.res[k] || 0) + v;
+      return this.state.claimedMilestones.push(id), this.save(), { id: m.id, title: m.title, reward: { ...m.reward } };
+    }
+    // ---- 新手引导任务状态与奖励 ----
+    markTutorialWelcomeSeen() {
+      this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), this.state.tutorial.welcomeSeen || (this.state.tutorial.welcomeSeen = !0, this.save());
+    }
+    markRoadmapVisited() {
+      this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), this.state.tutorial.roadmapVisited || (this.state.tutorial.roadmapVisited = !0, this.save());
+    }
+    setTutorialPref({ minimized, dismissed } = {}) {
+      this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), typeof minimized == "boolean" && (this.state.tutorial.minimized = minimized), typeof dismissed == "boolean" && (this.state.tutorial.dismissed = dismissed), this.save();
+    }
+    toggleTabTip(tab, defaultOpen = !1) {
+      this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), (!this.state.tutorial.collapsedTips || typeof this.state.tutorial.collapsedTips != "object") && (this.state.tutorial.collapsedTips = {});
+      let cur = this.state.tutorial.collapsedTips[tab], isOpen = cur === "open" ? !0 : cur === "closed" ? !1 : !!defaultOpen;
+      return this.state.tutorial.collapsedTips[tab] = isOpen ? "closed" : "open", this.save(), this.state.tutorial.collapsedTips[tab] === "open";
+    }
+    getClaimableTutorialCount() {
+      let claimed = new Set(this.state.tutorial?.claimedSteps || []);
+      return TUTORIAL_STEPS.filter((s) => !claimed.has(s.id) && s.check(this)).length;
+    }
+    claimTutorialStep(stepId) {
+      let step = TUTORIAL_STEPS.find((s) => s.id === stepId);
+      if (!step) throw new Error("Unknown tutorial step");
+      if (this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), Array.isArray(this.state.tutorial.claimedSteps) || (this.state.tutorial.claimedSteps = []), this.state.tutorial.claimedSteps.includes(stepId))
+        throw new Error("Tutorial reward already claimed");
+      if (!step.check(this))
+        throw new Error("Tutorial step not completed yet");
+      let reward = step.reward || {};
+      for (let [k, v] of Object.entries(reward))
+        if (k === "tickets" && v && typeof v == "object") {
+          (!this.state.tickets || typeof this.state.tickets != "object") && (this.state.tickets = {});
+          for (let [pid, qty] of Object.entries(v))
+            qty > 0 && (this.state.tickets[pid] = (this.state.tickets[pid] || 0) + qty);
+        } else if (k === "mutagens" && v && typeof v == "object") {
+          (!this.state.mutagens || typeof this.state.mutagens != "object") && (this.state.mutagens = createEmptyMutagens());
+          for (let [mid, qty] of Object.entries(v))
+            qty > 0 && Object.prototype.hasOwnProperty.call(this.state.mutagens, mid) && (this.state.mutagens[mid] = (this.state.mutagens[mid] || 0) + qty);
+        } else this.resById[k] && typeof v == "number" && v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v);
+      return this.state.tutorial.claimedSteps.push(stepId), this.save(), {
+        step,
+        reward,
+        allClaimed: this.state.tutorial.claimedSteps.length >= TUTORIAL_STEPS.length
+      };
+    }
+    getManualCatalyzeGain() {
+      let ev = this.getBoardEvaluation(), base = Math.max(1, Math.floor((this.getProductionRates().rna || 0) * 0.06) + 1);
+      return Math.round(base * (ev.catalyzeMult || 1));
+    }
+    manualCatalyze({ bypassCooldown = !1 } = {}) {
+      let now = Date.now();
+      if (!bypassCooldown && now - this._lastCatalyzeAt < 250)
+        return 0;
+      this._lastCatalyzeAt = now;
+      let gain = this.getManualCatalyzeGain();
+      return this.state.res.rna = (this.state.res.rna || 0) + gain, this.state.stats.manualClicks++, gain;
+    }
+    // ---- 安全提纯（分解多余普通卡，受晶岩羁绊加成，并保护派遣锁卡） ----
+    getRecycleValue(cardId) {
+      let card = this.cardById[cardId];
+      if (!card) throw new Error("\u672A\u77E5\u5361\u724C");
+      let mult = 1 + (this.getBoardEvaluation().recycleBonus || 0);
+      return {
+        res: card.res,
+        zh: card.resZh,
+        amount: Math.max(1, Math.round(card.rate * 10 * mult))
+      };
+    }
+    getSafeKeepCount(cardId) {
+      let card = this.cardById[cardId];
+      if (!card) return 1;
+      let maxNeed = 0;
+      for (let uid of card.usedBy || []) {
+        let p = this.cardById[uid]?.recipe?.parents?.find((x) => x.id === cardId);
+        p && p.copies > maxNeed && (maxNeed = p.copies);
+      }
+      return Math.max(1, maxNeed + 1);
+    }
+    recycleCard(cardId, count = 1, variant = "normal") {
+      if (!this.cardById[cardId]) throw new Error("\u672A\u77E5\u5361\u724C");
+      let qty = Math.floor(count);
+      if (!Number.isFinite(qty) || qty < 1) throw new Error("\u63D0\u7EAF\u6570\u91CF\u65E0\u6548");
+      if (!VARIANT_ORDER.includes(variant)) throw new Error("\u672A\u77E5\u53D8\u4F53\u7C7B\u578B");
+      let e = this.getEntry(cardId), haveVariant = e?.[variant] || 0, maxFreeTotal = this.getAvailableCopiesForAction(cardId);
+      if (haveVariant < qty || maxFreeTotal < qty) throw new Error("\u53EF\u7528\u7A7A\u95F2\u5361\u724C\u6570\u91CF\u4E0D\u8DB3\uFF08\u6D3E\u9063\u4E2D\u5361\u724C\u5DF2\u9501\u5B9A\u4FDD\u62A4\uFF09");
+      let val = this.getRecycleValue(cardId), total = val.amount * qty;
+      return e[variant] = haveVariant - qty, this.state.res[val.res] = (this.state.res[val.res] || 0) + total, this.state.stats.recycled = (this.state.stats.recycled || 0) + qty, this.getTotalCopies(cardId) <= 0 && (this.unequipCard(cardId), this._pruneSquadIfZero(cardId)), this.save(), { res: val.res, zh: val.zh, total, count: qty };
+    }
+    getBatchRecyclePreview() {
+      let totalCards = 0, items = [], gained = {};
+      for (let c of this.data.cards) {
+        let e = this.getEntry(c.id);
+        if (!e) continue;
+        let normalCnt = e.normal || 0, keep = this.getSafeKeepCount(c.id), maxFree = this.getAvailableCopiesForAction(c.id), surplus = Math.min(normalCnt - keep, maxFree - (this.isOnBoard(c.id) ? 1 : 0));
+        if (surplus > 0) {
+          let val = this.getRecycleValue(c.id), amt = val.amount * surplus;
+          totalCards += surplus, items.push({ id: c.id, count: surplus, res: val.res, amount: amt }), gained[val.res] = (gained[val.res] || 0) + amt;
+        }
+      }
+      return { totalCards, items, gained };
+    }
+    batchRecycleSurplus() {
+      let preview = this.getBatchRecyclePreview();
+      if (preview.totalCards <= 0)
+        return { totalCards: 0, gained: {} };
+      for (let it of preview.items) {
+        let e = this.state.cards[it.id];
+        e.normal = Math.max(0, (e.normal || 0) - it.count), this.state.res[it.res] = (this.state.res[it.res] || 0) + it.amount;
+      }
+      return this.state.stats.recycled = (this.state.stats.recycled || 0) + preview.totalCards, this.save(), { totalCards: preview.totalCards, gained: preview.gained };
+    }
+    // ---- 卡包解锁、10 阶获取路线与智能指引 ----
+    getPackUnlockStatus(packId) {
+      let pack = this.packById[packId];
+      if (!pack) return { unlocked: !1, progressText: "", hint: "\u672A\u77E5\u5361\u5305" };
+      if (!pack.unlock)
+        return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
+      let u = pack.unlock, summary = this.getCollectionSummary();
+      if (u.type === "stage1_species") {
+        let s1 = summary.byStage[1].discovered, hasS2 = this.getHighestUnlockedStage() >= 2;
+        return {
+          unlocked: s1 >= u.count || hasS2,
+          progressText: hasS2 ? "\u5DF2\u89E3\u9501\u7B2C 2 \u9636" : `${Math.min(u.count, s1)} / ${u.count} \u79CD\u539F\u59CB\u6C64`,
+          hint: u.hint || ""
+        };
+      }
+      if (u.type === "stage") {
+        let high = this.getHighestUnlockedStage(), targetStage = u.stage, unlocked = high >= targetStage, t = this.tierByStage[targetStage];
+        return {
+          unlocked,
+          progressText: unlocked ? "\u5DF2\u89E3\u9501" : `\u9700\u5148\u83B7\u5F97\u7B2C ${targetStage} \u9636\u300C${t?.eraZh || ""}\u300D`,
+          hint: u.hint || ""
+        };
+      }
+      return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
+    }
+    isPackUnlocked(packId) {
+      return this.getPackUnlockStatus(packId).unlocked;
+    }
+    getStageRoadmap() {
+      let summary = this.getCollectionSummary(), high = this.getHighestUnlockedStage(), nextFocusStage = Math.min(10, Math.max(1, high + 1)), copiesMap = this.data.rules?.copies_per_parent || {};
+      return this.data.tiers.map((t) => {
+        let stageCards = this.data.cards.filter((c) => c.stage === t.stage), dropPacks = this.data.packs.filter((p) => p.odds[t.rarity]).map((p) => ({
+          id: p.id,
+          zh: p.zh,
+          prob: p.odds[t.rarity],
+          unlocked: this.isPackUnlocked(p.id)
+        })), st = summary.byStage[t.stage], nextTier = this.tierByStage[t.stage + 1], sampleRecipe = stageCards.find((c) => c.recipe)?.recipe || null, synthCostEntry = sampleRecipe ? Object.entries(sampleRecipe.cost)[0] : null, prevTier = this.tierByStage[t.stage - 1], synthSummary = "\u521D\u59CB\u5206\u5B50\uFF1A\u901A\u8FC7\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u76F4\u63A5\u83B7\u53D6";
+        if (t.stage === 10)
+          synthSummary = "\u7EC8\u5C40\u5408\u6210\uFF1A\u9700\u96C6\u9F50\u5168\u90E8 2 \u5F20\u7B2C 9 \u9636\u661F\u8FB0\u5361 + " + fmtNum(synthCostEntry?.[1] || 0) + " " + (this.resById[synthCostEntry?.[0]]?.zh || "");
+        else if (t.stage >= 2 && synthCostEntry && prevTier) {
+          let copies = copiesMap[t.stage] || 1;
+          synthSummary = `2 \u79CD\u7B2C ${t.stage - 1} \u9636\u300C${prevTier.eraZh}\u300D\u5404 \xD7${copies} + ${fmtNum(synthCostEntry[1])} ${this.resById[synthCostEntry[0]]?.zh || ""}`;
+        }
+        return {
+          stage: t.stage,
+          eraZh: t.eraZh,
+          rarity: t.rarity,
+          rarityZh: t.rarityZh,
+          color: t.color,
+          res: t.res,
+          resZh: t.resZh,
+          nextUsage: nextTier ? `\u7528\u4E8E\u5408\u6210\u7B2C ${nextTier.stage} \u9636\u300C${nextTier.eraZh}\u300D` : "\u7EC8\u6781\u661F\u8FB0\u6536\u85CF\u8D44\u6E90",
+          total: st.total,
+          discovered: st.discovered,
+          unlocked: st.discovered > 0,
+          isNextFocus: t.stage === nextFocusStage && st.discovered === 0,
+          dropPacks,
+          canDropFromPack: dropPacks.length > 0,
+          synthSummary,
+          sampleCards: stageCards.slice(0, 3).map((c) => ({ id: c.id, zh: c.zh, discovered: this.isDiscovered(c.id), color: c.color }))
+        };
+      });
+    }
+    getNextStepGuide() {
+      let summary = this.getCollectionSummary(), freeRem = this.getFreePackCooldownMs("soup");
+      if (this.state.stats.packsOpened === 0)
+        return {
+          title: "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D",
+          detail: "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u5408\u6210\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002",
+          actionLabel: "\u7ACB\u5373\u53BB\u5F00\u9996\u5305",
+          actionType: "free_soup",
+          actionPayload: null
+        };
+      let prok = this.getPackUnlockStatus("prokaryote");
+      if (!prok.unlocked)
+        return {
+          title: `\u7B2C 2 \u6B65\uFF1A\u89E3\u9501\u300C\u539F\u6838\u5361\u5305\u300D\uFF08${prok.progressText}\uFF09`,
+          detail: `\u6302\u673A\u79EF\u7D2F 120 RNA \u7EE7\u7EED\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u6536\u96C6\u4E0D\u540C\u5206\u5B50${freeRem === 0 ? "\uFF08\u5F53\u524D\u8FD8\u6709 1 \u5305\u514D\u8D39\u5305\u53EF\u9886\uFF09" : ""}\uFF0C\u96C6\u9F50 6 \u79CD\u5373\u89E3\u9501\u539F\u6838\u5361\u5305\u3002`,
+          actionLabel: "\u67E5\u770B 10 \u9636\u8DEF\u7EBF",
+          actionType: "tab",
+          actionPayload: "roadmap"
+        };
+      let high = this.getHighestUnlockedStage();
+      if (high < 2)
+        return {
+          title: "\u7B2C 3 \u6B65\uFF1A\u83B7\u53D6\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7 DNA",
+          detail: "\u53EF\u4EE5\u901A\u8FC7\u5DF2\u89E3\u9501\u7684\u300C\u539F\u6838\u5361\u5305\u300D\u5F00\u51FA\uFF0C\u6216\u51D1\u9F50 2 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\u5404 3 \u5F20 + 1.5K RNA \u5728\u5408\u6210\u9875\u8FDB\u5316\u3002",
+          actionLabel: "\u524D\u5F80\u5408\u6210\u7B2C 2 \u9636",
+          actionType: "evolve_stage",
+          actionPayload: 2
+        };
+      if (high < 6) {
+        let next = high + 1, nextTier = this.tierByStage[next], drop = this.data.packs.filter((p) => p.odds[nextTier.rarity]).map((p) => p.zh);
+        return {
+          title: `\u5F53\u524D\u76EE\u6807\uFF1A\u7A81\u7834\u7B2C ${next} \u9636\u300C${nextTier.eraZh}\u300D(${nextTier.rarity})`,
+          detail: drop.length ? `\u4F60\u5DF2\u8FDB\u5165\u7B2C ${high} \u9636\uFF01\u53EF\u901A\u8FC7 ${drop.join(" / ")} \u62BD\u53D6\uFF0C\u6216\u524D\u5F80\u5408\u6210\u9875\u7528\u7B2C ${high} \u9636\u7269\u79CD\u8FDB\u5316\u3002` : `\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u5373\u53EF\u89E3\u9501\u7B2C ${next} \u9636\u300C${nextTier.eraZh}\u300D\u3002`,
+          actionLabel: `\u67E5\u770B\u7B2C ${next} \u9636\u5408\u6210`,
+          actionType: "evolve_stage",
+          actionPayload: next
+        };
+      }
+      if (high < 10) {
+        let next = high + 1, nextTier = this.tierByStage[next];
+        return {
+          title: `\u7EC8\u5C40\u51B2\u523A\uFF1A\u5408\u6210\u7B2C ${next} \u9636\u300C${nextTier.eraZh}\u300D(${nextTier.rarity})`,
+          detail: "\u7B2C 7\u201310 \u9636\u65E0\u6CD5\u901A\u8FC7\u5F00\u5305\u83B7\u5F97\uFF0C\u5FC5\u987B\u7528\u4E0A\u4E00\u9636\u7269\u79CD\u914D\u5408\u8D44\u6E90\u9010\u7EA7\u5408\u6210\uFF0C\u76F4\u81F3\u8BDE\u751F\u300C\u6700\u521D\u7684\u706B\u82B1\u300D\u3002",
+          actionLabel: `\u524D\u5F80\u5408\u6210\u7B2C ${next} \u9636`,
+          actionType: "evolve_stage",
+          actionPayload: next
+        };
+      }
+      return {
+        title: "\u606D\u559C\u8FBE\u6210\u5B87\u5B99\u5947\u70B9\uFF01",
+        detail: `\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u7269\u79CD\uFF0C\u53EF\u7EE7\u7EED\u8865\u9F50\u5168\u90E8\u5168\u606F\u56FE\u9274\u4E0E\u7A00\u6709\u53D8\u4F53\u3002`,
+        actionLabel: "\u67E5\u770B\u5B8C\u6574\u56FE\u9274",
+        actionType: "tab",
+        actionPayload: "codex"
+      };
+    }
+    // ---- 卡包逻辑 ----
+    getFreePackCooldownMs(packId) {
+      let pack = this.packById[packId];
+      if (!pack?.free_every_hours) return null;
+      let last = this.state.freePackAt[packId] || 0, speedFactor = 1 + (this.getBoardEvaluation().freeCooldownSpeed || 0), interval = pack.free_every_hours * 3600 * 1e3 / speedFactor;
+      return Math.max(0, last + interval - Date.now());
+    }
+    getTicketCount(packId) {
+      return this.state.tickets?.[packId] || 0;
+    }
+    canAffordCost(cost, times = 1) {
+      for (let [k, v] of Object.entries(cost))
+        if ((this.state.res[k] || 0) < v * times) return !1;
+      return !0;
+    }
+    spendCost(cost, times = 1) {
+      for (let [k, v] of Object.entries(cost))
+        this.state.res[k] = Math.max(0, (this.state.res[k] || 0) - v * times);
+    }
+    rollVariant(boost = 1) {
+      let effBoost = Math.min(8, Math.max(0.1, boost)), r = Math.random(), primal = Math.min(8e-3, (this.variantById.primal.odds || 1 / 4e3) * effBoost), mutant = Math.min(0.05, (this.variantById.mutant.odds || 1 / 400) * effBoost), shiny = Math.min(0.22, (this.variantById.shiny.odds || 1 / 40) * effBoost);
+      return r < primal ? "primal" : r < primal + mutant ? "mutant" : r < primal + mutant + shiny ? "shiny" : "normal";
+    }
+    rollRarity(odds, minRarity = null) {
+      let minStage = minRarity ? this.tierByRarity[minRarity].stage : 0, entries = Object.entries(odds).filter(([r]) => this.tierByRarity[r].stage >= minStage), total = entries.reduce((s, [, p]) => s + p, 0), x = Math.random() * total;
+      for (let [r, p] of entries)
+        if (x -= p, x <= 0) return r;
+      return entries[entries.length - 1][0];
+    }
+    openPack(packId, { useFree = !1, useTicket = !1, count = 1 } = {}) {
+      let pack = this.packById[packId];
+      if (!pack) throw new Error("\u672A\u77E5\u5361\u5305");
+      if (useTicket) {
+        if (this.getTicketCount(packId) < 1) throw new Error("\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238");
+        this.state.tickets[packId] -= 1, count = 1;
+      } else if (useFree) {
+        if (this.getFreePackCooldownMs(packId) !== 0) throw new Error("\u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210");
+        this.state.freePackAt[packId] = Date.now(), count = 1;
+      } else {
+        let unlockSt = this.getPackUnlockStatus(packId);
+        if (!unlockSt.unlocked)
+          throw new Error(`\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A${unlockSt.hint}`);
+        if (!this.canAffordCost(pack.cost, count)) throw new Error("\u8D44\u6E90\u4E0D\u8DB3");
+        this.spendCost(pack.cost, count);
+      }
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), baseVariantBoost = (ev.variantOddsMult || 1) * relicB.variantOddsMult, pulls = [];
+      this._lastMutagensConsumed = {};
+      for (let pIdx = 0; pIdx < count; pIdx++) {
+        this.state.stats.packsOpened++;
+        let pityRule = pack.pity, hitPityTarget = !1, pityBefore = this.state.pity[packId] || 0, forcePity = pityRule && pityBefore + 1 >= pityRule.packs, packMut = null;
+        this.state.activeMutagen && this.getMutagenCount(this.state.activeMutagen) > 0 && (packMut = this.state.activeMutagen, this.state.mutagens[packMut] -= 1, this._lastMutagensConsumed[packMut] = (this._lastMutagensConsumed[packMut] || 0) + 1, this.state.mutagens[packMut] <= 0 && (this.state.activeMutagen = null));
+        let variantBoost = Math.min(8, baseVariantBoost * (packMut === "shiny" ? 3 : 1)), targetAff = packMut && packMut !== "shiny" ? packMut : null;
+        for (let i = 0; i < pack.cards; i++) {
+          let isLast = i === pack.cards - 1, minRarity = null;
+          isLast && pack.guarantee?.slot === "last" && (minRarity = pack.guarantee.min);
+          let rarity;
+          isLast && forcePity && !hitPityTarget || pityRule && !hitPityTarget && pityBefore >= 20 && Math.random() < (pityBefore - 19) * 0.03 ? rarity = pityRule.min : rarity = this.rollRarity(pack.odds, minRarity), pityRule && this.tierByRarity[rarity].stage >= this.tierByRarity[pityRule.min].stage && (hitPityTarget = !0);
+          let pool = this.cardsByRarity[rarity], card;
+          if (targetAff) {
+            let weights = pool.map((c) => c.aff.includes(targetAff) ? 3.5 : 1), totalW = weights.reduce((s, w) => s + w, 0), r = Math.random() * totalW;
+            card = pool[pool.length - 1];
+            for (let j = 0; j < pool.length; j++)
+              if (r -= weights[j], r <= 0) {
+                card = pool[j];
+                break;
+              }
+          } else
+            card = pool[Math.floor(Math.random() * pool.length)];
+          let variant = this.rollVariant(variantBoost), isNew = this.addCard(card.id, variant, 1);
+          this.state.stats.cardsPulled++, this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(card.id) && this.state.board.push(card.id), pulls.push({ card, variant, isNew });
+        }
+        pityRule && (this.state.pity[packId] = hitPityTarget ? 0 : pityBefore + 1);
+      }
+      return count === 1 && pulls.sort((a, b) => a.card.stage !== b.card.stage ? a.card.stage - b.card.stage : VARIANT_ORDER.indexOf(a.variant) - VARIANT_ORDER.indexOf(b.variant)), this._syncBoardPreset(), this.save(), pulls;
+    }
+    // ---- 进化合成（集成熔火省材、遗物加成、派遣锁卡保护与星辉双产） ----
+    getRecipeStatus(cardId) {
+      let card = this.cardById[cardId];
+      if (!card?.recipe) return null;
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), parents = card.recipe.parents.map((p) => {
+        let have = this.getAvailableCopiesForAction(p.id), totalHave = this.getTotalCopies(p.id);
+        return {
+          id: p.id,
+          card: this.cardById[p.id],
+          need: p.copies,
+          have,
+          busy: totalHave - have,
+          ok: have >= p.copies
+        };
+      }), costs = Object.entries(card.recipe.cost).map(([res, rawNeed]) => {
+        let need = Math.max(1, Math.round(rawNeed * (1 - discount))), have = this.state.res[res] || 0;
+        return { res, zh: this.resById[res].zh, need, rawNeed, discounted: discount > 0, have, ok: have >= need };
+      }), canCraft = parents.every((p) => p.ok) && costs.every((c) => c.ok), willConsumeRareVariant = !1;
+      for (let p of parents) {
+        let e = this.getEntry(p.id);
+        e && (e.normal || 0) < p.need && p.have >= p.need && (willConsumeRareVariant = !0);
+      }
+      let maxTimes = 1 / 0;
+      for (let p of parents) maxTimes = Math.min(maxTimes, Math.floor(p.have / p.need));
+      for (let c of costs) maxTimes = Math.min(maxTimes, Math.floor(c.have / c.need));
+      Number.isFinite(maxTimes) || (maxTimes = 0);
+      let ratios = [
+        ...parents.map((p) => Math.min(1, p.need > 0 ? p.have / p.need : 1)),
+        ...costs.map((c) => Math.min(1, c.need > 0 ? c.have / c.need : 1))
+      ], progress = ratios.length ? ratios.reduce((a, b) => a + b, 0) / ratios.length : 0;
+      return {
+        card,
+        parents,
+        costs,
+        canCraft,
+        willConsumeRareVariant,
+        maxTimes,
+        progress,
+        discount,
+        astralDoubleChance: doubleChance,
+        relicDiscountBonus: relicB.synthDiscountBonus,
+        relicDoubleBonus: relicB.doubleChanceBonus
+      };
+    }
+    getCraftableCount() {
+      let n = 0;
+      for (let c of this.data.cards)
+        c.recipe && this.getRecipeStatus(c.id).canCraft && n++;
+      return n;
+    }
+    consumeCopiesLowestFirst(id, need) {
+      let e = this.state.cards[id], left = need, highestConsumed = 0;
+      for (let i = 0; i < VARIANT_ORDER.length && left > 0; i++) {
+        let v = VARIANT_ORDER[i], take = Math.min(e[v] || 0, left);
+        take > 0 && (e[v] -= take, left -= take, highestConsumed = Math.max(highestConsumed, i));
+      }
+      return highestConsumed;
+    }
+    evolveCard(cardId, times = 1) {
+      let st = this.getRecipeStatus(cardId);
+      if (!st || !st.canCraft || times < 1 || times > st.maxTimes)
+        throw new Error("\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210");
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
+      for (let c of st.costs) discountedCost[c.res] = c.need;
+      let results = [];
+      for (let t = 0; t < times; t++) {
+        let preserved = (ev.preserveParentChance || 0) > 0 && Math.random() < ev.preserveParentChance, maxParentTier = 0;
+        if (!preserved)
+          for (let p of st.parents) {
+            let consumedTier = this.consumeCopiesLowestFirst(p.id, p.need);
+            maxParentTier = Math.max(maxParentTier, consumedTier), this.getTotalCopies(p.id) <= 0 && (this.unequipCard(p.id), this._pruneSquadIfZero(p.id));
+          }
+        this.spendCost(discountedCost, 1);
+        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult, variant = this.rollVariant(boost), isNew = this.addCard(cardId, variant, 1), doubled = doubleChance > 0 && Math.random() < doubleChance;
+        doubled && this.addCard(cardId, "normal", 1), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(cardId) && this.state.board.push(cardId), this.state.stats.evolutions++, results.push({ card: st.card, variant, isNew, doubled, preserved });
+      }
+      return this._syncBoardPreset(), this.save(), results;
+    }
+    // ---- 定向诱变剂 ----
+    getMutagenCount(id) {
+      return MUTAGEN_DEFS[id] && this.state.mutagens?.[id] || 0;
+    }
+    getTotalMutagens() {
+      return Object.values(this.state.mutagens || {}).reduce((s, n) => s + (n || 0), 0);
+    }
+    addMutagen(id, count = 1) {
+      if (!MUTAGEN_DEFS[id]) throw new Error(`\u672A\u77E5\u8BF1\u53D8\u5242: ${id}`);
+      let qty = Math.max(0, Math.floor(count));
+      this.state.mutagens || (this.state.mutagens = createEmptyMutagens()), this.state.mutagens[id] = (this.state.mutagens[id] || 0) + qty;
+    }
+    setActiveMutagen(id) {
+      if (!id)
+        return this.state.activeMutagen = null, this.save(), null;
+      if (!MUTAGEN_DEFS[id]) throw new Error("\u672A\u77E5\u8BF1\u53D8\u5242");
+      if (this.getMutagenCount(id) <= 0) throw new Error(`\u5F53\u524D\u6CA1\u6709\u53EF\u7528\u7684\u300C${MUTAGEN_DEFS[id].name}\u300D`);
+      return this.state.activeMutagen = id, this.save(), id;
+    }
+    drainLastMutagensConsumed() {
+      let out = this._lastMutagensConsumed || {};
+      return this._lastMutagensConsumed = {}, out;
+    }
+    // ---- 试炼小队与演化试炼（大灭绝编年史 + 食物链肉鸽爬塔） ----
+    _pruneSquadIfZero(cardId) {
+      Array.isArray(this.state.squad) && (this.state.squad = this.state.squad.filter((id) => id !== cardId));
+    }
+    setSquad(cardIds) {
+      if (!Array.isArray(cardIds)) throw new Error("\u5C0F\u961F\u6570\u636E\u65E0\u6548");
+      let seen = /* @__PURE__ */ new Set(), cleaned = [];
+      for (let id of cardIds)
+        if (!seen.has(id) && !(!this.cardById[id] || this.getTotalCopies(id) <= 0) && (seen.add(id), cleaned.push(id), cleaned.length >= 5))
+          break;
+      return this.state.squad = cleaned, this.save(), [...cleaned];
+    }
+    autoBuildSquad(counterAffs = []) {
+      let counterSet = new Set(counterAffs || []), candidates = this.data.cards.filter((c) => this.getTotalCopies(c.id) > 0).map((c) => {
+        let st = computeCardCombatStats(c, this), counterMatch = counterSet.size > 0 && c.aff.some((a) => counterSet.has(a)), score = st.power * (counterMatch ? 1.28 : 1);
+        return { id: c.id, score, aff: c.aff };
+      }).sort((a, b) => b.score - a.score), picked = [], affCnt = {}, pool = [...candidates];
+      for (; picked.length < 5 && pool.length > 0; ) {
+        let bestIdx = 0, bestVal = -1;
+        for (let i = 0; i < Math.min(pool.length, 18); i++) {
+          let it = pool[i], bonus = 1;
+          for (let a of it.aff)
+            affCnt[a] === 1 && (bonus += 0.14);
+          let v = it.score * bonus;
+          v > bestVal && (bestVal = v, bestIdx = i);
+        }
+        let chosen = pool.splice(bestIdx, 1)[0];
+        picked.push(chosen.id);
+        for (let a of chosen.aff) affCnt[a] = (affCnt[a] || 0) + 1;
+      }
+      return this.state.squad = picked, this.save(), [...picked];
+    }
+    getSquadStats() {
+      return (this.state.squad || []).filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0).map((id) => computeCardCombatStats(this.cardById[id], this));
+    }
+    getSquadPower() {
+      return this.getSquadStats().reduce((s, u) => s + u.power, 0);
+    }
+    _syncDailyRollover(nowMs = Date.now()) {
+      let today = getChinaDateKey(nowMs);
+      if (this.state.dailyBossClears.date !== today && (this.state.dailyBossClears = { date: today, bosses: {}, mutagenDrops: 0 }), this.state.dailyTowerClaimed.date !== today && (this.state.dailyTowerClaimed = { date: today, floors: [] }), this.state.dailyChallenge.date !== today) {
+        let prevDates = Array.isArray(this.state.dailyChallenge.completedDates) ? this.state.dailyChallenge.completedDates : [];
+        this.state.dailyChallenge = {
+          ...createEmptyDailyChallengeState(),
+          date: today,
+          completedDates: prevDates
+        };
+      }
+      return today;
+    }
+    getBossDailySweepInfo(bossId) {
+      this._syncDailyRollover();
+      let clearsToday = this.state.dailyBossClears.bosses[bossId] || 0, mutDrops = this.state.dailyBossClears.mutagenDrops || 0, nextLabel = "\u4ECA\u65E5\u9996\u626B\u5168\u5956", mult = 1;
+      return clearsToday === 1 || clearsToday === 2 ? (nextLabel = `\u7B2C ${clearsToday + 1}/3 \u6B21 \xB7 20% \u8D44\u6E90`, mult = 0.2) : clearsToday >= 3 && (nextLabel = "\u4ECA\u65E5\u5DF2\u9886\u5B8C \xB7 \u7EC3\u4E60\u6A21\u5F0F", mult = 0), {
+        clearsToday,
+        remainingRewardSweeps: Math.max(0, 3 - clearsToday),
+        nextMult: mult,
+        nextLabel,
+        mutagenDropsToday: mutDrops,
+        mutagenCap: 3,
+        canDropMutagen: clearsToday === 0 && mutDrops < 3
+      };
+    }
+    getTowerDailyClaimedFloors() {
+      return this._syncDailyRollover(), [...this.state.dailyTowerClaimed.floors || []];
+    }
+    challengeExtinctionBoss(bossId) {
+      this._syncDailyRollover();
+      let boss = BOSS_BY_ID[bossId];
+      if (!boss) throw new Error("\u672A\u77E5\u706D\u7EDD\u707E\u5384 Boss");
+      this.state.squad.length || this.autoBuildSquad(boss.counterAffs);
+      let squadIds = this.state.squad.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0);
+      if (!squadIds.length)
+        throw new Error("\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u7EC4\u5EFA\u8BD5\u70BC\u5C0F\u961F");
+      let battle = simulateBattle(squadIds, boss, { engine: this }), firstClear = battle.won && !this.state.clearedBosses.includes(bossId), rewards = { res: {}, mutagens: {}, ticketPackId: null, relic: null, firstClear, practiceOnly: !1, reducedSweep: !1 }, newBadges = [];
+      if (battle.won) {
+        if (this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, firstClear) {
+          this.state.clearedBosses.push(bossId), boss.relicId && !this.state.relics.includes(boss.relicId) && (this.state.relics.push(boss.relicId), rewards.relic = RELIC_DEFS[boss.relicId]);
+          for (let [k, v] of Object.entries(boss.firstRewards.res || {}))
+            this.state.res[k] = (this.state.res[k] || 0) + v, rewards.res[k] = v;
+          for (let [mid, qty] of Object.entries(boss.firstRewards.mutagens || {}))
+            this.addMutagen(mid, qty), rewards.mutagens[mid] = qty;
+          if (boss.firstRewards.ticketPackId) {
+            let pid = boss.firstRewards.ticketPackId;
+            this.state.tickets[pid] = (this.state.tickets[pid] || 0) + 1, rewards.ticketPackId = pid;
+          }
+        } else {
+          let sweepCnt = this.state.dailyBossClears.bosses[bossId] || 0;
+          if (this.state.dailyBossClears.bosses[bossId] = sweepCnt + 1, sweepCnt === 0) {
+            for (let [k, v] of Object.entries(boss.repeatRewards.res || {}))
+              this.state.res[k] = (this.state.res[k] || 0) + v, rewards.res[k] = v;
+            boss.repeatRewards.mutagen && this.state.dailyBossClears.mutagenDrops < 3 && (this.addMutagen(boss.repeatRewards.mutagen, 1), rewards.mutagens[boss.repeatRewards.mutagen] = 1, this.state.dailyBossClears.mutagenDrops += 1);
+          } else if (sweepCnt < 3) {
+            rewards.reducedSweep = !0;
+            for (let [k, v] of Object.entries(boss.repeatRewards.res || {})) {
+              let amt = Math.max(1, Math.round(v * 0.2));
+              this.state.res[k] = (this.state.res[k] || 0) + amt, rewards.res[k] = amt;
+            }
+          } else
+            rewards.practiceOnly = !0;
+        }
+        newBadges = this.evaluateAchievements({ battle, isBoss: !0 });
+      }
+      return this.save(), { boss, battle, rewards, newBadges };
+    }
+    // ---- 食物链肉鸽爬塔（10 层，多模型审计后：反压阶连续指数 + 每日每层首通领奖 + 存活优于阵亡） ----
+    startTowerRun(squadIds = null) {
+      let team = Array.isArray(squadIds) && squadIds.length ? squadIds : this.state.squad;
+      if ((!team || !team.length) && (team = this.autoBuildSquad()), team = [...new Set(team.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0))].slice(0, 5), !team.length)
+        throw new Error("\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218");
+      let avgScale = team.reduce((s, id) => s + Math.pow(2.15, (this.cardById[id].stage || 1) - 1), 0) / team.length, equivStage = Math.log(avgScale) / Math.log(2.15) + 1, maxStage = Math.max(...team.map((id) => this.cardById[id].stage)), useRef = Math.max(1, Math.min(9, Number(Math.max(equivStage, maxStage - 0.6).toFixed(2)))), hpRatios = {};
+      for (let id of team) hpRatios[id] = 1;
+      return this.state.tower = {
+        floor: 1,
+        clearedFloors: 0,
+        refStage: useRef,
+        squad: team,
+        hpRatios,
+        buffs: [],
+        pendingChoices: null,
+        bankedRes: {},
+        bankedMutagens: {},
+        bankedTickets: {},
+        status: "active"
+        // 'active' | 'choose_buff' | 'won' | 'lost'
+      }, this.save(), this.getTowerSnapshot();
+    }
+    getTowerSnapshot() {
+      let tw = this.state.tower;
+      if (!tw) return null;
+      let enemy = tw.floor <= 10 ? generateTowerFloorEnemy(tw.floor, tw.refStage, this.data) : null;
+      return {
+        ...tw,
+        maxFloor: 10,
+        enemy
+      };
+    }
+    fightTowerFloor() {
+      this._syncDailyRollover();
+      let tw = this.state.tower;
+      if (!tw || tw.status !== "active") throw new Error("\u5F53\u524D\u4E0D\u5728\u53EF\u6218\u6597\u7684\u722C\u5854\u5C42\u6570");
+      let enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data), battle = simulateBattle(tw.squad, enemy, {
+        engine: this,
+        rogueBuffs: tw.buffs,
+        initialHpRatioMap: tw.hpRatios
+      });
+      if (battle.won) {
+        this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
+        let alreadyClaimed = this.state.dailyTowerClaimed.floors.includes(tw.floor), rewards;
+        if (alreadyClaimed)
+          rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !0 };
+        else {
+          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt, this.addMutagen(enemy.rewardMutagen, 1), tw.bankedMutagens[enemy.rewardMutagen] = (tw.bankedMutagens[enemy.rewardMutagen] || 0) + 1;
+          let ticketPackId = null;
+          enemy.rewardTicketPackId && (ticketPackId = enemy.rewardTicketPackId, this.state.tickets[ticketPackId] = (this.state.tickets[ticketPackId] || 0) + 1, tw.bankedTickets[ticketPackId] = (tw.bankedTickets[ticketPackId] || 0) + 1), rewards = {
+            res: { [enemy.rewardRes]: enemy.rewardResAmt },
+            mutagens: { [enemy.rewardMutagen]: 1 },
+            ticketPackId,
+            alreadyClaimedToday: !1
+          };
+        }
+        let nextRatios = {};
+        for (let id of tw.squad)
+          nextRatios[id] = battle.remainingHpRatioMap[id] !== void 0 ? Math.max(0.25, battle.remainingHpRatioMap[id]) : 0.15;
+        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3).map((b) => b.id), tw.status = "choose_buff");
+        let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: tw.clearedFloors });
+        return this.save(), {
+          enemy,
+          battle,
+          clearedFloor: tw.clearedFloors,
+          rewards,
+          newBadges,
+          finished: tw.status === "won",
+          pendingChoices: tw.pendingChoices ? tw.pendingChoices.map((id) => ROGUE_BUFF_BY_ID[id]).filter(Boolean) : null
+        };
+      }
+      return tw.status = "lost", tw.pendingChoices = null, this.save(), {
+        enemy,
+        battle,
+        clearedFloor: tw.clearedFloors,
+        rewards: null,
+        newBadges: [],
+        finished: !0,
+        pendingChoices: null
+      };
+    }
+    // ---- 每日确定性挑战、排行榜与 12 枚成就徽章 ----
+    getDailyChallengeStatus(nowMs = Date.now()) {
+      let today = this._syncDailyRollover(nowMs);
+      return {
+        challenge: generateDailyChallenge(today, this.data),
+        state: { ...this.state.dailyChallenge }
+      };
+    }
+    _recordDailyCompletionDate(today) {
+      Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.dailyChallenge.completedDates.includes(today) || (this.state.dailyChallenge.completedDates.push(today), this.state.stats.dailyClearedCount = (this.state.stats.dailyClearedCount || 0) + 1);
+    }
+    _submitDailyToLeaderboard({ playerId, playerName, avatar }) {
+      let dc = this.state.dailyChallenge, badgeIcon = this.state.equippedBadge && ACHIEVEMENT_BY_ID[this.state.equippedBadge]?.icon || "", entry = {
+        id: playerId || "guest",
+        dateKey: dc.date,
+        playerName: playerName || "\u6E38\u5BA2\u73A9\u5BB6",
+        avatar: avatar || "\u{1F464}",
+        badgeIcon,
+        bossSquad: dc.bossSquad || [],
+        towerSquad: dc.towerSquad || [],
+        bossScore: dc.bossBest || 0,
+        towerScore: dc.towerBest || 0,
+        totalScore: dc.bestTotal || 0,
+        source: "local",
+        isNpc: !1
+      };
+      return localLeaderboard.submit(entry), entry;
+    }
+    playDailyBoss(squadIds, playerMeta = {}) {
+      let today = this._syncDailyRollover(), res = runDailyBossBattle(today, squadIds, this.data), rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !1 }, newBadges = [];
+      if (res.battle.won) {
+        this._recordDailyCompletionDate(today);
+        let dc = this.state.dailyChallenge;
+        if (res.score >= (dc.bossBest || 0) && (dc.bossBest = res.score, dc.bossSquad = [...res.squad]), dc.bestTotal = (dc.bossBest || 0) + (dc.towerBest || 0), dc.bossRewarded)
+          rewards.alreadyClaimedToday = !0;
+        else {
+          dc.bossRewarded = !0;
+          let high = Math.max(1, this.getHighestUnlockedStage()), tier = this.tierByStage[Math.min(high, 6)] || this.tierByStage[1], amt = Math.max(120, Math.round(tier.base * 300));
+          this.state.res[tier.res] = (this.state.res[tier.res] || 0) + amt, rewards.res[tier.res] = amt, this.addMutagen("shiny", 1), rewards.mutagens.shiny = 1;
+        }
+        this._submitDailyToLeaderboard(playerMeta), newBadges = this.evaluateAchievements({ battle: res.battle, isBoss: !0, isDaily: !0 });
+      }
+      return this.save(), { ...res, rewards, newBadges };
+    }
+    playDailyTower(squadIds, playerMeta = {}) {
+      let today = this._syncDailyRollover(), res = runDailyTowerGauntlet(today, squadIds, this.data), rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !1 }, newBadges = [];
+      if (res.clearedFloors > 0) {
+        this._recordDailyCompletionDate(today);
+        let dc = this.state.dailyChallenge;
+        if (res.score >= (dc.towerBest || 0) && (dc.towerBest = res.score, dc.towerSquad = [...res.squad]), dc.bestTotal = (dc.bossBest || 0) + (dc.towerBest || 0), !dc.towerRewarded && res.wonAll) {
+          dc.towerRewarded = !0;
+          let high = Math.max(1, this.getHighestUnlockedStage()), tier = this.tierByStage[Math.min(high, 6)] || this.tierByStage[1], amt = Math.max(160, Math.round(tier.base * 420));
+          this.state.res[tier.res] = (this.state.res[tier.res] || 0) + amt, rewards.res[tier.res] = amt;
+          let tk = high >= 4 ? "multicell" : high >= 3 ? "eukaryote" : high >= 2 ? "prokaryote" : "soup";
+          this.state.tickets[tk] = (this.state.tickets[tk] || 0) + 1, rewards.ticketPackId = tk;
+        } else dc.towerRewarded && (rewards.alreadyClaimedToday = !0);
+        this._submitDailyToLeaderboard(playerMeta);
+        let lastWinBattle = [...res.floorResults].reverse().find((f) => f.battle.won)?.battle || null;
+        lastWinBattle && (newBadges = this.evaluateAchievements({ battle: lastWinBattle, isTower: !0, isDaily: !0 }));
+      }
+      return this.save(), { ...res, rewards, newBadges };
+    }
+    getMyDailyReceipt(playerMeta = {}) {
+      this._syncDailyRollover();
+      let dc = this.state.dailyChallenge;
+      if (!dc.bestTotal || dc.bestTotal <= 0)
+        throw new Error("\u8BF7\u5148\u5B8C\u6210\u4ECA\u65E5\u81F3\u5C11 1 \u573A\u6BCF\u65E5\u6311\u6218\u540E\u518D\u5BFC\u51FA\u6218\u7EE9\u7801");
+      let badgeIcon = this.state.equippedBadge && ACHIEVEMENT_BY_ID[this.state.equippedBadge]?.icon || "";
+      return exportScoreReceipt({
+        dateKey: dc.date,
+        playerName: playerMeta.playerName || "\u6E38\u5BA2\u73A9\u5BB6",
+        avatar: playerMeta.avatar || "\u{1F464}",
+        badgeIcon,
+        bossSquad: dc.bossSquad || [],
+        towerSquad: dc.towerSquad || [],
+        bossScore: dc.bossBest || 0,
+        towerScore: dc.towerBest || 0
+      });
+    }
+    getDailyLeaderboard(playerId = null) {
+      let today = this._syncDailyRollover();
+      return localLeaderboard.list(today, this.data, playerId || "guest");
+    }
+    importFriendScoreReceipt(code) {
+      return localLeaderboard.importReceipt(code, this.data);
+    }
+    evaluateAchievements({ battle = null, isBoss = !1, isDaily = !1, towerFloorCleared = 0 } = {}) {
+      Array.isArray(this.state.achievements) || (this.state.achievements = []);
+      let owned = new Set(this.state.achievements), newly = [], unlock = (id) => {
+        !owned.has(id) && ACHIEVEMENT_BY_ID[id] && (owned.add(id), this.state.achievements.push(id), newly.push(ACHIEVEMENT_BY_ID[id]));
+      }, clearedCount = this.state.clearedBosses.length;
+      clearedCount >= 1 && unlock("first_blood"), clearedCount >= 4 && unlock("boss_hunter_4"), clearedCount >= 8 && unlock("extinction_lord");
+      let bestTower = Math.max(this.state.bestTowerFloor || 0, towerFloorCleared || 0);
+      bestTower >= 5 && unlock("tower_climber_5"), bestTower >= 10 && unlock("tower_apex_10");
+      let days = this.state.dailyChallenge?.completedDates?.length || 0;
+      if ((days >= 1 || isDaily) && unlock("daily_challenger"), days >= 3 && unlock("daily_streak_3"), battle?.won && (isBoss && battle.rounds <= 3 && unlock("speed_blitz"), battle.survivors.length === battle.teamSize && (battle.finalTeamHpPct || 0) >= 95 && unlock("flawless_win"), (battle.survivors.length === 1 || (battle.finalTeamHpPct || 0) <= 20) && unlock("clutch_survivor"), battle.squadStats?.length >= 5)) {
+        let primaryAffs = battle.squadStats.map((u) => u.primaryAff);
+        new Set(primaryAffs).size >= 5 && unlock("rainbow_squad"), this.data.affinities.some((a) => battle.squadStats.every((u) => u.aff.includes(a.id))) && unlock("pure_blood");
+      }
+      return newly;
+    }
+    getAchievementsStatus() {
+      let owned = new Set(this.state.achievements || []);
+      return ACHIEVEMENT_DEFS.map((def) => ({
+        ...def,
+        unlocked: owned.has(def.id),
+        equipped: this.state.equippedBadge === def.id
+      }));
+    }
+    equipBadge(badgeId) {
+      if (!badgeId)
+        return this.state.equippedBadge = null, this.save(), null;
+      if (!this.state.achievements.includes(badgeId))
+        throw new Error("\u5C1A\u672A\u89E3\u9501\u8BE5\u6210\u5C31\u5FBD\u7AE0");
+      return this.state.equippedBadge = badgeId, this.save(), ACHIEVEMENT_BY_ID[badgeId];
+    }
+    getBadgeMilestonesStatus() {
+      let unlockedCount = (this.state.achievements || []).length, claimed = new Set(this.state.claimedBadgeTiers || []);
+      return BADGE_MILESTONE_REWARDS.map((m) => ({
+        ...m,
+        done: unlockedCount >= m.count,
+        claimed: claimed.has(m.count),
+        claimable: unlockedCount >= m.count && !claimed.has(m.count),
+        progress: `${Math.min(m.count, unlockedCount)} / ${m.count}`
+      }));
+    }
+    claimBadgeMilestone(count) {
+      let def = BADGE_MILESTONE_REWARDS.find((m) => m.count === Number(count));
+      if (!def) throw new Error("\u672A\u77E5\u5FBD\u7AE0\u91CC\u7A0B\u7891");
+      if (this.state.claimedBadgeTiers.includes(def.count)) throw new Error("\u8BE5\u5FBD\u7AE0\u5956\u52B1\u5DF2\u9886\u53D6");
+      if (this.state.achievements.length < def.count) throw new Error(`\u9700\u5148\u89E3\u9501 ${def.count} \u679A\u8BD5\u70BC\u5FBD\u7AE0`);
+      return this.state.tickets[def.packId] = (this.state.tickets[def.packId] || 0) + def.qty, this.state.claimedBadgeTiers.push(def.count), this.save(), def;
+    }
+    chooseTowerBuff(buffId) {
+      let tw = this.state.tower;
+      if (!tw || tw.status !== "choose_buff" || !Array.isArray(tw.pendingChoices))
+        throw new Error("\u5F53\u524D\u6CA1\u6709\u5F85\u9009\u62E9\u7684\u7A81\u53D8\u8BCD\u6761");
+      if (!tw.pendingChoices.includes(buffId)) throw new Error("\u65E0\u6548\u7684\u7A81\u53D8\u8BCD\u6761\u9009\u9879");
+      let def = ROGUE_BUFF_BY_ID[buffId];
+      if (!def) throw new Error("\u672A\u77E5\u7684\u7A81\u53D8\u8BCD\u6761");
+      if (def.instantHeal)
+        for (let id of tw.squad)
+          tw.hpRatios[id] = Math.min(1, (tw.hpRatios[id] || 0.2) + def.instantHeal);
+      else tw.buffs.includes(buffId) || tw.buffs.push(buffId);
+      return tw.pendingChoices = null, tw.status = "active", this.save(), { buff: def, tower: this.getTowerSnapshot() };
+    }
+    abandonTowerRun() {
+      let tw = this.state.tower;
+      if (!tw) return { clearedFloors: 0, bankedRes: {}, bankedMutagens: {}, bankedTickets: {} };
+      let summary = {
+        clearedFloors: tw.clearedFloors || 0,
+        bankedRes: { ...tw.bankedRes || {} },
         bankedMutagens: { ...tw.bankedMutagens || {} },
         bankedTickets: { ...tw.bankedTickets || {} }
       };
@@ -2320,995 +3354,3 @@
     \u5B58\u6863: "Save",
     \u5361\u5305: "Pack",
     \u5361\u724C: "Card",
-    \u7269\u79CD: "Species",
-    \u56FE\u9274: "Codex",
-    \u8C31\u7CFB: "Affinity",
-    \u7279\u6027: "Trait",
-    \u53D8\u4F53: "Variant",
-    \u9636\u6BB5: "Stage",
-    \u65F6\u4EE3: "Era",
-    \u7A00\u6709\u5EA6: "Rarity",
-    \u914D\u65B9: "Recipe",
-    \u6750\u6599: "Materials",
-    \u8D44\u6E90: "Resources",
-    \u5F97\u5206: "Score",
-    \u6392\u540D: "Rank",
-    "\u5012\u4E0B\uFF1A": "Down: ",
-    "\u6280\u80FD\uFF1A": "Skills: ",
-    // === 单字精确标签（仅 Layer 0 精确匹配，绝不参与子串替换） ===
-    \u65E0: "None",
-    \u662F: "Yes",
-    \u5426: "No",
-    \u5F20: "cards",
-    \u679A: "badges",
-    \u652F: "\xD7",
-    \u5305: "packs",
-    \u9636: "Stage",
-    \u6B21: "\xD7",
-    \u5C0F\u65F6: "h",
-    \u5206\u949F: "m",
-    \u79D2: "s"
-  }, SENTENCE_REGEX_RULES = [
-    ...EXTRA_SENTENCE_REGEX,
-    [/(\d+)\s*张\s*\/\s*包/g, "$1 cards/pack"],
-    [/展开全部\s*(\d+)\s*种资源/g, "Show all $1 resources"],
-    [/催化原始汤\s*\+([\d.KMBT]+)\s*RNA/g, "Catalyze Soup +$1 RNA"],
-    [/进度：\s*(\d+)\s*\/\s*(\d+)\s*包/g, "Progress: $1 / $2 packs"],
-    [/打开\s*(\d+)\s*个演化卡包/g, "Open $1 evolution packs"],
-    [/开启第\s*(\d+)\s*个演化卡包/g, "Open your #$1 evolution pack"],
-    [/第\s*(\d+)\s*步：撕开免费的「原始汤卡包」/g, "Step $1: Tear open your free Primordial Soup Pack"],
-    [/收集\s*(\d+)\s*种原始汤分子/g, "Collect $1 Soup molecules"],
-    [/今日确定性种子排行榜（([^）]+)）/g, "Today's Verified Seed Board ($1)"],
-    [/今日公平试炼卡池（([^）]+)）/g, "Today's 12-Card Fair Pool ($1)"],
-    [/已解锁\s*(\d+)\s*\/\s*(\d+)/g, "$1 / $2 unlocked"],
-    [/永久基因遗物\s*(\d+)\s*\/\s*8/g, "Relics $1/8"],
-    [/诱变剂库存\s*(\d+)/g, "Mutagens $1"],
-    [/最高爬塔第\s*(\d+)\s*\/\s*10\s*层/g, "Best Tower Floor $1/10"],
-    [/成就徽章\s*(\d+)\s*\/\s*12/g, "Badges $1/12"],
-    [/第\s*(\d+)\s*层\s*·\s*/g, "Floor $1 \xB7 "],
-    [/(\d+)\s*回合内击败/g, "Defeat in $1 turns"],
-    [/第\s*(\d+)\s*回合击败「([^」]+)」/g, "Defeated $2 on Turn $1"],
-    [/遭遇「([^」]+)」/g, "Encountered $1"],
-    [/我方齐射造成\s*(\d+)\s*伤害/g, "Squad dealt $1 DMG"],
-    [/全队承受\s*(\d+)\s*伤害/g, "Squad took $1 DMG"],
-    [/战斗胜利！/g, "Victory! "],
-    [/挑战失利/g, "Defeat"],
-    [/（生命\s*(\d+)\s*\/\s*攻击\s*(\d+)）/g, " (HP $1 / ATK $2)"],
-    [/幸存\s*(\d+)\s*\/\s*(\d+)\s*名队员/g, "$1/$2 survived"],
-    [/暴击\s*×(\d+)/g, "Crit \xD7$1"],
-    [/回复\s*\+(\d+)/g, "Heal +$1"],
-    [/谱系克制激活（伤害\s*×([\d.]+)）/g, "Counter active (\xD7$1 DMG)"],
-    [/灾厄词缀\s*×(\d+)/g, "Affixes \xD7$1"],
-    [/开战护盾\s*\+(\d+)/g, "Start Shield +$1"],
-    [/每\s*(\d+)\s*小时免费一包/g, "1 free pack every $1h"],
-    [/还需\s*(\d+)\s*张/g, "Need $1 more"],
-    [/缺\s*(\d+)\s*张/g, "Missing $1"],
-    [/可合成\s*(\d+)\s*种/g, "$1 craftable"],
-    [/已收集\s*(\d+)\s*\/\s*(\d+)/g, "Collected $1/$2"],
-    [/再开\s*(\d+)\s*包必出/g, "$1 packs to pity"],
-    [/距离保底还剩\s*(\d+)\s*包/g, "$1 packs until pity"],
-    [/×\s*(\d+)\s*包/g, "\xD7$1 packs"],
-    [/（当前攻\s*(\d+)）/g, "(ATK $1)"],
-    [/遭受反伤\s*(\d+)/g, "Reflected $1"],
-    [/遭反伤\s*(\d+)/g, "Reflected $1"],
-    [/反伤\s*(\d+)/g, "Refl $1"],
-    [/再生\s*\+(\d+)/g, "Regen +$1"],
-    [/触发极寒封冻（下回合攻\s*-25%）/g, "Frozen (-25% ATK next turn)"],
-    [/释放灾厄横扫！/g, "unleashes AoE calamity! "],
-    [/伽马暴穿透重击「([^」]+)」，造成\s*(\d+)\s*伤害/g, "Gamma burst pierced $1 for $2 DMG"],
-    [/攻击「([^」]+)」造成\s*(\d+)\s*伤害/g, "hit $1 for $2 DMG"],
-    [/希克苏鲁伯撞击！全队共承受\s*(\d+)\s*点开场冲击伤害/g, "Meteor impact dealt $1 opening AoE DMG"],
-    [/每日词缀「疾风突袭」！开场全队额外承受\s*(\d+)\s*点冲击伤害/g, "Swift Storm dealt $1 opening shock DMG"],
-    [/（敌方剩余\s*(\d+)\s*\/\s*(\d+)\s*生命），可强化卡牌或调整克制谱系后再战/g, "(Enemy $1/$2 HP left) \u2014 upgrade cards or counter affinity"],
-    [/已倒下！/g, " knocked out!"],
-    [/·\s*已领奖/g, "\xB7 Claimed"]
-  ], UNIT_AND_FALLBACK_REGEX_RULES = [
-    [/生命\s*(\d+)/g, "HP $1"],
-    [/攻击\s*(\d+)/g, "ATK $1"],
-    [/(\d+)\s*秒后/g, "in $1s"],
-    [/(\d+)\s*秒/g, "$1s"],
-    [/(\d+)\s*分钟/g, "$1m"],
-    [/(\d+)\s*小时/g, "$1h"],
-    [/第\s*(\d+)\s*阶/g, "Stage $1"],
-    [/(\d+)\s*阶/g, "S$1"],
-    [/(\d+)\s*枚/g, "$1"],
-    [/(\d+)\s*种/g, "$1"],
-    [/(\d+)\s*张/g, "$1"],
-    [/第\s*(\d+)\s*名/g, "#$1"],
-    [/第/g, "#"],
-    [/名/g, ""],
-    [/：/g, ": "],
-    [/，/g, ", "],
-    [/。/g, "."],
-    [/；/g, "; "],
-    [/（/g, " ("],
-    [/）/g, ")"],
-    [/「/g, '"'],
-    [/」/g, '"'],
-    [/、/g, ", "]
-  ];
-  function initI18n(cardsData2, lang = null) {
-    currentLang = lang || detectLang(), typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en"), cardNameMap = /* @__PURE__ */ new Map();
-    let dict = { ...PHRASES, ...EXTRA_PHRASES };
-    if (cardsData2?.cards)
-      for (let c of cardsData2.cards)
-        c.zh && c.name && (dict[c.zh] = c.name, cardNameMap.set(c.zh, c.name));
-    return exactMap = new Map(Object.entries(dict)), phraseEntries = Object.entries(dict).filter(([zh]) => zh.length >= 2).sort((a, b) => b[0].length - a[0].length), currentLang;
-  }
-  function getLang() {
-    return currentLang;
-  }
-  function setLang(lang) {
-    currentLang = lang === "zh" ? "zh" : "en";
-    try {
-      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-    } catch {
-    }
-    typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en");
-  }
-  function tr(text) {
-    if (currentLang !== "en" || text == null) return String(text ?? "");
-    let out = String(text);
-    if (!/[\u4e00-\u9fff]/.test(out)) return out;
-    let wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    if (wsMatch && exactMap.has(wsMatch[2]))
-      return wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
-    for (let [re, rep] of SENTENCE_REGEX_RULES)
-      re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
-    if (/[\u4e00-\u9fff]/.test(out))
-      for (let [zh, en] of phraseEntries)
-        out.includes(zh) && (out = out.split(zh).join(en));
-    if (/[\u4e00-\u9fff]/.test(out))
-      for (let [re, rep] of UNIT_AND_FALLBACK_REGEX_RULES)
-        re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
-    out = out.replace(/：/g, ": ").replace(/，/g, ", ").replace(/。/g, ". ").replace(/；/g, "; ").replace(/！/g, "! ").replace(/（/g, " (").replace(/）/g, ")").replace(/「/g, '"').replace(/」/g, '"').replace(/、/g, ", ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
-    let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "";
-    return leadWs + out.trim() + trailWs;
-  }
-  function translateShareText(shareLink, inviteCode, discoveredCount = 0) {
-    return currentLang === "zh" ? [
-      "\u{1F9EA}\u300A\u8FDB\u5316\u5361\u5305 Evolve Cards\u300B\u2014 \u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u4E00\u8DEF\u5408\u6210\u5230\u5B87\u5B99\u5947\u70B9\uFF01",
-      `${discoveredCount > 0 ? `\u6211\u5DF2\u6536\u96C6 ${discoveredCount}/122 \u79CD\u6F14\u5316\u7269\u79CD` : "\u6211\u521A\u5F00\u59CB\u73A9\u8FD9\u6B3E\u8D85\u4E0A\u5934\u7684\u5361\u724C\u6F14\u5316\u6E38\u620F"}\uFF0C\u6765\u4E00\u8D77\u6495\u5361\u5305\u3001\u6253\u5927\u706D\u7EDD Boss \u722C\u5854\uFF01`,
-      "\u{1F381} \u7528\u6211\u7684\u4E13\u5C5E\u94FE\u63A5\u6253\u5F00\u5373\u9886\uFF1A\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA",
-      `\u9080\u8BF7\u7801\uFF1A${inviteCode}`,
-      `\u76F4\u8FBE\u94FE\u63A5\uFF1A${shareLink}`
-    ].join(`
-`) : [
-      "\u{1F9EA} Card Evolution Game \u2014 Evolve from primordial soup molecules to the cosmic singularity!",
-      `${discoveredCount > 0 ? `I have discovered ${discoveredCount}/122 species` : "I just started this cosmic card evolution game"}. Tear open packs, build ecosystem synergies, and climb Extinction Trials!`,
-      "\u{1F381} Open via my link for: Soup Pack Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
-      `Invite Code: ${inviteCode}`,
-      `Play now: ${shareLink}`
-    ].join(`
-`);
-  }
-  function isProtectedFromI18n(node) {
-    let el = node?.nodeType === 1 ? node : node?.parentElement;
-    return !!(el && typeof el.closest == "function" && el.closest("#btnLang, [data-no-i18n]"));
-  }
-  function translateTreeToEn(root) {
-    if (currentLang !== "en" || !root || isProtectedFromI18n(root)) return;
-    let walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
-    for (; node = walker.nextNode(); ) {
-      if (isProtectedFromI18n(node)) continue;
-      let val = node.nodeValue;
-      if (val && /[\u4e00-\u9fff]/.test(val)) {
-        let parentTag = node.parentNode?.nodeName;
-        if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
-        let next = tr(val);
-        next !== val && (node.nodeValue = next);
-      }
-    }
-    (root.querySelectorAll ? root.querySelectorAll("[title], [placeholder], [aria-label]") : []).forEach((el) => {
-      if (!isProtectedFromI18n(el))
-        for (let attr of ["title", "placeholder", "aria-label"]) {
-          let val = el.getAttribute(attr);
-          val && /[\u4e00-\u9fff]/.test(val) && el.setAttribute(attr, tr(val));
-        }
-    });
-  }
-  var i18nObserver = null;
-  function startI18nObserver(root = document.body) {
-    i18nObserver && i18nObserver.disconnect(), !(currentLang !== "en" || !root || typeof MutationObserver > "u") && (translateTreeToEn(root), i18nObserver = new MutationObserver((mutations) => {
-      if (currentLang === "en")
-        for (let m of mutations)
-          if (m.type === "characterData") {
-            if (isProtectedFromI18n(m.target)) continue;
-            let val = m.target.nodeValue;
-            if (val && /[\u4e00-\u9fff]/.test(val)) {
-              let next = tr(val);
-              next !== val && (m.target.nodeValue = next);
-            }
-          } else m.type === "childList" && m.addedNodes.forEach((n) => {
-            if (!isProtectedFromI18n(n)) {
-              if (n.nodeType === 1) translateTreeToEn(n);
-              else if (n.nodeType === 3 && n.nodeValue && /[\u4e00-\u9fff]/.test(n.nodeValue)) {
-                let next = tr(n.nodeValue);
-                next !== n.nodeValue && (n.nodeValue = next);
-              }
-            }
-          });
-    }), i18nObserver.observe(root, { childList: !0, subtree: !0, characterData: !0 }));
-  }
-
-  // app.js
-  var PACK_META = {
-    soup: { icon: "\u{1F9EA}", color: "#9aa3ad", desc: "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305" },
-    prokaryote: { icon: "\u{1F9A0}", color: "#4caf50", desc: "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD" },
-    eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
-    multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
-    cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
-  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1", AFF_COLORS = {
-    verdant: "#34d399",
-    spark: "#facc15",
-    tide: "#38bdf8",
-    ember: "#fb7185",
-    stone: "#c084fc",
-    astral: "#a5b4fc"
-  };
-  var ui = {
-    tab: "packs",
-    showAllRes: !1,
-    soupFreeReady: !1,
-    evolveStage: "all",
-    evolveOnlyReady: !1,
-    codexStage: "all",
-    codexAff: "all",
-    codexOwn: "all",
-    codexSort: "stage",
-    codexSearch: "",
-    roadmapFocusStage: null,
-    stageSession: null,
-    // { type: 'pack'|'x10'|'evolve', ... }
-    accountMode: "login",
-    // 'login'|'register'|'sync'
-    selectedAvatar: "\u{1F9EA}",
-    trialsSub: "boss",
-    // 'boss'|'tower'|'daily'|'badges'
-    dailySquad: [],
-    dailySquadDate: "",
-    pendingRefCode: "",
-    globalBoard: null,
-    globalBoardDate: "",
-    serverRef: null,
-    lastCloudSaveMs: 0
-  }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
-  function destroyTear() {
-    tearHandle && (tearHandle.destroy(), tearHandle = null);
-  }
-  function escapeHtml(s) {
-    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  function artUrl(cardOrId) {
-    let isObj = !!(cardOrId && typeof cardOrId == "object"), id = String(isObj ? cardOrId.id || "" : cardOrId || ""), src = (isObj ? cardOrId.art : null) || engine?.cardById?.[id]?.art || "";
-    return src && (src.startsWith("/") || src.startsWith("https://")) ? src : `art-webp/${id}.webp`;
-  }
-  function imgTag(card, { eager = !1, alt = "" } = {}) {
-    if (isTextMode2()) return "";
-    let src = artUrl(card), label = getLang() === "en" && card.name || card.zh, safeAlt = escapeHtml(alt || label), isRemote = src.startsWith("/") || src.startsWith("https://"), dims = card.w && card.h ? `width="${card.w}" height="${card.h}"` : 'width="640" height="700"', fallbackAttr = isRemote ? "" : ` onerror="this.onerror=null;this.src='art/${card.id}.png'"`;
-    return `<img src="${src}" alt="${safeAlt}" ${dims} ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
-  }
-  function formatRewardText(reward) {
-    return Object.entries(reward).map(([k, v]) => `+${fmtNum(v)} ${engine.resById[k]?.zh || k}`).join(" \xB7 ");
-  }
-  function getCardSourceHint(card) {
-    let packs = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => p.zh.replace("\u5361\u5305", ""));
-    return packs.length ? packs.length > 2 ? `${packs[0]}/${packs[1]}\u7B49\u5305` : `${packs.join("/")}\u5305` : `\u9700 ${card.stage} \u9636\u5408\u6210`;
-  }
-  function getPackPeekColor(pulls) {
-    if (!pulls || !pulls.length) return "#fde68a";
-    let best = [...pulls].sort((a, b) => {
-      let vb = VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant);
-      return vb !== 0 ? vb : b.card.stage - a.card.stage;
-    })[0];
-    return best.variant === "primal" ? "#fbbf24" : best.variant === "mutant" ? "#c084fc" : best.variant === "shiny" ? "#38bdf8" : best.card.color || "#fde68a";
-  }
-  function toast(msg, tone = "") {
-    let wrap = document.getElementById("toastWrap");
-    if (!wrap) return;
-    let el = document.createElement("div");
-    el.className = `toast ${tone}`, el.textContent = tr(msg), wrap.appendChild(el), setTimeout(() => {
-      el.style.opacity = "0", el.style.transition = "opacity 0.25s ease", setTimeout(() => el.remove(), 260);
-    }, 2800);
-  }
-  function saveProgressScore(st) {
-    if (!st || typeof st != "object") return 0;
-    let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.totalPacks || 0), evolved = Number(st.totalEvolved || 0);
-    return disc * 100 + packs * 10 + evolved * 25;
-  }
-  async function maybeCloudSave(force = !1) {
-    if (!hasGfs() || !engine) return;
-    let now = Date.now();
-    if (!force && now - (ui.lastCloudSaveMs || 0) < 12e3) return;
-    ui.lastCloudSaveMs = now, (await cloudSave(engine.state)).queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", "");
-  }
-  async function refreshGlobalDailyBoard(dateKey) {
-    if (!hasGfs()) return;
-    let res = await fetchGlobalDailyBoard(dateKey, 50);
-    res && (ui.globalBoard = res, ui.globalBoardDate = dateKey, ui.tab === "trials" && ui.trialsSub === "daily" && renderTrialsView());
-  }
-  async function syncServerReferralOnBoot(urlRefCode) {
-    if (!hasGfs() || !engine) return;
-    let pMeta = getPlayerMeta(), res = await callReferralApi({
-      action: "init",
-      preferredCode: engine.state.referral.myCode,
-      name: pMeta.playerName
-    });
-    if (!(!res || !res.ok)) {
-      if (ui.serverRef = res, res.code && res.code !== engine.state.referral.myCode && (engine.state.referral.myCode = res.code), res.referredBy && !engine.state.referral.claimedInviterCode && (engine.state.referral.claimedInviterCode = res.referredBy), urlRefCode && !res.referredBy && urlRefCode !== res.code) {
-        let b = await callReferralApi({
-          action: "bind",
-          refCode: urlRefCode,
-          preferredCode: res.code,
-          name: pMeta.playerName
-        });
-        b && b.ok && b.bound && (engine.state.referral.claimedInviterCode = b.inviterCode, engine.state.tickets.soup = (engine.state.tickets.soup || 0) + 2, engine.addMutagen("shiny", 1), engine.state.res.rna = (engine.state.res.rna || 0) + 150, ui.pendingRefCode = "", engine.save(), maybeCloudSave(!0), toast(`\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB ${b.inviterName}\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA`, "gold"));
-      }
-      if ((res.pendingRewards || 0) > 0) {
-        let cl = await callReferralApi({ action: "claim_pending", preferredCode: res.code });
-        if (cl && cl.ok && cl.newlyClaimed > 0) {
-          let high = Math.max(1, engine.getHighestUnlockedStage()), rewardPackId = high >= 4 ? "multicell" : high >= 3 ? "eukaryote" : high >= 2 ? "prokaryote" : "soup";
-          engine.state.tickets[rewardPackId] = (engine.state.tickets[rewardPackId] || 0) + cl.newlyClaimed;
-          let affIds = engine.data.affinities.map((a) => a.id);
-          for (let i = 0; i < cl.newlyClaimed; i++)
-            engine.addMutagen(affIds[i % affIds.length], 1);
-          engine.save(), maybeCloudSave(!0), sfx.milestone(), toast(`\u{1F381} \u6709 ${cl.newlyClaimed} \u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7${cl.newlyClaimed} + \u8C31\u7CFB\u8BF1\u53D8\u5242\uFF01`, "gold");
-        }
-      }
-    }
-  }
-  function getPlayerMeta() {
-    let user = accountMgr?.getCurrentUser();
-    return user ? { playerId: `acc_${user.id || user.username}`, playerName: user.nickname || user.username, avatar: user.avatar || "\u{1F464}" } : { playerId: "guest", playerName: "\u6E38\u5BA2\u73A9\u5BB6", avatar: "\u{1F464}" };
-  }
-  function toastNewBadges(newBadges) {
-    if (!(!Array.isArray(newBadges) || !newBadges.length))
-      for (let b of newBadges)
-        toast(`\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A${b.icon}\u300C${b.name}\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09`, "gold");
-  }
-  function syncAccountButton() {
-    let btn = document.getElementById("btnAccount");
-    if (!btn || !accountMgr) return;
-    let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
-    user ? (btn.className = "account-pill logged", btn.textContent = `${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`) : (btn.className = "account-pill", btn.textContent = `\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`);
-  }
-  function reloadEngineForCurrentAccount() {
-    engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
-    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
-    urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
-    let btnSound = document.getElementById("btnSound");
-    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics();
-  }
-  function renderTcgCardHtml(card, opts = {}) {
-    let {
-      variant = null,
-      locked = !1,
-      showQty = !1,
-      isNew = !1,
-      clickable = !0,
-      eager = !1,
-      showRate = !0,
-      tiltable = !locked
-    } = opts, totalCopies = engine.getTotalCopies(card.id), v = variant || engine.getBestOwnedVariant(card.id) || "normal", vObj = engine.variantById[v], zeroCopy = !locked && totalCopies === 0, cls = [
-      "tcg-card",
-      locked ? "locked" : `v-${v}`,
-      zeroCopy ? "zero-copy" : "",
-      clickable ? "clickable" : "",
-      tiltable ? "tiltable" : ""
-    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1);
-    if (isTextMode2())
-      return `
-      <div class="${["tcg-card", "text-only", locked ? "locked" : "", zeroCopy ? "zero-copy" : "", clickable ? "clickable" : ""].filter(Boolean).join(" ")}" style="--rc:${card.color}" data-card-id="${card.id}">
-        <div class="text-card-top">
-          <div class="text-card-name">
-            <span class="badge rarity">${card.rarity}</span>
-            <span>${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</span>
-          </div>
-          <div class="text-card-badges">
-            ${isNew ? '<span class="badge new">NEW</span>' : ""}
-            ${!locked && v !== "normal" ? `<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
-            ${showQty && !locked ? `<span class="mono muted" style="font-size:11px">\xD7${totalCopies}</span>` : ""}
-          </div>
-        </div>
-        <div class="text-card-bot">
-          <span>${locked ? `\u7B2C ${card.stage} \u9636 \xB7 ${card.eraZh}` : `${card.eraZh} \xB7 ${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
-          ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)} ${card.resZh}/s`}</span>` : ""}
-        </div>
-      </div>
-    `;
-    let leftBadge = `<span class="badge rarity">${card.rarity}</span>`, rightBadges = [];
-    return isNew && rightBadges.push('<span class="badge new">NEW</span>'), !locked && v !== "normal" && rightBadges.push(`<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>`), `
-    <div class="${cls}" style="--rc:${card.color}" data-card-id="${card.id}">
-      <div class="tcg-inner">
-        <div class="tcg-art-wrap">
-          ${imgTag(card, { eager })}
-          <div class="card-badges">
-            <div>${leftBadge}</div>
-            <div style="display:flex;gap:4px">${rightBadges.join("")}</div>
-          </div>
-          ${showQty && !locked ? `<span class="badge qty">\xD7${totalCopies}</span>` : ""}
-        </div>
-        <div class="tcg-meta">
-          <div class="tcg-name">${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</div>
-          <div class="tcg-sub">
-            <span>${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
-            ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)}/s`}</span>` : ""}
-          </div>
-        </div>
-      </div>
-      ${tiltable ? '<div class="tcg-glare"></div>' : ""}
-    </div>
-  `;
-  }
-  function buildResBar() {
-    let bar = document.getElementById("resBar"), rates = engine.getProductionRates(), visible = engine.resList.filter(
-      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
-    );
-    bar.innerHTML = visible.map((r) => `
-    <div class="res-chip" style="--rc:${r.color}" data-res-chip="${r.id}">
-      <span class="res-dot"></span>
-      <div class="res-info">
-        <div class="res-top">
-          <span class="res-name">${r.zh}</span>
-          <span class="res-val" data-res-val="${r.id}">${fmtNum(engine.state.res[r.id] || 0)}</span>
-        </div>
-        <span class="res-rate ${(rates[r.id] || 0) > 0 ? "" : "zero"}" data-res-rate="${r.id}">
-          +${fmtNum(rates[r.id] || 0)}/s
-        </span>
-      </div>
-    </div>
-  `).join("") + (visible.length < engine.resList.length || ui.showAllRes ? `
-    <button class="ghost" id="btnToggleRes" style="font-size:12px;padding:5px 10px;flex-shrink:0">
-      ${ui.showAllRes ? "\u6536\u8D77\u672A\u89E3\u9501" : `\u5C55\u5F00\u5168\u90E8 ${engine.resList.length} \u79CD\u8D44\u6E90`}
-    </button>
-  ` : "");
-    let btn = document.getElementById("btnToggleRes");
-    btn && (btn.onclick = () => {
-      ui.showAllRes = !ui.showAllRes, buildResBar();
-    });
-  }
-  function updateLiveMetrics() {
-    if (!engine) return;
-    let rates = engine.getProductionRates(), shown = document.querySelectorAll("[data-res-chip]").length, shouldShow = engine.resList.filter(
-      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
-    ).length;
-    if (shown !== shouldShow)
-      buildResBar();
-    else
-      for (let r of engine.resList) {
-        let valEl = document.querySelector(`[data-res-val="${r.id}"]`), rateEl = document.querySelector(`[data-res-rate="${r.id}"]`);
-        if (valEl && (valEl.textContent = fmtNum(engine.state.res[r.id] || 0)), rateEl) {
-          let v = rates[r.id] || 0;
-          rateEl.textContent = `+${fmtNum(v)}/s`, rateEl.classList.toggle("zero", v <= 0);
-        }
-      }
-    let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
-    if (document.getElementById("badgeFree").classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
-      ui.soupFreeReady = !0, renderPacksView();
-      return;
-    }
-    ui.soupFreeReady = isFreeReady;
-    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
-    badgeCraft.textContent = craftable, badgeCraft.classList.toggle("hidden", craftable === 0);
-    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
-    badgeEco && (badgeEco.textContent = doneExp, badgeEco.classList.toggle("hidden", doneExp === 0));
-    let badgeTrials = document.getElementById("badgeTrials");
-    if (badgeTrials) {
-      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
-      badgeTrials.textContent = cnt, badgeTrials.classList.toggle("hidden", !cnt);
-    }
-    let bred = engine.drainBreedEvents();
-    if (bred.length === 1) {
-      let ev = bred[0];
-      toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C${ev.card.zh}\u300D${ev.variant === "shiny" ? "\uFF08\u2728\u95EA\u5149\uFF01\uFF09" : ""}`, "good");
-    } else if (bred.length > 1) {
-      let shinyCnt = bred.filter((x) => x.variant === "shiny").length;
-      toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86 ${bred.length} \u5F20\u7269\u79CD\u5361${shinyCnt ? `\uFF08\u542B ${shinyCnt} \u5F20\u95EA\u5149\uFF01\uFF09` : ""}`, "good");
-    }
-    if (ui.tab === "eco") {
-      let breedEl = document.getElementById("ecoBreedTimer");
-      if (breedEl) {
-        let ev = engine.getBoardEvaluation();
-        if (ev.verdantBreedInterval > 0) {
-          let rem = Math.max(0, ev.verdantBreedInterval - (engine.state.breedTimer || 0));
-          breedEl.textContent = `\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`;
-        } else
-          breedEl.textContent = "";
-      }
-      for (let exp of engine.getExpeditions()) {
-        let cardEl = document.querySelector(`.exp-card[data-exp-uid="${exp.uid}"]`);
-        if (cardEl) {
-          if (exp.status === "running") {
-            let remSec = Math.max(0, (exp.durationSec - exp.elapsedSec) / (exp.speedMult || 1)), pct = Math.min(100, exp.elapsedSec / exp.durationSec * 100), bar = cardEl.querySelector("[data-exp-bar]");
-            bar && (bar.style.width = `${pct.toFixed(1)}%`);
-            let txt = cardEl.querySelector("[data-exp-timer]");
-            txt && (txt.textContent = `\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`);
-          } else if (exp.status === "completed" && !cardEl.classList.contains("done")) {
-            renderEcoView();
-            return;
-          }
-        }
-      }
-    }
-    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
-    badgeMilestone && (badgeMilestone.textContent = claimableMilestones, badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
-    let summary = engine.getCollectionSummary();
-    document.getElementById("badgeCodex").textContent = `${summary.discovered}/${summary.total}`, syncAccountButton();
-    let btnCat = document.getElementById("btnCatalyze");
-    btnCat && (btnCat.textContent = `\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`);
-    let timerEl = document.querySelector('[data-free-timer="soup"]');
-    if (timerEl && (timerEl.textContent = isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
-      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", pack = engine.packById[pid];
-      isFree ? btn.disabled = engine.getFreePackCooldownMs(pid) !== 0 : btn.disabled = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times);
-    }), ui.tab === "evolve") {
-      let craftableNow = 0;
-      document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
-        let id = cardEl.dataset.evoId, st = engine.getRecipeStatus(id);
-        if (!st) return;
-        st.canCraft && craftableNow++, cardEl.classList.toggle("ready", st.canCraft);
-        let progBar = cardEl.querySelector("[data-evo-prog]");
-        progBar && (progBar.style.width = `${Math.round(st.progress * 100)}%`);
-        let progTxt = cardEl.querySelector("[data-evo-prog-txt]");
-        progTxt && (progTxt.textContent = `${Math.round(st.progress * 100)}%`);
-        let cost = st.costs[0], costWrap = cardEl.querySelector("[data-evo-cost]");
-        costWrap && (costWrap.classList.toggle("ok", cost.ok), costWrap.classList.toggle("lack", !cost.ok));
-        let haveEl = cardEl.querySelector("[data-evo-have]");
-        haveEl && (haveEl.textContent = `\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09`);
-        let craftBtn = cardEl.querySelector('[data-craft][data-times="1"]');
-        craftBtn && (craftBtn.disabled = !st.canCraft, craftBtn.classList.toggle("good", st.canCraft));
-      });
-      let onlyReadyBtn = document.getElementById("btnOnlyReady");
-      onlyReadyBtn && (onlyReadyBtn.textContent = `${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${craftable})`);
-    }
-  }
-  function renderPacksView() {
-    let main = document.getElementById("mainView"), summary = engine.getCollectionSummary(), freeRem = engine.getFreePackCooldownMs("soup");
-    ui.soupFreeReady = freeRem === 0;
-    let highestStage = engine.getHighestUnlockedStage(), guide = engine.getNextStepGuide(), coachHtml = `
-    <div class="coach-banner">
-      <div style="min-width:0;flex:1">
-        <div style="font-weight:800;font-size:14px">\u{1F9ED} ${escapeHtml(guide.title)}</div>
-        <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(guide.detail)}</div>
-      </div>
-      <button class="primary" id="btnCoachAction">${escapeHtml(guide.actionLabel)}</button>
-    </div>
-  `, eraRibbonHtml = `
-    <div class="era-ribbon">
-      ${engine.data.tiers.map((t) => {
-      let st = summary.byStage[t.stage], unlocked = st.discovered > 0, isCurrent = t.stage === highestStage;
-      return `
-          <div class="era-node ${unlocked ? "unlocked" : ""} ${isCurrent ? "current" : ""}" style="--rc:${t.color}" data-jump-roadmap="${t.stage}" title="\u70B9\u51FB\u67E5\u770B\u7B2C ${t.stage} \u9636\u300C${t.eraZh}\u300D\u83B7\u53D6\u6D41\u7A0B">
-            <div class="era-s">S${t.stage} \xB7 ${t.rarity}</div>
-            <div class="era-n">${t.eraZh}</div>
-            <div class="era-c">${st.discovered}/${st.total}</div>
-          </div>
-        `;
-    }).join("")}
-    </div>
-  `, milestones = engine.getMilestonesStatus(), focusMile = milestones.find((m) => m.claimable) || milestones.find((m) => !m.claimed) || milestones[milestones.length - 1], milestoneHtml = focusMile ? `
-    <div class="milestone-bar ${focusMile.claimable ? "claimable" : ""}">
-      <div style="min-width:0">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="badge ${focusMile.claimable ? "new" : ""}" style="${focusMile.claimed ? "background:var(--good);color:#0b0e14" : ""}">
-            ${focusMile.claimable ? "\u{1F381} \u53EF\u9886\u53D6" : focusMile.claimed ? "\u2713 \u5DF2\u5168\u90E8\u8FBE\u6210" : "\u{1F3AF} \u91CC\u7A0B\u7891\u5956\u52B1"}
-          </span>
-          <b>${escapeHtml(focusMile.title)}</b>
-          <span class="muted" style="font-size:12px">${escapeHtml(focusMile.desc)}</span>
-        </div>
-        <div class="muted" style="font-size:12px;margin-top:3px">
-          \u8FDB\u5EA6\uFF1A<span class="mono" style="color:var(--text)">${focusMile.progressText}</span> \xB7 \u5956\u52B1\uFF1A<span class="mono" style="color:var(--gold)">${formatRewardText(focusMile.reward)}</span>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        ${focusMile.claimable ? `<button class="gold" id="btnClaimFocusMile" data-claim-mile="${focusMile.id}">\u9886\u53D6\u5956\u52B1</button>` : `<button class="ghost" id="btnViewAllMiles" style="font-size:12px">\u5168\u90E8\u91CC\u7A0B\u7891 (${milestones.filter((m) => m.claimed).length}/${milestones.length})</button>`}
-      </div>
-    </div>
-  ` : "", packHtml = engine.data.packs.map((p) => {
-      let meta = PACK_META[p.id] || { icon: "\u{1F3B4}", color: "#38bdf8", desc: "" }, costEntry = Object.entries(p.cost)[0], costText = `${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}`, unlockSt = engine.getPackUnlockStatus(p.id), oddsHtml = Object.entries(p.odds).map(([r, prob]) => `<span class="odds-pill" style="--rc:${engine.tierByRarity[r].color}">${r} ${(prob * 100).toFixed(prob < 0.01 ? 1 : 0)}%</span>`).join(""), pityCount = engine.state.pity[p.id] || 0, pityHtml = p.pity ? `
-      <div style="margin-top:4px">
-        <div style="display:flex;justify-content:space-between;font-size:11px">
-          <span>${p.pity.packs} \u5305\u5FC5\u51FA ${p.pity.min}</span>
-          <span class="mono">${pityCount} / ${p.pity.packs}</span>
-        </div>
-        <div class="pity-bar"><i style="width:${Math.min(100, pityCount / p.pity.packs * 100)}%"></i></div>
-      </div>
-    ` : "", guaranteeHtml = p.guarantee ? `<div>\u4FDD\u5E95\uFF1A\u672B\u5F20\u81F3\u5C11 <b>${p.guarantee.min}</b></div>` : "", freeHtml = p.free_every_hours ? `
-      <div data-free-timer="${p.id}" style="color:${freeRem === 0 ? "var(--good)" : "var(--text-dim)"};font-weight:${freeRem === 0 ? 700 : 400}">
-        ${freeRem === 0 ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`}
-      </div>
-    ` : "", can1 = unlockSt.unlocked && engine.canAffordCost(p.cost, 1), can10 = unlockSt.unlocked && engine.canAffordCost(p.cost, 10), tickets = engine.getTicketCount(p.id);
-      return `
-      <div class="pack-card ${unlockSt.unlocked ? "" : "locked-pack"}" style="--pc:${meta.color}">
-        ${isTextMode2() ? `
-          <div class="pack-text-head" style="--pc:${meta.color}">
-            <div class="pack-text-title">${unlockSt.unlocked ? "" : "[\u672A\u89E3\u9501] "}${p.zh}</div>
-            <div class="pack-text-sub">${p.cards} \u5F20 / \u5305 \xB7 ${costText}</div>
-          </div>
-        ` : `
-          <div class="pack-foil">
-            <div class="pack-crimp top"></div>
-            <div class="pack-icon">${unlockSt.unlocked ? meta.icon : "\u{1F512}"}</div>
-            <div class="pack-title">${p.zh}</div>
-            <div class="pack-count">${p.cards} \u5F20 / \u5305 \xB7 ${costText}</div>
-            <div class="pack-crimp bot"></div>
-          </div>
-        `}
-        <div style="font-size:12px;color:var(--text-dim)">${meta.desc}</div>
-        <div class="pack-odds">${oddsHtml}</div>
-        ${tickets > 0 ? `<div style="font-size:12px;color:var(--gold);font-weight:700">\u{1F39F}\uFE0F \u6301\u6709\u514D\u8D39\u5361\u5305\u5238 \xD7${tickets}</div>` : ""}
-        ${unlockSt.unlocked || tickets > 0 ? `
-          <div class="pack-meta">
-            ${freeHtml}
-            ${guaranteeHtml}
-            ${pityHtml}
-          </div>
-          <div class="pack-actions">
-            ${tickets > 0 ? `
-              <button class="gold" data-buy-pack="${p.id}" data-ticket="1" data-times="1">\u{1F39F}\uFE0F \u7528\u5238\u514D\u8D39\u5F00 (${tickets})</button>
-            ` : p.free_every_hours && freeRem === 0 ? `
-              <button class="good" data-buy-pack="${p.id}" data-free="1" data-times="1">\u514D\u8D39\u6495\u5F00</button>
-            ` : `
-              <button class="primary" data-buy-pack="${p.id}" data-times="1" ${can1 ? "" : "disabled"}>\u5F00 1 \u5305 (${costText})</button>
-            `}
-            ${unlockSt.unlocked ? `<button class="btn-x10" data-buy-pack="${p.id}" data-times="10" ${can10 ? "" : "disabled"}>\xD710 \u901F\u5F00</button>` : ""}
-          </div>
-        ` : `
-          <div class="pack-lock-box">
-            <div style="font-weight:700">\u{1F512} \u672A\u89E3\u9501\uFF08${escapeHtml(unlockSt.progressText)}\uFF09</div>
-            <div style="margin-top:2px;opacity:0.9">${escapeHtml(unlockSt.hint)}</div>
-          </div>
-          <div class="pack-actions">
-            <button data-goto-roadmap="1">\u67E5\u770B\u83B7\u53D6\u8DEF\u7EBF</button>
-          </div>
-        `}
-      </div>
-    `;
-    }).join(""), ownedMutagens = MUTAGEN_LIST.filter((m) => engine.getMutagenCount(m.id) > 0), mutagenBarHtml = ownedMutagens.length ? `
-    <div class="mutagen-bar">
-      <span style="font-weight:700">\u{1F9EA} \u5B9A\u5411\u8BF1\u53D8\u5242\u6CE8\u5165\uFF1A</span>
-      ${ownedMutagens.map((m) => {
-      let active = engine.state.activeMutagen === m.id;
-      return `<button class="mutagen-chip ${active ? "active" : ""}" style="--mc:${m.color}" data-toggle-mutagen="${m.id}" title="${escapeHtml(m.short)}">${m.icon} ${m.name} \xD7${engine.getMutagenCount(m.id)}${active ? " \xB7 \u5DF2\u6FC0\u6D3B" : ""}</button>`;
-    }).join("")}
-      <span class="muted" style="font-size:11px;margin-left:auto">${engine.state.activeMutagen ? `\u4E0B\u6B21\u5F00\u5305\u5C06\u6D88\u8017 1 \u652F\u300C${MUTAGEN_DEFS[engine.state.activeMutagen]?.name || ""}\u300D\uFF1A${MUTAGEN_DEFS[engine.state.activeMutagen]?.short || ""}` : "\u70B9\u9009\u6FC0\u6D3B\u540E\u5F00\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F"}</span>
-    </div>
-  ` : `
-    <div class="mutagen-bar">
-      <span class="muted">\u{1F4A1} \u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002</span>
-      <button class="ghost" id="btnMutagenGoTrials" style="margin-left:auto;font-size:12px">\u524D\u5F80\u6F14\u5316\u8BD5\u70BC \u2192</button>
-    </div>
-  `, refSt = engine.getReferralStatus(), pendingRef = ui.pendingRefCode && !refSt.claimedInviterCode && ui.pendingRefCode !== refSt.myCode ? ui.pendingRefCode : "", inviteBannerHtml = pendingRef ? `
-    <div class="invite-banner">
-      <div style="min-width:0;flex:1">
-        <div style="font-weight:800;font-size:14px">\u{1F381} \u6536\u5230\u597D\u53CB\u9080\u8BF7\u7801 <span class="mono">${escapeHtml(pendingRef)}</span>\uFF01</div>
-        <div class="muted" style="font-size:12px;margin-top:2px">\u7ACB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF1A<b>\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA</b>\uFF0C\u5E76\u81EA\u52A8\u751F\u6210\u56DE\u6267\u7801\u53D1\u56DE\u7ED9\u597D\u53CB\u9886\u5956\u3002</div>
-      </div>
-      <button class="gold" id="btnQuickRedeemInvite">\u7ACB\u5373\u9886\u53D6\u65B0\u4EBA\u793C\u5305</button>
-    </div>
-  ` : "";
-    main.innerHTML = `
-    ${inviteBannerHtml}
-    ${coachHtml}
-    ${eraRibbonHtml}
-    ${milestoneHtml}
-    <div class="starter-banner">
-      <div>
-        <div style="font-weight:700;font-size:15px">
-          ${summary.discovered === 0 ? "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427" : `\u5F53\u524D\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21`}
-        </div>
-        <div class="muted" style="font-size:12px;margin-top:2px">
-          \u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="gold" id="btnCatalyze">\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA</button>
-      </div>
-    </div>
-
-    <div class="panel-header">
-      <div>
-        <h2>\u6F14\u5316\u5361\u5305\u5546\u5E97</h2>
-        <div class="panel-sub">\u5361\u5305\u9700\u6309\u6F14\u5316\u9636\u6BB5\u9010\u4E00\u89E3\u9501\uFF1B\u4EF7\u683C\u4E0E\u4EA7\u51FA\u66F2\u7EBF\u5DF2\u8C03\u4F18\uFF0C\u5F62\u6210\u7A33\u5B9A\u7684\u6302\u673A \u2192 \u5F00\u5305 \u2192 \u5408\u6210\u95ED\u73AF</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="${refSt.pendingClaimableCount > 0 ? "gold" : "primary"}" id="btnOpenShareModal">\u{1F381} \u5206\u4EAB\u9886\u5361\u5305${refSt.pendingClaimableCount > 0 ? ` (${refSt.pendingClaimableCount})` : ""}</button>
-        <button class="ghost" id="btnOpenRoadmapHead">\u{1F9ED} \u67E5\u770B\u5B8C\u6574 10 \u9636\u83B7\u53D6\u6D41\u7A0B</button>
-      </div>
-    </div>
-
-    ${mutagenBarHtml}
-    <div class="packs-grid">${packHtml}</div>
-  `;
-    let btnQuickInvite = document.getElementById("btnQuickRedeemInvite");
-    btnQuickInvite && (btnQuickInvite.onclick = () => {
-      try {
-        let meta = getPlayerMeta(), res = engine.redeemInviteCode(pendingRef, meta.playerName);
-        ui.pendingRefCode = "", sfx.milestone(), isTextMode2() || burstElement(btnQuickInvite, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 40, speed: 6 }), toast("\u5DF2\u9886\u65B0\u4EBA\u793C\u5305\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), renderPacksView(), updateLiveMetrics(), openShareModal();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnShare = document.getElementById("btnOpenShareModal");
-    btnShare && (btnShare.onclick = () => {
-      sfx.click(), openShareModal();
-    }), document.getElementById("btnCoachAction").onclick = () => {
-      sfx.click(), guide.actionType === "free_soup" ? startPackOpening("soup", { useFree: !0, count: 1 }) : guide.actionType === "evolve_stage" ? (ui.evolveStage = guide.actionPayload, ui.evolveOnlyReady = !1, switchTab("evolve")) : guide.actionType === "tab" && switchTab(guide.actionPayload);
-    }, document.getElementById("btnOpenRoadmapHead").onclick = () => {
-      sfx.click(), switchTab("roadmap");
-    };
-    let btnMutTrials = document.getElementById("btnMutagenGoTrials");
-    btnMutTrials && (btnMutTrials.onclick = () => {
-      sfx.click(), switchTab("trials");
-    }), main.querySelectorAll("[data-toggle-mutagen]").forEach((btn) => {
-      btn.onclick = () => {
-        let mid = btn.dataset.toggleMutagen;
-        try {
-          engine.state.activeMutagen === mid ? (engine.setActiveMutagen(null), toast(`\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D`, "")) : (engine.setActiveMutagen(mid), toast(`\u5DF2\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01`, "good")), sfx.click(), renderPacksView();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    }), main.querySelectorAll("[data-jump-roadmap]").forEach((node) => {
-      node.onclick = () => {
-        sfx.click(), ui.roadmapFocusStage = Number(node.dataset.jumpRoadmap), switchTab("roadmap");
-      };
-    }), main.querySelectorAll("[data-goto-roadmap]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), switchTab("roadmap");
-      };
-    });
-    let btnClaim = document.getElementById("btnClaimFocusMile");
-    btnClaim && (btnClaim.onclick = () => handleClaimMilestone(btnClaim.dataset.claimMile, btnClaim));
-    let btnAllMiles = document.getElementById("btnViewAllMiles");
-    btnAllMiles && (btnAllMiles.onclick = () => {
-      sfx.click(), switchTab("stats");
-    }), document.getElementById("btnCatalyze").onclick = (e) => {
-      let gain = engine.manualCatalyze();
-      if (gain <= 0) return;
-      sfx.click();
-      let rect = e.currentTarget.getBoundingClientRect(), x = e.clientX || rect.left + rect.width / 2, y = e.clientY || rect.top;
-      spawnFloatText(x, y - 10, `+${fmtNum(gain)} RNA`, "#fbbf24"), burstParticles(x, y, { color: ["#fbbf24", "#38bdf8", "#ffffff"], count: 10, speed: 3.1, gravity: 0.09, size: 3, decay: 0.03 }), updateLiveMetrics();
-    }, main.querySelectorAll("[data-buy-pack]").forEach((btn) => {
-      btn.onclick = () => {
-        let pid = btn.dataset.buyPack, isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", times = Number(btn.dataset.times || 1);
-        startPackOpening(pid, { useFree: isFree, useTicket: isTicket, count: times });
-      };
-    });
-  }
-  function handleClaimMilestone(id, sourceEl) {
-    try {
-      let res = engine.claimMilestone(id);
-      sfx.milestone(), sourceEl && burstElement(sourceEl, { color: ["#fbbf24", "#fde68a", "#34d399", "#38bdf8", "#ffffff"], count: 38, speed: 5.8 }), toast(`\u91CC\u7A0B\u7891\u300C${res.title}\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A${formatRewardText(res.reward)}`, "gold"), renderCurrentTab(), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
-  }
-  function renderEcoView() {
-    let main = document.getElementById("mainView"), sum = engine.getBoardRateSummary(), ev = sum.eval, exps = engine.getExpeditions(), refreshCd = engine.getExpeditionRefreshCooldownMs(), slotsHtml = [];
-    for (let i = 0; i < sum.capacity; i++) {
-      let sl = ev.slots[i];
-      if (sl) {
-        let role = TRAIT_ROLES[sl.card.trait];
-        slotsHtml.push(`
-        <div class="eco-slot">
-          <div class="slot-card-frame">${renderTcgCardHtml(sl.card, { clickable: !0, showQty: !0, showRate: !1 })}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:4px">
-            <span class="role-badge" title="${escapeHtml(role?.desc || "")}">${role?.role || sl.card.traitZh}</span>
-            <span class="mono" style="color:var(--good);font-weight:700">+${fmtNum(sl.finalRate)} ${sl.card.resZh}/s</span>
-          </div>
-          <div class="slot-buffs">
-            ${sl.buffTags.map((t) => `<span class="buff-tag">${escapeHtml(t)}</span>`).join("") || '<span class="muted" style="font-size:10px">\u65E0\u76F8\u90BB\u589E\u76CA</span>'}
-          </div>
-          <div class="slot-actions">
-            <button data-move-slot="${i}" data-move-dir="-1" ${i === 0 ? "disabled" : ""} title="\u5DE6\u79FB">\u2190</button>
-            <button data-move-slot="${i}" data-move-dir="1" ${i === ev.slots.length - 1 ? "disabled" : ""} title="\u53F3\u79FB">\u2192</button>
-            <button class="danger" data-unequip="${sl.id}">\u4E0B\u9635</button>
-          </div>
-        </div>
-      `);
-      } else
-        slotsHtml.push(`
-        <div class="eco-slot empty" data-open-eco-picker="${i}">
-          <div style="font-size:22px">\uFF0B</div>
-          <div style="font-size:12px;font-weight:700">\u69FD\u4F4D ${i + 1}</div>
-          <div style="font-size:11px">\u70B9\u51FB\u9009\u62E9\u5361\u724C\u4E0A\u9635</div>
-        </div>
-      `);
-    }
-    let synergyHtml = sum.activeSynergies.map((s) => {
-      let active = !!s.activeTier, desc = active ? `\u5DF2\u6FC0\u6D3B(${s.activeTier.count})\uFF1A${s.activeTier.summary}` : `\u4E0B\u4E00\u6863(${s.nextTier.count})\uFF1A${s.nextTier.summary}`;
-      return `
-      <div class="synergy-chip ${active ? "active" : ""}" style="--sc:${s.color}">
-        <div class="synergy-top">
-          <span>${s.icon} ${s.name}</span>
-          <span class="mono">${s.count} / ${s.nextTier ? s.nextTier.count : s.activeTier.count}</span>
-        </div>
-        <div class="synergy-desc">${escapeHtml(desc)}</div>
-      </div>
-    `;
-    }).join(""), expsHtml = exps.map((exp) => {
-      let affZh = engine.affById[exp.reqAff]?.zh || exp.reqAff, traitZh = exp.reqTrait ? engine.data.traits.find((t) => t.id === exp.reqTrait)?.zh || exp.reqTrait : null, rewardLabel = exp.rewardType === "ticket" ? `\u{1F39F}\uFE0F ${engine.packById[exp.rewardPackId]?.zh || "\u5361\u5305"}\u5238 \xD71 + ${fmtNum(exp.rewardResAmt)} ${engine.resById[exp.rewardRes]?.zh || ""}` : exp.rewardType === "card" ? `\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71 + ${fmtNum(exp.rewardResAmt)} ${engine.resById[exp.rewardRes]?.zh || ""}` : `\u{1F4E6} ${fmtNum(exp.rewardResAmt)} ${engine.resById[exp.rewardRes]?.zh || ""}`, pct = exp.status === "completed" ? 100 : exp.status === "running" ? Math.min(100, exp.elapsedSec / exp.durationSec * 100) : 0, remSec = exp.status === "running" ? Math.max(0, (exp.durationSec - exp.elapsedSec) / (exp.speedMult || 1)) : 0, kindZh = exp.kind === "long" ? "\u8FDC\u5F81" : exp.kind === "medium" ? "\u91C7\u6837" : "\u52D8\u63A2";
-      return `
-      <div class="exp-card ${exp.status === "completed" ? "done" : exp.status === "running" ? "running" : ""}" data-exp-uid="${exp.uid}">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <div>
-            <span class="badge">${kindZh}</span>
-            <b style="margin-left:4px">${escapeHtml(exp.title)}</b>
-          </div>
-          <span class="muted mono" style="font-size:11px">\u9700 ${exp.slotsNeed} \u5F20</span>
-        </div>
-        <div class="muted" style="font-size:12px">${escapeHtml(exp.desc)}</div>
-        <div class="exp-tags">
-          <span class="exp-tag">\u5339\u914D\u8C31\u7CFB\uFF1A${affZh}</span>
-          ${traitZh ? `<span class="exp-tag">\u52A0\u5206\u7279\u6027\uFF1A${traitZh}</span>` : ""}
-          ${exp.minStage > 1 ? `<span class="exp-tag">\u2265 \u7B2C ${exp.minStage} \u9636</span>` : ""}
-          <span class="exp-tag">\u57FA\u7840\u8017\u65F6\uFF1A${fmtDuration(exp.durationSec * 1e3)}</span>
-        </div>
-        <div style="font-size:12px"><b>\u5956\u52B1\uFF1A</b><span style="color:var(--gold)">${escapeHtml(rewardLabel)}</span></div>
-        ${exp.status === "running" ? `
-          <div class="exp-prog"><i data-exp-bar style="width:${pct.toFixed(1)}%"></i></div>
-          <div style="display:flex;justify-content:space-between;font-size:11px" class="muted mono">
-            <span data-exp-timer>\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${(exp.speedMult || 1).toFixed(1)}\xD7\u901F\uFF09</span>
-            <span>\u5927\u6210\u529F ${Math.round((exp.greatChance || 0.15) * 100)}%</span>
-          </div>
-          <div class="exp-actions">
-            <button disabled>\u6D3E\u9063\u4E2D\uFF1A${exp.assigned.map((id) => escapeHtml(engine.cardById[id]?.zh || id)).join("\u3001")}</button>
-            <button class="danger" style="flex:0 0 auto" data-recall-exp="${exp.uid}" title="\u7ACB\u5373\u653E\u5F03\u672C\u8F6E\u5956\u52B1\u5E76\u91CA\u653E\u9501\u5B9A\u5361\u724C">\u53EC\u56DE</button>
-          </div>
-        ` : exp.status === "completed" ? `
-          <div class="exp-prog"><i style="width:100%"></i></div>
-          <div class="exp-actions">
-            <button class="gold" data-claim-exp="${exp.uid}">\u{1F381} \u9886\u53D6\u5956\u52B1\uFF08\u542B\u5927\u6210\u529F\u5224\u5B9A\uFF09</button>
-          </div>
-        ` : `
-          <div class="exp-actions">
-            <button class="good" data-quick-exp="${exp.uid}">\u{1F916} \u667A\u80FD\u6311\u95F2\u7F6E\u5361\u51FA\u53D1</button>
-            <button data-pick-exp="${exp.uid}">\u624B\u52A8\u9009\u5361</button>
-          </div>
-        `}
-      </div>
-    `;
-    }).join("");
-    main.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2>\u{1F9EC} \u6D3B\u8DC3\u751F\u6001\u76D8\u4E0E 6 \u8C31\u7CFB\u7F81\u7ECA</h2>
-        <div class="panel-sub">\u4E0A\u9635\u5361\u4EAB\u6709 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + \u7F81\u7ECA\u52A0\u6210\uFF1B\u672A\u4E0A\u9635\u95F2\u7F6E\u5361\u4EC5 15% \u4EA7\u51FA\uFF08\u4F46\u53EF\u6D3E\u53BB\u4E0B\u65B9\u59D4\u6258\u6253\u5DE5\uFF01\uFF09</div>
-      </div>
-      <div class="eco-summary-pills">
-        <span class="badge" style="padding:4px 10px">\u69FD\u4F4D ${sum.count} / ${sum.capacity}</span>
-        <span class="badge" style="padding:4px 10px;color:var(--good)">\u76D8\u9762 ${fmtNum(sum.boardTotal)}/s</span>
-        <span class="badge" style="padding:4px 10px">\u4ED3\u5E93 ${fmtNum(sum.benchTotal)}/s</span>
-        <span id="ecoBreedTimer" class="mono" style="font-size:12px;color:var(--good)"></span>
-      </div>
-    </div>
-
-    <div class="eco-section-bar">
-      <div class="pill-group">
-        ${[0, 1, 2].map((i) => `<button class="pill ${engine.state.activePreset === i ? "active" : ""}" data-preset="${i}">\u9884\u8BBE ${i + 1}</button>`).join("")}
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="primary" id="btnAutoBoard">\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635</button>
-        <button id="btnClearBoard">\u6E05\u7A7A\u751F\u6001\u76D8</button>
-      </div>
-    </div>
-
-    <div class="synergy-bar">${synergyHtml}</div>
-    <div class="eco-board-grid">${slotsHtml.join("")}</div>
-
-    <div class="panel-header" style="margin-top:12px">
-      <div>
-        <h2>\u{1F9ED} \u95F2\u7F6E\u5361\u6F14\u5316\u6D3E\u9063\u59D4\u6258</h2>
-        <div class="panel-sub">\u4F18\u5148\u6D3E\u51FA\u95F2\u7F6E\u5361\u4E0E\u591A\u4F59\u526F\u672C\uFF08\u81EA\u52A8\u4FDD\u62A4\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\uFF09\uFF1B\u6D3E\u300C\u8FDF\u7F13\u300D\u7279\u6027\u53EF\u5927\u5E45\u52A0\u901F\uFF0C\u5339\u914D\u8C31\u7CFB/\u7279\u6027\u63D0\u5347\u5927\u6210\u529F\u7387\uFF01</div>
-      </div>
-      <button id="btnRefreshExp">${refreshCd === 0 ? "\u{1F504} \u514D\u8D39\u5237\u65B0\u59D4\u6258" : `\u{1F504} \u5237\u65B0\u59D4\u6258 (${engine.getExpeditionRefreshCost()} RNA / ${fmtDuration(refreshCd)}\u540E\u514D\u8D39)`}</button>
-    </div>
-
-    <div class="exp-grid">${expsHtml}</div>
-  `, main.querySelectorAll("[data-card-id]").forEach((el) => {
-      el.onclick = () => openCardDetail(el.dataset.cardId);
-    }), main.querySelectorAll("[data-preset]").forEach((b) => {
-      b.onclick = () => {
-        sfx.click(), engine.switchPreset(Number(b.dataset.preset)), renderEcoView(), updateLiveMetrics();
-      };
-    }), document.getElementById("btnAutoBoard").onclick = () => {
-      engine.autoBuildBoard(), sfx.click(), toast("\u5DF2\u6309\u4EA7\u51FA\u4E0E 2/4 \u8C31\u7CFB\u7F81\u7ECA\u81EA\u52A8\u6392\u5E03\u751F\u6001\u76D8\uFF01", "good"), renderEcoView(), updateLiveMetrics();
-    }, document.getElementById("btnClearBoard").onclick = () => {
-      engine.clearBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
-    }, main.querySelectorAll("[data-unequip]").forEach((b) => {
-      b.onclick = () => {
-        engine.unequipCard(b.dataset.unequip), sfx.click(), renderEcoView(), updateLiveMetrics();
-      };
-    }), main.querySelectorAll("[data-move-slot]").forEach((b) => {
-      b.onclick = () => {
-        let from = Number(b.dataset.moveSlot), dir = Number(b.dataset.moveDir);
-        engine.moveBoardSlot(from, from + dir), sfx.click(), renderEcoView(), updateLiveMetrics();
-      };
-    }), main.querySelectorAll("[data-open-eco-picker]").forEach((el) => {
-      el.onclick = () => openEcoPickerModal();
-    }), document.getElementById("btnRefreshExp").onclick = () => {
-      try {
-        engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    }, main.querySelectorAll("[data-quick-exp]").forEach((b) => {
-      b.onclick = () => {
-        let uid = b.dataset.quickExp, team = engine.autoPickExpeditionTeam(uid), exp = engine.getExpeditions().find((e) => e.uid === uid);
-        if (team.length < exp.slotsNeed) {
-          toast(`\u7A7A\u95F2\u53EF\u6D3E\u9063\u5361\u724C\u4E0D\u8DB3\uFF08\u9700\u8981 ${exp.slotsNeed} \u5F20\u672A\u4E0A\u9635\u6216\u591A\u4F59\u526F\u672C\uFF0C\u5F53\u524D\u4EC5 ${team.length} \u5F20\uFF09`, "warn");
-          return;
-        }
-        try {
-          let res = engine.startExpedition(uid, team);
-          sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    }), main.querySelectorAll("[data-recall-exp]").forEach((b) => {
-      b.onclick = () => {
-        if (confirm("\u786E\u8BA4\u53EC\u56DE\uFF1F\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002"))
-          try {
-            engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
-          } catch (err) {
-            toast(err.message, "warn");
-          }
-      };
-    }), main.querySelectorAll("[data-pick-exp]").forEach((b) => {
-      b.onclick = () => openExpeditionPickerModal(b.dataset.pickExp);
-    }), main.querySelectorAll("[data-claim-exp]").forEach((b) => {
-      b.onclick = () => {
-        try {
-          let rep = engine.claimExpedition(b.dataset.claimExp);
-          rep.isGreat ? (sfx.milestone(), celebrateRarePull(b, { stage: 4, variant: "shiny", color: "#fbbf24", onBurst: () => sfx.firework(0.8) })) : sfx.recycle();
-          let parts = [`+${fmtNum(rep.resGain)} ${rep.resZh}`];
-          rep.ticketGained && parts.push(`\u{1F39F}\uFE0F ${rep.ticketGained.zh}\u5238 \xD71`);
-          for (let bc of rep.bonusCards) parts.push(`${bc.card.zh}${bc.variant === "shiny" ? "(\u95EA\u5149)" : ""}`);
-          toast(`${rep.isGreat ? "\u{1F31F} \u5927\u6210\u529F\uFF01" : "\u59D4\u6258\u5B8C\u6210\uFF01"}${parts.join(" \xB7 ")}`, rep.isGreat ? "gold" : "good"), renderEcoView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    });
-  }
-  function openEcoPickerModal() {
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "picker-modal", box.style.maxWidth = "", box.style.width = "";
-    let candidates = engine.data.cards.filter((c) => engine.getTotalCopies(c.id) > 0 && !engine.isOnBoard(c.id)).map((c) => ({ card: c, rate: engine.getCardRate(c.id) })).sort((a, b) => b.rate - a.rate);
-    box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div>
-        <h3 style="margin:0">\u9009\u62E9\u4E0A\u9635\u5361\u724C</h3>
-        <div class="muted" style="font-size:12px">\u70B9\u51FB\u5373\u53EF\u653E\u5165\u751F\u6001\u76D8\uFF0C\u4EAB\u6709 100% \u4EA7\u51FA\u5E76\u89E6\u53D1\u8C31\u7CFB\u7F81\u7ECA\u4E0E\u7AD9\u4F4D\u52A0\u6210</div>
-      </div>
-      <button class="ghost" id="btnClosePicker">\u2715</button>
-    </div>
-    <div class="picker-grid">
-      ${candidates.length ? candidates.map(({ card: c }) => {
-      let role = TRAIT_ROLES[c.trait];
-      return `
-          <button class="picker-item" style="--rc:${c.color}" data-pick-board="${c.id}">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0">
-              ${isTextMode2() ? "" : `<div class="picker-thumb">${imgTag(c)}</div>`}
-              <div style="min-width:0">
-                <div style="font-weight:700;font-size:13px">${escapeHtml(c.zh)} <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span></div>
-                <div class="muted" style="font-size:11px">${c.affZh.join("/")} \xB7 ${role?.role || c.traitZh}</div>
-              </div>
-            </div>
-            <span class="mono" style="color:var(--good);font-size:11px;flex-shrink:0">${fmtNum(c.rate)}/s</span>
-          </button>
-        `;
-    }).join("") : '<div class="muted">\u6CA1\u6709\u5176\u4ED6\u53EF\u4E0A\u9635\u7684\u5361\u724C\u4E86\uFF0C\u5148\u53BB\u5F00\u5361\u5305\u5427\uFF01</div>'}
-    </div>
-  `, overlay.classList.remove("hidden"), document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), box.querySelectorAll("[data-pick-board]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          engine.equipCard(btn.dataset.pickBoard), sfx.click(), overlay.classList.add("hidden"), renderEcoView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    });
-  }
-  function openExpeditionPickerModal(uid) {

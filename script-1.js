@@ -1292,7 +1292,918 @@
     };
   }
 
+  // tutorial.js
+  function createEmptyTutorialState() {
+    return {
+      welcomeSeen: !1,
+      minimized: !1,
+      dismissed: !1,
+      roadmapVisited: !1,
+      claimedSteps: [],
+      collapsedTips: {}
+    };
+  }
+  function escapeTutHtml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function pick(obj, lang) {
+    return obj ? typeof obj == "string" ? obj : lang === "en" ? obj.en ?? obj.zh ?? "" : obj.zh ?? obj.en ?? "" : "";
+  }
+  function safeDiscoveredCount(engine2) {
+    try {
+      return engine2?.getCollectionSummary?.().discovered || 0;
+    } catch {
+      return 0;
+    }
+  }
+  var TUTORIAL_STEPS = [
+    {
+      id: "open_first_pack",
+      stepNum: 1,
+      targetTab: "packs",
+      actionType: "free_soup",
+      spotlight: '[data-buy-pack="soup"]',
+      title: {
+        zh: "\u6495\u5F00\u9996\u5305\u514D\u8D39\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D",
+        en: "Tear Your Free First Primordial Soup Pack"
+      },
+      actionHint: {
+        zh: "\u70B9\u51FB\u7EFF\u8272\u300C\u514D\u8D39\u6495\u5F00\u300D\u6309\u94AE\uFF0C\u5728\u94DD\u7B94\u5C01\u53E3\u4E0A\u5DE6\u53F3\u5212\u5F00\uFF08\u6216\u70B9\u4E00\u4E0B/\u6309 Space\uFF09\uFF0C\u7FFB\u5F00\u5168\u90E8 5 \u5F20\u521D\u59CB\u5206\u5B50\u5361\u3002",
+        en: "Tap the green Free Tear button on Primordial Soup Pack, swipe/click across the foil seal (or press Space), and flip all 5 starter molecules."
+      },
+      why: {
+        zh: "\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886 1 \u5305\u539F\u59CB\u6C64\u3002\u5F00\u5305\u662F\u542F\u52A8\u8D44\u6E90\u4EA7\u51FA\u3001\u6536\u96C6\u8FDB\u5316\u6750\u6599\u7684\u7B2C\u4E00\u6B65\u3002",
+        en: "You get 1 free Soup Pack every 4 hours. Pulling molecules kickstarts your passive resource income and crafting materials."
+      },
+      ctaLabel: {
+        zh: "\u7ACB\u5373\u514D\u8D39\u6495\u5305",
+        en: "Open Free Pack"
+      },
+      reward: { rna: 60 },
+      check: (eng) => (eng.state.stats?.packsOpened || 0) >= 1,
+      progress: (eng, lang) => {
+        let v = Math.min(1, eng.state.stats?.packsOpened || 0);
+        return lang === "en" ? `${v} / 1 pack` : `${v} / 1 \u5305`;
+      }
+    },
+    {
+      id: "deploy_board",
+      stepNum: 2,
+      targetTab: "eco",
+      actionType: "tab",
+      spotlight: "#btnAutoBoard",
+      title: {
+        zh: "\u5C06\u5361\u724C\u90E8\u7F72\u5230\u300C\u751F\u6001\u76D8\u300D",
+        en: "Deploy Cards onto the Ecosystem Board"
+      },
+      actionHint: {
+        zh: "\u524D\u5F80\u300C\u751F\u6001\u6D3E\u9063\u300D\u9875\u7B7E\uFF0C\u70B9\u51FB\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\u628A\u4E3B\u529B\u5206\u5B50\u653E\u8FDB\u751F\u6001\u76D8\u69FD\u4F4D\u3002",
+        en: "Open the Ecosystem tab and click \u2728 Auto-Build Board to place your strongest molecules into active slots."
+      },
+      why: {
+        zh: "\u7559\u5728\u4ED3\u5E93\u91CC\u7684\u5361\u53EA\u6709 15%\u201335% \u4EA7\u51FA\uFF01\u653E\u4E0A\u751F\u6001\u76D8\u53EF\u62FF 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + 2/4/6 \u8C31\u7CFB\u7F81\u7ECA\u3002",
+        en: "Benched cards only produce 15\u201335% output! Deployed cards gain 100% rate, neighbor buffs, and 2/4/6 Affinity synergies."
+      },
+      ctaLabel: {
+        zh: "\u53BB\u751F\u6001\u76D8\u4E0A\u9635",
+        en: "Go to Ecosystem"
+      },
+      reward: { rna: 90 },
+      check: (eng) => {
+        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng)));
+        return (eng.state.stats?.packsOpened || 0) >= 1 && (eng.state.board || []).length >= need;
+      },
+      progress: (eng, lang) => {
+        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng))), v = Math.min(need, (eng.state.board || []).length);
+        return lang === "en" ? `${v} / ${need} deployed` : `${v} / ${need} \u5F20\u4E0A\u9635`;
+      }
+    },
+    {
+      id: "catalyze_rna",
+      stepNum: 3,
+      targetTab: "packs",
+      actionType: "tab",
+      spotlight: "#btnCatalyze",
+      title: {
+        zh: "\u624B\u52A8\u50AC\u5316 3 \u6B21\u539F\u59CB\u6C64",
+        en: "Catalyze Primordial Soup 3 Times"
+      },
+      actionHint: {
+        zh: "\u56DE\u5230\u300C\u5F00\u5361\u5305\u300D\u9875\u7B7E\uFF0C\u70B9\u51FB\u91D1\u8272\u300C\u26A1 \u50AC\u5316\u539F\u59CB\u6C64\u300D\u6309\u94AE 3 \u6B21\uFF0C\u83B7\u53D6\u5373\u65F6 RNA \u7206\u53D1\u3002",
+        en: "Return to the Packs tab and tap the golden \u26A1 Catalyze button 3 times for instant RNA bursts."
+      },
+      why: {
+        zh: "\u6BCF\u6B21\u50AC\u5316\u6536\u76CA\u90FD\u4F1A\u968F\u4F60\u7684 RNA/s \u81EA\u52A8\u653E\u5927\uFF08\u5E26 250ms \u51B7\u5374\uFF09\uFF0C\u662F\u524D\u671F\u8865\u8DB3\u5F00\u5305\u5DEE\u989D\u7684\u5FEB\u6377\u624B\u6BB5\u3002",
+        en: "Each tap scales with your RNA/s (250ms cooldown), making it the fastest way to top up RNA for your next pack."
+      },
+      ctaLabel: {
+        zh: "\u53BB\u70B9\u50AC\u5316\u6309\u94AE",
+        en: "Go to Catalyze"
+      },
+      reward: { rna: 80 },
+      check: (eng) => (eng.state.stats?.manualClicks || 0) >= 3,
+      progress: (eng, lang) => {
+        let v = Math.min(3, eng.state.stats?.manualClicks || 0);
+        return lang === "en" ? `${v} / 3 taps` : `${v} / 3 \u6B21`;
+      }
+    },
+    {
+      id: "open_second_pack",
+      stepNum: 4,
+      targetTab: "packs",
+      actionType: "tab",
+      spotlight: '[data-buy-pack="soup"]',
+      title: {
+        zh: "\u518D\u5F00\u7B2C 2 \u5305\u539F\u59CB\u6C64",
+        en: "Open a 2nd Primordial Soup Pack"
+      },
+      actionHint: {
+        zh: "\u9886\u53D6\u524D 3 \u6B65\u5956\u52B1\u540E\u4F60\u5DF2\u6512\u591F 120 RNA\uFF0C\u518D\u4E70 1 \u5305\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u6269\u5145\u7269\u79CD\u5E93\u3002",
+        en: "With your first 3 quest rewards you can afford 120 RNA \u2014 buy another Primordial Soup Pack to grow your roster."
+      },
+      why: {
+        zh: "\u96C6\u9F50 6 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\u5373\u53EF\u89E3\u9501\u300C\u539F\u6838\u5361\u5305\u300D\uFF1B\u591A\u4F59\u91CD\u590D\u5361\u8FD8\u80FD\u7528\u4E8E\u6D3E\u9063\u6253\u5DE5\u548C\u5408\u6210\u8FDB\u5316\u3002",
+        en: "Discovering 6 unique Soup molecules unlocks Prokaryote Pack, and duplicate copies fuel Expeditions & Evolution."
+      },
+      ctaLabel: {
+        zh: "\u53BB\u5F00\u7B2C 2 \u5305",
+        en: "Go to Packs"
+      },
+      reward: { tickets: { soup: 1 } },
+      check: (eng) => (eng.state.stats?.packsOpened || 0) >= 2,
+      progress: (eng, lang) => {
+        let v = Math.min(2, eng.state.stats?.packsOpened || 0);
+        return lang === "en" ? `${v} / 2 packs` : `${v} / 2 \u5305`;
+      }
+    },
+    {
+      id: "start_expedition",
+      stepNum: 5,
+      targetTab: "eco",
+      actionType: "tab",
+      spotlight: "[data-quick-exp], .exp-grid",
+      title: {
+        zh: "\u6D3E\u51FA\u9996\u6B21\u300C\u6F14\u5316\u6D3E\u9063\u59D4\u6258\u300D",
+        en: "Dispatch Your First Idle Expedition"
+      },
+      actionHint: {
+        zh: "\u524D\u5F80\u300C\u751F\u6001\u6D3E\u9063\u300D\u4E0B\u65B9\u59D4\u6258\u533A\uFF0C\u70B9\u51FB\u300C\u26A1 \u4E00\u952E\u51FA\u53D1\u300D\u3002\u82E5\u7A7A\u95F2\u5361\u4E0D\u8DB3\uFF0C\u53EF\u5148\u7528\u7B2C 4 \u6B65\u9001\u7684\u514D\u8D39\u5238\u518D\u5F00 1 \u5305\uFF01",
+        en: "Scroll to Idle Expeditions on Ecosystem and click \u26A1 Quick Dispatch. Use your Step 4 free Soup Ticket first if you need spare cards!"
+      },
+      why: {
+        zh: "\u6D3E\u9063\u53EA\u7528\u672A\u4E0A\u9635\u6216\u591A\u4F59\u526F\u672C\uFF08\u81EA\u52A8\u4FDD\u62A4\u751F\u6001\u76D8\u4E3B\u529B\uFF09\u3002\u6D3E\u300C\u8FDF\u7F13\u300D\u7279\u6027\u52A0\u901F +40%\uFF0C\u8FD8\u80FD\u5E26\u56DE\u7F3A\u53E3\u4EB2\u4EE3\u5361\u548C\u514D\u8D39\u5361\u5305\u5238\uFF01",
+        en: "Expeditions only send spare/benched cards (Board cards stay safe). Sluggish cards speed them up +40% and return missing parents & free Tickets!"
+      },
+      ctaLabel: {
+        zh: "\u53BB\u6D3E\u9063\u59D4\u6258",
+        en: "Go to Expeditions"
+      },
+      reward: { rna: 160 },
+      check: (eng) => (eng.state.stats?.expeditionsDone || 0) >= 1 || (eng.state.expeditions || []).some((e) => e.status === "running" || e.status === "completed"),
+      progress: (eng, lang) => {
+        let ok = (eng.state.stats?.expeditionsDone || 0) >= 1 || (eng.state.expeditions || []).some((e) => e.status === "running" || e.status === "completed");
+        return lang === "en" ? `${ok ? 1 : 0} / 1 dispatched` : `${ok ? 1 : 0} / 1 \u6B21`;
+      }
+    },
+    {
+      id: "visit_roadmap",
+      stepNum: 6,
+      targetTab: "roadmap",
+      actionType: "tab",
+      spotlight: ".roadmap-stage-card, .roadmap-list",
+      title: {
+        zh: "\u6D4F\u89C8\u300C10 \u9636\u6F14\u5316\u8DEF\u7EBF\u300D",
+        en: "Inspect the 10-Stage Evolution Roadmap"
+      },
+      actionHint: {
+        zh: "\u70B9\u51FB\u9876\u680F\u300C\u6F14\u5316\u8DEF\u7EBF\u300D\u9875\u7B7E\uFF0C\u67E5\u770B\u7B2C 1 \u9636\u5230\u7B2C 10 \u9636\u5947\u70B9\u7684\u5B8C\u6574\u83B7\u53D6\u6765\u6E90\u3002",
+        en: "Open the Roadmap tab to see how every stage from S1 Molecules to S10 Singularity is obtained."
+      },
+      why: {
+        zh: "\u8BB0\u4F4F\u5173\u952E\u89C4\u5219\uFF1A\u7B2C 1\u20136 \u9636\u53EF\u7531\u5361\u5305\u9010\u9636\u89E3\u9501\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u90E8\u843D \u2192 \u6587\u660E \u2192 \u661F\u9645 \u2192 \u5947\u70B9\uFF09\u53EA\u80FD\u9760\u5408\u6210\u8FDB\u5316\u89E3\u9501\uFF01",
+        en: "Key rule: Stages 1\u20136 unlock through Packs, while Stages 7\u201310 (Tribe \u2192 Civilization \u2192 Interstellar \u2192 Singularity) are Craft-Only!"
+      },
+      ctaLabel: {
+        zh: "\u67E5\u770B\u6F14\u5316\u8DEF\u7EBF",
+        en: "Open Roadmap"
+      },
+      reward: { rna: 120 },
+      check: (eng) => !!eng.state.tutorial?.roadmapVisited,
+      progress: (eng, lang) => {
+        let ok = !!eng.state.tutorial?.roadmapVisited;
+        return lang === "en" ? `${ok ? 1 : 0} / 1 visited` : `${ok ? 1 : 0} / 1 \u5DF2\u67E5\u9605`;
+      }
+    },
+    {
+      id: "build_trial_squad",
+      stepNum: 7,
+      targetTab: "trials",
+      actionType: "tab",
+      spotlight: "#btnAutoSquad",
+      title: {
+        zh: "\u7EC4\u5EFA\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u51FA\u6218\u5C0F\u961F",
+        en: "Assemble an Extinction Trials Squad"
+      },
+      actionHint: {
+        zh: "\u524D\u5F80\u300C\u6F14\u5316\u8BD5\u70BC\u300D\uFF0C\u70B9\u51FB\u300C\u2728 \u667A\u80FD\u914D\u961F\u300D\u7F16\u5165\u51FA\u6218\u5361\u724C\uFF0C\u4E4B\u540E\u5C31\u80FD\u6311\u6218\u5927\u706D\u7EDD Boss \u548C\u6BCF\u65E5\u516C\u5E73\u6311\u6218\u3002",
+        en: "Open the Trials tab and click \u2728 Auto-Build Squad to assemble your 5-card team for Bosses and the Fair Daily Challenge."
+      },
+      why: {
+        zh: "\u9996\u901A 8 \u4F4D\u706D\u7EDD Boss \u6389\u843D\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u6BCF\u65E5\u516C\u5E73\u699C\u8FD8\u8BA9\u5168\u670D\u5728\u540C\u4E00\u5F52\u4E00\u5316\u5361\u6C60\u91CC\u6BD4\u62FC\u7B56\u7565\uFF01",
+        en: "Defeating the 8 extinction Bosses grants permanent Relics & targeted Mutagens, while Daily Seed tests pure strategy on a fair 12-card pool."
+      },
+      ctaLabel: {
+        zh: "\u53BB\u8BD5\u70BC\u914D\u961F",
+        en: "Go to Trials"
+      },
+      reward: { mutagens: { shiny: 1 } },
+      check: (eng) => {
+        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng)));
+        return (eng.state.squad || []).length >= need || (eng.state.stats?.trialsWon || 0) >= 1 || (eng.state.clearedBosses || []).length >= 1;
+      },
+      progress: (eng, lang) => {
+        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng))), v = (eng.state.stats?.trialsWon || 0) >= 1 || (eng.state.clearedBosses || []).length >= 1 ? need : Math.min(need, (eng.state.squad || []).length);
+        return lang === "en" ? `${v} / ${need} ready` : `${v} / ${need} \u540D\u5C31\u7EEA`;
+      }
+    },
+    {
+      id: "first_evolution",
+      stepNum: 8,
+      targetTab: "evolve",
+      actionType: "tab",
+      spotlight: ".evo-card.ready [data-craft], .evo-card",
+      title: {
+        zh: "\u5B8C\u6210\u9996\u6B21\u300C\u53CC\u4EB2\u4EE3\u5408\u6210\u8FDB\u5316\u300D",
+        en: "Craft Your First Dual-Parent Evolution"
+      },
+      actionHint: {
+        zh: "\u524D\u5F80\u300C\u5408\u6210\u8FDB\u5316\u300D\u627E\u5230\u9876\u90E8\u7684\u7EFF\u8272 100% \u53EF\u5408\u6210\u914D\u65B9\uFF08\u7F3A\u5361\u53EF\u5148\u5F00\u514D\u8D39\u5238/\u6D3E\u9063\u91C7\u6837\u8865\u9F50\uFF09\uFF0C\u70B9\u51FB\u300C\u5408\u6210\u8FDB\u5316\u300D\u8DC3\u8FC1\u81F3\u7B2C 2 \u9636\uFF01",
+        en: "Open Evolve, pick any green 100% recipe at the top (open packs or run sampling expeditions if missing a parent), and evolve into Stage 2!"
+      },
+      why: {
+        zh: "\u6BCF\u5F20\u9AD8\u9636\u5361\u90FD\u7531 2 \u79CD\u6307\u5B9A\u4EB2\u4EE3 + \u8D44\u6E90\u878D\u5408\u800C\u6210\uFF1B\u7CFB\u7EDF\u9ED8\u8BA4\u4F18\u5148\u6D88\u8017\u666E\u901A\u5361\uFF0C\u6C38\u8FDC\u4FDD\u62A4\u4F60\u7684\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF01",
+        en: "Every higher species fuses 2 exact parents + resources. Evolution consumes Normal copies first to automatically protect your rare variants!"
+      },
+      ctaLabel: {
+        zh: "\u524D\u5F80\u5408\u6210\u8FDB\u5316",
+        en: "Go to Evolve"
+      },
+      reward: { tickets: { prokaryote: 1 }, rna: 300 },
+      check: (eng) => (eng.state.stats?.evolutions || 0) >= 1,
+      progress: (eng, lang) => {
+        let v = Math.min(1, eng.state.stats?.evolutions || 0);
+        return lang === "en" ? `${v} / 1 evolution` : `${v} / 1 \u6B21\u8FDB\u5316`;
+      }
+    }
+  ], WELCOME_SLIDES = [
+    {
+      id: "loop",
+      badge: { zh: "\u7B2C 1 / 4 \u6B65 \xB7 \u6838\u5FC3\u5FAA\u73AF", en: "Step 1 / 4 \xB7 Core Loop" },
+      title: {
+        zh: "\u6B22\u8FCE\u6765\u5230\u300A\u8FDB\u5316\u5361\u5305\u300B\uFF1A4 \u6B65\u4ECE\u5206\u5B50\u6F14\u5316\u5230\u5947\u70B9",
+        en: "Welcome to Card Evolution: 4 Steps from Molecules to Singularity"
+      },
+      intro: {
+        zh: "\u8FD9\u4E0D\u53EA\u662F\u4E00\u6B3E\u7EAF\u62BD\u5361\u6302\u673A\u6E38\u620F\u2014\u2014\u6BCF\u4E00\u5F20\u62BD\u5230\u7684\u5206\u5B50\u3001\u91CD\u590D\u5361\u548C\u51B7\u95E8\u7279\u6027\uFF0C\u5728\u751F\u6001\u76D8\u3001\u6D3E\u9063\u548C\u8BD5\u70BC\u91CC\u90FD\u6709\u660E\u786E\u7528\u9014\u3002",
+        en: "This is not a passive pull-only idler \u2014 every molecule, duplicate, and trait has a real job across your Board, Expeditions, and Trials."
+      },
+      cards: [
+        {
+          icon: "\u{1F3B4}",
+          step: "01",
+          title: { zh: "\u6495\u5361\u5305\u6536\u96C6", en: "Tear Packs" },
+          desc: {
+            zh: "\u6BCF 4 \u5C0F\u65F6\u514D\u8D39\u9886 1 \u5305\u539F\u59CB\u6C64\uFF0C\u5DE6\u53F3\u5212\u5F00\u5C01\u53E3\u6536\u96C6 122 \u79CD\u539F\u521B\u751F\u547D\u3002",
+            en: "Grab a free Primordial Soup pack every 4h, swipe to tear, and pull 122 original species."
+          }
+        },
+        {
+          icon: "\u{1F9E9}",
+          step: "02",
+          title: { zh: "\u751F\u6001\u76D8 & \u6D3E\u9063", en: "Board & Dispatch" },
+          desc: {
+            zh: "\u4E3B\u529B\u5361\u4E0A\u9635\u62FF 100% \u4EA7\u51FA\u548C\u7F81\u7ECA\uFF1B\u95F2\u7F6E\u5361\u6D3E\u53BB\u59D4\u6258\u5E26\u56DE\u7F3A\u53E3\u4EB2\u4EE3\u4E0E\u5361\u5305\u5238\u3002",
+            en: "Deploy carries for 100% output & synergies; send spares on expeditions for parents & tickets."
+          }
+        },
+        {
+          icon: "\u{1F9EC}",
+          step: "03",
+          title: { zh: "\u53CC\u4EB2\u4EE3\u8FDB\u5316", en: "Dual-Parent Evolve" },
+          desc: {
+            zh: "\u7528 2 \u79CD\u6307\u5B9A\u4EB2\u4EE3 + \u8D44\u6E90\u5411\u7B2C 10 \u9636\u5947\u70B9\u8DC3\u8FC1\uFF1B\u7CFB\u7EDF\u81EA\u52A8\u4FDD\u62A4\u7A00\u6709\u53D8\u4F53\u3002",
+            en: "Fuse 2 exact parents + resources up to Stage 10 Singularity with rare variant protection."
+          }
+        },
+        {
+          icon: "\u2694\uFE0F",
+          step: "04",
+          title: { zh: "\u8BD5\u70BC & \u6BCF\u65E5\u699C", en: "Trials & Daily Seed" },
+          desc: {
+            zh: "\u6311\u6218 8 \u4F4D\u706D\u7EDD Boss \u4E0E 10 \u5C42\u722C\u5854\u62FF\u6C38\u4E45\u9057\u7269\uFF0C\u8FD8\u80FD\u53C2\u52A0\u5168\u670D\u516C\u5E73\u6BCF\u65E5\u699C\u3002",
+            en: "Beat 8 extinction Bosses & 10-floor Tower for Relics, plus the fair server-verified Daily."
+          }
+        }
+      ]
+    },
+    {
+      id: "cards",
+      badge: { zh: "\u7B2C 2 / 4 \u6B65 \xB7 \u5361\u724C\u4EF7\u503C", en: "Step 2 / 4 \xB7 Make Every Card Work" },
+      title: {
+        zh: "\u62BD\u5230\u7684\u6BCF\u5F20\u5361\u90FD\u5F88\u6709\u7528\uFF1A\u4E0A\u9635\u3001\u7279\u6027\u4E0E 6 \u5927\u7F81\u7ECA",
+        en: "Every Card Matters: Deployment, Traits & 6 Synergies"
+      },
+      intro: {
+        zh: "\u653E\u4ED3\u5E93\u53EA\u4F1A\u4EA7\u51FA 15%\u201335%\u3002\u5B66\u4F1A\u533A\u5206\u6BCF\u5F20\u5361\u7684\u300C\u7279\u6027\u300D\u548C\u300C\u8C31\u7CFB\u300D\uFF0C\u6548\u7387\u80FD\u7FFB\u597D\u51E0\u500D\uFF1A",
+        en: "Benched cards only produce 15\u201335%. Matching each card\u2019s Trait and Affinity multiplies your speed dramatically:"
+      },
+      pillars: [
+        {
+          icon: "\u{1F331}",
+          title: { zh: "5 \u79CD\u7279\u6027\u5404\u53F8\u5176\u804C", en: "5 Traits with Distinct Roles" },
+          items: {
+            zh: [
+              "\u591A\u4EA7\uFF08\xD71.35\uFF09\uFF1A\u4E3B\u529B\u4E3B C\uFF0C\u653E\u5927\u5403\u5230\u7684\u76F8\u90BB\u52A0\u901F\u589E\u76CA",
+              "\u65FA\u76DB\uFF08\xD71.15\uFF09\uFF1A\u8F85\u52A9\u5149\u73AF\uFF0C\u7ED9\u5DE6\u53F3\u76F8\u90BB\u69FD\u4F4D +18% \u4EA7\u51FA",
+              "\u7A33\u5B9A\uFF08\xD70.90\uFF09\uFF1A\u5168\u76D8\u5149\u73AF\uFF0C\u63D0\u5347\u6574\u5757\u751F\u6001\u76D8 +5% \u4EA7\u51FA",
+              "\u8FDF\u7F13\uFF08\xD70.75\uFF09\uFF1A\u522B\u5206\u89E3\uFF01\u5B83\u662F\u6D3E\u9063\u738B\uFF0C\u901F\u5EA6 +40%\u3001\u5927\u6210\u529F +18%",
+              "\u5747\u8861\uFF08\xD71.00\uFF09\uFF1A\u6D3E\u9063\u5927\u6210\u529F\u989D\u5916 +12%\uFF0C\u524D\u671F\u767E\u642D\u4E07\u91D1\u6CB9"
+            ],
+            en: [
+              "Prolific (\xD71.35): Main Carry \u2014 amplifies neighbor speed buffs \xD71.25",
+              "Vigorous (\xD71.15): Buffer \u2014 boosts left & right neighbors by +18%",
+              "Steady (\xD70.90): Aura \u2014 boosts your entire Ecosystem Board by +5%",
+              "Sluggish (\xD70.75): Keep it! Expedition King (+40% speed, +18% great)",
+              "Balanced (\xD71.00): Versatile filler with +12% expedition great odds"
+            ]
+          }
+        },
+        {
+          icon: "\u{1F517}",
+          title: { zh: "6 \u5927\u8C31\u7CFB\uFF082/4/6 \u6FC0\u6D3B\u8D28\u53D8\uFF09", en: "6 Affinities (2 / 4 / 6 Tiers)" },
+          items: {
+            zh: [
+              "\u751F\u673A\uFF1A\u5B9A\u671F\u81EA\u52A8\u7E41\u884D\u4F4E\u4E2D\u9636\u7269\u79CD\uFF0C\u7701\u4E0B\u5F00\u5305\u94B1",
+              "\u96F7\u7535\uFF1A\u76F8\u90BB\u52A0\u901F + \u624B\u52A8\u50AC\u5316\u500D\u589E + \u7F29\u77ED\u514D\u8D39\u51B7\u5374",
+              "\u6F6E\u6C50\uFF1A\u6309\u5DF2\u89E3\u9501\u6700\u9AD8\u65F6\u4EE3\u53E0\u52A0\u5168\u76D8\u4EA7\u51FA\u500D\u7387",
+              "\u7194\u706B\uFF1A\u5408\u6210\u7701\u6750 + \u63D0\u53D8\u4F53\u7387 + 6 \u6863\u6982\u7387\u514D\u8017\u4EB2\u4EE3",
+              "\u6676\u5CA9\uFF1A\u63D0\u5347\u591A\u4F59\u5361\u63D0\u7EAF\u6536\u76CA + \u5EF6\u957F\u79BB\u7EBF\u6302\u673A\u4E0A\u9650",
+              "\u661F\u8F89\uFF1A\u5408\u6210\u6982\u7387\u53CC\u500D\u4EA7\u5361 + \u6EA2\u6D41\u9AD8\u9636\u7A00\u6709\u8D44\u6E90"
+            ],
+            en: [
+              "Verdant: Periodically breeds low/mid species automatically",
+              "Spark: Adjacent boost + catalyze multiplier + shorter cooldown",
+              "Tide: Scales total board output by your highest unlocked era",
+              "Ember: Synth discount + variant boost + chance to save parents",
+              "Stone: Higher recycle yields + extended offline cap",
+              "Astral: Double-card synth chance + higher-tier overflow drops"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      id: "ladder",
+      badge: { zh: "\u7B2C 3 / 4 \u6B65 \xB7 \u9636\u6BB5\u4E0E\u7A00\u6709", en: "Step 3 / 4 \xB7 Ladder & Rarity" },
+      title: {
+        zh: "10 \u9636\u8FDB\u5316\u5929\u68AF\u3001\u53D8\u4F53\u4FDD\u62A4\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242",
+        en: "10-Stage Ladder, Rare Variants & Mutagens"
+      },
+      intro: {
+        zh: "\u770B\u61C2\u4E0B\u9762 3 \u6761\u89C4\u5219\uFF0C\u4F60\u6C38\u8FDC\u4E0D\u4F1A\u56F0\u60D1\u300C\u540E\u7EED\u9AD8\u9636\u5361\u600E\u4E48\u83B7\u5F97\u300D\u6216\u62C5\u5FC3\u8BEF\u5220\u7A00\u6709\u5361\uFF1A",
+        en: "Keep these 3 rules in mind and you will never wonder how to reach late-game stages or lose a rare pull:"
+      },
+      rules: [
+        {
+          icon: "\u{1F4E6}",
+          tag: { zh: "\u7B2C 1\u20136 \u9636 \xB7 \u9010\u9636\u89E3\u9501\u5361\u5305", en: "Stages 1\u20136 \xB7 Unlockable Packs" },
+          desc: {
+            zh: "\u539F\u59CB\u6C64 \u2192 \u539F\u6838\uFF08\u96C6\u9F50 6 \u79CD\u539F\u59CB\u6C64\uFF09\u2192 \u771F\u6838\uFF08\u8FBE S2\uFF09\u2192 \u591A\u7EC6\u80DE\uFF08\u8FBE S3\uFF09\u2192 \u5BD2\u6B66\u7EAA\u5927\u7206\u53D1\uFF08\u8FBE S4\uFF0C30 \u5305\u5FC5\u51FA LR \u795E\u8BDD\uFF01\uFF09\u3002",
+            en: "Soup \u2192 Prokaryote (6 Soup species) \u2192 Eukaryote (reach S2) \u2192 Multicellular (S3) \u2192 Cambrian Explosion (S4, 30-pack LR pity!)."
+          }
+        },
+        {
+          icon: "\u{1F6E0}\uFE0F",
+          tag: { zh: "\u7B2C 7\u201310 \u9636 \xB7 \u4EC5\u9650\u5408\u6210\u8FDB\u5316", en: "Stages 7\u201310 \xB7 Craft-Only" },
+          desc: {
+            zh: "\u667A\u6167\u90E8\u843D\uFF08AR\uFF09\u3001\u6587\u660E\uFF08GR\uFF09\u3001\u661F\u9645\uFF08XR\uFF09\u4E0E\u7EC8\u5C40\u300C\u6700\u521D\u7684\u706B\u82B1\u300D\uFF08SG\uFF09\u6C38\u4E0D\u8FDB\u5361\u5305\uFF0C\u5FC5\u987B\u4E00\u8DEF\u53CC\u4EB2\u4EE3\u5408\u6210\u7A81\u7834\u3002",
+            en: "Tribe (AR), Civilization (GR), Interstellar (XR), and The First Spark (SG) never drop in packs \u2014 craft them step by step."
+          }
+        },
+        {
+          icon: "\u2728",
+          tag: { zh: "\u53D8\u4F53\u4FDD\u62A4 & \u8BF1\u53D8\u5242", en: "Rare Variant Shield & Mutagens" },
+          desc: {
+            zh: "\u95EA\u5149\uFF08\xD72.5\uFF09/ \u53D8\u5F02\uFF08\xD78\uFF09/ \u539F\u521D\uFF08\xD730\uFF09\u5728\u8FDB\u5316\u548C\u4E00\u952E\u63D0\u7EAF\u65F6\u90FD\u4F1A\u81EA\u52A8\u4FDD\u7559\uFF1B\u6253\u8BD5\u70BC\u6389\u843D\u7684\u8BF1\u53D8\u5242\u53EF\u6CE8\u5165\u4E0B\u4E00\u6B21\u5F00\u5305\u5B9A\u5411\u63D0\u5347\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149\u7387\uFF01",
+            en: "Shiny (\xD72.5), Mutant (\xD78), and Primal (\xD730) copies are shielded during evolution & recycling. Trial Mutagens boost target affinities or shiny odds on your next pack!"
+          }
+        }
+      ]
+    },
+    {
+      id: "start",
+      badge: { zh: "\u7B2C 4 / 4 \u6B65 \xB7 \u5F00\u5C40\u4E09\u4EF6\u4E8B", en: "Step 4 / 4 \xB7 First 3 Minutes" },
+      title: {
+        zh: "\u63A5\u4E0B\u6765 3 \u5206\u949F\u7167\u7740\u505A\u5C31\u7A33\u6B65\u8D77\u98DE\uFF01",
+        en: "Follow This 3-Minute Launch Checklist"
+      },
+      intro: {
+        zh: "\u5173\u6389\u5F39\u7A97\u540E\uFF0C\u9875\u9762\u9876\u90E8\u4F1A\u663E\u793A\u4E00\u4E2A\u53EF\u968F\u65F6\u6700\u5C0F\u5316\u7684\u300C8 \u6B65\u65B0\u624B\u5F15\u5BFC\u4EFB\u52A1\u680F\u300D\uFF0C\u6BCF\u5B8C\u6210\u4E00\u6B65\u90FD\u80FD\u9886\u771F\u5B9E\u8D44\u6E90\u3001\u514D\u8D39\u5361\u5305\u5238\u548C\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF1A",
+        en: "Once you begin, a compact 8-Step Guided Quest bar at the top tracks your progress with bonus RNA, free Pack Tickets, and a High-Energy Mutagen:"
+      },
+      checklist: {
+        zh: [
+          "1\uFE0F\u20E3 \u70B9\u51FB\u4E0B\u9762\u6309\u94AE\uFF0C\u514D\u8D39\u6495\u5F00\u4F60\u7684\u7B2C 1 \u5305\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\uFF08\u5956\u52B1 +60 RNA\uFF09",
+          "2\uFE0F\u20E3 \u53BB\u300C\u751F\u6001\u6D3E\u9063\u300D\u70B9\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\uFF0C\u8BA9\u5206\u5B50\u5F00\u59CB 100% \u5168\u529B\u4EA7\u51FA",
+          "3\uFE0F\u20E3 \u56DE\u6765\u70B9 3 \u6B21\u91D1\u8272\u300C\u26A1 \u50AC\u5316\u539F\u59CB\u6C64\u300D\u518D\u5F00\u7B2C 2 \u5305\uFF0C\u5F00\u542F\u6D3E\u9063\u4E0E\u5408\u6210\u8FDB\u5316\u4E4B\u8DEF"
+        ],
+        en: [
+          "1\uFE0F\u20E3 Tap the button below to tear your Free 1st Primordial Soup Pack (+60 RNA reward)",
+          "2\uFE0F\u20E3 Open Ecosystem and click \u2728 Auto-Build Board for 100% active output",
+          "3\uFE0F\u20E3 Tap golden \u26A1 Catalyze 3\xD7, pull Pack #2, then unlock Expeditions & Evolution"
+        ]
+      },
+      note: {
+        zh: "\u63D0\u793A\uFF1A\u53F3\u4E0A\u89D2\u300C\u{1F4D6} \u6559\u7A0B\u300D\u968F\u65F6\u53EF\u91CD\u5F00\u672C\u624B\u518C\uFF1B\u82E5\u5361\u987F\u6216\u60F3\u4E13\u6CE8\u7B56\u7565\uFF0C\u53EF\u70B9\u300C\u{1F4DD} \u7EAF\u6587\u5B57\u300D\u5207\u6362\u96F6\u56FE\u7247\u6A21\u5F0F\uFF1B\u952E\u76D8 Space \u53EF\u5FEB\u6495/\u5168\u7FFB\u5F00\uFF0CEsc \u5173\u95ED\u5F39\u7A97\u3002",
+        en: "Tip: Reopen this anytime from \u{1F4D6} Guide in the top bar. Toggle \u{1F4DD} Text Only for zero-image strategy mode. Use Space to tear/flip fast and Esc to close modals."
+      }
+    }
+  ], TAB_TIPS = {
+    packs: {
+      title: { zh: "\u5F00\u5361\u5305\u9875\u73A9\u6CD5\u63D0\u793A", en: "Packs Tab Tips" },
+      bullets: {
+        zh: [
+          "\u5361\u5305\u53F3\u4FA7\u4F1A\u6807\u51FA\u89E3\u9501\u6761\u4EF6\uFF08\u5982\u96C6\u9F50 6 \u79CD\u539F\u59CB\u6C64\u89E3\u9501\u539F\u6838\u5305\uFF09\uFF1B\u6301\u6709\u514D\u8D39\u5361\u5305\u5238\u65F6\u53EF 0 \u6D88\u8017\u76F4\u63A5\u6495\u5F00\u3002",
+          "\u91D1\u8272\u300C\u26A1 \u50AC\u5316\u539F\u59CB\u6C64\u300D\u6536\u76CA\u968F\u5F53\u524D RNA/s \u81EA\u52A8\u653E\u5927\uFF1B\u83B7\u5F97\u8BD5\u70BC\u8BF1\u53D8\u5242\u540E\u53EF\u5728\u672C\u9875\u9876\u90E8\u70B9\u9009\u6CE8\u5165\u4E0B\u6B21\u5F00\u5305\u3002",
+          "\u5B8C\u6574\u7248\u652F\u6301\u6309\u4F4F\u5C01\u53E3\u5DE6\u53F3\u5212\u5F00\u5E76\u5E26 3D \u503E\u89D2\uFF1B\u60F3\u7701\u6D41\u91CF\u6216\u4E13\u6CE8\u8BA1\u7B97\uFF0C\u53F3\u4E0A\u89D2\u5207\u300C\u7EAF\u6587\u5B57\u300D\u53EF\u5373\u65F6\u51FA\u8868\u3002"
+        ],
+        en: [
+          "Each locked pack displays its exact unlock milestone. Free Pack Tickets let you tear packs at zero resource cost.",
+          "The golden \u26A1 Catalyze button scales with your RNA/s. Mutagens earned in Trials can be injected right above the pack grid.",
+          "Swipe across the foil seal to tear in visual mode (or press Space); switch to Text Only anytime for instant tables."
+        ]
+      }
+    },
+    eco: {
+      title: { zh: "\u751F\u6001\u6D3E\u9063\u9875\u73A9\u6CD5\u63D0\u793A", en: "Ecosystem & Expeditions Tips" },
+      bullets: {
+        zh: [
+          "\u70B9\u51FB\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\u5FEB\u901F\u586B\u6EE1\u69FD\u4F4D\uFF1B\u60F3\u624B\u52A8\u7CBE\u8C03\uFF0C\u628A\u300C\u65FA\u76DB\u300D\u5361\u653E\u4E3B\u529B\uFF08\u591A\u4EA7\uFF09\u65C1\u8FB9\u5403 +18% \u52A0\u901F\uFF01",
+          "\u51D1\u9F50 2 / 4 / 6 \u5F20\u540C\u8C31\u7CFB\u5373\u53EF\u6FC0\u6D3B\u9876\u90E8\u7F81\u7ECA\uFF08\u5982\u751F\u673A\u81EA\u52A8\u7E41\u884D\u3001\u7194\u706B\u5408\u6210\u7701\u6750\u3001\u96F7\u7535\u7F29\u77ED\u51B7\u5374\uFF09\u3002",
+          "\u4E0B\u65B9\u6D3E\u9063\u59D4\u6258\u81EA\u52A8\u4FDD\u62A4\u76D8\u9762\u6838\u5FC3 1 \u5F20\uFF1B\u4F18\u5148\u6D3E\u300C\u8FDF\u7F13\u300D\u4E0E\u591A\u4F59\u526F\u672C\uFF0C\u80FD\u5E26\u56DE\u7F3A\u5931\u7684\u5408\u6210\u4EB2\u4EE3\u548C\u514D\u8D39\u5361\u5305\u5238\u3002"
+        ],
+        en: [
+          "Click \u2728 Auto-Build Board to fill slots fast, or place Vigorous buffers beside Prolific carries for +18% neighbor output!",
+          "Hit 2 / 4 / 6 matching Affinities to trigger powerful passive synergies (auto-breeding, synth discounts, cooldown cuts).",
+          "Expeditions protect your Board copies automatically \u2014 send Sluggish spares to farm missing parent cards & free Pack Tickets."
+        ]
+      }
+    },
+    trials: {
+      title: { zh: "\u6F14\u5316\u8BD5\u70BC\u9875\u73A9\u6CD5\u63D0\u793A", en: "Extinction Trials Tips" },
+      bullets: {
+        zh: [
+          "\u5148\u70B9\u300C\u2728 \u667A\u80FD\u914D\u961F\u300D\u7F16\u6EE1 5 \u5F20\u51FA\u6218\u5361\uFF0C\u4F18\u5148\u6311\u6218\u89E3\u9501\u7684\u300C\u5927\u706D\u7EDD Boss\u300D\u83B7\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\u3002",
+          "\u300C\u8089\u9E3D\u722C\u5854\u300D\u6BCF\u8FC7\u4E00\u5C42\u9009 1 \u4E2A\u57FA\u56E0\u5F3A\u5316\uFF08\u56DE\u8840/\u66B4\u51FB/\u8C31\u7CFB\u8054\u52A8\uFF09\uFF0C\u6BCF\u5468\u53EF\u51B2\u523A\u6700\u9AD8\u7B2C 10 \u5C42\u62FF\u5361\u5305\u5238\u5956\u52B1\u3002",
+          "\u300C\u6BCF\u65E5\u516C\u5E73\u6311\u6218\u300D\u5168\u670D\u5171\u7528\u540C\u4E00\u5957 12 \u5F20 S4 \u5361\u6C60\uFF08\u7981\u7528\u9057\u7269\uFF09\uFF0C\u6253\u5B8C\u53EF\u63D0\u4EA4\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\u4E0A\u699C\uFF01"
+        ],
+        en: [
+          "Click \u2728 Auto-Build Squad to fill 5 slots, then clear Extinction Bosses for permanent Relics and targeted Mutagens.",
+          "In the 10-floor Rogue Tower, pick 1 buff per floor to push deeper for bonus Tickets and Mutagens.",
+          "The Fair Daily Challenge gives everyone the same 12 normalized Stage 4 cards (zero relics) with server-verified rankings!"
+        ]
+      }
+    },
+    roadmap: {
+      title: { zh: "\u6F14\u5316\u8DEF\u7EBF\u9875\u73A9\u6CD5\u63D0\u793A", en: "Roadmap Tab Tips" },
+      bullets: {
+        zh: [
+          "\u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u9010\u9636\u89E3\u9501\u7684\u5361\u5305\u62BD\u53D6\uFF0C\u52A0\u5FEB\u51D1\u9F50\u8FDB\u5316\u6750\u6599\uFF1B\u7B2C 7\u201310 \u9636\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u83B7\u5F97\u3002",
+          "\u70B9\u51FB\u4EFB\u610F\u9636\u6BB5\u6216\u7F29\u7565\u56FE\u53EF\u5B9A\u4F4D\u8BE6\u60C5\uFF0C\u67E5\u770B\u8BE5\u7269\u79CD\u7684\u6389\u843D\u5305\u3001\u4EA7\u51FA\u8D44\u6E90\u4E0E\u4E0B\u6E38\u5408\u6210\u65B9\u5411\u3002"
+        ],
+        en: [
+          "Stages 1\u20136 drop from unlockable packs to speed up collection; Stages 7\u201310 are strictly Craft-Only.",
+          "Tap any stage node or species thumbnail to inspect drop sources, resource types, and evolution links."
+        ]
+      }
+    },
+    evolve: {
+      title: { zh: "\u5408\u6210\u8FDB\u5316\u9875\u73A9\u6CD5\u63D0\u793A", en: "Evolve Tab Tips" },
+      bullets: {
+        zh: [
+          "\u914D\u65B9\u9ED8\u8BA4\u6309\u300C\u53EF\u5408\u6210\u4F18\u5148 \u2192 \u5B8C\u6210\u5EA6\u964D\u5E8F\u300D\u6392\u5217\uFF1B\u7EFF\u8272\u8FDB\u5EA6\u6EE1 100% \u5373\u53EF\u70B9\u51FB\u878D\u5408\u8DC3\u8FC1\u5230\u4E0B\u4E00\u9636\u3002",
+          "\u82E5\u67D0\u4E2A\u4EB2\u4EE3\u5361\u663E\u793A\u4E0D\u8DB3\uFF0C\u70B9\u51FB\u8BE5\u4EB2\u4EE3\u7F29\u7565\u56FE\u53EF\u67E5\u770B\u6765\u6E90\uFF0C\u6216\u53BB\u300C\u751F\u6001\u6D3E\u9063\u300D\u505A\u91C7\u6837\u59D4\u6258\u5B9A\u5411\u8865\u7F3A\u3002",
+          "\u5408\u6210\u9ED8\u8BA4\u5148\u6D88\u8017\u666E\u901A\u526F\u672C\uFF0C\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53\u4F1A\u88AB\u4FDD\u62A4\uFF1B\u732E\u796D\u7A00\u6709\u53D8\u4F53\u53CD\u800C\u4F1A\u5927\u5E45\u63D0\u5347\u4EA7\u7269\u53D8\u4F53\u7387\uFF01"
+        ],
+        en: [
+          "Recipes sort automatically by Ready First \u2192 Completion %. Green 100% cards are ready to fuse immediately.",
+          "Tap any missing parent icon to check where it drops, or run Sampling Expeditions to farm missing parents.",
+          "Normal copies are always consumed first to protect Shiny / Mutant / Primal variants unless you choose to boost output."
+        ]
+      }
+    },
+    codex: {
+      title: { zh: "\u7269\u79CD\u56FE\u9274\u9875\u73A9\u6CD5\u63D0\u793A", en: "Codex Tab Tips" },
+      bullets: {
+        zh: [
+          "\u6BCF\u53D1\u73B0\u4E00\u4E2A\u540C\u8C31\u7CFB\u65B0\u7269\u79CD\uFF0C\u8BE5\u8C31\u7CFB\u6240\u6709\u5361\u724C\u4EA7\u51FA\u6C38\u4E45 +3%\uFF1B\u526A\u5F71\u4EE3\u8868\u5C1A\u672A\u89E3\u9501\uFF0C\u70B9\u51FB\u53EF\u770B\u83B7\u53D6\u9014\u5F84\u3002",
+          "\u91CD\u590D\u5361\u592A\u591A\u65F6\u70B9\u300C\u267B \u4E00\u952E\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\u300D\uFF1A\u7CFB\u7EDF\u4E25\u683C\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u6700\u5927\u9700\u6C42 + 1\uFF0C\u7EDD\u4E0D\u8BEF\u62C6\u7A00\u6709\u53D8\u4F53\uFF01"
+        ],
+        en: [
+          "Every newly discovered species permanently adds +3% output to all cards of its Affinity. Tap silhouettes to see sources.",
+          "Use \u267B Recycle Surplus Normals safely \u2014 it always keeps active + max recipe demand + 1 and never touches rare variants."
+        ]
+      }
+    },
+    stats: {
+      title: { zh: "\u9762\u677F\u4E0E\u6210\u5C31\u9875\u73A9\u6CD5\u63D0\u793A", en: "Dashboard Tab Tips" },
+      bullets: {
+        zh: [
+          "\u8FD9\u91CC\u6C47\u603B\u5168\u90E8 10 \u9879\u91CC\u7A0B\u7891\u5956\u52B1\u300112 \u679A\u53EF\u4F69\u6234\u6210\u5C31\u5FBD\u7AE0\uFF0C\u4EE5\u53CA\u672C\u5730\u5B58\u6863 JSON \u5BFC\u5165/\u5BFC\u51FA\u5907\u4EFD\u3002",
+          "\u82E5\u60F3\u968F\u65F6\u91CD\u6E29\u65B0\u624B\u6559\u7A0B\u6216\u67E5\u770B\u6570\u503C\u673A\u5236\uFF0C\u53EF\u70B9\u51FB\u53F3\u4E0A\u89D2\u300C\u{1F4D6} \u6559\u7A0B\u300D\u6309\u94AE\u3002"
+        ],
+        en: [
+          "Claim all 10 Milestones, equip your 12 unlocked Achievement Badges, and export/import JSON save backups here.",
+          "Reopen the full interactive tutorial & mechanics cheat sheet anytime from \u{1F4D6} Guide in the top bar."
+        ]
+      }
+    }
+  }, CHEAT_SHEET_SECTIONS = [
+    {
+      id: "affinities",
+      title: { zh: "\u{1F517} 6 \u5927\u8C31\u7CFB\u7F81\u7ECA\uFF08\u751F\u6001\u76D8 2 / 4 / 6 \u6863\uFF09", en: "\u{1F517} 6 Affinity Synergies (Board 2 / 4 / 6)" },
+      rows: {
+        zh: [
+          ["\u{1F331} \u751F\u673A", "\u5B9A\u671F\u81EA\u52A8\u7E41\u884D\u5DF2\u53D1\u73B0\u7684\u4F4E\u4E2D\u9636\u7269\u79CD\uFF0C\u8282\u7701\u5F00\u5305\u6210\u672C"],
+          ["\u26A1 \u96F7\u7535", "\u589E\u5F3A\u76F8\u90BB\u589E\u76CA + \u624B\u52A8\u50AC\u5316\u500D\u7387\uFF08\xD71.5/2/3\uFF09+ \u7F29\u77ED\u514D\u8D39\u5305\u51B7\u5374"],
+          ["\u{1F30A} \u6F6E\u6C50", "\u6309\u5DF2\u89E3\u9501\u6700\u9AD8\u9636\u6BB5\u53E0\u52A0\u5168\u76D8\u4EA7\u51FA\u500D\u7387\uFF08\u5C01\u9876 +100%\uFF09"],
+          ["\u{1F525} \u7194\u706B", "\u5408\u6210\u8D44\u6E90\u6D88\u8017\u964D\u4F4E + \u63D0\u5347\u53D8\u4F53\u6982\u7387 + 6 \u6863\u6982\u7387\u514D\u8017\u4EB2\u4EE3"],
+          ["\u{1F48E} \u6676\u5CA9", "\u63D0\u5347\u63D0\u7EAF\u8FD4\u8FD8\uFF08+25/+55/+85%\uFF09+ \u5EF6\u957F\u79BB\u7EBF\u6536\u76CA\u4E0A\u9650"],
+          ["\u2726 \u661F\u8F89", "\u5408\u6210\u6982\u7387\u53CC\u500D\u4EA7\u5361 + \u6EA2\u6D41\u4EA7\u51FA\u9AD8\u9636\u7A00\u6709\u8D44\u6E90"]
+        ],
+        en: [
+          ["\u{1F331} Verdant", "Periodically breeds discovered low/mid species automatically"],
+          ["\u26A1 Spark", "Neighbor boost + catalyze mult (\xD71.5/2/3) + faster free pack"],
+          ["\u{1F30A} Tide", "Global board output bonus scaling with highest era (cap +100%)"],
+          ["\u{1F525} Ember", "Lower synth cost + higher variant odds + 6-pc parent save chance"],
+          ["\u{1F48E} Stone", "Higher recycle yield (+25/+55/+85%) + longer offline cap"],
+          ["\u2726 Astral", "Double-card evolution chance + higher-tier overflow resources"]
+        ]
+      }
+    },
+    {
+      id: "traits",
+      title: { zh: "\u{1F9EC} 5 \u79CD\u4E2A\u4F53\u7279\u6027\u5B9A\u4F4D\uFF08\u5343\u4E07\u522B\u53EA\u770B\u500D\u7387\uFF09", en: "\u{1F9EC} 5 Card Traits (More Than Raw Rate)" },
+      rows: {
+        zh: [
+          ["\u591A\u4EA7 (\xD71.35)", "\u751F\u6001\u76D8\u4E3B\u529B C \u4F4D\uFF0C\u5403\u5230\u7684\u76F8\u90BB\u589E\u76CA\u6548\u679C\u518D\u653E\u5927 \xD71.25"],
+          ["\u65FA\u76DB (\xD71.15)", "\u751F\u6001\u76D8\u6838\u5FC3\u8F85\u52A9\uFF0C\u7ED9\u5DE6\u53F3\u76F8\u90BB\u69FD\u4F4D +18% \u4EA7\u51FA"],
+          ["\u7A33\u5B9A (\xD70.90)", "\u5168\u76D8\u5149\u73AF\uFF0C\u63D0\u5347\u6574\u5757\u751F\u6001\u76D8 +5% \u603B\u4EA7\u51FA"],
+          ["\u5747\u8861 (\xD71.00)", "\u6D3E\u9063\u5927\u6210\u529F\u6982\u7387\u989D\u5916 +12%\uFF0C\u65B0\u624B\u4E07\u91D1\u6CB9"],
+          ["\u8FDF\u7F13 (\xD70.75)", "\u6700\u5F3A\u6D3E\u9063\u738B\uFF01\u59D4\u6D3E\u901F\u5EA6 +40%\u3001\u5927\u6210\u529F\u7387 +18%"]
+        ],
+        en: [
+          ["Prolific (\xD71.35)", "Board main carry \u2014 neighbor buffs apply at \xD71.25 strength"],
+          ["Vigorous (\xD71.15)", "Board buffer \u2014 gives left & right neighbor slots +18% output"],
+          ["Steady (\xD70.90)", "Team aura \u2014 grants +5% output to the entire board"],
+          ["Balanced (\xD71.00)", "Adds +12% Great Success odds on Expeditions"],
+          ["Sluggish (\xD70.75)", "Expedition King \u2014 +40% dispatch speed & +18% Great Success"]
+        ]
+      }
+    },
+    {
+      id: "variants",
+      title: { zh: "\u2728 4 \u79CD\u7A00\u6709\u53D8\u4F53\u4E0E\u5B89\u5168\u4FDD\u62A4", en: "\u2728 4 Rare Variants & Protection" },
+      rows: {
+        zh: [
+          ["\u666E\u901A Normal", "\xD71 \u4EA7\u51FA \xB7 \u8FDB\u5316\u4E0E\u4E00\u952E\u63D0\u7EAF\u65F6\u4F18\u5148\u6D88\u8017"],
+          ["\u95EA\u5149 Shiny", "\u57FA\u7840 1/40 \xB7 \xD72.5 \u4EA7\u51FA \xB7 \u81EA\u52A8\u4FDD\u62A4\u9632\u8BEF\u62C6"],
+          ["\u53D8\u5F02 Mutant", "\u57FA\u7840 1/400 \xB7 \xD78 \u4EA7\u51FA \xB7 \u89E6\u53D1\u9AD8\u9636\u70DF\u82B1\u4E0E\u9707\u5C4F\u6F14\u51FA"],
+          ["\u539F\u521D Primal", "\u57FA\u7840 1/4000 \xB7 \xD730 \u4EA7\u51FA \xB7 \u89E6\u53D1\u6700\u9AD8\u7EA7\u8D85\u65B0\u661F\u5168\u5C4F\u7279\u6548"]
+        ],
+        en: [
+          ["Normal", "\xD71 output \xB7 consumed first in evolution & recycling"],
+          ["Shiny", "1/40 base \xB7 \xD72.5 output \xB7 auto-protected from recycling"],
+          ["Mutant", "1/400 base \xB7 \xD78 output \xB7 epic firework & shake reveal"],
+          ["Primal", "1/4000 base \xB7 \xD730 output \xB7 supernova finale reveal"]
+        ]
+      }
+    },
+    {
+      id: "progression",
+      title: { zh: "\u{1F9ED} \u9636\u6BB5\u89E3\u9501\u3001\u4FDD\u5E95\u4E0E\u5FEB\u6377\u952E", en: "\u{1F9ED} Unlock Rules, Pity & Controls" },
+      rows: {
+        zh: [
+          ["\u5361\u5305\u89E3\u9501", "\u539F\u59CB\u6C64(\u521D\u59CB) \u2192 \u539F\u6838(6\u539F\u59CB\u6C64) \u2192 \u771F\u6838(S2) \u2192 \u591A\u7EC6\u80DE(S3) \u2192 \u5BD2\u6B66\u7EAA(S4)"],
+          ["\u4EC5\u9650\u5408\u6210", "\u7B2C 7\u201310 \u9636\uFF08AR \u90E8\u843D / GR \u6587\u660E / XR \u661F\u9645 / SG \u5947\u70B9\uFF09\u6C38\u4E0D\u8FDB\u5361\u5305"],
+          ["\u4FDD\u5E95\u673A\u5236", "\u539F\u59CB\u6C64\u6BCF 4h \u514D\u8D39 1 \u5305\uFF1B\u5BD2\u6B66\u7EAA\u7B2C 21 \u62BD\u8D77\u8F6F\u4FDD\u5E95\uFF0C30 \u5305\u5FC5\u51FA LR \u795E\u8BDD"],
+          ["\u5FEB\u6377\u952E", "Space\uFF1A\u6495\u5305 / \u5168\u7FFB\u5F00 / \u8FDE\u5F00\uFF1BEsc\uFF1A\u5173\u95ED\u5F53\u524D\u5F39\u7A97\u6216\u6F14\u51FA\u821E\u53F0"],
+          ["\u6A21\u5F0F\u5207\u6362", "\u53F3\u4E0A\u89D2\u652F\u6301 \u6DF1\u8272/\u660E\u4EAE\u3001\u5B8C\u6574\u7248/\u7EAF\u6587\u5B57\uFF080 \u56FE 0 \u7279\u6548\uFF09\u3001\u4E2D/\u82F1\u6587"]
+        ],
+        en: [
+          ["Pack Unlocks", "Soup (Start) \u2192 Prokaryote (6 Soup) \u2192 Eukaryote (S2) \u2192 Multicellular (S3) \u2192 Cambrian (S4)"],
+          ["Craft-Only", "Stages 7\u201310 (AR Tribe / GR Civ / XR Interstellar / SG Singularity) never drop in packs"],
+          ["Pity & Free", "Free Soup pack every 4h; Cambrian soft pity from pack 21, guaranteed LR at 30"],
+          ["Hotkeys", "Space: tear / flip all / next pack; Esc: close active modal or stage"],
+          ["View Modes", "Top bar toggles Dark/Light, Visual/Text-Only (0 images), and EN/ZH"]
+        ]
+      }
+    }
+  ];
+  function formatTutorialReward(reward, lang = "zh") {
+    if (!reward) return "";
+    let parts = [];
+    if (reward.rna && parts.push(`+${reward.rna} RNA`), reward.dna && parts.push(`+${reward.dna} DNA`), reward.atp && parts.push(`+${reward.atp} ATP`), reward.tickets)
+      for (let [pid, qty] of Object.entries(reward.tickets))
+        qty && (pid === "soup" ? parts.push(lang === "en" ? `Soup Pack Ticket \xD7${qty}` : `\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD7${qty}`) : pid === "prokaryote" ? parts.push(lang === "en" ? `Prokaryote Pack Ticket \xD7${qty}` : `\u539F\u6838\u5361\u5305\u5238 \xD7${qty}`) : parts.push(lang === "en" ? `${pid} Ticket \xD7${qty}` : `${pid}\u5361\u5305\u5238 \xD7${qty}`));
+    if (reward.mutagens)
+      for (let [mid, qty] of Object.entries(reward.mutagens))
+        qty && (mid === "shiny" ? parts.push(lang === "en" ? `High-Energy Mutagen \xD7${qty}` : `\u9AD8\u80FD\u8BF1\u53D8\u5242 \xD7${qty}`) : parts.push(lang === "en" ? `${mid} Mutagen \xD7${qty}` : `${mid} \u8BF1\u53D8\u5242 \xD7${qty}`));
+    return parts.join(" + ");
+  }
+  function getTutorialSummary(engine2, lang = "zh") {
+    let tut = engine2?.state?.tutorial || createEmptyTutorialState(), claimedSet = new Set(Array.isArray(tut.claimedSteps) ? tut.claimedSteps : []), steps = TUTORIAL_STEPS.map((s) => {
+      let claimed = claimedSet.has(s.id), done = claimed || !!s.check(engine2);
+      return {
+        ...s,
+        claimed,
+        done,
+        claimable: !claimed && done,
+        progressText: s.progress(engine2, lang),
+        rewardText: formatTutorialReward(s.reward, lang)
+      };
+    }), claimedCount = steps.filter((s) => s.claimed).length, claimableCount = steps.filter((s) => s.claimable).length, activeStep = steps.find((s) => s.claimable) || steps.find((s) => !s.claimed) || null, allClaimed = claimedCount === steps.length;
+    return {
+      steps,
+      activeStep,
+      claimedCount,
+      claimableCount,
+      totalCount: steps.length,
+      allClaimed,
+      minimized: !!tut.minimized,
+      dismissed: !!tut.dismissed
+    };
+  }
+  function renderTutorialDockHtml(engine2, lang = "zh", currentTab = "packs") {
+    let sum = getTutorialSummary(engine2, lang);
+    if (sum.allClaimed || sum.dismissed) return "";
+    let isEn = lang === "en", cur = sum.activeStep;
+    if (!cur) return "";
+    if (sum.minimized)
+      return `
+      <div class="tut-dock minimized ${cur.claimable ? "claimable" : ""}" data-no-i18n="1">
+        <div class="tut-min-row">
+          <span class="tut-pill">${isEn ? `Guide ${sum.claimedCount}/${sum.totalCount}` : `\u65B0\u624B\u4EFB\u52A1 ${sum.claimedCount}/${sum.totalCount}`}</span>
+          <span class="tut-min-title">
+            ${cur.claimable ? isEn ? `\u{1F381} Ready: Step ${cur.stepNum} (${escapeTutHtml(cur.rewardText)})` : `\u{1F381} \u7B2C ${cur.stepNum} \u6B65\u53EF\u9886\u5956\uFF08${escapeTutHtml(cur.rewardText)}\uFF09` : `${cur.stepNum}. ${escapeTutHtml(pick(cur.title, lang))} \xB7 ${escapeTutHtml(cur.progressText)}`}
+          </span>
+        </div>
+        <div class="tut-actions">
+          ${cur.claimable ? `<button class="gold" type="button" data-tut-claim="${cur.id}">${isEn ? "Claim" : "\u9886\u5956"}</button>` : `<button class="primary" type="button" data-tut-go="${cur.id}">${escapeTutHtml(pick(cur.ctaLabel, lang))}</button>`}
+          <button type="button" data-tut-expand="1">${isEn ? "Expand" : "\u5C55\u5F00"}</button>
+        </div>
+      </div>
+    `;
+    let dotsHtml = sum.steps.map((s) => `<button type="button" class="tut-step-dot ${s.claimed ? "done" : s.claimable ? "ready" : s.id === cur.id ? "active" : ""}" data-tut-open-modal="quests" title="${escapeTutHtml(`${s.stepNum}. ${pick(s.title, lang)}`)}">${s.claimed ? "\u2713" : s.stepNum}</button>`).join(""), sameTab = currentTab === cur.targetTab, goLabel = cur.actionType === "free_soup" && engine2.getFreePackCooldownMs("soup") === 0 ? pick(cur.ctaLabel, lang) : sameTab ? isEn ? "Show Me Where" : "\u9AD8\u4EAE\u5F15\u5BFC\u4F4D\u7F6E" : pick(cur.ctaLabel, lang);
+    return `
+    <section class="tut-dock ${cur.claimable ? "claimable" : ""}" data-no-i18n="1" aria-label="${isEn ? "New player tutorial" : "\u65B0\u624B\u5F15\u5BFC\u4EFB\u52A1"}">
+      <div class="tut-dock-top">
+        <div class="tut-head-left">
+          <span class="tut-pill ${cur.claimable ? "gold" : ""}">
+            ${isEn ? `\u{1F393} Guide ${cur.stepNum}/${sum.totalCount}` : `\u{1F393} \u65B0\u624B\u5F15\u5BFC ${cur.stepNum}/${sum.totalCount}`}
+          </span>
+          <strong class="tut-title">${escapeTutHtml(pick(cur.title, lang))}</strong>
+          <span class="tut-progress-chip">${escapeTutHtml(cur.progressText)}</span>
+        </div>
+        <div class="tut-dots">${dotsHtml}</div>
+      </div>
+
+      <div class="tut-dock-body">
+        <div class="tut-copy">
+          <div class="tut-how">${escapeTutHtml(pick(cur.actionHint, lang))}</div>
+          <div class="tut-why">
+            ${isEn ? "Why:" : "\u8BF4\u660E\uFF1A"}${escapeTutHtml(pick(cur.why, lang))}
+            <span class="tut-reward-inline">\u{1F381} ${isEn ? "Reward:" : "\u5956\u52B1\uFF1A"}${escapeTutHtml(cur.rewardText)}</span>
+          </div>
+        </div>
+        <div class="tut-actions">
+          ${cur.claimable ? `<button class="gold" type="button" data-tut-claim="${cur.id}">${isEn ? `\u{1F381} Claim ${escapeTutHtml(cur.rewardText)}` : `\u{1F381} \u9886\u53D6 ${escapeTutHtml(cur.rewardText)}`}</button>` : `<button class="primary" type="button" data-tut-go="${cur.id}">${escapeTutHtml(goLabel)}</button>`}
+          <button type="button" data-tut-open-modal="quests">${isEn ? "All 8 Steps" : "\u5168\u90E8 8 \u6B65"}</button>
+          <button type="button" class="ghost" data-tut-minimize="1" title="${isEn ? "Minimize quest bar" : "\u6298\u53E0\u4E3A\u5355\u884C"}">${isEn ? "Hide" : "\u6536\u8D77"}</button>
+        </div>
+      </div>
+    </section>
+  `;
+  }
+  function renderTabTipHtml(engine2, lang = "zh", currentTab = "packs") {
+    let tip = TAB_TIPS[currentTab];
+    if (!tip) return "";
+    let sum = getTutorialSummary(engine2, lang), pref = engine2?.state?.tutorial?.collapsedTips?.[currentTab], isOpen = pref === "open" ? !0 : pref === "closed" ? !1 : !sum.allClaimed && currentTab !== "packs", isEn = lang === "en", bullets = pick(tip.bullets, lang) || [];
+    return `
+    <div class="tut-tab-tip ${isOpen ? "open" : "closed"}" data-no-i18n="1">
+      <button type="button" class="tut-tip-toggle" data-tut-toggle-tip="${escapeTutHtml(currentTab)}" aria-expanded="${isOpen ? "true" : "false"}">
+        <span class="tut-tip-label">\u{1F4A1} ${escapeTutHtml(pick(tip.title, lang))}</span>
+        <span class="tut-tip-state">${isOpen ? isEn ? "Hide \u25B2" : "\u6536\u8D77 \u25B2" : isEn ? "How it works \u25BC" : "\u67E5\u770B\u672C\u9875\u73A9\u6CD5 \u25BC"}</span>
+      </button>
+      ${isOpen ? `
+        <ul class="tut-tip-list">
+          ${bullets.map((b) => `<li>${escapeTutHtml(b)}</li>`).join("")}
+        </ul>
+      ` : ""}
+    </div>
+  `;
+  }
+  function renderTutorialModalHtml(engine2, lang = "zh", { tab = "quickstart", slide = 0, guideHref = "/guide" } = {}) {
+    let isEn = lang === "en", sum = getTutorialSummary(engine2, lang), clampedSlide = Math.max(0, Math.min(WELCOME_SLIDES.length - 1, Number(slide) || 0)), curSlide = WELCOME_SLIDES[clampedSlide], freeReady = engine2.getFreePackCooldownMs("soup") === 0, isFirstVisit = (engine2.state.stats?.packsOpened || 0) === 0, bodyHtml = "";
+    if (tab === "quickstart") {
+      let slideContent = "";
+      curSlide.cards ? slideContent = `
+        <div class="tut-loop-grid">
+          ${curSlide.cards.map((c) => `
+            <div class="tut-loop-card">
+              <div class="tut-loop-top">
+                <span class="tut-loop-icon">${c.icon}</span>
+                <span class="tut-loop-num">${c.step}</span>
+              </div>
+              <div class="tut-loop-title">${escapeTutHtml(pick(c.title, lang))}</div>
+              <div class="tut-loop-desc">${escapeTutHtml(pick(c.desc, lang))}</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : curSlide.pillars ? slideContent = `
+        <div class="tut-pillar-grid">
+          ${curSlide.pillars.map((p) => `
+            <div class="tut-pillar-card">
+              <div class="tut-loop-title">${p.icon} ${escapeTutHtml(pick(p.title, lang))}</div>
+              <ul class="tut-bullet-list">
+                ${pick(p.items, lang).map((item) => `<li>${escapeTutHtml(item)}</li>`).join("")}
+              </ul>
+            </div>
+          `).join("")}
+        </div>
+      ` : curSlide.rules ? slideContent = `
+        <div class="tut-rule-list">
+          ${curSlide.rules.map((r) => `
+            <div class="tut-rule-card">
+              <div class="tut-rule-head">${r.icon} <b>${escapeTutHtml(pick(r.tag, lang))}</b></div>
+              <div class="tut-loop-desc">${escapeTutHtml(pick(r.desc, lang))}</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : curSlide.checklist && (slideContent = `
+        <div class="tut-launch-box">
+          ${pick(curSlide.checklist, lang).map((line) => `<div class="tut-launch-item">${escapeTutHtml(line)}</div>`).join("")}
+        </div>
+        <div class="tut-note-box">${escapeTutHtml(pick(curSlide.note, lang))}</div>
+      `);
+      let slideDots = WELCOME_SLIDES.map((s, idx) => `
+      <button type="button" class="tut-slide-dot ${idx === clampedSlide ? "active" : ""}" data-tut-slide="${idx}" aria-label="Slide ${idx + 1}"></button>
+    `).join("");
+      bodyHtml = `
+      <div class="tut-slide">
+        <div class="tut-slide-badge">${escapeTutHtml(pick(curSlide.badge, lang))}</div>
+        <h3 class="tut-slide-title">${escapeTutHtml(pick(curSlide.title, lang))}</h3>
+        <p class="tut-slide-intro">${escapeTutHtml(pick(curSlide.intro, lang))}</p>
+        ${slideContent}
+      </div>
+      <div class="tut-modal-foot">
+        <div class="tut-slide-dots">${slideDots}</div>
+        <div class="tut-foot-btns">
+          ${clampedSlide > 0 ? `<button type="button" data-tut-slide="${clampedSlide - 1}">${isEn ? "\u2190 Back" : "\u2190 \u4E0A\u4E00\u6B65"}</button>` : ""}
+          ${clampedSlide < WELCOME_SLIDES.length - 1 ? `<button type="button" class="primary" data-tut-slide="${clampedSlide + 1}">${isEn ? "Next \u2192" : "\u4E0B\u4E00\u6B65 \u2192"}</button>` : `<button type="button" class="gold" data-tut-start="1">${freeReady && isFirstVisit ? isEn ? "\u{1F381} Start Now: Open Free First Pack" : "\u{1F381} \u7ACB\u5373\u5F00\u59CB\uFF1A\u514D\u8D39\u6495\u5F00\u7B2C 1 \u5305" : isEn ? "Start Playing" : "\u5F00\u59CB\u6E38\u73A9"}</button>`}
+        </div>
+      </div>
+    `;
+    } else tab === "quests" ? bodyHtml = `
+      <div class="tut-quest-meta">
+        <div>
+          <b>${isEn ? `8-Step Onboarding Progress: ${sum.claimedCount} / ${sum.totalCount}` : `8 \u6B65\u65B0\u624B\u5F15\u5BFC\u8FDB\u5EA6\uFF1A${sum.claimedCount} / ${sum.totalCount}`}</b>
+          <div class="tut-quest-sub">
+            ${sum.allClaimed ? isEn ? "\u{1F389} All onboarding rewards claimed! You can still review the Quickstart or Mechanics Handbook anytime." : "\u{1F389} \u5168\u90E8\u65B0\u624B\u5956\u52B1\u5DF2\u9886\u53D6\uFF01\u968F\u65F6\u53EF\u5728\u53E6\u5916\u4E24\u4E2A\u9875\u7B7E\u91CD\u6E29\u73A9\u6CD5\u89C4\u5219\u3002" : isEn ? "Complete quests in any order and claim bonus RNA, free Pack Tickets, and a High-Energy Mutagen." : "\u53EF\u6309\u4EFB\u610F\u987A\u5E8F\u5B8C\u6210\u4EFB\u52A1\uFF0C\u9010\u6B65\u9886\u53D6 RNA\u3001\u514D\u8D39\u5361\u5305\u5238\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\u5956\u52B1\u3002"}
+          </div>
+        </div>
+        ${sum.allClaimed ? "" : `
+          <div class="tut-foot-btns">
+            ${sum.dismissed ? `<button type="button" class="primary" data-tut-restore="1">${isEn ? "Show Quest Bar" : "\u6062\u590D\u9876\u90E8\u5F15\u5BFC\u680F"}</button>` : `<button type="button" data-tut-toggle-hide="1">${sum.minimized ? isEn ? "Expand Bar" : "\u5C55\u5F00\u5F15\u5BFC\u680F" : isEn ? "Minimize Bar" : "\u6298\u53E0\u5F15\u5BFC\u680F"}</button>`}
+          </div>
+        `}
+      </div>
+      <div class="tut-quest-list">
+        ${sum.steps.map((s) => `
+          <div class="tut-quest-row ${s.claimed ? "claimed" : s.claimable ? "claimable" : ""}">
+            <div class="tut-quest-num">${s.claimed ? "\u2713" : s.stepNum}</div>
+            <div class="tut-quest-info">
+              <div class="tut-quest-head">
+                <b>${escapeTutHtml(pick(s.title, lang))}</b>
+                <span class="tut-progress-chip">${escapeTutHtml(s.progressText)}</span>
+              </div>
+              <div class="tut-quest-desc">${escapeTutHtml(pick(s.actionHint, lang))}</div>
+              <div class="tut-quest-why">${isEn ? "Reward:" : "\u5956\u52B1\uFF1A"}<b>${escapeTutHtml(s.rewardText)}</b> \xB7 ${escapeTutHtml(pick(s.why, lang))}</div>
+            </div>
+            <div class="tut-quest-act">
+              ${s.claimed ? `<span class="tut-done-tag">${isEn ? "Claimed" : "\u5DF2\u9886\u53D6"}</span>` : s.claimable ? `<button type="button" class="gold" data-tut-claim="${s.id}">${isEn ? "Claim" : "\u9886\u5956"}</button>` : `<button type="button" class="primary" data-tut-go="${s.id}">${isEn ? "Go" : "\u524D\u5F80"}</button>`}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    ` : bodyHtml = `
+      <div class="tut-cheat-grid">
+        ${CHEAT_SHEET_SECTIONS.map((sec) => `
+          <div class="tut-cheat-card">
+            <div class="tut-cheat-title">${escapeTutHtml(pick(sec.title, lang))}</div>
+            <div class="tut-cheat-rows">
+              ${pick(sec.rows, lang).map(([k, v]) => `
+                <div class="tut-cheat-row">
+                  <span class="tut-cheat-k">${escapeTutHtml(k)}</span>
+                  <span class="tut-cheat-v">${escapeTutHtml(v)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="tut-modal-foot">
+        <a href="${escapeTutHtml(guideHref)}" target="_blank" rel="noopener" class="tut-ext-link">${isEn ? "\u{1F4C4} Open Full Strategy Guide \u2197" : "\u{1F4C4} \u6253\u5F00\u5B8C\u6574\u56FE\u6587\u653B\u7565 \u2197"}</a>
+        <div class="tut-foot-btns">
+          <button type="button" class="primary" data-tut-close="1">${isEn ? "Got It" : "\u6211\u77E5\u9053\u4E86"}</button>
+        </div>
+      </div>
+    `;
+    return `
+    <div class="detail-modal tut-modal" data-no-i18n="1" role="dialog" aria-modal="true" aria-label="${isEn ? "Interactive Tutorial & Handbook" : "\u4E92\u52A8\u65B0\u624B\u6559\u7A0B\u4E0E\u73A9\u6CD5\u624B\u518C"}">
+      <div class="tut-modal-head">
+        <div>
+          <h2 class="tut-modal-title">${isEn ? "\u{1F4D6} Guide & Onboarding" : "\u{1F4D6} \u65B0\u624B\u6559\u7A0B\u4E0E\u73A9\u6CD5\u624B\u518C"}</h2>
+          <div class="tut-modal-sub">${isEn ? "Everything you need to evolve from Primordial Soup to Singularity." : "\u5FEB\u901F\u638C\u63E1\u4ECE\u539F\u59CB\u6C64\u5206\u5B50\u5230\u5B87\u5B99\u5947\u70B9\u7684\u5168\u90E8\u6838\u5FC3\u73A9\u6CD5\u3002"}</div>
+        </div>
+        <button type="button" class="ghost" data-tut-close="1" aria-label="${isEn ? "Close" : "\u5173\u95ED"}">\u2715</button>
+      </div>
+
+      <div class="tut-modal-tabs">
+        <button type="button" class="pill ${tab === "quickstart" ? "active" : ""}" data-tut-tab="quickstart">${isEn ? "1. Quickstart" : "1. \u5FEB\u901F\u4E0A\u624B"}</button>
+        <button type="button" class="pill ${tab === "quests" ? "active" : ""}" data-tut-tab="quests">${isEn ? `2. 8-Step Quests (${sum.claimedCount}/${sum.totalCount})` : `2. \u65B0\u624B\u4EFB\u52A1 (${sum.claimedCount}/${sum.totalCount})`}${sum.claimableCount > 0 ? ` <span class="tab-badge gold">${sum.claimableCount}</span>` : ""}</button>
+        <button type="button" class="pill ${tab === "cheatsheet" ? "active" : ""}" data-tut-tab="cheatsheet">${isEn ? "3. Mechanics" : "3. \u673A\u5236\u901F\u67E5"}</button>
+      </div>
+
+      <div class="tut-modal-body">
+        ${bodyHtml}
+      </div>
+    </div>
+  `;
+  }
+  var activeSpotlightTimer = null, activeSpotlightEl = null;
+  function spotlightElement(selector) {
+    if (!selector || typeof document > "u") return null;
+    activeSpotlightTimer && (clearTimeout(activeSpotlightTimer), activeSpotlightTimer = null), activeSpotlightEl && (activeSpotlightEl.classList.remove("tut-spotlight"), activeSpotlightEl = null);
+    let root = document.getElementById("mainView") || document, parts = String(selector).split(",").map((s) => s.trim()).filter(Boolean), target = null;
+    for (let part of parts) {
+      let el = root.querySelector(part);
+      if (el && el.offsetParent !== null) {
+        target = el;
+        break;
+      }
+    }
+    if (!target)
+      for (let part of parts) {
+        let el = root.querySelector(part);
+        if (el) {
+          target = el;
+          break;
+        }
+      }
+    if (!target) return null;
+    activeSpotlightEl = target, target.classList.add("tut-spotlight");
+    try {
+      target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    } catch {
+      try {
+        target.scrollIntoView();
+      } catch {
+      }
+    }
+    return activeSpotlightTimer = setTimeout(() => {
+      target.classList.remove("tut-spotlight"), activeSpotlightEl === target && (activeSpotlightEl = null), activeSpotlightTimer = null;
+    }, 3600), target;
+  }
+
   // engine.js
+  function normalizeTutorialState(rawTut, stats) {
+    let base = createEmptyTutorialState(), hasLegacyProgress = rawTut == null && (stats?.packsOpened || 0) > 0;
+    if (!rawTut || typeof rawTut != "object")
+      return hasLegacyProgress && (base.welcomeSeen = !0), base;
+    let claimedSet = new Set(TUTORIAL_STEPS.map((s) => s.id)), claimedSteps = Array.isArray(rawTut.claimedSteps) ? [...new Set(rawTut.claimedSteps.filter((id) => typeof id == "string" && claimedSet.has(id)))] : [], collapsedTips = {};
+    if (rawTut.collapsedTips && typeof rawTut.collapsedTips == "object")
+      for (let [k, v] of Object.entries(rawTut.collapsedTips))
+        (v === "open" || v === "closed") && (collapsedTips[k] = v);
+    return {
+      welcomeSeen: !!rawTut.welcomeSeen,
+      minimized: !!rawTut.minimized,
+      dismissed: !!rawTut.dismissed,
+      roadmapVisited: !!rawTut.roadmapVisited,
+      claimedSteps,
+      collapsedTips
+    };
+  }
   function createEmptyReferralState() {
     return {
       myCode: "",
@@ -1450,6 +2361,7 @@
       claimedBadgeTiers: [],
       equippedBadge: null,
       referral: createEmptyReferralState(),
+      tutorial: createEmptyTutorialState(),
       stats: {
         packsOpened: 0,
         cardsPulled: 0,
@@ -1485,7 +2397,7 @@
         let v = rawMut[k];
         baseMut[k] = Number.isInteger(v) && v >= 0 && v <= 99999 ? v : 0;
       }
-      this.state.mutagens = baseMut, (!this.state.activeMutagen || !MUTAGEN_DEFS[this.state.activeMutagen] || this.state.mutagens[this.state.activeMutagen] <= 0) && (this.state.activeMutagen = null), this.state.clearedBosses = [...new Set(this.state.clearedBosses.filter((id) => !!BOSS_BY_ID[id]))], this.state.relics = [...new Set(this.state.relics.filter((id) => !!RELIC_DEFS[id]))], (!Number.isInteger(this.state.bestTowerFloor) || this.state.bestTowerFloor < 0) && (this.state.bestTowerFloor = 0), (!this.state.dailyBossClears || typeof this.state.dailyBossClears != "object") && (this.state.dailyBossClears = createEmptyDailyBossClears()), (!this.state.dailyBossClears.bosses || typeof this.state.dailyBossClears.bosses != "object") && (this.state.dailyBossClears.bosses = {}), (!Number.isInteger(this.state.dailyBossClears.mutagenDrops) || this.state.dailyBossClears.mutagenDrops < 0) && (this.state.dailyBossClears.mutagenDrops = 0), (!this.state.dailyTowerClaimed || typeof this.state.dailyTowerClaimed != "object") && (this.state.dailyTowerClaimed = createEmptyDailyTowerClaimed()), Array.isArray(this.state.dailyTowerClaimed.floors) || (this.state.dailyTowerClaimed.floors = []), (!this.state.dailyChallenge || typeof this.state.dailyChallenge != "object") && (this.state.dailyChallenge = createEmptyDailyChallengeState()), Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.achievements = Array.isArray(this.state.achievements) ? [...new Set(this.state.achievements.filter((id) => !!ACHIEVEMENT_BY_ID[id]))] : [], this.state.claimedBadgeTiers = Array.isArray(this.state.claimedBadgeTiers) ? [...new Set(this.state.claimedBadgeTiers.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.equippedBadge || !this.state.achievements.includes(this.state.equippedBadge)) && (this.state.equippedBadge = null), (!this.state.referral || typeof this.state.referral != "object") && (this.state.referral = createEmptyReferralState());
+      this.state.mutagens = baseMut, (!this.state.activeMutagen || !MUTAGEN_DEFS[this.state.activeMutagen] || this.state.mutagens[this.state.activeMutagen] <= 0) && (this.state.activeMutagen = null), this.state.clearedBosses = [...new Set(this.state.clearedBosses.filter((id) => !!BOSS_BY_ID[id]))], this.state.relics = [...new Set(this.state.relics.filter((id) => !!RELIC_DEFS[id]))], (!Number.isInteger(this.state.bestTowerFloor) || this.state.bestTowerFloor < 0) && (this.state.bestTowerFloor = 0), (!this.state.dailyBossClears || typeof this.state.dailyBossClears != "object") && (this.state.dailyBossClears = createEmptyDailyBossClears()), (!this.state.dailyBossClears.bosses || typeof this.state.dailyBossClears.bosses != "object") && (this.state.dailyBossClears.bosses = {}), (!Number.isInteger(this.state.dailyBossClears.mutagenDrops) || this.state.dailyBossClears.mutagenDrops < 0) && (this.state.dailyBossClears.mutagenDrops = 0), (!this.state.dailyTowerClaimed || typeof this.state.dailyTowerClaimed != "object") && (this.state.dailyTowerClaimed = createEmptyDailyTowerClaimed()), Array.isArray(this.state.dailyTowerClaimed.floors) || (this.state.dailyTowerClaimed.floors = []), (!this.state.dailyChallenge || typeof this.state.dailyChallenge != "object") && (this.state.dailyChallenge = createEmptyDailyChallengeState()), this.state.tutorial = normalizeTutorialState(this.state.tutorial, this.state.stats), Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.achievements = Array.isArray(this.state.achievements) ? [...new Set(this.state.achievements.filter((id) => !!ACHIEVEMENT_BY_ID[id]))] : [], this.state.claimedBadgeTiers = Array.isArray(this.state.claimedBadgeTiers) ? [...new Set(this.state.claimedBadgeTiers.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.equippedBadge || !this.state.achievements.includes(this.state.equippedBadge)) && (this.state.equippedBadge = null), (!this.state.referral || typeof this.state.referral != "object") && (this.state.referral = createEmptyReferralState());
       let ref = this.state.referral;
       if (ref.myCode = normalizeInviteCode(ref.myCode) || generateInviteCode(this.storageKey), ref.lastDailyShareDate = typeof ref.lastDailyShareDate == "string" ? ref.lastDailyShareDate : "", ref.claimedInviterCode = normalizeInviteCode(ref.claimedInviterCode) || "", ref.myAckCode = typeof ref.myAckCode == "string" ? ref.myAckCode : "", ref.verifiedFriends = Array.isArray(ref.verifiedFriends) ? ref.verifiedFriends.filter((f) => f && normalizeInviteCode(f.friendCode)).slice(0, MAX_VERIFIED_REFERRALS) : [], ref.claimedMilestones = Array.isArray(ref.claimedMilestones) ? [...new Set(ref.claimedMilestones.filter((n) => Number.isInteger(n) && n > 0))] : [], ref.totalShares = Number.isInteger(ref.totalShares) && ref.totalShares >= 0 ? ref.totalShares : 0, this._syncDailyRollover(), this.state.tower && typeof this.state.tower == "object") {
         let tw = this.state.tower;
@@ -1541,6 +2453,7 @@
           claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
           equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
           referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
+          tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
           stats: { ...base.stats, ...parsed.stats || {} }
         };
       } catch {
@@ -1608,6 +2521,7 @@
         claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
         equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
         referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
+        tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
         stats: { ...base.stats, ...parsed.stats || {} },
         lastTick: Date.now()
       }, this._sanitizeAndInitGameplay(), this.save();
@@ -1694,994 +2608,3 @@
       let ev = boardEval || this.getBoardEvaluation();
       if (ev.rateById[id] !== void 0)
         return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus);
-      let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchFactor = high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15;
-      return card.rate * vMult * affMult * benchFactor;
-    }
-    getProductionRates() {
-      let rates = Object.fromEntries(this.resList.map((r) => [r.id, 0])), affCounts = this.getAffinityCounts(), ev = this.getBoardEvaluation();
-      for (let c of this.data.cards) {
-        let r = this.getCardRate(c.id, affCounts, ev);
-        r > 0 && (rates[c.res] += r);
-      }
-      if (ev.astralOverflowRatio > 0) {
-        let high = this.getHighestUnlockedStage();
-        if (high >= 2) {
-          let highRes = this.tierByStage[high]?.res;
-          highRes && rates[highRes] !== void 0 && (rates[highRes] += ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * ev.astralOverflowRatio);
-        }
-      }
-      return rates;
-    }
-    getBoardRateSummary() {
-      let ev = this.getBoardEvaluation(), relicBoardMult = 1 + this.getRelicBonuses().boardRateBonus, affCounts = this.getAffinityCounts(), benchTotal = 0;
-      for (let c of this.data.cards)
-        ev.rateById[c.id] === void 0 && this.getAvailableCopiesForAction(c.id) > 0 && (benchTotal += this.getCardRate(c.id, affCounts, ev));
-      return {
-        boardTotal: ev.totalBoardRate * relicBoardMult,
-        benchTotal,
-        activeSynergies: ev.activeSynergies,
-        capacity: this.getBoardCapacity(),
-        count: ev.slots.length,
-        relicBoardMult,
-        eval: ev
-      };
-    }
-    equipCard(cardId, slotIdx = null) {
-      if (!this.cardById[cardId] || this.getTotalCopies(cardId) <= 0)
-        throw new Error("\u5C1A\u672A\u6301\u6709\u8BE5\u7269\u79CD\u5361\u724C");
-      if (this.isOnBoard(cardId)) return;
-      let cap = this.getBoardCapacity();
-      if (slotIdx !== null && slotIdx >= 0 && slotIdx < this.state.board.length)
-        this.state.board[slotIdx] = cardId;
-      else {
-        if (this.state.board.length >= cap)
-          throw new Error(`\u751F\u6001\u76D8\u5DF2\u6EE1\uFF08${cap}/${cap}\uFF09\uFF0C\u8BF7\u5148\u4E0B\u9635\u4E00\u5F20\u5361\u724C\u6216\u63D0\u5347\u6F14\u5316\u9636\u6BB5\u6269\u5BB9`);
-        this.state.board.push(cardId);
-      }
-      this.state.presets[this.state.activePreset || 0] = [...this.state.board], this.save();
-    }
-    unequipCard(cardId) {
-      let idx = this.state.board.indexOf(cardId);
-      idx !== -1 && (this.state.board.splice(idx, 1), this.state.presets[this.state.activePreset || 0] = [...this.state.board], this.save());
-    }
-    moveBoardSlot(fromIdx, toIdx) {
-      let b = this.state.board;
-      if (fromIdx < 0 || fromIdx >= b.length || toIdx < 0 || toIdx >= b.length || fromIdx === toIdx) return;
-      let tmp = b[fromIdx];
-      b[fromIdx] = b[toIdx], b[toIdx] = tmp, this.state.presets[this.state.activePreset || 0] = [...b], this.save();
-    }
-    clearBoard() {
-      this.state.board = [], this.state.presets[this.state.activePreset || 0] = [], this.save();
-    }
-    autoBuildBoard({ silent = !1 } = {}) {
-      let cap = this.getBoardCapacity(), affCounts = this.getAffinityCounts(), owned = this.data.cards.filter((c) => this.getTotalCopies(c.id) > 0).map((c) => {
-        let best = this.getBestOwnedVariant(c.id), score = c.rate * (this.variantById[best]?.mult || 1) * this.getCardAffinityMultiplier(c, affCounts);
-        return { card: c, score };
-      }).sort((a, b) => b.score - a.score), picked = [], affCnt = {}, pool = [...owned];
-      for (; picked.length < cap && pool.length > 0; ) {
-        let bestIdx = 0, bestVal = -1;
-        for (let i = 0; i < Math.min(pool.length, 24); i++) {
-          let it = pool[i], bonus = 1;
-          for (let a of it.card.aff)
-            affCnt[a] === 1 ? bonus += 0.22 : affCnt[a] === 3 && (bonus += 0.18);
-          it.card.trait === "prolific" && (bonus += 0.12), it.card.trait === "vigorous" && (bonus += 0.08);
-          let val = it.score * bonus;
-          val > bestVal && (bestVal = val, bestIdx = i);
-        }
-        let chosen = pool.splice(bestIdx, 1)[0];
-        picked.push(chosen.card.id);
-        for (let a of chosen.card.aff) affCnt[a] = (affCnt[a] || 0) + 1;
-      }
-      return this.state.board = picked, this.state.presets[this.state.activePreset || 0] = [...picked], silent || this.save(), [...picked];
-    }
-    switchPreset(idx) {
-      if (idx < 0 || idx > 2) return;
-      this.state.presets[this.state.activePreset || 0] = [...this.state.board], this.state.activePreset = idx;
-      let cap = this.getBoardCapacity(), target = Array.isArray(this.state.presets[idx]) ? this.state.presets[idx] : [], seen = /* @__PURE__ */ new Set();
-      this.state.board = target.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.save();
-    }
-    // ---- 派遣委托 API ----
-    getExpeditions() {
-      return this._ensureExpeditions(), this.state.expeditions;
-    }
-    getCompletedExpeditionCount() {
-      return (this.state.expeditions || []).filter((e) => e.status === "completed").length;
-    }
-    getExpeditionRelicSpeedMult() {
-      return 1 + this.getRelicBonuses().expeditionSpeedBonus;
-    }
-    startExpedition(uid, cardIds) {
-      let exp = this.state.expeditions.find((e) => e.uid === uid);
-      if (!exp || exp.status !== "open") throw new Error("\u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u51FA\u53D1");
-      let ev = evaluateExpeditionTeam(exp, cardIds, this);
-      if (!ev.ok) throw new Error(ev.reason);
-      let relicSpd = this.getExpeditionRelicSpeedMult(), finalSpeedMult = ev.speedMult * relicSpd;
-      return exp.status = "running", exp.assigned = [...cardIds], exp.elapsedSec = 0, exp.speedMult = finalSpeedMult, exp.greatChance = ev.greatChance, this.save(), { exp, eval: { ...ev, speedMult: finalSpeedMult, effectiveSec: Math.max(15, Math.ceil(exp.durationSec / finalSpeedMult)) } };
-    }
-    autoPickExpeditionTeam(uid) {
-      let exp = this.state.expeditions.find((e) => e.uid === uid);
-      if (!exp || exp.status !== "open") return [];
-      let availMap = {}, candidates = [];
-      for (let c of this.data.cards) {
-        if (c.stage < exp.minStage) continue;
-        let avail = this.getAvailableForExpedition(c.id);
-        if (avail <= 0) continue;
-        availMap[c.id] = avail;
-        let score = 0;
-        exp.reqAff && c.aff.includes(exp.reqAff) && (score += 30), exp.reqTrait && c.trait === exp.reqTrait && (score += 28), c.trait === "sluggish" ? score += 24 : c.trait === "balanced" && (score += 16), this.getBestOwnedVariant(c.id) === "shiny" && (score += 4), score -= c.stage * 0.5;
-        for (let k = 0; k < Math.min(avail, exp.slotsNeed); k++)
-          candidates.push({ id: c.id, score: score - k * 1 });
-      }
-      return candidates.sort((a, b) => b.score - a.score), candidates.slice(0, exp.slotsNeed).map((x) => x.id);
-    }
-    _pickMissingParentCardForReward() {
-      let high = Math.max(1, this.getHighestUnlockedStage()), targets = this.data.cards.filter((c) => c.recipe && c.stage <= high + 1 && c.stage >= 2), missing = [];
-      for (let tc of targets)
-        for (let p of tc.recipe.parents) {
-          let have = this.getTotalCopies(p.id);
-          have < p.copies && missing.push({ id: p.id, gap: p.copies - have, stage: this.cardById[p.id].stage });
-        }
-      if (missing.length)
-        return missing.sort((a, b) => a.stage - b.stage || b.gap - a.gap), this.cardById[missing[0].id];
-      let pool = this.data.cards.filter((c) => c.stage <= Math.max(1, high));
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-    claimExpedition(uid) {
-      let idx = this.state.expeditions.findIndex((e) => e.uid === uid);
-      if (idx === -1) throw new Error("\u672A\u77E5\u59D4\u6258");
-      let exp = this.state.expeditions[idx];
-      if (exp.status !== "completed") throw new Error("\u59D4\u6258\u5C1A\u672A\u5B8C\u6210");
-      let isGreat = Math.random() < (exp.greatChance || 0.15), resGain = Math.round(exp.rewardResAmt * (isGreat ? 1.35 : 1));
-      this.state.res[exp.rewardRes] = (this.state.res[exp.rewardRes] || 0) + resGain;
-      let bonusCards = [], ticketGained = null;
-      if (exp.rewardType === "card") {
-        let c = this._pickMissingParentCardForReward(), variant = isGreat && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(c.id, variant, 1);
-        if (bonusCards.push({ card: c, variant, isNew }), isGreat) {
-          let c2 = this._pickMissingParentCardForReward(), n2 = this.addCard(c2.id, "normal", 1);
-          bonusCards.push({ card: c2, variant: "normal", isNew: n2 });
-        }
-      } else if (exp.rewardType === "ticket" && exp.rewardPackId) {
-        if (this.state.tickets[exp.rewardPackId] = (this.state.tickets[exp.rewardPackId] || 0) + 1, ticketGained = { packId: exp.rewardPackId, zh: this.packById[exp.rewardPackId]?.zh || exp.rewardPackId, count: 1 }, isGreat) {
-          let c = this._pickMissingParentCardForReward(), v = Math.random() < 0.3 ? "shiny" : "normal";
-          bonusCards.push({ card: c, variant: v, isNew: this.addCard(c.id, v, 1) });
-        }
-      } else if (isGreat) {
-        let c = this._pickMissingParentCardForReward();
-        bonusCards.push({ card: c, variant: "normal", isNew: this.addCard(c.id, "normal", 1) });
-      }
-      for (let bc of bonusCards)
-        this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(bc.card.id) && this.state.board.push(bc.card.id);
-      this._syncBoardPreset(), this.state.stats.expeditionsDone = (this.state.stats.expeditionsDone || 0) + 1;
-      let high = Math.max(1, this.getHighestUnlockedStage());
-      return this.state.expeditions[idx] = generateExpedition(high, this.data, this.state.expeditionSeq++, exp.kind), this.save(), {
-        title: exp.title,
-        isGreat,
-        res: exp.rewardRes,
-        resZh: this.resById[exp.rewardRes]?.zh || exp.rewardRes,
-        resGain,
-        bonusCards,
-        ticketGained
-      };
-    }
-    recallExpedition(uid) {
-      let exp = this.state.expeditions.find((e) => e.uid === uid);
-      if (!exp || exp.status !== "running") throw new Error("\u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u53EC\u56DE");
-      exp.status = "open", exp.assigned = [], exp.elapsedSec = 0, exp.speedMult = 1, exp.greatChance = 0.15, this.save();
-    }
-    getExpeditionRefreshCooldownMs() {
-      return Math.max(0, (this.state.lastExpRefreshAt || 0) + 6e5 - Date.now());
-    }
-    getExpeditionRefreshCost() {
-      if (this.getExpeditionRefreshCooldownMs() === 0) return 0;
-      let n = Math.min(6, this.state.expRefreshCount || 0);
-      return Math.round(60 * Math.pow(2, n));
-    }
-    refreshOpenExpeditions({ free = !1 } = {}) {
-      let cd = this.getExpeditionRefreshCooldownMs();
-      if (free) {
-        if (cd > 0) throw new Error("\u514D\u8D39\u5237\u65B0\u51B7\u5374\u4E2D");
-        this.state.lastExpRefreshAt = Date.now(), this.state.expRefreshCount = 0;
-      } else if (cd > 0) {
-        let costRna = this.getExpeditionRefreshCost();
-        if ((this.state.res.rna || 0) < costRna) throw new Error(`\u5237\u65B0\u9700\u8981 ${costRna} RNA`);
-        this.state.res.rna -= costRna, this.state.expRefreshCount = (this.state.expRefreshCount || 0) + 1;
-      } else
-        this.state.lastExpRefreshAt = Date.now(), this.state.expRefreshCount = 0;
-      let high = Math.max(1, this.getHighestUnlockedStage());
-      for (let i = 0; i < this.state.expeditions.length; i++)
-        if (this.state.expeditions[i].status === "open") {
-          let keepKind = this.state.expeditions[i].kind;
-          this.state.expeditions[i] = generateExpedition(high, this.data, this.state.expeditionSeq++, keepKind);
-        }
-      this.save();
-    }
-    drainBreedEvents() {
-      if (!this._breedEvents.length) return [];
-      let out = [...this._breedEvents];
-      return this._breedEvents = [], out;
-    }
-    getCollectionSummary() {
-      let discovered = 0, totalCopies = 0, variantHits = { shiny: 0, mutant: 0, primal: 0 }, byStage = {};
-      for (let t of this.data.tiers) byStage[t.stage] = { discovered: 0, total: 0 };
-      for (let c of this.data.cards) {
-        byStage[c.stage].total++;
-        let e = this.state.cards[c.id];
-        e?.discovered && (discovered++, byStage[c.stage].discovered++), e && (totalCopies += this.getTotalCopies(c.id), variantHits.shiny += e.shiny || 0, variantHits.mutant += e.mutant || 0, variantHits.primal += e.primal || 0);
-      }
-      return { discovered, total: this.data.cards.length, totalCopies, variantHits, byStage };
-    }
-    // ---- 挂机、派遣计时、生机繁衍与离线收益 ----
-    tick(dtSeconds) {
-      if (dtSeconds <= 0) return;
-      let eff = dtSeconds, rates = this.getProductionRates();
-      for (let [k, v] of Object.entries(rates))
-        v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v * eff);
-      for (let exp of this.state.expeditions || [])
-        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed"));
-      let ev = this.getBoardEvaluation();
-      if (ev.verdantBreedInterval > 0 && ev.slots.length > 0) {
-        this.state.breedTimer = (this.state.breedTimer || 0) + eff;
-        let due = Math.floor(this.state.breedTimer / ev.verdantBreedInterval);
-        if (due > 0) {
-          this.state.breedTimer -= due * ev.verdantBreedInterval;
-          let cap = Math.min(due, 3), maxBreedStage = Math.max(1, this.getHighestUnlockedStage() - 2), pool = ev.slots.filter((s) => s.card.stage <= maxBreedStage);
-          if (!pool.length) {
-            let minStage = Math.min(...ev.slots.map((s) => s.card.stage));
-            pool = ev.slots.filter((s) => s.card.stage === minStage);
-          }
-          for (let b = 0; b < cap; b++) {
-            let chosen = pool[Math.floor(Math.random() * pool.length)], variant = Math.random() < ev.verdantBreedShinyChance ? "shiny" : "normal";
-            this.addCard(chosen.id, variant, 1), this.state.stats.bredCards = (this.state.stats.bredCards || 0) + 1, this._breedEvents.push({ card: chosen.card, variant });
-          }
-          this._breedEvents.length > 20 && (this._breedEvents = this._breedEvents.slice(-20));
-        }
-      }
-      this.state.lastTick = Date.now();
-    }
-    applyOfflineEarnings() {
-      let now = Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
-      if (rawSec < 15) return null;
-      let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
-      for (let exp of this.state.expeditions || [])
-        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + sec * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", completedOffline++));
-      let rates = this.getProductionRates(), gained = {}, any = !1;
-      for (let [k, v] of Object.entries(rates))
-        if (v > 0) {
-          let amt = v * sec;
-          this.state.res[k] = (this.state.res[k] || 0) + amt, gained[k] = amt, any = !0;
-        }
-      return this.state.lastTick = now, !any && completedOffline === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, gained });
-    }
-    getHighestUnlockedStage() {
-      let maxStage = 0;
-      for (let c of this.data.cards)
-        this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
-      return maxStage;
-    }
-    getMilestonesStatus() {
-      let claimedSet = new Set(this.state.claimedMilestones || []);
-      return MILESTONES.map((m) => {
-        let done = !!m.check(this), claimed = claimedSet.has(m.id);
-        return {
-          id: m.id,
-          title: m.title,
-          desc: m.desc,
-          reward: m.reward,
-          done,
-          claimed,
-          claimable: done && !claimed,
-          progressText: m.progress(this)
-        };
-      });
-    }
-    getClaimableMilestoneCount() {
-      return this.getMilestonesStatus().filter((m) => m.claimable).length;
-    }
-    claimMilestone(id) {
-      let m = MILESTONES.find((x) => x.id === id);
-      if (!m) throw new Error("\u672A\u77E5\u91CC\u7A0B\u7891");
-      if (Array.isArray(this.state.claimedMilestones) || (this.state.claimedMilestones = []), this.state.claimedMilestones.includes(id)) throw new Error("\u8BE5\u91CC\u7A0B\u7891\u5956\u52B1\u5DF2\u9886\u53D6");
-      if (!m.check(this)) throw new Error("\u8BE5\u91CC\u7A0B\u7891\u5C1A\u672A\u8FBE\u6210");
-      for (let [k, v] of Object.entries(m.reward))
-        this.state.res[k] = (this.state.res[k] || 0) + v;
-      return this.state.claimedMilestones.push(id), this.save(), { id: m.id, title: m.title, reward: { ...m.reward } };
-    }
-    getManualCatalyzeGain() {
-      let ev = this.getBoardEvaluation(), base = Math.max(1, Math.floor((this.getProductionRates().rna || 0) * 0.06) + 1);
-      return Math.round(base * (ev.catalyzeMult || 1));
-    }
-    manualCatalyze({ bypassCooldown = !1 } = {}) {
-      let now = Date.now();
-      if (!bypassCooldown && now - this._lastCatalyzeAt < 250)
-        return 0;
-      this._lastCatalyzeAt = now;
-      let gain = this.getManualCatalyzeGain();
-      return this.state.res.rna = (this.state.res.rna || 0) + gain, this.state.stats.manualClicks++, gain;
-    }
-    // ---- 安全提纯（分解多余普通卡，受晶岩羁绊加成，并保护派遣锁卡） ----
-    getRecycleValue(cardId) {
-      let card = this.cardById[cardId];
-      if (!card) throw new Error("\u672A\u77E5\u5361\u724C");
-      let mult = 1 + (this.getBoardEvaluation().recycleBonus || 0);
-      return {
-        res: card.res,
-        zh: card.resZh,
-        amount: Math.max(1, Math.round(card.rate * 10 * mult))
-      };
-    }
-    getSafeKeepCount(cardId) {
-      let card = this.cardById[cardId];
-      if (!card) return 1;
-      let maxNeed = 0;
-      for (let uid of card.usedBy || []) {
-        let p = this.cardById[uid]?.recipe?.parents?.find((x) => x.id === cardId);
-        p && p.copies > maxNeed && (maxNeed = p.copies);
-      }
-      return Math.max(1, maxNeed + 1);
-    }
-    recycleCard(cardId, count = 1, variant = "normal") {
-      if (!this.cardById[cardId]) throw new Error("\u672A\u77E5\u5361\u724C");
-      let qty = Math.floor(count);
-      if (!Number.isFinite(qty) || qty < 1) throw new Error("\u63D0\u7EAF\u6570\u91CF\u65E0\u6548");
-      if (!VARIANT_ORDER.includes(variant)) throw new Error("\u672A\u77E5\u53D8\u4F53\u7C7B\u578B");
-      let e = this.getEntry(cardId), haveVariant = e?.[variant] || 0, maxFreeTotal = this.getAvailableCopiesForAction(cardId);
-      if (haveVariant < qty || maxFreeTotal < qty) throw new Error("\u53EF\u7528\u7A7A\u95F2\u5361\u724C\u6570\u91CF\u4E0D\u8DB3\uFF08\u6D3E\u9063\u4E2D\u5361\u724C\u5DF2\u9501\u5B9A\u4FDD\u62A4\uFF09");
-      let val = this.getRecycleValue(cardId), total = val.amount * qty;
-      return e[variant] = haveVariant - qty, this.state.res[val.res] = (this.state.res[val.res] || 0) + total, this.state.stats.recycled = (this.state.stats.recycled || 0) + qty, this.getTotalCopies(cardId) <= 0 && (this.unequipCard(cardId), this._pruneSquadIfZero(cardId)), this.save(), { res: val.res, zh: val.zh, total, count: qty };
-    }
-    getBatchRecyclePreview() {
-      let totalCards = 0, items = [], gained = {};
-      for (let c of this.data.cards) {
-        let e = this.getEntry(c.id);
-        if (!e) continue;
-        let normalCnt = e.normal || 0, keep = this.getSafeKeepCount(c.id), maxFree = this.getAvailableCopiesForAction(c.id), surplus = Math.min(normalCnt - keep, maxFree - (this.isOnBoard(c.id) ? 1 : 0));
-        if (surplus > 0) {
-          let val = this.getRecycleValue(c.id), amt = val.amount * surplus;
-          totalCards += surplus, items.push({ id: c.id, count: surplus, res: val.res, amount: amt }), gained[val.res] = (gained[val.res] || 0) + amt;
-        }
-      }
-      return { totalCards, items, gained };
-    }
-    batchRecycleSurplus() {
-      let preview = this.getBatchRecyclePreview();
-      if (preview.totalCards <= 0)
-        return { totalCards: 0, gained: {} };
-      for (let it of preview.items) {
-        let e = this.state.cards[it.id];
-        e.normal = Math.max(0, (e.normal || 0) - it.count), this.state.res[it.res] = (this.state.res[it.res] || 0) + it.amount;
-      }
-      return this.state.stats.recycled = (this.state.stats.recycled || 0) + preview.totalCards, this.save(), { totalCards: preview.totalCards, gained: preview.gained };
-    }
-    // ---- 卡包解锁、10 阶获取路线与智能指引 ----
-    getPackUnlockStatus(packId) {
-      let pack = this.packById[packId];
-      if (!pack) return { unlocked: !1, progressText: "", hint: "\u672A\u77E5\u5361\u5305" };
-      if (!pack.unlock)
-        return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
-      let u = pack.unlock, summary = this.getCollectionSummary();
-      if (u.type === "stage1_species") {
-        let s1 = summary.byStage[1].discovered, hasS2 = this.getHighestUnlockedStage() >= 2;
-        return {
-          unlocked: s1 >= u.count || hasS2,
-          progressText: hasS2 ? "\u5DF2\u89E3\u9501\u7B2C 2 \u9636" : `${Math.min(u.count, s1)} / ${u.count} \u79CD\u539F\u59CB\u6C64`,
-          hint: u.hint || ""
-        };
-      }
-      if (u.type === "stage") {
-        let high = this.getHighestUnlockedStage(), targetStage = u.stage, unlocked = high >= targetStage, t = this.tierByStage[targetStage];
-        return {
-          unlocked,
-          progressText: unlocked ? "\u5DF2\u89E3\u9501" : `\u9700\u5148\u83B7\u5F97\u7B2C ${targetStage} \u9636\u300C${t?.eraZh || ""}\u300D`,
-          hint: u.hint || ""
-        };
-      }
-      return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
-    }
-    isPackUnlocked(packId) {
-      return this.getPackUnlockStatus(packId).unlocked;
-    }
-    getStageRoadmap() {
-      let summary = this.getCollectionSummary(), high = this.getHighestUnlockedStage(), nextFocusStage = Math.min(10, Math.max(1, high + 1)), copiesMap = this.data.rules?.copies_per_parent || {};
-      return this.data.tiers.map((t) => {
-        let stageCards = this.data.cards.filter((c) => c.stage === t.stage), dropPacks = this.data.packs.filter((p) => p.odds[t.rarity]).map((p) => ({
-          id: p.id,
-          zh: p.zh,
-          prob: p.odds[t.rarity],
-          unlocked: this.isPackUnlocked(p.id)
-        })), st = summary.byStage[t.stage], nextTier = this.tierByStage[t.stage + 1], sampleRecipe = stageCards.find((c) => c.recipe)?.recipe || null, synthCostEntry = sampleRecipe ? Object.entries(sampleRecipe.cost)[0] : null, prevTier = this.tierByStage[t.stage - 1], synthSummary = "\u521D\u59CB\u5206\u5B50\uFF1A\u901A\u8FC7\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u76F4\u63A5\u83B7\u53D6";
-        if (t.stage === 10)
-          synthSummary = "\u7EC8\u5C40\u5408\u6210\uFF1A\u9700\u96C6\u9F50\u5168\u90E8 2 \u5F20\u7B2C 9 \u9636\u661F\u8FB0\u5361 + " + fmtNum(synthCostEntry?.[1] || 0) + " " + (this.resById[synthCostEntry?.[0]]?.zh || "");
-        else if (t.stage >= 2 && synthCostEntry && prevTier) {
-          let copies = copiesMap[t.stage] || 1;
-          synthSummary = `2 \u79CD\u7B2C ${t.stage - 1} \u9636\u300C${prevTier.eraZh}\u300D\u5404 \xD7${copies} + ${fmtNum(synthCostEntry[1])} ${this.resById[synthCostEntry[0]]?.zh || ""}`;
-        }
-        return {
-          stage: t.stage,
-          eraZh: t.eraZh,
-          rarity: t.rarity,
-          rarityZh: t.rarityZh,
-          color: t.color,
-          res: t.res,
-          resZh: t.resZh,
-          nextUsage: nextTier ? `\u7528\u4E8E\u5408\u6210\u7B2C ${nextTier.stage} \u9636\u300C${nextTier.eraZh}\u300D` : "\u7EC8\u6781\u661F\u8FB0\u6536\u85CF\u8D44\u6E90",
-          total: st.total,
-          discovered: st.discovered,
-          unlocked: st.discovered > 0,
-          isNextFocus: t.stage === nextFocusStage && st.discovered === 0,
-          dropPacks,
-          canDropFromPack: dropPacks.length > 0,
-          synthSummary,
-          sampleCards: stageCards.slice(0, 3).map((c) => ({ id: c.id, zh: c.zh, discovered: this.isDiscovered(c.id), color: c.color }))
-        };
-      });
-    }
-    getNextStepGuide() {
-      let summary = this.getCollectionSummary(), freeRem = this.getFreePackCooldownMs("soup");
-      if (this.state.stats.packsOpened === 0)
-        return {
-          title: "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D",
-          detail: "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u5408\u6210\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002",
-          actionLabel: "\u7ACB\u5373\u53BB\u5F00\u9996\u5305",
-          actionType: "free_soup",
-          actionPayload: null
-        };
-      let prok = this.getPackUnlockStatus("prokaryote");
-      if (!prok.unlocked)
-        return {
-          title: `\u7B2C 2 \u6B65\uFF1A\u89E3\u9501\u300C\u539F\u6838\u5361\u5305\u300D\uFF08${prok.progressText}\uFF09`,
-          detail: `\u6302\u673A\u79EF\u7D2F 120 RNA \u7EE7\u7EED\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u6536\u96C6\u4E0D\u540C\u5206\u5B50${freeRem === 0 ? "\uFF08\u5F53\u524D\u8FD8\u6709 1 \u5305\u514D\u8D39\u5305\u53EF\u9886\uFF09" : ""}\uFF0C\u96C6\u9F50 6 \u79CD\u5373\u89E3\u9501\u539F\u6838\u5361\u5305\u3002`,
-          actionLabel: "\u67E5\u770B 10 \u9636\u8DEF\u7EBF",
-          actionType: "tab",
-          actionPayload: "roadmap"
-        };
-      let high = this.getHighestUnlockedStage();
-      if (high < 2)
-        return {
-          title: "\u7B2C 3 \u6B65\uFF1A\u83B7\u53D6\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7 DNA",
-          detail: "\u53EF\u4EE5\u901A\u8FC7\u5DF2\u89E3\u9501\u7684\u300C\u539F\u6838\u5361\u5305\u300D\u5F00\u51FA\uFF0C\u6216\u51D1\u9F50 2 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\u5404 3 \u5F20 + 1.5K RNA \u5728\u5408\u6210\u9875\u8FDB\u5316\u3002",
-          actionLabel: "\u524D\u5F80\u5408\u6210\u7B2C 2 \u9636",
-          actionType: "evolve_stage",
-          actionPayload: 2
-        };
-      if (high < 6) {
-        let next = high + 1, nextTier = this.tierByStage[next], drop = this.data.packs.filter((p) => p.odds[nextTier.rarity]).map((p) => p.zh);
-        return {
-          title: `\u5F53\u524D\u76EE\u6807\uFF1A\u7A81\u7834\u7B2C ${next} \u9636\u300C${nextTier.eraZh}\u300D(${nextTier.rarity})`,
-          detail: drop.length ? `\u4F60\u5DF2\u8FDB\u5165\u7B2C ${high} \u9636\uFF01\u53EF\u901A\u8FC7 ${drop.join(" / ")} \u62BD\u53D6\uFF0C\u6216\u524D\u5F80\u5408\u6210\u9875\u7528\u7B2C ${high} \u9636\u7269\u79CD\u8FDB\u5316\u3002` : `\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u5373\u53EF\u89E3\u9501\u7B2C ${next} \u9636\u300C${nextTier.eraZh}\u300D\u3002`,
-          actionLabel: `\u67E5\u770B\u7B2C ${next} \u9636\u5408\u6210`,
-          actionType: "evolve_stage",
-          actionPayload: next
-        };
-      }
-      if (high < 10) {
-        let next = high + 1, nextTier = this.tierByStage[next];
-        return {
-          title: `\u7EC8\u5C40\u51B2\u523A\uFF1A\u5408\u6210\u7B2C ${next} \u9636\u300C${nextTier.eraZh}\u300D(${nextTier.rarity})`,
-          detail: "\u7B2C 7\u201310 \u9636\u65E0\u6CD5\u901A\u8FC7\u5F00\u5305\u83B7\u5F97\uFF0C\u5FC5\u987B\u7528\u4E0A\u4E00\u9636\u7269\u79CD\u914D\u5408\u8D44\u6E90\u9010\u7EA7\u5408\u6210\uFF0C\u76F4\u81F3\u8BDE\u751F\u300C\u6700\u521D\u7684\u706B\u82B1\u300D\u3002",
-          actionLabel: `\u524D\u5F80\u5408\u6210\u7B2C ${next} \u9636`,
-          actionType: "evolve_stage",
-          actionPayload: next
-        };
-      }
-      return {
-        title: "\u606D\u559C\u8FBE\u6210\u5B87\u5B99\u5947\u70B9\uFF01",
-        detail: `\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u7269\u79CD\uFF0C\u53EF\u7EE7\u7EED\u8865\u9F50\u5168\u90E8\u5168\u606F\u56FE\u9274\u4E0E\u7A00\u6709\u53D8\u4F53\u3002`,
-        actionLabel: "\u67E5\u770B\u5B8C\u6574\u56FE\u9274",
-        actionType: "tab",
-        actionPayload: "codex"
-      };
-    }
-    // ---- 卡包逻辑 ----
-    getFreePackCooldownMs(packId) {
-      let pack = this.packById[packId];
-      if (!pack?.free_every_hours) return null;
-      let last = this.state.freePackAt[packId] || 0, speedFactor = 1 + (this.getBoardEvaluation().freeCooldownSpeed || 0), interval = pack.free_every_hours * 3600 * 1e3 / speedFactor;
-      return Math.max(0, last + interval - Date.now());
-    }
-    getTicketCount(packId) {
-      return this.state.tickets?.[packId] || 0;
-    }
-    canAffordCost(cost, times = 1) {
-      for (let [k, v] of Object.entries(cost))
-        if ((this.state.res[k] || 0) < v * times) return !1;
-      return !0;
-    }
-    spendCost(cost, times = 1) {
-      for (let [k, v] of Object.entries(cost))
-        this.state.res[k] = Math.max(0, (this.state.res[k] || 0) - v * times);
-    }
-    rollVariant(boost = 1) {
-      let effBoost = Math.min(8, Math.max(0.1, boost)), r = Math.random(), primal = Math.min(8e-3, (this.variantById.primal.odds || 1 / 4e3) * effBoost), mutant = Math.min(0.05, (this.variantById.mutant.odds || 1 / 400) * effBoost), shiny = Math.min(0.22, (this.variantById.shiny.odds || 1 / 40) * effBoost);
-      return r < primal ? "primal" : r < primal + mutant ? "mutant" : r < primal + mutant + shiny ? "shiny" : "normal";
-    }
-    rollRarity(odds, minRarity = null) {
-      let minStage = minRarity ? this.tierByRarity[minRarity].stage : 0, entries = Object.entries(odds).filter(([r]) => this.tierByRarity[r].stage >= minStage), total = entries.reduce((s, [, p]) => s + p, 0), x = Math.random() * total;
-      for (let [r, p] of entries)
-        if (x -= p, x <= 0) return r;
-      return entries[entries.length - 1][0];
-    }
-    openPack(packId, { useFree = !1, useTicket = !1, count = 1 } = {}) {
-      let pack = this.packById[packId];
-      if (!pack) throw new Error("\u672A\u77E5\u5361\u5305");
-      if (useTicket) {
-        if (this.getTicketCount(packId) < 1) throw new Error("\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238");
-        this.state.tickets[packId] -= 1, count = 1;
-      } else if (useFree) {
-        if (this.getFreePackCooldownMs(packId) !== 0) throw new Error("\u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210");
-        this.state.freePackAt[packId] = Date.now(), count = 1;
-      } else {
-        let unlockSt = this.getPackUnlockStatus(packId);
-        if (!unlockSt.unlocked)
-          throw new Error(`\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A${unlockSt.hint}`);
-        if (!this.canAffordCost(pack.cost, count)) throw new Error("\u8D44\u6E90\u4E0D\u8DB3");
-        this.spendCost(pack.cost, count);
-      }
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), baseVariantBoost = (ev.variantOddsMult || 1) * relicB.variantOddsMult, pulls = [];
-      this._lastMutagensConsumed = {};
-      for (let pIdx = 0; pIdx < count; pIdx++) {
-        this.state.stats.packsOpened++;
-        let pityRule = pack.pity, hitPityTarget = !1, pityBefore = this.state.pity[packId] || 0, forcePity = pityRule && pityBefore + 1 >= pityRule.packs, packMut = null;
-        this.state.activeMutagen && this.getMutagenCount(this.state.activeMutagen) > 0 && (packMut = this.state.activeMutagen, this.state.mutagens[packMut] -= 1, this._lastMutagensConsumed[packMut] = (this._lastMutagensConsumed[packMut] || 0) + 1, this.state.mutagens[packMut] <= 0 && (this.state.activeMutagen = null));
-        let variantBoost = Math.min(8, baseVariantBoost * (packMut === "shiny" ? 3 : 1)), targetAff = packMut && packMut !== "shiny" ? packMut : null;
-        for (let i = 0; i < pack.cards; i++) {
-          let isLast = i === pack.cards - 1, minRarity = null;
-          isLast && pack.guarantee?.slot === "last" && (minRarity = pack.guarantee.min);
-          let rarity;
-          isLast && forcePity && !hitPityTarget || pityRule && !hitPityTarget && pityBefore >= 20 && Math.random() < (pityBefore - 19) * 0.03 ? rarity = pityRule.min : rarity = this.rollRarity(pack.odds, minRarity), pityRule && this.tierByRarity[rarity].stage >= this.tierByRarity[pityRule.min].stage && (hitPityTarget = !0);
-          let pool = this.cardsByRarity[rarity], card;
-          if (targetAff) {
-            let weights = pool.map((c) => c.aff.includes(targetAff) ? 3.5 : 1), totalW = weights.reduce((s, w) => s + w, 0), r = Math.random() * totalW;
-            card = pool[pool.length - 1];
-            for (let j = 0; j < pool.length; j++)
-              if (r -= weights[j], r <= 0) {
-                card = pool[j];
-                break;
-              }
-          } else
-            card = pool[Math.floor(Math.random() * pool.length)];
-          let variant = this.rollVariant(variantBoost), isNew = this.addCard(card.id, variant, 1);
-          this.state.stats.cardsPulled++, this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(card.id) && this.state.board.push(card.id), pulls.push({ card, variant, isNew });
-        }
-        pityRule && (this.state.pity[packId] = hitPityTarget ? 0 : pityBefore + 1);
-      }
-      return count === 1 && pulls.sort((a, b) => a.card.stage !== b.card.stage ? a.card.stage - b.card.stage : VARIANT_ORDER.indexOf(a.variant) - VARIANT_ORDER.indexOf(b.variant)), this._syncBoardPreset(), this.save(), pulls;
-    }
-    // ---- 进化合成（集成熔火省材、遗物加成、派遣锁卡保护与星辉双产） ----
-    getRecipeStatus(cardId) {
-      let card = this.cardById[cardId];
-      if (!card?.recipe) return null;
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), parents = card.recipe.parents.map((p) => {
-        let have = this.getAvailableCopiesForAction(p.id), totalHave = this.getTotalCopies(p.id);
-        return {
-          id: p.id,
-          card: this.cardById[p.id],
-          need: p.copies,
-          have,
-          busy: totalHave - have,
-          ok: have >= p.copies
-        };
-      }), costs = Object.entries(card.recipe.cost).map(([res, rawNeed]) => {
-        let need = Math.max(1, Math.round(rawNeed * (1 - discount))), have = this.state.res[res] || 0;
-        return { res, zh: this.resById[res].zh, need, rawNeed, discounted: discount > 0, have, ok: have >= need };
-      }), canCraft = parents.every((p) => p.ok) && costs.every((c) => c.ok), willConsumeRareVariant = !1;
-      for (let p of parents) {
-        let e = this.getEntry(p.id);
-        e && (e.normal || 0) < p.need && p.have >= p.need && (willConsumeRareVariant = !0);
-      }
-      let maxTimes = 1 / 0;
-      for (let p of parents) maxTimes = Math.min(maxTimes, Math.floor(p.have / p.need));
-      for (let c of costs) maxTimes = Math.min(maxTimes, Math.floor(c.have / c.need));
-      Number.isFinite(maxTimes) || (maxTimes = 0);
-      let ratios = [
-        ...parents.map((p) => Math.min(1, p.need > 0 ? p.have / p.need : 1)),
-        ...costs.map((c) => Math.min(1, c.need > 0 ? c.have / c.need : 1))
-      ], progress = ratios.length ? ratios.reduce((a, b) => a + b, 0) / ratios.length : 0;
-      return {
-        card,
-        parents,
-        costs,
-        canCraft,
-        willConsumeRareVariant,
-        maxTimes,
-        progress,
-        discount,
-        astralDoubleChance: doubleChance,
-        relicDiscountBonus: relicB.synthDiscountBonus,
-        relicDoubleBonus: relicB.doubleChanceBonus
-      };
-    }
-    getCraftableCount() {
-      let n = 0;
-      for (let c of this.data.cards)
-        c.recipe && this.getRecipeStatus(c.id).canCraft && n++;
-      return n;
-    }
-    consumeCopiesLowestFirst(id, need) {
-      let e = this.state.cards[id], left = need, highestConsumed = 0;
-      for (let i = 0; i < VARIANT_ORDER.length && left > 0; i++) {
-        let v = VARIANT_ORDER[i], take = Math.min(e[v] || 0, left);
-        take > 0 && (e[v] -= take, left -= take, highestConsumed = Math.max(highestConsumed, i));
-      }
-      return highestConsumed;
-    }
-    evolveCard(cardId, times = 1) {
-      let st = this.getRecipeStatus(cardId);
-      if (!st || !st.canCraft || times < 1 || times > st.maxTimes)
-        throw new Error("\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210");
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
-      for (let c of st.costs) discountedCost[c.res] = c.need;
-      let results = [];
-      for (let t = 0; t < times; t++) {
-        let preserved = (ev.preserveParentChance || 0) > 0 && Math.random() < ev.preserveParentChance, maxParentTier = 0;
-        if (!preserved)
-          for (let p of st.parents) {
-            let consumedTier = this.consumeCopiesLowestFirst(p.id, p.need);
-            maxParentTier = Math.max(maxParentTier, consumedTier), this.getTotalCopies(p.id) <= 0 && (this.unequipCard(p.id), this._pruneSquadIfZero(p.id));
-          }
-        this.spendCost(discountedCost, 1);
-        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult, variant = this.rollVariant(boost), isNew = this.addCard(cardId, variant, 1), doubled = doubleChance > 0 && Math.random() < doubleChance;
-        doubled && this.addCard(cardId, "normal", 1), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(cardId) && this.state.board.push(cardId), this.state.stats.evolutions++, results.push({ card: st.card, variant, isNew, doubled, preserved });
-      }
-      return this._syncBoardPreset(), this.save(), results;
-    }
-    // ---- 定向诱变剂 ----
-    getMutagenCount(id) {
-      return MUTAGEN_DEFS[id] && this.state.mutagens?.[id] || 0;
-    }
-    getTotalMutagens() {
-      return Object.values(this.state.mutagens || {}).reduce((s, n) => s + (n || 0), 0);
-    }
-    addMutagen(id, count = 1) {
-      if (!MUTAGEN_DEFS[id]) throw new Error(`\u672A\u77E5\u8BF1\u53D8\u5242: ${id}`);
-      let qty = Math.max(0, Math.floor(count));
-      this.state.mutagens || (this.state.mutagens = createEmptyMutagens()), this.state.mutagens[id] = (this.state.mutagens[id] || 0) + qty;
-    }
-    setActiveMutagen(id) {
-      if (!id)
-        return this.state.activeMutagen = null, this.save(), null;
-      if (!MUTAGEN_DEFS[id]) throw new Error("\u672A\u77E5\u8BF1\u53D8\u5242");
-      if (this.getMutagenCount(id) <= 0) throw new Error(`\u5F53\u524D\u6CA1\u6709\u53EF\u7528\u7684\u300C${MUTAGEN_DEFS[id].name}\u300D`);
-      return this.state.activeMutagen = id, this.save(), id;
-    }
-    drainLastMutagensConsumed() {
-      let out = this._lastMutagensConsumed || {};
-      return this._lastMutagensConsumed = {}, out;
-    }
-    // ---- 试炼小队与演化试炼（大灭绝编年史 + 食物链肉鸽爬塔） ----
-    _pruneSquadIfZero(cardId) {
-      Array.isArray(this.state.squad) && (this.state.squad = this.state.squad.filter((id) => id !== cardId));
-    }
-    setSquad(cardIds) {
-      if (!Array.isArray(cardIds)) throw new Error("\u5C0F\u961F\u6570\u636E\u65E0\u6548");
-      let seen = /* @__PURE__ */ new Set(), cleaned = [];
-      for (let id of cardIds)
-        if (!seen.has(id) && !(!this.cardById[id] || this.getTotalCopies(id) <= 0) && (seen.add(id), cleaned.push(id), cleaned.length >= 5))
-          break;
-      return this.state.squad = cleaned, this.save(), [...cleaned];
-    }
-    autoBuildSquad(counterAffs = []) {
-      let counterSet = new Set(counterAffs || []), candidates = this.data.cards.filter((c) => this.getTotalCopies(c.id) > 0).map((c) => {
-        let st = computeCardCombatStats(c, this), counterMatch = counterSet.size > 0 && c.aff.some((a) => counterSet.has(a)), score = st.power * (counterMatch ? 1.28 : 1);
-        return { id: c.id, score, aff: c.aff };
-      }).sort((a, b) => b.score - a.score), picked = [], affCnt = {}, pool = [...candidates];
-      for (; picked.length < 5 && pool.length > 0; ) {
-        let bestIdx = 0, bestVal = -1;
-        for (let i = 0; i < Math.min(pool.length, 18); i++) {
-          let it = pool[i], bonus = 1;
-          for (let a of it.aff)
-            affCnt[a] === 1 && (bonus += 0.14);
-          let v = it.score * bonus;
-          v > bestVal && (bestVal = v, bestIdx = i);
-        }
-        let chosen = pool.splice(bestIdx, 1)[0];
-        picked.push(chosen.id);
-        for (let a of chosen.aff) affCnt[a] = (affCnt[a] || 0) + 1;
-      }
-      return this.state.squad = picked, this.save(), [...picked];
-    }
-    getSquadStats() {
-      return (this.state.squad || []).filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0).map((id) => computeCardCombatStats(this.cardById[id], this));
-    }
-    getSquadPower() {
-      return this.getSquadStats().reduce((s, u) => s + u.power, 0);
-    }
-    _syncDailyRollover(nowMs = Date.now()) {
-      let today = getChinaDateKey(nowMs);
-      if (this.state.dailyBossClears.date !== today && (this.state.dailyBossClears = { date: today, bosses: {}, mutagenDrops: 0 }), this.state.dailyTowerClaimed.date !== today && (this.state.dailyTowerClaimed = { date: today, floors: [] }), this.state.dailyChallenge.date !== today) {
-        let prevDates = Array.isArray(this.state.dailyChallenge.completedDates) ? this.state.dailyChallenge.completedDates : [];
-        this.state.dailyChallenge = {
-          ...createEmptyDailyChallengeState(),
-          date: today,
-          completedDates: prevDates
-        };
-      }
-      return today;
-    }
-    getBossDailySweepInfo(bossId) {
-      this._syncDailyRollover();
-      let clearsToday = this.state.dailyBossClears.bosses[bossId] || 0, mutDrops = this.state.dailyBossClears.mutagenDrops || 0, nextLabel = "\u4ECA\u65E5\u9996\u626B\u5168\u5956", mult = 1;
-      return clearsToday === 1 || clearsToday === 2 ? (nextLabel = `\u7B2C ${clearsToday + 1}/3 \u6B21 \xB7 20% \u8D44\u6E90`, mult = 0.2) : clearsToday >= 3 && (nextLabel = "\u4ECA\u65E5\u5DF2\u9886\u5B8C \xB7 \u7EC3\u4E60\u6A21\u5F0F", mult = 0), {
-        clearsToday,
-        remainingRewardSweeps: Math.max(0, 3 - clearsToday),
-        nextMult: mult,
-        nextLabel,
-        mutagenDropsToday: mutDrops,
-        mutagenCap: 3,
-        canDropMutagen: clearsToday === 0 && mutDrops < 3
-      };
-    }
-    getTowerDailyClaimedFloors() {
-      return this._syncDailyRollover(), [...this.state.dailyTowerClaimed.floors || []];
-    }
-    challengeExtinctionBoss(bossId) {
-      this._syncDailyRollover();
-      let boss = BOSS_BY_ID[bossId];
-      if (!boss) throw new Error("\u672A\u77E5\u706D\u7EDD\u707E\u5384 Boss");
-      this.state.squad.length || this.autoBuildSquad(boss.counterAffs);
-      let squadIds = this.state.squad.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0);
-      if (!squadIds.length)
-        throw new Error("\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u7EC4\u5EFA\u8BD5\u70BC\u5C0F\u961F");
-      let battle = simulateBattle(squadIds, boss, { engine: this }), firstClear = battle.won && !this.state.clearedBosses.includes(bossId), rewards = { res: {}, mutagens: {}, ticketPackId: null, relic: null, firstClear, practiceOnly: !1, reducedSweep: !1 }, newBadges = [];
-      if (battle.won) {
-        if (this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, firstClear) {
-          this.state.clearedBosses.push(bossId), boss.relicId && !this.state.relics.includes(boss.relicId) && (this.state.relics.push(boss.relicId), rewards.relic = RELIC_DEFS[boss.relicId]);
-          for (let [k, v] of Object.entries(boss.firstRewards.res || {}))
-            this.state.res[k] = (this.state.res[k] || 0) + v, rewards.res[k] = v;
-          for (let [mid, qty] of Object.entries(boss.firstRewards.mutagens || {}))
-            this.addMutagen(mid, qty), rewards.mutagens[mid] = qty;
-          if (boss.firstRewards.ticketPackId) {
-            let pid = boss.firstRewards.ticketPackId;
-            this.state.tickets[pid] = (this.state.tickets[pid] || 0) + 1, rewards.ticketPackId = pid;
-          }
-        } else {
-          let sweepCnt = this.state.dailyBossClears.bosses[bossId] || 0;
-          if (this.state.dailyBossClears.bosses[bossId] = sweepCnt + 1, sweepCnt === 0) {
-            for (let [k, v] of Object.entries(boss.repeatRewards.res || {}))
-              this.state.res[k] = (this.state.res[k] || 0) + v, rewards.res[k] = v;
-            boss.repeatRewards.mutagen && this.state.dailyBossClears.mutagenDrops < 3 && (this.addMutagen(boss.repeatRewards.mutagen, 1), rewards.mutagens[boss.repeatRewards.mutagen] = 1, this.state.dailyBossClears.mutagenDrops += 1);
-          } else if (sweepCnt < 3) {
-            rewards.reducedSweep = !0;
-            for (let [k, v] of Object.entries(boss.repeatRewards.res || {})) {
-              let amt = Math.max(1, Math.round(v * 0.2));
-              this.state.res[k] = (this.state.res[k] || 0) + amt, rewards.res[k] = amt;
-            }
-          } else
-            rewards.practiceOnly = !0;
-        }
-        newBadges = this.evaluateAchievements({ battle, isBoss: !0 });
-      }
-      return this.save(), { boss, battle, rewards, newBadges };
-    }
-    // ---- 食物链肉鸽爬塔（10 层，多模型审计后：反压阶连续指数 + 每日每层首通领奖 + 存活优于阵亡） ----
-    startTowerRun(squadIds = null) {
-      let team = Array.isArray(squadIds) && squadIds.length ? squadIds : this.state.squad;
-      if ((!team || !team.length) && (team = this.autoBuildSquad()), team = [...new Set(team.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0))].slice(0, 5), !team.length)
-        throw new Error("\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218");
-      let avgScale = team.reduce((s, id) => s + Math.pow(2.15, (this.cardById[id].stage || 1) - 1), 0) / team.length, equivStage = Math.log(avgScale) / Math.log(2.15) + 1, maxStage = Math.max(...team.map((id) => this.cardById[id].stage)), useRef = Math.max(1, Math.min(9, Number(Math.max(equivStage, maxStage - 0.6).toFixed(2)))), hpRatios = {};
-      for (let id of team) hpRatios[id] = 1;
-      return this.state.tower = {
-        floor: 1,
-        clearedFloors: 0,
-        refStage: useRef,
-        squad: team,
-        hpRatios,
-        buffs: [],
-        pendingChoices: null,
-        bankedRes: {},
-        bankedMutagens: {},
-        bankedTickets: {},
-        status: "active"
-        // 'active' | 'choose_buff' | 'won' | 'lost'
-      }, this.save(), this.getTowerSnapshot();
-    }
-    getTowerSnapshot() {
-      let tw = this.state.tower;
-      if (!tw) return null;
-      let enemy = tw.floor <= 10 ? generateTowerFloorEnemy(tw.floor, tw.refStage, this.data) : null;
-      return {
-        ...tw,
-        maxFloor: 10,
-        enemy
-      };
-    }
-    fightTowerFloor() {
-      this._syncDailyRollover();
-      let tw = this.state.tower;
-      if (!tw || tw.status !== "active") throw new Error("\u5F53\u524D\u4E0D\u5728\u53EF\u6218\u6597\u7684\u722C\u5854\u5C42\u6570");
-      let enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data), battle = simulateBattle(tw.squad, enemy, {
-        engine: this,
-        rogueBuffs: tw.buffs,
-        initialHpRatioMap: tw.hpRatios
-      });
-      if (battle.won) {
-        this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
-        let alreadyClaimed = this.state.dailyTowerClaimed.floors.includes(tw.floor), rewards;
-        if (alreadyClaimed)
-          rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !0 };
-        else {
-          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt, this.addMutagen(enemy.rewardMutagen, 1), tw.bankedMutagens[enemy.rewardMutagen] = (tw.bankedMutagens[enemy.rewardMutagen] || 0) + 1;
-          let ticketPackId = null;
-          enemy.rewardTicketPackId && (ticketPackId = enemy.rewardTicketPackId, this.state.tickets[ticketPackId] = (this.state.tickets[ticketPackId] || 0) + 1, tw.bankedTickets[ticketPackId] = (tw.bankedTickets[ticketPackId] || 0) + 1), rewards = {
-            res: { [enemy.rewardRes]: enemy.rewardResAmt },
-            mutagens: { [enemy.rewardMutagen]: 1 },
-            ticketPackId,
-            alreadyClaimedToday: !1
-          };
-        }
-        let nextRatios = {};
-        for (let id of tw.squad)
-          nextRatios[id] = battle.remainingHpRatioMap[id] !== void 0 ? Math.max(0.25, battle.remainingHpRatioMap[id]) : 0.15;
-        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3).map((b) => b.id), tw.status = "choose_buff");
-        let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: tw.clearedFloors });
-        return this.save(), {
-          enemy,
-          battle,
-          clearedFloor: tw.clearedFloors,
-          rewards,
-          newBadges,
-          finished: tw.status === "won",
-          pendingChoices: tw.pendingChoices ? tw.pendingChoices.map((id) => ROGUE_BUFF_BY_ID[id]).filter(Boolean) : null
-        };
-      }
-      return tw.status = "lost", tw.pendingChoices = null, this.save(), {
-        enemy,
-        battle,
-        clearedFloor: tw.clearedFloors,
-        rewards: null,
-        newBadges: [],
-        finished: !0,
-        pendingChoices: null
-      };
-    }
-    // ---- 每日确定性挑战、排行榜与 12 枚成就徽章 ----
-    getDailyChallengeStatus(nowMs = Date.now()) {
-      let today = this._syncDailyRollover(nowMs);
-      return {
-        challenge: generateDailyChallenge(today, this.data),
-        state: { ...this.state.dailyChallenge }
-      };
-    }
-    _recordDailyCompletionDate(today) {
-      Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.dailyChallenge.completedDates.includes(today) || (this.state.dailyChallenge.completedDates.push(today), this.state.stats.dailyClearedCount = (this.state.stats.dailyClearedCount || 0) + 1);
-    }
-    _submitDailyToLeaderboard({ playerId, playerName, avatar }) {
-      let dc = this.state.dailyChallenge, badgeIcon = this.state.equippedBadge && ACHIEVEMENT_BY_ID[this.state.equippedBadge]?.icon || "", entry = {
-        id: playerId || "guest",
-        dateKey: dc.date,
-        playerName: playerName || "\u6E38\u5BA2\u73A9\u5BB6",
-        avatar: avatar || "\u{1F464}",
-        badgeIcon,
-        bossSquad: dc.bossSquad || [],
-        towerSquad: dc.towerSquad || [],
-        bossScore: dc.bossBest || 0,
-        towerScore: dc.towerBest || 0,
-        totalScore: dc.bestTotal || 0,
-        source: "local",
-        isNpc: !1
-      };
-      return localLeaderboard.submit(entry), entry;
-    }
-    playDailyBoss(squadIds, playerMeta = {}) {
-      let today = this._syncDailyRollover(), res = runDailyBossBattle(today, squadIds, this.data), rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !1 }, newBadges = [];
-      if (res.battle.won) {
-        this._recordDailyCompletionDate(today);
-        let dc = this.state.dailyChallenge;
-        if (res.score >= (dc.bossBest || 0) && (dc.bossBest = res.score, dc.bossSquad = [...res.squad]), dc.bestTotal = (dc.bossBest || 0) + (dc.towerBest || 0), dc.bossRewarded)
-          rewards.alreadyClaimedToday = !0;
-        else {
-          dc.bossRewarded = !0;
-          let high = Math.max(1, this.getHighestUnlockedStage()), tier = this.tierByStage[Math.min(high, 6)] || this.tierByStage[1], amt = Math.max(120, Math.round(tier.base * 300));
-          this.state.res[tier.res] = (this.state.res[tier.res] || 0) + amt, rewards.res[tier.res] = amt, this.addMutagen("shiny", 1), rewards.mutagens.shiny = 1;
-        }
-        this._submitDailyToLeaderboard(playerMeta), newBadges = this.evaluateAchievements({ battle: res.battle, isBoss: !0, isDaily: !0 });
-      }
-      return this.save(), { ...res, rewards, newBadges };
-    }
-    playDailyTower(squadIds, playerMeta = {}) {
-      let today = this._syncDailyRollover(), res = runDailyTowerGauntlet(today, squadIds, this.data), rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !1 }, newBadges = [];
-      if (res.clearedFloors > 0) {
-        this._recordDailyCompletionDate(today);
-        let dc = this.state.dailyChallenge;
-        if (res.score >= (dc.towerBest || 0) && (dc.towerBest = res.score, dc.towerSquad = [...res.squad]), dc.bestTotal = (dc.bossBest || 0) + (dc.towerBest || 0), !dc.towerRewarded && res.wonAll) {
-          dc.towerRewarded = !0;
-          let high = Math.max(1, this.getHighestUnlockedStage()), tier = this.tierByStage[Math.min(high, 6)] || this.tierByStage[1], amt = Math.max(160, Math.round(tier.base * 420));
-          this.state.res[tier.res] = (this.state.res[tier.res] || 0) + amt, rewards.res[tier.res] = amt;
-          let tk = high >= 4 ? "multicell" : high >= 3 ? "eukaryote" : high >= 2 ? "prokaryote" : "soup";
-          this.state.tickets[tk] = (this.state.tickets[tk] || 0) + 1, rewards.ticketPackId = tk;
-        } else dc.towerRewarded && (rewards.alreadyClaimedToday = !0);
-        this._submitDailyToLeaderboard(playerMeta);
-        let lastWinBattle = [...res.floorResults].reverse().find((f) => f.battle.won)?.battle || null;
-        lastWinBattle && (newBadges = this.evaluateAchievements({ battle: lastWinBattle, isTower: !0, isDaily: !0 }));
-      }
-      return this.save(), { ...res, rewards, newBadges };
-    }
-    getMyDailyReceipt(playerMeta = {}) {
-      this._syncDailyRollover();
-      let dc = this.state.dailyChallenge;
-      if (!dc.bestTotal || dc.bestTotal <= 0)
-        throw new Error("\u8BF7\u5148\u5B8C\u6210\u4ECA\u65E5\u81F3\u5C11 1 \u573A\u6BCF\u65E5\u6311\u6218\u540E\u518D\u5BFC\u51FA\u6218\u7EE9\u7801");
-      let badgeIcon = this.state.equippedBadge && ACHIEVEMENT_BY_ID[this.state.equippedBadge]?.icon || "";
-      return exportScoreReceipt({
-        dateKey: dc.date,
-        playerName: playerMeta.playerName || "\u6E38\u5BA2\u73A9\u5BB6",
-        avatar: playerMeta.avatar || "\u{1F464}",
-        badgeIcon,
-        bossSquad: dc.bossSquad || [],
-        towerSquad: dc.towerSquad || [],
-        bossScore: dc.bossBest || 0,
-        towerScore: dc.towerBest || 0
-      });
-    }
-    getDailyLeaderboard(playerId = null) {
-      let today = this._syncDailyRollover();
-      return localLeaderboard.list(today, this.data, playerId || "guest");
-    }
-    importFriendScoreReceipt(code) {
-      return localLeaderboard.importReceipt(code, this.data);
-    }
-    evaluateAchievements({ battle = null, isBoss = !1, isDaily = !1, towerFloorCleared = 0 } = {}) {
-      Array.isArray(this.state.achievements) || (this.state.achievements = []);
-      let owned = new Set(this.state.achievements), newly = [], unlock = (id) => {
-        !owned.has(id) && ACHIEVEMENT_BY_ID[id] && (owned.add(id), this.state.achievements.push(id), newly.push(ACHIEVEMENT_BY_ID[id]));
-      }, clearedCount = this.state.clearedBosses.length;
-      clearedCount >= 1 && unlock("first_blood"), clearedCount >= 4 && unlock("boss_hunter_4"), clearedCount >= 8 && unlock("extinction_lord");
-      let bestTower = Math.max(this.state.bestTowerFloor || 0, towerFloorCleared || 0);
-      bestTower >= 5 && unlock("tower_climber_5"), bestTower >= 10 && unlock("tower_apex_10");
-      let days = this.state.dailyChallenge?.completedDates?.length || 0;
-      if ((days >= 1 || isDaily) && unlock("daily_challenger"), days >= 3 && unlock("daily_streak_3"), battle?.won && (isBoss && battle.rounds <= 3 && unlock("speed_blitz"), battle.survivors.length === battle.teamSize && (battle.finalTeamHpPct || 0) >= 95 && unlock("flawless_win"), (battle.survivors.length === 1 || (battle.finalTeamHpPct || 0) <= 20) && unlock("clutch_survivor"), battle.squadStats?.length >= 5)) {
-        let primaryAffs = battle.squadStats.map((u) => u.primaryAff);
-        new Set(primaryAffs).size >= 5 && unlock("rainbow_squad"), this.data.affinities.some((a) => battle.squadStats.every((u) => u.aff.includes(a.id))) && unlock("pure_blood");
-      }
-      return newly;
-    }
-    getAchievementsStatus() {
-      let owned = new Set(this.state.achievements || []);
-      return ACHIEVEMENT_DEFS.map((def) => ({
-        ...def,
-        unlocked: owned.has(def.id),
-        equipped: this.state.equippedBadge === def.id
-      }));
-    }
-    equipBadge(badgeId) {
-      if (!badgeId)
-        return this.state.equippedBadge = null, this.save(), null;
-      if (!this.state.achievements.includes(badgeId))
-        throw new Error("\u5C1A\u672A\u89E3\u9501\u8BE5\u6210\u5C31\u5FBD\u7AE0");
-      return this.state.equippedBadge = badgeId, this.save(), ACHIEVEMENT_BY_ID[badgeId];
-    }
-    getBadgeMilestonesStatus() {
-      let unlockedCount = (this.state.achievements || []).length, claimed = new Set(this.state.claimedBadgeTiers || []);
-      return BADGE_MILESTONE_REWARDS.map((m) => ({
-        ...m,
-        done: unlockedCount >= m.count,
-        claimed: claimed.has(m.count),
-        claimable: unlockedCount >= m.count && !claimed.has(m.count),
-        progress: `${Math.min(m.count, unlockedCount)} / ${m.count}`
-      }));
-    }
-    claimBadgeMilestone(count) {
-      let def = BADGE_MILESTONE_REWARDS.find((m) => m.count === Number(count));
-      if (!def) throw new Error("\u672A\u77E5\u5FBD\u7AE0\u91CC\u7A0B\u7891");
-      if (this.state.claimedBadgeTiers.includes(def.count)) throw new Error("\u8BE5\u5FBD\u7AE0\u5956\u52B1\u5DF2\u9886\u53D6");
-      if (this.state.achievements.length < def.count) throw new Error(`\u9700\u5148\u89E3\u9501 ${def.count} \u679A\u8BD5\u70BC\u5FBD\u7AE0`);
-      return this.state.tickets[def.packId] = (this.state.tickets[def.packId] || 0) + def.qty, this.state.claimedBadgeTiers.push(def.count), this.save(), def;
-    }
-    chooseTowerBuff(buffId) {
-      let tw = this.state.tower;
-      if (!tw || tw.status !== "choose_buff" || !Array.isArray(tw.pendingChoices))
-        throw new Error("\u5F53\u524D\u6CA1\u6709\u5F85\u9009\u62E9\u7684\u7A81\u53D8\u8BCD\u6761");
-      if (!tw.pendingChoices.includes(buffId)) throw new Error("\u65E0\u6548\u7684\u7A81\u53D8\u8BCD\u6761\u9009\u9879");
-      let def = ROGUE_BUFF_BY_ID[buffId];
-      if (!def) throw new Error("\u672A\u77E5\u7684\u7A81\u53D8\u8BCD\u6761");
-      if (def.instantHeal)
-        for (let id of tw.squad)
-          tw.hpRatios[id] = Math.min(1, (tw.hpRatios[id] || 0.2) + def.instantHeal);
-      else tw.buffs.includes(buffId) || tw.buffs.push(buffId);
-      return tw.pendingChoices = null, tw.status = "active", this.save(), { buff: def, tower: this.getTowerSnapshot() };
-    }
-    abandonTowerRun() {
-      let tw = this.state.tower;
-      if (!tw) return { clearedFloors: 0, bankedRes: {}, bankedMutagens: {}, bankedTickets: {} };
-      let summary = {
-        clearedFloors: tw.clearedFloors || 0,
-        bankedRes: { ...tw.bankedRes || {} },
