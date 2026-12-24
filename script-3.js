@@ -1,3 +1,685 @@
+    "\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F": "Not enough Common copies \u2014 evolving will consume rare variants (Shiny/Mutant/Primal), greatly boosting output variant odds. Continue?",
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5B89\u5168\u63D0\u7EAF\u7684\u591A\u4F59\u666E\u901A\u5361: "No safe surplus Common cards to recycle",
+    "\u5F53\u524D\u6CA1\u6709\u53EF\u7528\u7684\u300C": 'No available "',
+    \u5F53\u524D\u6CA1\u6709\u5F85\u9009\u62E9\u7684\u7A81\u53D8\u8BCD\u6761: "No mutation choices pending",
+    "\u5F53\u524D\u6CA1\u6709\u6EE1\u8DB3\u6761\u4EF6\u7684\u7A7A\u95F2\u5361\u724C\uFF08\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\u5DF2\u53D7\u4FDD\u62A4\uFF09\u3002": "No eligible idle cards (1 core copy on board is protected).",
+    "\u5F53\u524D\u76EE\u6807\uFF1A\u7A81\u7834\u7B2C": "Goal: Reach Stage ",
+    "\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u4E0B\u6CA1\u6709\u53EF\u5408\u6210\u7684\u914D\u65B9\u3002\u5148\u53BB\u5F00\u5361\u5305\u6216\u6302\u673A\u79EF\u6512\u8D44\u6E90\u5427\uFF01": "No craftable recipes match this filter. Open packs or idle to gather materials!",
+    \u5F53\u524D\u8BC4\u7EA7: "Current Grade",
+    "\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A": "Today\u2019s Fair Pool (pick 5 cards: ",
+    \u5FAE\u91CF\u6210\u5206\u5206\u6790: "Trace Compound Analysis",
+    \u5FEB\u6377\u6495\u5F00: "Quick Tear",
+    "\u606D\u559C\u8FBE\u6210\u5B87\u5B99\u5947\u70B9\uFF01": "Cosmic Singularity Achieved!",
+    \u6210\u529F\u63D0\u7EAF: "Recycled ",
+    \u6211\u521A\u5F00\u59CB\u73A9\u8FD9\u6B3E\u8D85\u4E0A\u5934\u7684\u5361\u724C\u6F14\u5316\u6E38\u620F: "I just started this cosmic card evolution game",
+    \u6211\u5DF2\u6536\u96C6: "I have collected ",
+    \u6211\u65B9\u8BD5\u70BC\u5C0F\u961F: "Your Trial Squad",
+    \u6211\u65B9\u9F50\u5C04\u9020\u6210: "Squad volley dealt ",
+    "\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A": "My Invite Code: ",
+    "\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A": "Or paste a sync code to restore over this account:",
+    \u6240\u5C5E\u8C31\u7CFB: "Affinity",
+    \u624B\u52A8\u9009\u5361: "Pick Cards",
+    "\u62BD\u53D6\uFF0C\u6216\u524D\u5F80\u5408\u6210\u9875\u7528\u7B2C": " pulls, or evolve using Stage ",
+    \u6301\u6709\u53D8\u4F53: "Variants Owned",
+    "\u6302\u673A\u79EF\u7D2F 120 RNA \u7EE7\u7EED\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u6536\u96C6\u4E0D\u540C\u5206\u5B50": "Gather 120 RNA to open more Primordial Soup Packs.",
+    \u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891: "Evolution Dashboard & Milestones",
+    "\u6309\u300C\u53EF\u5408\u6210 \u2192 \u5B8C\u6210\u5EA6\u964D\u5E8F\u300D\u667A\u80FD\u6392\u5E8F\uFF1B\u7CFB\u7EDF\u81EA\u52A8\u4F18\u5148\u6D88\u8017\u666E\u901A\u5361\uFF0C\u6D3E\u9063\u4E2D\u7684\u5361\u5DF2\u9501\u5B9A\u4FDD\u62A4": "Sorted by Craftable \u2192 Completion; uses Commons first and protects dispatched cards.",
+    \u6309\u4F4F\u5361\u5305\u5C01\u53E3\u6A2A\u5411\u5212\u5F00: "Swipe across the seal to tear open",
+    "\u6309\u4F4F\u6A2A\u5411\u5212\u5F00\u5C01\u53E3\uFF0C\u6216\u8F7B\u70B9\u81EA\u52A8\u6495\u5F00": "Drag across seal or click to tear open",
+    "\u6392\u5E8F\uFF1A\u6309\u4EA7\u51FA \u2193": "Sort: Output \u2193",
+    "\u6392\u5E8F\uFF1A\u6309\u5F20\u6570 \u2193": "Sort: Copies \u2193",
+    "\u6392\u5E8F\uFF1A\u6309\u7A00\u6709\u5EA6 \u2193": "Sort: Rarity \u2193",
+    "\u6392\u5E8F\uFF1A\u6309\u9636\u6BB5": "Sort: Stage",
+    \u63D0\u7EAF\u6570\u91CF\u65E0\u6548: "Invalid recycle amount",
+    "\u641C\u7D22\u4E2D\u6587/\u82F1\u6587/\u7A00\u6709\u5EA6\u2026": "Search name / rarity\u2026",
+    "\u6495\u5F00\u300C": 'Open "',
+    \u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E: "Extract & End Run",
+    \u6536\u8FDB\u56FE\u9274: "Store in Codex",
+    "\u654C\u4EBA\u5F3A\u5EA6\u5C06\u6309\u961F\u5185\u6218\u529B\u8FDE\u7EED\u6307\u6570\u5339\u914D\uFF08\u53EF\u968F\u65F6\u64A4\u79BB\u4FDD\u7559\u5168\u90E8\u5DF2\u83B7\u5956\u52B1\uFF09\u3002": "Enemies scale smoothly with squad power (extract anytime keeping all rewards).",
+    "\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01": "Welcome gift received: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA!",
+    \u65B0\u7269\u79CD: "New Species",
+    \u65E0\u6548\u7684\u7A81\u53D8\u8BCD\u6761\u9009\u9879: "Invalid mutation choice",
+    \u65E0\u6548\u7684\u9080\u8BF7\u7801: "Invalid invite code",
+    \u65E0\u6CD5\u4E3A\u81EA\u5DF1\u7684\u9080\u8BF7\u7801\u751F\u6210\u56DE\u6267: "Cannot generate receipt for own code",
+    \u65E0\u76F8\u90BB\u589E\u76CA: "No adjacency buff",
+    \u661F\u5C18\u4FE1\u53F7\u8FFD\u730E: "Stardust Signal Hunt",
+    \u6635\u79F0\u5DF2\u66F4\u65B0: "Nickname updated",
+    "\u6635\u79F0\u9700\u4E3A 1\u201320 \u4E2A\u5B57\u7B26": "Nickname must be 1\u201320 characters",
+    "\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09": "Display name (optional)",
+    \u666E\u653B: "Attack",
+    \u667A\u6167\u4E4B\u706B: "Spark of Wisdom",
+    \u667A\u80FD\u63A8\u8350: "Auto-Pick",
+    "\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01": "No producing cards yet \u2014 open a pack!",
+    "\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01": "Idle expeditions refreshed!",
+    "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5": "Invite code not found \u2014 double-check it",
+    \u672A\u77E5\u5361\u5305: "Unknown Pack",
+    \u672A\u77E5\u5361\u724C: "Unknown Card",
+    \u672A\u77E5\u53D8\u4F53\u7C7B\u578B: "Unknown Variant",
+    \u672A\u77E5\u59D4\u6258: "Unknown Expedition",
+    \u672A\u77E5\u5FBD\u7AE0\u91CC\u7A0B\u7891: "Unknown Badge Milestone",
+    "\u672A\u77E5\u706D\u7EDD\u707E\u5384 Boss": "Unknown Extinction Boss",
+    \u672A\u77E5\u7684\u7A81\u53D8\u8BCD\u6761: "Unknown Mutation",
+    "\u672A\u77E5\u8BF1\u53D8\u5242:": "Unknown Mutagen:",
+    \u672A\u77E5\u8BF1\u53D8\u5242: "Unknown Mutagen",
+    \u672A\u77E5\u9080\u8BF7\u91CC\u7A0B\u7891: "Unknown Invite Milestone",
+    \u672A\u77E5\u91CC\u7A0B\u7891: "Unknown Milestone",
+    "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB": "Local encrypted save \xB7 Sync code transfer",
+    \u672C\u5730\u9080\u8BF7\u7801\u65E0\u6548: "Invalid local invite code",
+    "\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A": "Mutations gained: ",
+    "\u672C\u8F6E\u5DF2\u83B7\u8BF1\u53D8\u5242\uFF1A": "Mutagens gained: ",
+    "\u672C\u8F6E\u5DF2\u843D\u888B\u8D44\u6E90\uFF1A": "Resources banked: ",
+    "\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210": "Insufficient materials or resources",
+    \u679A\u8BD5\u70BC\u5FBD\u7AE0: " trial badges",
+    "\u67E5\u770B 10 \u9636\u8DEF\u7EBF": "View Roadmap",
+    \u67E5\u770B\u5B8C\u6574\u56FE\u9274: "View Codex",
+    \u67E5\u770B\u8BBE\u8BA1\u6570\u503C\u8868: "View Guide",
+    "\u6838\u9500\u6210\u529F\uFF01\u6765\u81EA\u300C": 'Redeemed! From "',
+    \u6838\u9500\u9886\u5361\u5305: "Redeem",
+    \u69FD\u4F4D: "Slot",
+    "\u6B21 \xB7 \u63D0\u7EAF": "\xD7 \xB7 Recycled ",
+    "\u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361": "\xD7 \xB7 Total pulls ",
+    "\u6B22\u8FCE\u56DE\u6765\uFF0C": "Welcome back, ",
+    "\u6B63\u5728\u878D\u5408\u4EB2\u4EE3\u57FA\u56E0\u5E8F\u5217\u4E0E\u6F14\u5316\u80FD\u91CF\u2026": "Fusing parent genomes and evolutionary energy\u2026",
+    "\u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE": "Each win banks resources & mutagens, plus pick 1 of ",
+    "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956": "Daily share gives 1 Pack Ticket \xB7 Friends get 2 Tickets + Primal Mutagen \xB7 Redeem receipts for 1/3/5/10 tiers",
+    \u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165: "Daily squad max size: ",
+    \u6BCF\u65E5\u901F\u901A\u5854: "Daily Gauntlet",
+    "\u6BCF\u6761\u6210\u7EE9\u5747\u5728\u670D\u52A1\u5668\u91CD\u653E\u786E\u5B9A\u6027\u79CD\u5B50\u6218\u6597\u6838\u9A8C\uFF0C\u675C\u7EDD\u7BE1\u6539\u5206\u6570\u3002": "Every score is deterministically replayed on the server to prevent tampering.",
+    "\u6CA1\u6709\u5176\u4ED6\u53EF\u4E0A\u9635\u7684\u5361\u724C\u4E86\uFF0C\u5148\u53BB\u5F00\u5361\u5305\u5427\uFF01": "No other cards available to deploy \u2014 open more packs!",
+    "\u6CA1\u6709\u5339\u914D\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u7684\u7269\u79CD\u3002": "No species match this filter.",
+    \u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238: "No Free Pack Tickets available",
+    "\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A": "Registered! Signed in as ",
+    \u6CE8\u518C\u65B0\u8D26\u53F7: "Create Account",
+    "\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Send idle molecules or spare copies to gather era resources.",
+    "\u6D3E\u9063\u9009\u5361\uFF1A": "Pick Team: ",
+    \u6DF1\u6D77\u7FA4\u843D\u8C03\u67E5: "Abyssal Colony Survey",
+    \u6E05\u7A7A\u5F53\u524D\u5B58\u6863: "Reset Save",
+    \u6E05\u7A7A\u751F\u6001\u76D8: "Clear Board",
+    \u6E05\u7A7A\u91CD\u9009: "Clear Selection",
+    \u6E38\u5BA2\u73A9\u5BB6: "Guest Player",
+    \u6F14\u5316\u5206\u652F\u6D4B\u7ED8: "Evolution Branch Mapping",
+    \u6F14\u5316\u65B0\u670B\u53CB: "New Evolution Friend",
+    \u6F6E\u95F4\u5E26\u91C7\u6837: "Intertidal Sampling",
+    \u70B9\u5F00\u573A\u51B2\u51FB\u4F24\u5BB3: " opening shock DMG",
+    \u70B9\u51B2\u51FB\u4F24\u5BB3: " shock DMG",
+    "\u70B9\u51FB\u5373\u53EF\u653E\u5165\u751F\u6001\u76D8\uFF0C\u4EAB\u6709 100% \u4EA7\u51FA\u5E76\u89E6\u53D1\u8C31\u7CFB\u7F81\u7ECA\u4E0E\u7AD9\u4F4D\u52A0\u6210": "Click to deploy onto Ecosystem Board for 100% output, synergies & adjacency buffs.",
+    \u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F: "Click to see how to get parents",
+    \u70B9\u51FB\u67E5\u770B\u7B2C: "Click to view Stage ",
+    \u70B9\u51FB\u79FB\u51FA\u5C0F\u961F: "Click to remove",
+    "\u70B9\u51FB\u7F16\u5165 (": "Click to add (",
+    "\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09": "Click to toggle; 2+ same affinity triggers combat synergy (independent of Ecosystem Board).",
+    \u70B9\u51FB\u9009\u62E9\u5361\u724C\u4E0A\u9635: "Click to deploy a card",
+    "\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192": "Pick this mutation \u2192",
+    "\u70B9\u9009\u6FC0\u6D3B\u540E\u5F00\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F": "Click to activate (uses 1 per pack)",
+    \u70ED\u6CC9\u8FB9\u7F18\u91C7\u96C6: "Hydrothermal Vent Harvest",
+    "\u7269\u79CD\u56FE\u9274\u6536\u96C6\u8FBE\u5230 35 \u79CD": "Discover 35 species in the Codex",
+    \u7279\u6027\u5B9A\u4F4D: "Trait Role",
+    "\u72C2\u66B4\u589E\u4F24\uFF08\u5F53\u524D\u653B": "Enrage (ATK ",
+    \u73A9\u5BB6: "Player",
+    "\u751F\u547D\uFF09\uFF0C\u53EF\u5F3A\u5316\u5361\u724C\u6216\u8C03\u6574\u514B\u5236\u8C31\u7CFB\u540E\u518D\u6218": " HP left) \u2014 upgrade cards or counter affinity",
+    "\u751F\u6001\u76D8\u5DF2\u6EE1\uFF08": "Board full (",
+    \u7528\u4E8E\u5408\u6210\u7B2C: "Used to craft Stage ",
+    "\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587": "Username: 3\u201316 letters, numbers, or underscores",
+    "\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09": "Username (3\u201316 chars)",
+    \u75BE\u98CE: "Swift Storm",
+    \u76D8\u9762: "Board",
+    "\u76F4\u8FBE\u94FE\u63A5\uFF1A": "Play link: ",
+    "\u770B\u56FE\u9274 (": "Codex (",
+    "\u771F\u6838\u5361\u5305\u5238 \xD71": "Eukaryote Pack Ticket \xD71",
+    \u771F\u6838\u9769\u547D: "Eukaryotic Revolution",
+    \u77AC\u95F4\u7ED3\u7B97: "Instant",
+    "\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F": "Reset all cards, resources, and progress for this save?",
+    \u786E\u8BA4\u51FA\u53D1: "Confirm Dispatch",
+    "\u786E\u8BA4\u53EC\u56DE\uFF1F\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002": "Recall expedition? You forfeit this run\u2019s progress/rewards and unlock all cards.",
+    "\u79BB\u7EBF\u7ED3\u7B97\u65F6\u957F\uFF1A": "Offline duration: ",
+    \u79CD\u539F\u59CB\u6C64: " Soup species",
+    "\u79CD\u7269\u79CD\uFF0C\u53EF\u7EE7\u7EED\u8865\u9F50\u5168\u90E8\u5168\u606F\u56FE\u9274\u4E0E\u7A00\u6709\u53D8\u4F53\u3002": " species \u2014 keep collecting variants!",
+    "\u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00": " species \xB7 Opened ",
+    "\u79FB\u52A8\u9F20\u6807\u8F6C\u52A8\u5361\u5305\u5149\u5F71 \xB7 \u5212\u5F00\u5C01\u53E3\u6216\u8F7B\u70B9\u76F4\u63A5\u6495\u5F00 \xB7 \u6309": "Move cursor to tilt foil \xB7 Swipe seal or click to tear \xB7 Press ",
+    \u7A00\u6709\u7A81\u53D8: "Rare Mutation",
+    "\u7A7A\u95F2\u53EF\u6D3E\u9063\u5361\u724C\u4E0D\u8DB3\uFF08\u9700\u8981": "Not enough idle cards (need ",
+    \u7ACB\u5373\u653E\u5F03\u672C\u8F6E\u5956\u52B1\u5E76\u91CA\u653E\u9501\u5B9A\u5361\u724C: "Forfeit run rewards and unlock cards",
+    \u7ACB\u5373\u9886\u53D6\u65B0\u4EBA\u793C\u5305: "Claim Welcome Gift",
+    "\u7ACB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF1A": "Claim Welcome Bundle: ",
+    \u7ACB\u9886\u65B0\u4EBA\u793C\u5305: "Claim Gift",
+    "\u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002": "Stages 1\u20136 drop from packs; Stages 7\u201310 (Tribe \u2192 Singularity) are craft-only.",
+    "\u7B2C 2 \u6B65\uFF1A\u89E3\u9501\u300C\u539F\u6838\u5361\u5305\u300D\uFF08": "Step 2: Unlock Prokaryote Pack (",
+    "\u7B2C 3 \u6B65\uFF1A\u83B7\u53D6\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7 DNA": "Step 3: Get any Stage 2 Prokaryote to produce DNA",
+    "\u7B2C 7\u201310 \u9636\u65E0\u6CD5\u901A\u8FC7\u5F00\u5305\u83B7\u5F97\uFF0C\u5FC5\u987B\u7528\u4E0A\u4E00\u9636\u7269\u79CD\u914D\u5408\u8D44\u6E90\u9010\u7EA7\u5408\u6210\uFF0C\u76F4\u81F3\u8BDE\u751F\u300C\u6700\u521D\u7684\u706B\u82B1\u300D\u3002": "Stages 7\u201310 cannot drop from packs \u2014 craft tier by tier until The First Spark.",
+    \u7B49\u5305: " packs",
+    "\u7BA1\u7406\u8D26\u53F7 (": "Account (",
+    "\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026": "Paste EVO2- sync code\u2026",
+    "\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u5B58\u6863 JSON\uFF1A": "Paste exported save JSON:",
+    \u7C98\u8D34\u4ECE\u5176\u4ED6\u8BBE\u5907\u5BFC\u51FA\u7684: "Paste exported ",
+    "\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242": "Paste friend\u2019s EVO2-ACK- receipt for 1 Pack Ticket + Mutagen each",
+    "\u7EC8\u5C40\u51B2\u523A\uFF1A\u5408\u6210\u7B2C": "Final Push: Craft Stage ",
+    "\u7EC8\u5C40\u5408\u6210\uFF1A\u9700\u96C6\u9F50\u5168\u90E8 2 \u5F20\u7B2C 9 \u9636\u661F\u8FB0\u5361 +": "Final Craft: both Stage 9 Stellar cards + ",
+    \u7EC8\u6781\u5F62\u6001: "Final Form",
+    \u7EC8\u6781\u661F\u8FB0\u6536\u85CF\u8D44\u6E90: "Endgame stellar resource",
+    "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Binding failed \u2014 please try again later",
+    "\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08": "Edit Trial Squad (",
+    "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u5408\u6210\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 molecules to generate RNA/s and unlock higher packs and crafting.",
+    "\u83B7\u5F97\u9996\u4E2A\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53": "Pull your first Shiny / Mutant / Primal variant",
+    "\u89E3\u9501\u7B2C 3 \u9636\u771F\u6838\u7EC6\u80DE\u7269\u79CD": "Unlock a Stage 3 Eukaryote species",
+    "\u89E3\u9501\u7B2C 4 \u9636\u591A\u7EC6\u80DE\u751F\u547D": "Unlock a Stage 4 Multicellular species",
+    "\u89E3\u9501\u7B2C 5 \u9636\u8FDC\u53E4\u6D77\u6D0B\u751F\u7269": "Unlock a Stage 5 Ancient Ocean species",
+    \u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801: "Set password",
+    \u8BD5\u70BC\u5C0F\u961F\u4E2D\u6CA1\u6709\u6709\u6548\u6301\u6709\u7684\u5361\u724C: "No owned cards in trial squad",
+    "\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A": "Pack locked: ",
+    \u8BE5\u56DE\u6267\u7801\u5C5E\u4E8E\u9080\u8BF7\u7801: "That is an invite code, not a receipt",
+    \u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u51FA\u53D1: "Expedition cannot start right now",
+    \u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u53EC\u56DE: "Expedition cannot be recalled right now",
+    \u8BE5\u5FBD\u7AE0\u5956\u52B1\u5DF2\u9886\u53D6: "Badge reward already claimed",
+    "\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D": "Username already taken \u2014 sign in or pick another",
+    \u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6: "Invite reward already claimed",
+    \u8BE5\u91CC\u7A0B\u7891\u5956\u52B1\u5DF2\u9886\u53D6: "Milestone reward already claimed",
+    \u8BE5\u91CC\u7A0B\u7891\u5C1A\u672A\u8FBE\u6210: "Milestone not reached yet",
+    "\u8BF7\u5148\u5B8C\u6210\u4ECA\u65E5\u81F3\u5C11 1 \u573A\u6BCF\u65E5\u6311\u6218\u540E\u518D\u5BFC\u51FA\u6218\u7EE9\u7801": "Finish at least 1 Daily Challenge today before copying code",
+    "\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218": "Open a pack to get cards before starting the Tower",
+    "\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u7EC4\u5EFA\u8BD5\u70BC\u5C0F\u961F": "Open a pack to get cards before building a squad",
+    "\u8BF7\u5148\u81F3\u5C11\u4E0A\u9635 1 \u5F20\u7269\u79CD\u5361\u724C\u5230\u8BD5\u70BC\u5C0F\u961F": "Deploy at least 1 card to your trial squad",
+    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4": "Press Ctrl+C to copy sync code",
+    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801": "Press Ctrl+C to copy receipt code",
+    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5": "Press Ctrl+C to copy link",
+    \u8C31\u7CFB\u6700\u9AD8\u52A0\u6210: "Top Affinity Bonus",
+    "\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C": "Account not found \u2014 please register first",
+    "\u8D26\u53F7\u4E2D\u5FC3\uFF1A": "Account: ",
+    \u8D44\u6E90\u4E0D\u8DB3: "Insufficient resources",
+    \u8DE8\u7EAA\u5143\u8FDC\u5F81: "Cross-Era Expedition",
+    \u8DF3\u8FC7\u5E76\u6536\u4E0B: "Skip & Collect",
+    "\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P": "Enter friend code, e.g. EVO-7K4M9P",
+    \u8FD4\u56DE\u722C\u5854\u9996\u9875: "Back to Tower",
+    "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards \u539F\u578B": "Card Evolution Game",
+    \u8FDB\u5316\u5408\u6210\u6210\u529F: "Evolution Successful",
+    "\u8FDB\u5316\u8C31\u7CFB\u94FE\uFF08\u70B9\u51FB\u8282\u70B9\u8DF3\u8F6C\uFF09\uFF1A": "Evolution Chain (click node):",
+    \u8FDC\u5F81: "Expedition",
+    "\u8FDF\u7F13\u52A0\u901F+40%": "Sluggish +40% SPD",
+    \u9000\u51FA\u5230\u6E38\u5BA2: "Switch to Guest",
+    \u9009\u62E9\u4E0A\u9635\u5361\u724C: "Select Card to Deploy",
+    \u9009\u62E9\u5934\u50CF: "Choose Avatar",
+    "\u901A\u8FC7\u5408\u6210\u89E3\u9501\u7B2C 7 \u9636\u667A\u6167\u90E8\u843D": "Craft a Stage 7 Tribe species",
+    \u901A\u8FC7\u5408\u6210\u8FDB\u5316\u5373\u53EF\u89E3\u9501\u7B2C: "Evolve to unlock Stage ",
+    "\u901F\u901A\u5854(3\u5C42)": "Gauntlet (3F)",
+    "\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A": "Gauntlet Score: ",
+    "\u9057\u7269\u5DF2\u83B7\uFF1A": "Relics earned: ",
+    "\u906D\u9047\u300C": 'Encountered "',
+    \u9080\u8BF7\u7801\u6216\u597D\u53CB\u7801\u683C\u5F0F\u975E\u6CD5: "Invalid invite or friend code format",
+    "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09": "Invalid code format (EVO- + 6 chars, no 0/O/1/I)",
+    \u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E: "Invalid invite code format",
+    "\u9080\u8BF7\u7801\uFF1A": "Invite Code: ",
+    \u91C7\u6837: "Sample",
+    "\u91CA\u653E\u707E\u5384\u6A2A\u626B\uFF01\u5168\u961F\u627F\u53D7": "unleashed AoE calamity! Squad took ",
+    "\u91CC\u7A0B\u7891\u300C": 'Milestone "',
+    "\u9636 \xB7": " \xB7",
+    "\u9636\u300C": ' "',
+    "\u9636\u4EE5\u4E0A\uFF09": "+)",
+    \u9636\u5408\u6210\u9875\u9762: " crafting tab",
+    \u9636\u5408\u6210: " crafting",
+    "\u9636\u7269\u79CD\u8FDB\u5316\u3002": " species.",
+    "\u9636\uFF01\u53EF\u901A\u8FC7": "! Obtain via ",
+    "\u964D\u4E34 \xB7": " \xB7",
+    \u9668\u77F3: "Meteor",
+    \u9700\u5148\u6838\u9500: "Redeem ",
+    \u9700\u5148\u83B7\u5F97\u7B2C: "Unlock Stage ",
+    \u9700\u5148\u89E3\u9501: "Unlock ",
+    \u9700\u5148\u9080\u8BF7: "Invite ",
+    \u9700\u8981\u6070\u597D\u6D3E\u51FA: "Requires exactly ",
+    "\u9884\u8BA1\u5927\u6210\u529F\uFF1A": "Est. Great Success: ",
+    \u9884\u8BA1\u7EA6: "Est. ",
+    "\u9886\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Claim failed \u2014 please try again later",
+    "\u9996\u901A\u7269\u8D44\uFF1A": "First-Clear Loot: ",
+    "\u9996\u901A\u9057\u7269\uFF1A": "First-Clear Relic: ",
+    "\u9A8C\u5206\u901A\u8FC7\uFF01\u5DF2\u5BFC\u5165\u300C": 'Verified! Imported "',
+    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238\uFF08\u53EF 0 \u6D88\u8017\u76F4\u63A5\u5F00\u5305\uFF09+ \u5927\u91CF\u8D44\u6E90\uFF0C\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF01": "High-yield trip: 1 Free Pack Ticket + rich resources; bonus card on great success!",
+    \u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4: "Defaults to username",
+    "\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \u964D\u4E16 \xB7": "\u{1F308} Primal \xD730 \xB7",
+    "\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #": "\u{1F310} Server-verified! Global Rank #",
+    "\u{1F32A}\uFE0F \u6BCF\u65E5\u8BCD\u7F00\u300C\u75BE\u98CE\u7A81\u88AD\u300D\uFF01\u5F00\u573A\u5168\u961F\u989D\u5916\u627F\u53D7": '\u{1F32A}\uFE0F Daily affix "Swift Storm"! Extra opening shock DMG: ',
+    "\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A": "\u{1F331} Next breed: ",
+    "\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C": '\u{1F331} Verdant synergy bred "',
+    "\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86": "\u{1F331} Verdant synergy bred ",
+    "\u{1F33F}\u76F8\u90BB\u65FA\u76DB+18%": "\u{1F33F} Adjacent +18%",
+    "\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB": "\u{1F381} Auto-bound friend ",
+    "\u{1F381} \u6536\u5230\u597D\u53CB\u9080\u8BF7\u7801": "\u{1F381} Invite code detected: ",
+    "\u{1F381} \u6709": "\u{1F381} ",
+    "\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001": "\u{1F381} Daily share bonus! Granted ",
+    "\u{1F381} \u7528\u6211\u7684\u4E13\u5C5E\u94FE\u63A5\u6253\u5F00\u5373\u9886\uFF1A\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "\u{1F381} Open via my link for: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
+    "\u{1F381} \u9886\u53D6\u5956\u52B1\uFF08\u542B\u5927\u6210\u529F\u5224\u5B9A\uFF09": "\u{1F381} Claim Reward",
+    "\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A": "\u{1F396}\uFE0F Badge Unlocked: ",
+    "\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09": "\u{1F39F}\uFE0F Invited Friend Gift (Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA)",
+    "\u{1F39F}\uFE0F \u7528\u5238\u514D\u8D39\u5F00 (": "\u{1F39F}\uFE0F Use Ticket (",
+    "\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6": "\u{1F3AF} Milestones (Claimed ",
+    "\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A": "\u{1F3C6} Battle Result: ",
+    "\u{1F3C6} \u6BCF\u65E5\u516C\u5E73\u8BD5\u70BC \xB7": "\u{1F3C6} Daily Fair Trial \xB7",
+    "\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A": "\u{1F3C6} Relic Unlocked: ",
+    "\u{1F3FA} \u57FA\u56E0\u9057\u7269": "\u{1F3FA} Relics",
+    "\u{1F464} \u8D26\u53F7\u4E0E\u5B58\u6863\u540C\u6B65": "\u{1F464} Account & Sync",
+    "\u{1F480} \u6311\u6218\u5931\u5229\uFF08\u654C\u65B9\u5269\u4F59": "\u{1F480} Defeat (Enemy left ",
+    "\u{1F4A1} \u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002": "\u{1F4A1} Win Extinction Trials for permanent relics & targeted mutagens that boost pack odds.",
+    "\u{1F4A5} \u5E0C\u514B\u82CF\u9C81\u4F2F\u649E\u51FB\uFF01\u5168\u961F\u5171\u627F\u53D7": "\u{1F4A5} Chicxulub impact! Total opening AoE DMG: ",
+    "\u{1F4CA} \u4ECA\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u6392\u884C\u699C\uFF08": "\u{1F4CA} Today\u2019s Verified Seed Board (",
+    "\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB": "\u{1F4CB} Copy Receipt Code",
+    "\u{1F4CB} \u590D\u5236\u94FE\u63A5": "\u{1F4CB} Copy Link",
+    "\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09": "\u{1F501} Cross-Device Sync Code (EVO2)",
+    "\u{1F525}\u4E3BC\u653E\u5927\xD71.25": "\u{1F525} Carry \xD71.25",
+    "\u{1F525}\u7194\u706B\u7701\u6750 -": "\u{1F525} Ember Cost -",
+    "\u{1F52E} \u53D8\u5F02\u53D8\u4F53 \xD78 \u964D\u4E34 \xB7": "\u{1F52E} Mutant \xD78 \xB7",
+    "\u{1F5FC} \u4F7F\u7528\u5F53\u524D\u5C0F\u961F\u5F00\u59CB\u722C\u5854": "\u{1F5FC} Start Tower with Squad",
+    "\u{1F5FC} \u6BCF\u65E5\u901F\u901A\u5854\uFF08": "\u{1F5FC} Daily Gauntlet (",
+    "\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C": "\u{1F5FC} Rogue Tower \xB7 Floor ",
+    "\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08\u5171 10 \u5C42\uFF09": "\u{1F5FC} Food-Chain Rogue Tower (10 Floors)",
+    "\u{1F6E1}\uFE0F \u53CD\u538B\u9636\u4FDD\u62A4\u5DF2\u5F00\u542F\uFF08\u6309\u6307\u6570\u6218\u529B\u4E0E\u961F\u5185\u6700\u9AD8\u9636\u52A8\u6001\u5B9A\u9636\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886": "\u{1F6E1}\uFE0F Anti-scaling protection ON (matches power & max stage). First clear rewards daily (claimed ",
+    "\u{1F6E1}\uFE0F \u6BCF\u65E5\u626B\u8361\u9650\u5236\uFF1A\u6BCF\u53EA Boss \u6BCF\u65E5\u7B2C 1 \u6B21\u5168\u989D\u5956\u52B1\uFF0C\u7B2C 2\u20133 \u6B21 20% \u8D44\u6E90\uFF08\u65E0\u8BF1\u53D8\u5242\uFF09\uFF0C\u7B2C 4 \u6B21\u8D77\u4E3A\u514D\u8D39\u7EC3\u4E60\u3002": "\u{1F6E1}\uFE0F Sweep limits: 1st run 100%, 2nd\u20133rd 20% (no mutagen), 4th+ free practice.",
+    "\u{1F6E1}\uFE0F\u5168\u76D8+5%\u5149\u73AF": "\u{1F6E1}\uFE0F +5% Board Aura",
+    "\u{1F916} \u667A\u80FD\u6311\u95F2\u7F6E\u5361\u51FA\u53D1": "\u{1F916} Auto-Pick & Dispatch",
+    "\u{1F9EA} \u5B9A\u5411\u8BF1\u53D8\u5242\u6CE8\u5165\uFF1A": "\u{1F9EA} Infuse Mutagen: ",
+    "\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A": "\u{1F9EA} Infused & spent: ",
+    "\u{1F9EA}\u300A\u8FDB\u5316\u5361\u5305 Evolve Cards\u300B\u2014 \u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u4E00\u8DEF\u5408\u6210\u5230\u5B87\u5B99\u5947\u70B9\uFF01": "\u{1F9EA} Card Evolution Game \u2014 evolve from primordial molecules to cosmic singularity!",
+    "\u{1F9EC} \u57FA\u56E0\u878D\u5408\u4E2D\u2026": "\u{1F9EC} Fusing genomes\u2026",
+    "\u{1F9EC} \u6D3B\u8DC3\u751F\u6001\u76D8\u4E0E 6 \u8C31\u7CFB\u7F81\u7ECA": "\u{1F9EC} Ecosystem Board & 6 Synergies",
+    "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71 +": "\u{1F9EC} Missing Parent \xD71 +",
+    "\u{1F9ED} 10 \u9636\u6F14\u5316\u83B7\u53D6\u6D41\u7A0B": "\u{1F9ED} 10-Stage Evolution Roadmap",
+    "\u{1F9ED} \u67E5\u770B\u5B8C\u6574 10 \u9636\u83B7\u53D6\u6D41\u7A0B": "\u{1F9ED} Full 10-Stage Roadmap",
+    "\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063": "\u{1F9ED} Expeditions finished offline",
+    "\u{1F9ED} \u95F2\u7F6E\u5361\u6F14\u5316\u6D3E\u9063\u59D4\u6258": "\u{1F9ED} Idle Card Expeditions",
+    "\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "! Welcome gift received: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
+    "\uFF08\u4EC5\u5217\u672A\u4E0A\u9635\u6216\u591A\u4F59\u7A7A\u95F2\u526F\u672C\uFF09": "(benched & spare copies only)",
+    "\uFF08\u5C42\u5206": "(Floor pts ",
+    "\uFF08\u5DF2\u6309\u7A00\u6709\u5EA6\u6392\u5E8F\uFF09": "(sorted by rarity)",
+    "\uFF08\u5F53\u524D\u8C31\u7CFB\u52A0\u6210 \xD7": "(Affinity bonus \xD7",
+    "\uFF08\u654C\u5B9A\u9636": "(Enemy S",
+    "\uFF08\u6BCF\u4E2A\u5B58\u6863\u7EC8\u8EAB\u9650\u9886 1 \u6B21\u65B0\u4EBA\u793C\uFF09": "(1 welcome gift per save)",
+    "\uFF08\u73B0\u6709": "(Owned ",
+    "\uFF09\u5DF2\u6838\u9500\u8FC7\uFF0C\u4E0D\u80FD\u91CD\u590D\u9886\u53D6": ") already redeemed",
+    "\uFF09\uFF0C\u8BF7\u5148\u4E0B\u9635\u4E00\u5F20\u5361\u724C\u6216\u63D0\u5347\u6F14\u5316\u9636\u6BB5\u6269\u5BB9": ") \u2014 remove a card or advance era to expand",
+    "\uFF09\uFF0C\u91CD\u590D\u6311\u6218\u4ECD\u53EF\u51B2\u5C42\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002": "); replays still count for best floor & badges.",
+    "\uFF0C\u4E0E\u4F60\u7684": ", paired with your ",
+    "\uFF0C\u5E76\u81EA\u52A8\u751F\u6210\u56DE\u6267\u7801\u53D1\u56DE\u7ED9\u597D\u53CB\u9886\u5956\u3002": " and auto-generate a receipt code for your friend.",
+    "\uFF0C\u6765\u4E00\u8D77\u6495\u5361\u5305\u3001\u6253\u5927\u706D\u7EDD Boss \u722C\u5854\uFF01": " \u2014 come open packs and fight Extinction Bosses!",
+    "\uFF0C\u7EAF\u62FC\u914D\u961F\u514B\u5236\u4E0E\u8BCD\u7F00\u5E94\u5BF9\uFF01": " \u2014 pure squad synergy & counter play!",
+    "\uFF0C\u96C6\u9F50 6 \u79CD\u5373\u89E3\u9501\u539F\u6838\u5361\u5305\u3002": " \u2014 collect 6 species to unlock Prokaryote Pack.",
+    // === v3 实测补漏 ===
+    "\u52A0\u5206\u7279\u6027\uFF1A": "Bonus Trait: ",
+    \u672A\u89E3\u9501\u9057\u7269: "Locked Relic",
+    \u53D1\u8D77\u6311\u6218: "Challenge",
+    \u4E0B\u4E00\u76EE\u6807: "Next Goal",
+    \u672A\u5230\u8FBE: "Not Reached",
+    \u53BB\u5F00\u5361\u5305: "Open Packs",
+    \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210: "Craftable Only",
+    "\u539F\u59CB\u6C64/\u539F\u6838\u5305": "Soup / Prokaryote Packs",
+    "\u539F\u6838/\u771F\u6838\u5305": "Prokaryote / Eukaryote Packs",
+    "\u771F\u6838/\u591A\u7EC6\u80DE\u5305": "Eukaryote / Multicell Packs",
+    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u5305": "Multicell / Cambrian Packs",
+    \u5BD2\u6B66\u7EAA\u5305: "Cambrian Pack",
+    \u591A\u7EC6\u80DE\u5305: "Multicell Pack",
+    \u771F\u6838\u5305: "Eukaryote Pack",
+    \u539F\u6838\u5305: "Prokaryote Pack",
+    \u539F\u59CB\u6C64\u5305: "Soup Pack",
+    // === v4 清除最后 9 处英文残词 ===
+    "\u514D\u8D39\u51B7\u5374\uFF1A": "Free CD: ",
+    "\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss\uFF08\u9996\u80DC\u5956\uFF09": "\u2694\uFE0F Fight Daily Boss (1st Win)",
+    "\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss\uFF08\u51B2\u5206\uFF09": "\u2694\uFE0F Fight Daily Boss (Score)",
+    "\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854\uFF08\u9996\u901A\u5238\uFF09": "\u{1F5FC} Run 3-Floor Gauntlet (1st Ticket)",
+    "\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854\uFF08\u51B2\u5206\uFF09": "\u{1F5FC} Run 3-Floor Gauntlet (Score)",
+    "\u672C\u673A\u591A\u8D26\u53F7\u4E0E 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u5BF9\u7167\u699C\uFF0C\u540C\u65F6\u652F\u6301\u5BFC\u5165\u597D\u53CB EVO2-SCORE- \u6218\u7EE9\u7801 PK\u3002": "Local saves & 6 seeded NPC benchmark squads \u2014 also supports verified friend EVO2-SCORE- imports.",
+    "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\u3002": "Includes 6 seeded NPC benchmark squads, local saves, and replay-verified friend score codes.",
+    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u5927\u7206\u53D1\u5305": "Multicell / Cambrian Packs",
+    "\u539F\u59CB\u6C64/\u539F\u6838\u7B49\u5305": "Soup / Prokaryote Packs",
+    "\u539F\u6838/\u771F\u6838\u7B49\u5305": "Prokaryote / Eukaryote Packs",
+    "\u771F\u6838/\u591A\u7EC6\u80DE\u7B49\u5305": "Eukaryote / Multicell Packs",
+    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u7B49\u5305": "Multicell / Cambrian Packs",
+    \u5BD2\u6B66\u7EAA\u5361\u5305\u5238: "Cambrian Pack Ticket",
+    \u591A\u7EC6\u80DE\u5361\u5305\u5238: "Multicell Pack Ticket",
+    \u539F\u6838\u5361\u5305\u5238: "Prokaryote Pack Ticket",
+    \u539F\u59CB\u6C64\u5361\u5305\u5238: "Soup Pack Ticket",
+    \u5BD2\u6B66\u7EAA\u5361\u5305: "Cambrian Pack",
+    \u539F\u6838: "Prokaryote",
+    \u771F\u6838: "Eukaryote",
+    \u5BD2\u6B66\u7EAA: "Cambrian",
+    // === v6 稀有卡 5 档横幅/悬念词条 + 账号按钮修复 ===
+    "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7": "\u{1F464} Register / Sign In",
+    \u9AD8\u80FD\u6CE2\u52A8: "High Energy",
+    \u795E\u8BDD\u5171\u9E23: "Mythic Aura",
+    \u5947\u70B9\u964D\u4E34: "Cosmic Surge",
+    \u70B9\u51FB\u7FFB\u5F00: "Tap to Flip",
+    "\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \xB7 \u5B87\u5B99\u89C9\u9192 \xB7": "\u{1F308} PRIMAL \xD730 \xB7 COSMIC AWAKENING \xB7",
+    "\u964D\u4E16 \xB7": "DESCENDS \xB7",
+    "\u5B87\u5B99\u89C9\u9192 \xB7": "COSMIC AWAKENING \xB7",
+    \u67E5\u770B\u83B7\u53D6\u8DEF\u7EBF: "Unlock Guide",
+    // === 单字精确标签（Layer 0 精确匹配，不参与子串替换） ===
+    "\uFF0C\u4F59": ", left ",
+    \u83B7\u5F97\u6700\u521D: "Pull your first ",
+    "\u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA": " molecule cards to start producing RNA/s",
+    \u5F53\u524D\u5DF2\u6536\u96C6: "Collected so far ",
+    \u9700: "Need",
+    \u5206: "pts",
+    \u5C42: "F",
+    \u4F59: "left",
+    // === v10 派遣分档、外置战斗速度与阶梯肉鸽爬塔 ===
+    "\u6218\u6597\u901F\u5EA6\uFF1A": "Battle Speed: ",
+    \u77AC\u95F4: "Instant",
+    "\u77ED\u9014\u52D8\u63A2\uFF1A\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Short Survey: Send idle low-tier cards to gather era resources.",
+    "\u4E2D\u7A0B\u91C7\u6837\uFF1A\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u4E30\u539A\u8D44\u6E90\u3002": "Sampling Run: Brings back 1 missing parent card plus rich resources.",
+    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u8017\u65F6\u968F\u5361\u5305\u5C42\u7EA7\u9012\u589E\uFF0C\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238 + \u5927\u91CF\u8D44\u6E90\uFF08\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF09\u3002": "Deep Expedition: Duration scales with pack tier; awards a free Pack Ticket + huge resources.",
+    \u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E: "Save & Preferences",
+    "\u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58": "Autosaves every 8s",
+    "\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361": "Escalating risk & rewards: Elites at F3/F8/F9 \xB7 Boss Tickets at F5/F10 \xB7 Parent cards at F8\u2013F10",
+    \u6D45\u5C42: "Shallow",
+    \u7CBE\u82F1: "Elite",
+    \u6DF1\u6E0A: "Abyss",
+    "\u534A\u7A0B Boss": "Mid-Boss",
+    \u4E2D\u6DF1\u5C42: "Deep",
+    \u9AD8\u5371: "Hazard",
+    \u5B88\u95E8\u9738\u4E3B: "Gatekeeper",
+    \u7EC8\u7109\u9876\u70B9: "Apex Boss",
+    "\u6D45\u5C42\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u673A\u5236\uFF0C\u9002\u5408\u70ED\u8EAB\u53E0\u7A81\u53D8\u3002": "Shallow predator with no special mechanic \u2014 great for warming up.",
+    "\u653B\u51FB\u7565\u589E\u7684\u7FA4\u5C45\u730E\u624B\uFF0C\u7A33\u6B65\u63A8\u8FDB\u5373\u53EF\u3002": "Slightly stronger pack hunter \u2014 push forward steadily.",
+    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\uFF08\u9700\u7206\u53D1\u538B\u5236\uFF09\u3002": "Elite: Heals 5% HP every 2 rounds (burst it down).",
+    "\u6DF1\u6E0A\u5BD2\u6D41\uFF1A\u6BCF 2 \u56DE\u5408\u51BB\u7ED3\u964D\u4F4E\u5168\u961F\u653B\u51FB -25%\u3002": "Abyss Chill: Freezes squad (-25% ATK) every 2 rounds.",
+    "\u534A\u7A0B\u9996\u9886\uFF1A\u6BCF 2 \u56DE\u5408\u6C38\u4E45\u653B\u51FB +10%\uFF0C\u901A\u5173\u6389\u5361\u5305\u5238\uFF01": "Mid-Boss: Gains +10% ATK every 2 rounds \u2014 drops a Pack Ticket!",
+    "\u5C04\u7EBF\u6E17\u900F\uFF1A\u5B9A\u671F\u65E0\u89C6\u90E8\u5206\u62A4\u76FE\u7A7F\u900F\u6253\u51FB\u5355\u4F53\u3002": "Gamma Pierce: Periodically bypasses shield on one target.",
+    "\u7194\u5CA9\u55B7\u53D1\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u9020\u6210\u707C\u70E7\u4F24\u5BB3\u3002": "Magma Surge: Scorches the entire squad every 2 rounds.",
+    "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01": "Thorns Elite: Enrages + reflects 8% DMG \u2014 drops a parent card!",
+    "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01": "Gatekeeper: AoE collapse + enrage \u2014 drops parent card & High-Energy Mutagen!",
+    "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01": "Apex Boss: Drops top Pack Ticket, 3 High-Energy Mutagens & shiny-chance card!",
+    \u591A\u8C31\u5171\u9E23: "Prism Swarm",
+    "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002": "+7% team DMG per unique Affinity in squad.",
+    \u9876\u70B9\u72C2\u5316: "Apex Frenzy",
+    "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002": "Squad ATK ramps +8% each round (up to 8 stacks).",
+    \u57FA\u56E0\u8D85\u9891: "Gene Overdrive",
+    "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002": "Active skills cast every 2 rounds instead of 3.",
+    \u6D85\u69C3\u80DE\u819C: "Phoenix Membrane",
+    "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002": "Start each floor healing 35% HP with a 15% shield.",
+    \u666E\u901A: "Common",
+    \u7A00\u6709: "Rare",
+    \u53F2\u8BD7: "Epic",
+    \u5237\u65B0\u7A81\u53D8: "Reroll Buffs",
+    "\u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A": "Parent Card Drop: ",
+    "\u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71": "Missing Parent \xD71",
+    "\u901A\u5C42\u5956\u52B1\uFF1A": "Floor Reward: ",
+    \u8FCE\u6218\u7B2C: "Fight F",
+    \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
+    \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now",
+    \u5168\u670D\u603B\u699C: "Global Ranks",
+    \u67E5\u770B\u5168\u670D\u603B\u699C: "Global Ranks",
+    \u7EFC\u5408\u6F14\u5316\u79EF\u5206: "Evolution Score",
+    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power",
+    // === v11 遗留爬塔短词补全 ===
+    "\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09": "None (pick 1 of 3 after clearing)",
+    \u901A\u5C42\u540E: "After clear:",
+    \u5269: "left:",
+    \u9009: "pick",
+    \u6B21: "x",
+    // === v12 长周期深度扩展与反速通重平衡 ===
+    \u6F14\u5316\u6210\u957F\u4E2D\u67A2: "Evolution Growth Hub",
+    "\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B": "Milestones, 16-node Gene Research Lab & Cosmic Rebirth \u03A9 talents",
+    \u603B\u89C8\u4E0E\u91CC\u7A0B\u7891: "Overview & Milestones",
+    \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662: "Gene Research Lab",
+    \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE: "Cosmic Rebirth (\u03A9)",
+    \u5E76\u884C\u7814\u7A76\u69FD: "Research Slots",
+    "\u5168\u90E8\u5206\u652F (16)": "All Branches (16)",
+    \u751F\u6001\u589E\u5E45: "Eco Output",
+    \u62BD\u5361\u53D8\u4F53: "Packs & Variants",
+    \u5408\u6210\u6D3E\u9063: "Synth & Dispatch",
+    \u8BD5\u70BC\u6DF1\u6E0A: "Trials & Abyss",
+    \u5F00\u59CB\u7814\u7A76: "Start Research",
+    "\u7814\u53D1\u4E2D\u2026": "Researching\u2026",
+    \u5DF2\u8FBE\u6EE1\u7EA7: "MAXED",
+    \u5DF2\u6EE1\u7EA7: "MAXED",
+    \u5B75\u5316\u69FD\u5DF2\u6EE1: "Incubator Full",
+    \u6F14\u5316\u5B75\u5316\u69FD: "Evolution Incubators",
+    \u7834\u58F3\u9886\u5361: "Hatch & Claim",
+    "\u5DF2\u5C31\u7EEA\uFF01": "Ready!",
+    \u4E0B\u4E00\u7EAA\u5143\u58C1\u5792: "Next Era Breakthrough Gate",
+    \u524D\u5F80\u8BD5\u70BC\u7A81\u7834: "Go to Trials",
+    \u89C9\u9192\u5347\u661F: "Awaken Star",
+    "\u89C9\u9192\u661F\u7EA7\uFF1A": "Star Level:",
+    \u53EF\u5347\u661F: "Upgradeable",
+    "488 \u56DB\u91CD\u53D8\u4F53\u56FE\u9274\u5927\u5E08": "488 Quad-Variant Codex Mastery",
+    "\u6C38\u4E45 488 \u56DB\u91CD\u53D8\u4F53": "Permanent 488 Codex",
+    "\u603B\u89C9\u9192\u661F\u7EA7 / \u6EE1\u661F": "Total Stars / 5\u2605",
+    \u8DE8\u8F6E\u56DE\u6C38\u4E45: "Permanent across Rebirth",
+    "\u6EE1\u661F\u5149\u73AF +1%": "5\u2605 Aura +1%",
+    \u65E0\u5C3D\u6DF1\u6E0A: "Endless Abyss",
+    "\u5F00\u59CB\u5E38\u89C4\u722C\u5854 (F1\u2013F10)": "Start Tower (F1\u2013F10)",
+    \u89E6\u53D1\u5927\u574D\u7F29: "Trigger Rebirth",
+    "\u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B\uFF0810 \u9879\u6C38\u4E45\u5F3A\u5316\uFF09": "Dark Matter Star Map (10 Permanent Talents)",
+    \u53EF\u7528\u6697\u7269\u8D28: "Available DM",
+    \u7D2F\u8BA1\u6697\u7269\u8D28: "Lifetime DM",
+    \u672C\u8F6E\u9884\u8BA1\u53EF\u83B7: "Pending DM",
+    "\u574D\u7F29\u5C06\u91CD\u7F6E\uFF08\u5F53\u8F6E\u8FDB\u5EA6\uFF09": "Resets on Rebirth (This Run)",
+    \u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559: "Kept Forever Across Rebirths",
+    \u79BB\u7EBF\u5B8C\u6210\u5B75\u5316: "Offline Incubations Ready",
+    \u79BB\u7EBF\u5B8C\u6210\u57FA\u56E0\u79D1\u6280: "Offline Research Completed",
+    "\u4ECA\u65E5\u539F\u4EF7\u989D\u5EA6\uFF1A": "Daily Base Quota: ",
+    "\uFF08\u5238\u4E0D\u6DA8\u4EF7\uFF09": " (tickets exempt)",
+    "\uFF08\u6B21\u65E5\u91CD\u7F6E\uFF0C\u5238\u4E0D\u6DA8\u4EF7\uFF09": " (resets daily; tickets exempt)"
+  };
+
+  // i18n.js
+  var LANG_STORAGE_KEY = "evolve_cards_lang_v1";
+  function detectLang() {
+    try {
+      let ql = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+      if (ql === "en" || ql === "zh" || ql === "zh-cn") return ql.startsWith("zh") ? "zh" : "en";
+      let dl = (document.getElementById("evolveGameRoot")?.dataset?.lang || "").toLowerCase();
+      if (dl === "en" || dl === "zh" || dl === "zh-cn") return dl.startsWith("zh") ? "zh" : "en";
+      let htmlLang = (document.documentElement.lang || "").toLowerCase();
+      if (htmlLang.startsWith("zh")) return "zh";
+      if (htmlLang.startsWith("en")) return "en";
+      let saved = (localStorage.getItem(LANG_STORAGE_KEY) || "").toLowerCase();
+      if (saved === "en" || saved === "zh") return saved;
+    } catch {
+    }
+    return "en";
+  }
+  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), trCache = /* @__PURE__ */ new Map(), PHRASES = {
+    // === 开卡包页完整句式（防拆节点与短词误伤） ===
+    "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D": "Step 1: Tear open your free Primordial Soup Pack",
+    "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u8FDB\u5316\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 prebiotic molecules to start generating RNA/s and unlock higher packs and evolution tiers.",
+    \u7ACB\u5373\u53BB\u5F00\u9996\u5305: "Open First Pack",
+    \u91CC\u7A0B\u7891\u5956\u52B1: "Milestone Reward",
+    \u521D\u6B21\u63A2\u7D22: "First Discovery",
+    "\u5F00\u542F\u7B2C 1 \u4E2A\u6F14\u5316\u5361\u5305": "Open your 1st evolution pack",
+    \u5168\u90E8\u91CC\u7A0B\u7891: "All Milestones",
+    "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427": "Welcome to the primordial ocean! Tear open your free Primordial Soup Pack to collect your first molecules.",
+    "1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002": "Stages 1\u20136 drop from progressively unlocked packs; Stages 7\u201310 (Tribe \u2192 Singularity) are craft-only.",
+    "\u50AC\u5316\u539F\u59CB\u6C64 +1 RNA": "Catalyze Soup +1 RNA",
+    \u6F14\u5316\u5361\u5305\u5546\u5E97: "Evolution Pack Shop",
+    "\u5361\u5305\u9700\u6309\u6F14\u5316\u9636\u6BB5\u9010\u4E00\u89E3\u9501\uFF1B\u4EF7\u683C\u4E0E\u4EA7\u51FA\u66F2\u7EBF\u5DF2\u8C03\u4F18\uFF0C\u5F62\u6210\u7A33\u5B9A\u7684\u6302\u673A \u2192 \u5F00\u5305 \u2192 \u8FDB\u5316\u95ED\u73AF": "Packs unlock stage by stage with tuned production and crafting loops.",
+    "\u67E5\u770B\u5B8C\u6574 S10 \u83B7\u53D6\u6D41\u7A0B": "View Full S10 Roadmap",
+    "\u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5361\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002": "Conquer Extinction Trials for permanent relics and targeted mutagens that boost pack affinity or variant odds.",
+    "\u524D\u5F80\u6F14\u5316\u8BD5\u70BC \u2192": "Go to Trials \u2192",
+    "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305": "Prebiotic chemical soup \u2014 1 free pack every 4 hours.",
+    "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD": "Prokaryote era boom with higher R / SR drop rates.",
+    "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7": "Organelle revolution \u2014 last card guaranteed R or higher.",
+    "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD": "Multicellular synergy \u2014 last card guaranteed SR+, rare LR drops.",
+    "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01": "Cambrian explosion \u2014 last card SSR+, guaranteed LR within 30 packs!",
+    "\u6536\u96C6 6 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\uFF08\u6216\u89E3\u9501\u4EFB\u610F\u7B2C 2 \u9636\u5361\uFF09\u540E\u5F00\u653E": "Collect 6 Soup molecules (or any Stage 2 card) to unlock",
+    "\u5148\u901A\u8FC7\u539F\u6838\u5361\u5305\u6216\u5408\u6210\u83B7\u5F97\u4EFB\u610F\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u4EA7\u51FA DNA": "Obtain any Stage 2 Prokaryote card to produce DNA",
+    "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 3 \u9636\u300C\u771F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA ATP": "Obtain any Stage 3 Eukaryote card to produce ATP",
+    "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 4 \u9636\u300C\u591A\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA\u751F\u7269\u8D28": "Obtain any Stage 4 Multicell card to produce Biomass",
+    \u83B7\u53D6\u8DEF\u7EBF: "How to Unlock",
+    "\u5C55\u5F00\u5168\u90E8 9 \u79CD\u8D44\u6E90": "Show all 9 resources",
+    \u6536\u8D77\u8D44\u6E90: "Hide resources",
+    \u5C55\u5F00\u5168\u90E8: "Show all",
+    \u79CD\u8D44\u6E90: " resources",
+    "\u5F20/\u5305": " cards/pack",
+    \u5DF2\u5C31\u7EEA: "Ready",
+    \u7ACB\u5373\u901F\u5F00: "Quick Open",
+    \u7EAF\u6587\u5B57\u901F\u5F00: "Text Quick Open",
+    \u514D\u8D39\u9886\u53D6: "Claim Free",
+    \u514D\u8D39\u5F00\u5305: "Open Free",
+    \u518D\u5F00\u4E00\u5305: "Open Another",
+    \u751F\u547D\u8BDE\u751F\u524D: "Prebiotic",
+    \u5C55\u5F00: "Expand",
+    \u6F14\u5316\u5361\u5305: "Evolution Pack",
+    \u5361\u5305\u5546\u5E97: "Pack Shop",
+    \u5206\u5B50\u5361: "molecules",
+    \u8FDB\u5316\u9636\u6BB5: "evolution tiers",
+    \u8FDB\u5316\u95ED\u73AF: "evolution loop",
+    \u5B8C\u6574\u6D41\u7A0B: "full roadmap",
+    "\u8FDB\u5EA6\uFF1A": "Progress: ",
+    "\u8FDB\u5EA6:": "Progress:",
+    \u5F00\u5305: "open packs",
+    \u9996\u5305: "first pack",
+    \u7ACB\u5373: "Now ",
+    \u70B9\u51FB\u6495\u5F00: "Click to Tear",
+    \u6ED1\u52A8\u6495\u5F00: "Swipe to Tear",
+    // === 品牌与顶栏 ===
+    \u6F14\u5316: "Evolution",
+    \u8FDB\u5316\u5361\u5305: "Card Evolution",
+    \u53EF\u73A9\u539F\u578B: "Online Game",
+    "\u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u8FDB\u5316\u81F3\u5B87\u5B99\u5947\u70B9 \xB7 122 \u79CD\u5168\u606F\u5361\u724C": "From primordial chemistry to cosmic singularity \xB7 122 holographic cards",
+    \u5F00\u5361\u5305: "Packs",
+    \u514D\u8D39: "Free",
+    \u751F\u6001\u6D3E\u9063: "Ecosystem",
+    \u6F14\u5316\u8BD5\u70BC: "Trials",
+    \u6F14\u5316\u8DEF\u7EBF: "Roadmap",
+    \u5408\u6210\u8FDB\u5316: "Evolve",
+    \u7269\u79CD\u56FE\u9274: "Codex",
+    \u9762\u677F: "Dashboard",
+    \u6E38\u5BA2: "Guest",
+    "\u767B\u5F55/\u6CE8\u518C": "Sign In",
+    \u660E\u4EAE: "Light",
+    \u6DF1\u8272: "Dark",
+    \u7EAF\u6587\u5B57: "Text Only",
+    \u5B8C\u6574\u7248: "Visual",
+    \u97F3\u6548: "Sound",
+    \u9759\u97F3: "Muted",
+    \u6570\u503C\u8868: "Guide",
+    "\u6B63\u5728\u52A0\u8F7D 122 \u5F20\u5361\u724C\u6570\u636E\u4E0E\u6F14\u5316\u56FE\u8C31\u2026": "Loading 122 species cards and evolution tree\u2026",
+    "\u5207\u6362\u660E\u4EAE / \u6DF1\u8272\u6A21\u5F0F": "Toggle Light / Dark theme",
+    "\u5207\u6362\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\uFF0C\u5173\u95ED\u5168\u90E8\u7C92\u5B50\u4E0E\u52A8\u753B\u7279\u6548\uFF09": "Toggle zero-image text-only mode (no particles or animations)",
+    \u5207\u6362\u97F3\u6548: "Toggle sound effects",
+    "\u8D26\u53F7\u6CE8\u518C\u3001\u767B\u5F55\u4E0E\u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4": "Account, cloud sync and transfer codes",
+    // === 资源与时代 ===
+    \u539F\u59CB\u6C64: "Primordial Soup",
+    \u539F\u6838\u7EC6\u80DE: "Prokaryote",
+    \u771F\u6838\u7EC6\u80DE: "Eukaryote",
+    \u591A\u7EC6\u80DE: "Multicellular",
+    \u8FDC\u53E4\u6D77\u6D0B: "Ancient Ocean",
+    \u767B\u9646: "Landfall",
+    \u667A\u6167\u90E8\u843D: "Tribe",
+    \u6587\u660E: "Civilization",
+    \u661F\u9645: "Interstellar",
+    \u5947\u70B9: "Singularity",
+    \u751F\u7269\u8D28: "Biomass",
+    \u517B\u5206: "Nutrients",
+    \u98DF\u7269: "Food",
+    \u77E5\u8BC6: "Knowledge",
+    \u80FD\u91CF: "Energy",
+    \u661F\u5C18: "Stardust",
+    \u672A\u542F\u7A0B: "Starting",
+    // === 稀有度 ===
+    \u666E\u901A: "Common",
+    \u4F18\u79C0: "Uncommon",
+    \u7A00\u6709: "Rare",
+    \u53F2\u8BD7: "Epic",
+    \u4F20\u8BF4: "Legendary",
+    \u795E\u8BDD: "Mythic",
+    \u8FDC\u53E4: "Ancient",
+    \u521B\u4E16: "Genesis",
+    \u661F\u8FB0: "Stellar",
+    // === 6 大谱系 ===
+    \u751F\u673A: "Verdant",
+    \u96F7\u7535: "Spark",
+    \u6F6E\u6C50: "Tide",
+    \u7194\u706B: "Ember",
+    \u6676\u5CA9: "Stone",
+    \u661F\u8F89: "Astral",
+    // === 5 种特性与定位 ===
+    \u8FDF\u7F13: "Sluggish",
+    \u7A33\u5B9A: "Steady",
+    \u5747\u8861: "Balanced",
+    \u65FA\u76DB: "Vigorous",
+    \u591A\u4EA7: "Prolific",
+    \u63A2\u9669\u738B: "Explorer",
+    \u5168\u76D8\u5149\u73AF: "Board Aura",
+    \u5168\u80FD\u8865\u4F4D: "All-Rounder",
+    \u76F8\u90BB\u62D0: "Buffer",
+    \u4E3B\u529B\u4E3BC: "Main Carry",
+    \u539A\u7532: "Tank",
+    \u7EED\u822A: "Sustain",
+    \u7A81\u51FB: "Striker",
+    \u5148\u624B: "Vanguard",
+    \u4E3BC: "Carry",
+    "\u6D3E\u9063+40%\u901F / \u5927\u6210\u529F+18%": "Expedition +40% SPD / Great +18%",
+    "\u5168\u76D8\u4EA7\u51FA+5%\u5149\u73AF": "Board output +5% aura",
+    "\u6D3E\u9063\u5927\u6210\u529F+12%": "Expedition Great +12%",
+    "\u5DE6\u53F3\u76F8\u90BB\u683C+18%": "Adjacent slots +18%",
+    "\u76F8\u90BB\u589E\u76CA\u653E\u5927\xD71.25": "Adjacent buffs \xD71.25",
+    "\u4E0D\u9002\u5408\u4E0A\u9635\u62A2\u4EA7\u51FA\uFF0C\u4F46\u6D3E\u53BB\u6F14\u5316\u6D3E\u9063\u65F6\u901F\u5EA6 +40%\u3001\u5927\u6210\u529F\u7387 +18%\uFF0C\u662F\u6700\u4F73\u6253\u5DE5\u5361\u3002": "Weak on board output, but +40% speed and +18% great-success rate on expeditions.",
+    "\u4E0A\u9635\u65F6\u4E3A\u6574\u4E2A\u751F\u6001\u76D8\u63D0\u4F9B +5% \u4EA7\u51FA\u5149\u73AF\uFF08\u591A\u5F20\u53EF\u53E0\u52A0\uFF09\u3002": "Grants +5% output aura to the entire ecosystem board (stacks).",
+    "\u5C5E\u6027\u5747\u8861\uFF0C\u4EFB\u610F\u6D3E\u9063\u59D4\u6258\u5747\u989D\u5916\u63D0\u4F9B +12% \u5927\u6210\u529F\u7387\u3002": "Balanced stats, grants +12% great-success rate on any expedition.",
+    "\u4E0A\u9635\u65F6\u4E3A\u7D27\u90BB\u5DE6\u4FA7\u4E0E\u53F3\u4FA7\u7684 2 \u4E2A\u69FD\u4F4D\u5404\u63D0\u4F9B +18% \u4EA7\u51FA\u52A0\u6210\u3002": "Boosts the 2 immediately adjacent slots by +18% each.",
+    "\u57FA\u7840\u4EA7\u51FA\u6700\u9AD8\uFF08\xD71.35\uFF09\uFF0C\u4E14\u5403\u5DE6\u53F3\u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA\u65F6\u6548\u679C\u989D\u5916\u653E\u5927 \xD71.25\u3002": "Highest base output (\xD71.35) and amplifies adjacent slot buffs by \xD71.25.",
+    // === 变体 ===
+    \u95EA\u5149: "Shiny",
+    \u53D8\u5F02: "Mutant",
+    \u539F\u521D: "Primal",
+    // === 5 种卡包 ===
+    \u539F\u59CB\u6C64\u5361\u5305: "Primordial Soup Pack",
+    \u539F\u6838\u5361\u5305: "Prokaryote Pack",
+    \u771F\u6838\u5361\u5305: "Eukaryote Pack",
+    \u591A\u7EC6\u80DE\u5361\u5305: "Multicell Pack",
+    \u5BD2\u6B66\u7EAA\u5927\u7206\u53D1: "Cambrian Explosion Pack",
+    \u5DF2\u9501\u5B9A: "Locked",
+    \u672A\u89E3\u9501: "Locked",
+    \u5DF2\u89E3\u9501: "Unlocked",
+    \u4FDD\u5E95: "Pity",
+    \u514D\u8D39\u6495\u5F00: "Open Free",
+    \u7528\u5238\u5F00\u5305: "Use Ticket",
+    \u7ACB\u5373\u5F00\u542F: "Open Pack",
+    "\u5F00\u542F 1 \u5305": "Open \xD71",
+    \u5341\u8FDE\u901F\u5F00: "Open \xD710",
+    \u624B\u52A8\u50AC\u5316: "Catalyze",
+    \u50AC\u5316: "Catalyze",
+    "\u70B9\u51FB\u6216\u6309\u7A7A\u683C\u624B\u52A8\u5408\u6210 RNA": "Click or press Space to synthesize RNA",
+    \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305: "Share for Free Packs",
+    \u5206\u4EAB\u9886\u5361\u5305: "Share for Packs",
+    \u9080\u8BF7\u597D\u53CB: "Invite Friends",
+    \u514D\u8D39\u5361\u5305\u5238: "Free Pack Tickets",
+    \u5361\u5305\u5238: "Pack Ticket",
+    \u5B9A\u5411\u8BF1\u53D8\u5242: "Targeted Mutagens",
+    "\u70B9\u51FB\u6FC0\u6D3B\u540E\u6BCF\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F": "Click to infuse; consumes 1 per pack",
+    \u5DF2\u6FC0\u6D3B: "Active",
+    \u5DF2\u5378\u4E0B: "Removed",
+    \u65E0\u6CE8\u5165: "None",
+    \u6CE8\u5165\u4E2D: "Infused",
+    "\u5F53\u524D\u65E0\u53EF\u7528\u8BF1\u53D8\u5242\uFF08\u51FB\u8D25\u5927\u706D\u7EDD Boss \u6216\u722C\u5854\u83B7\u53D6\uFF09": "No mutagens owned yet (earn from Extinction Bosses & Tower).",
+    \u5F00\u5361\u5305\u4E0E\u63A2\u7D22: "Card Packs & Discovery",
+    "\u7EAF\u6587\u5B57\u6781\u7B80\u5F00\u5305\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7C92\u5B50\u52A8\u753B\uFF09": "Text-only instant pack opener (zero images & animations)",
+    // === 生态盘 & 派遣 ===
+    \u6D3B\u8DC3\u751F\u6001\u76D8: "Ecosystem Board",
+    \u95F2\u7F6E\u5361\u6D3E\u9063: "Expeditions",
+    \u6F14\u5316\u6D3E\u9063\u59D4\u6258: "Evolution Expeditions",
+    \u751F\u6001\u76D8\u7F81\u7ECA: "Board Synergies",
+    \u4E00\u952E\u6700\u4F18\u4E0A\u9635: "Auto-Optimal",
+    \u6E05\u7A7A\u69FD\u4F4D: "Clear Board",
+    \u9884\u8BBE: "Preset",
+    \u4FDD\u5B58\u5F53\u524D\u4E3A\u9884\u8BBE: "Save Preset",
+    \u7A7A\u69FD\u4F4D: "Empty Slot",
+    \u70B9\u51FB\u4E0A\u9635: "Click to Deploy",
+    \u4E0B\u9635: "Remove",
+    \u5DE6\u79FB: "Move Left",
+    \u53F3\u79FB: "Move Right",
+    \u5207\u6362: "Swap",
+    \u6D3E\u9063\u4E2D: "On Expedition",
+    \u5DF2\u5B8C\u6210: "Complete",
+    \u9886\u53D6\u5956\u52B1: "Claim Reward",
+    \u7ACB\u5373\u53EC\u56DE: "Recall",
+    \u653E\u5F03\u53EC\u56DE: "Recall",
+    \u667A\u80FD\u6311\u5361: "Auto-Pick",
+    \u51FA\u53D1\u6D3E\u9063: "Dispatch",
+    \u5237\u65B0\u59D4\u6258: "Refresh Board",
+    \u5DF2\u9886\u5956: "Claimed",
+    \u8FDB\u884C\u4E2D: "In Progress",
+    \u7A7A\u95F2: "Idle",
+    \u9884\u8BA1\u5927\u6210\u529F\u7387: "Est. Great Success",
+    \u6D3E\u9063\u961F\u4F0D: "Expedition Team",
+    \u95F2\u7F6E\u5361\u57FA\u7840\u4EA7\u51FA: "Bench output",
     "\u751F\u673A\u4EA7\u51FA +35% \xB7 \u6BCF 60s \u7E41\u884D 1 \u5F20\u573A\u4E0A\u6700\u4F4E\u9636\u7269\u79CD": "Verdant +35% \xB7 Breeds lowest active species every 60s",
     "\u751F\u673A\u4EA7\u51FA +80% \xB7 \u6BCF 35s \u7E41\u884D 1 \u5F20\uFF0815% \u95EA\u5149\uFF09": "Verdant +80% \xB7 Breeds every 35s (15% Shiny)",
     "\u751F\u673A\u4EA7\u51FA +160% \xB7 \u6BCF 20s \u7E41\u884D 1 \u5F20\uFF0830% \u95EA\u5149\uFF09": "Verdant +160% \xB7 Breeds every 20s (30% Shiny)",
@@ -653,7 +1335,10 @@
     // 'login'|'register'|'sync'
     selectedAvatar: "\u{1F9EA}",
     trialsSub: "boss",
-    // 'boss'|'tower'|'daily'|'badges'
+    // 'boss'|'tower'|'daily'|'ranks'|'badges'
+    statsSub: "overview",
+    // 'overview'|'research'|'prestige'
+    researchBranch: "all",
     dailySquad: [],
     tutorialModal: { open: !1, tab: "quickstart", slide: 0 },
     lastTutKey: "",
@@ -719,12 +1404,12 @@
     let now = Date.now();
     if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
     ui.lastRankSyncAt = now;
-    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null;
+    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
     (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
     let lead = getLang() === "en" && prof.leadEn || prof.lead;
     return await submitGlobalRankProfile(prof, {
       avatar: pMeta.avatar || "\u{1F464}",
-      badge: eqBadge ? `${eqBadge.icon}` : "",
+      badge: badgeStr,
       lead,
       force
     });
@@ -749,7 +1434,17 @@
       { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
     ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], myRankText = boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
       let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
-      return curKey === "score" ? detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}` : curKey === "power" ? detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122` : curKey === "codex" ? detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : detail = isEn ? `Floor ${m.floor || 0}/10 \xB7 Bosses ${m.bosses || 0}/8 \xB7 Relics ${m.relics || 0}/8` : `\u7B2C ${m.floor || 0}/10 \u5C42 \xB7 \u9996\u9886 ${m.bosses || 0}/8 \xB7 \u9057\u7269 ${m.relics || 0}/8`, `
+      if (curKey === "score")
+        detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}`;
+      else if (curKey === "power")
+        detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
+      else if (curKey === "codex")
+        detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}`;
+      else {
+        let pTag = m.prestige > 0 ? ` \xB7 \u03A9${m.prestige}` : "";
+        detail = isEn ? `Floor ${m.floor || 0}${m.floor > 10 ? " (Abyss)" : "/10"} \xB7 Bosses ${m.bosses || 0}/8${pTag}` : `\u7B2C ${m.floor || 0}${m.floor > 10 ? " \u5C42\uFF08\u6DF1\u6E0A\uFF09" : "/10 \u5C42"} \xB7 \u9996\u9886 ${m.bosses || 0}/8${pTag}`;
+      }
+      return `
         <div class="rank-row ${isMe ? "self" : ""}">
           <span class="rank-pos">${medal}</span>
           <div class="rank-player">
@@ -908,7 +1603,7 @@
       zeroCopy ? "zero-copy" : "",
       clickable ? "clickable" : "",
       tiltable ? "tiltable" : ""
-    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1);
+    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1), star = locked ? 1 : engine.getCardStar(card.id), starBadgeText = star >= 2 ? "\u2605".repeat(star) : "";
     if (isTextMode2())
       return `
       <div class="${["tcg-card", "text-only", locked ? "locked" : "", zeroCopy ? "zero-copy" : "", clickable ? "clickable" : ""].filter(Boolean).join(" ")}" style="--rc:${card.color}" data-card-id="${card.id}">
@@ -916,6 +1611,7 @@
           <div class="text-card-name">
             <span class="badge rarity">${card.rarity}</span>
             <span>${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</span>
+            ${starBadgeText ? `<span class="star-pill-inline">${starBadgeText}</span>` : ""}
           </div>
           <div class="text-card-badges">
             ${isNew ? '<span class="badge new">NEW</span>' : ""}
@@ -941,6 +1637,7 @@
             <div>${leftBadge}</div>
             <div style="display:flex;gap:4px">${rightBadges.join("")}</div>
           </div>
+          ${starBadgeText ? `<span class="card-star-badge" title="${star}\u2605">${starBadgeText}</span>` : ""}
           ${showQty && !locked ? `<span class="badge qty">\xD7${totalCopies}</span>` : ""}
         </div>
         <div class="tcg-meta">
@@ -1014,6 +1711,44 @@
       let shinyCnt = bred.filter((x) => x.variant === "shiny").length;
       toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86 ${bred.length} \u5F20\u7269\u79CD\u5361${shinyCnt ? `\uFF08\u542B ${shinyCnt} \u5F20\u95EA\u5149\uFF01\uFF09` : ""}`, "good");
     }
+    let doneRes = engine.drainResearchEvents();
+    for (let ev of doneRes)
+      toast(`\u{1F52C} \u57FA\u56E0\u79D1\u6280\u300C${ev.name}\u300D\u5DF2\u5347\u7EA7\u81F3 Lv.${ev.level}\uFF01`, "good");
+    if (doneRes.length && ui.tab === "stats" && ui.statsSub === "research") {
+      renderStatsView();
+      return;
+    }
+    if (ui.tab === "evolve") {
+      let incSpeed = engine.getIncubationSpeedMult();
+      for (let job of engine.state.incubations || []) {
+        let el = document.querySelector(`.inc-slot-card[data-inc-uid="${job.uid}"]`);
+        if (el) {
+          if (job.status === "completed" && !el.classList.contains("ready")) {
+            renderEvolveView();
+            return;
+          }
+          if (job.status === "running") {
+            let remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-inc-bar]");
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
+            setTextIfChanged(el.querySelector("[data-inc-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+          }
+        }
+      }
+    }
+    if (ui.tab === "stats" && ui.statsSub === "research")
+      for (let job of engine.state.research?.active || []) {
+        let el = document.querySelector(`.research-active-card[data-res-id="${job.id}"]`);
+        if (!el) continue;
+        let remSec = Math.max(0, job.durationSec - job.elapsedSec), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-res-bar]");
+        if (bar) {
+          let w = `${pct.toFixed(1)}%`;
+          bar.style.width !== w && (bar.style.width = w);
+        }
+        setTextIfChanged(el.querySelector("[data-res-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+      }
     if (ui.tab === "eco") {
       let breedEl = document.getElementById("ecoBreedTimer");
       if (breedEl) {
@@ -1053,14 +1788,22 @@
       let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
       setTextIfChanged(badgeTrials, cnt), badgeTrials.classList.toggle("hidden", !cnt);
     }
-    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
+    let claimableMilestones = engine.getClaimableMilestoneCount() + engine.getCodexMasteryStatus().claimableCount, badgeMilestone = document.getElementById("badgeMilestone");
     badgeMilestone && (setTextIfChanged(badgeMilestone, String(claimableMilestones)), badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
     let summary = engine.getCollectionSummary();
     setTextIfChanged(document.getElementById("badgeCodex"), `${summary.discovered}/${summary.total}`), syncAccountButton();
     let btnCat = document.getElementById("btnCatalyze");
     if (btnCat && setTextIfChanged(btnCat, locText(`\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`)), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
-      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", pack = engine.packById[pid], dis;
-      isTicket ? dis = engine.getTicketCount(pid) < 1 : isFree ? dis = engine.getFreePackCooldownMs(pid) !== 0 : dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times), btn.disabled !== dis && (btn.disabled = dis);
+      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", dis;
+      if (isTicket)
+        dis = engine.getTicketCount(pid) < 1;
+      else if (isFree)
+        dis = engine.getFreePackCooldownMs(pid) !== 0;
+      else {
+        let effCost = engine.getPackEffectiveCost(pid, times);
+        dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(effCost, 1);
+      }
+      btn.disabled !== dis && (btn.disabled = dis);
     }), syncTutorialBadgeAndDock(), ui.tab === "evolve") {
       let craftableNow = 0;
       document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
@@ -1128,7 +1871,7 @@
       </div>
     </div>
   ` : "", packHtml = engine.data.packs.map((p) => {
-      let meta = PACK_META[p.id] || { icon: "\u{1F3B4}", color: "#38bdf8", desc: "" }, costEntry = Object.entries(p.cost)[0], costText = `${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}`, unlockSt = engine.getPackUnlockStatus(p.id), oddsHtml = Object.entries(p.odds).map(([r, prob]) => `<span class="odds-pill" style="--rc:${engine.tierByRarity[r].color}">${r} ${(prob * 100).toFixed(prob < 0.01 ? 1 : 0)}%</span>`).join(""), pityCount = engine.state.pity[p.id] || 0, pityHtml = p.pity ? `
+      let meta = PACK_META[p.id] || { icon: "\u{1F3B4}", color: "#38bdf8", desc: "" }, dailyInfo = engine.getPackDailyInfo(p.id), eff1 = engine.getPackEffectiveCost(p.id, 1), eff10 = engine.getPackEffectiveCost(p.id, 10), costEntry = Object.entries(eff1)[0], cost10Entry = Object.entries(eff10)[0], costText = `${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}`, cost10Text = `${fmtNum(cost10Entry[1])} ${engine.resById[cost10Entry[0]].zh}`, unlockSt = engine.getPackUnlockStatus(p.id), oddsHtml = Object.entries(p.odds).map(([r, prob]) => `<span class="odds-pill" style="--rc:${engine.tierByRarity[r].color}">${r} ${(prob * 100).toFixed(prob < 0.01 ? 1 : 0)}%</span>`).join(""), pityCount = engine.state.pity[p.id] || 0, pityHtml = p.pity ? `
       <div style="margin-top:4px">
         <div style="display:flex;justify-content:space-between;font-size:11px">
           <span>${p.pity.packs} \u5305\u5FC5\u51FA ${p.pity.min}</span>
@@ -1140,7 +1883,7 @@
       <div data-free-timer="${p.id}" style="color:${freeRem === 0 ? "var(--good)" : "var(--text-dim)"};font-weight:${freeRem === 0 ? 700 : 400}">
         ${freeRem === 0 ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`}
       </div>
-    ` : "", can1 = unlockSt.unlocked && engine.canAffordCost(p.cost, 1), can10 = unlockSt.unlocked && engine.canAffordCost(p.cost, 10), tickets = engine.getTicketCount(p.id);
+    ` : "", dailyPriceTag = dailyInfo.escalated ? `<div class="pack-quota-warn">\u4ECA\u65E5\u5DF2\u8D2D ${dailyInfo.count} \u5305 \xB7 \u9636\u68AF\u4EF7 \xD7${dailyInfo.mult.toFixed(2)}\uFF08\u6B21\u65E5\u91CD\u7F6E\uFF0C\u5238\u4E0D\u6DA8\u4EF7\uFF09</div>` : `<div class="pack-quota-ok">\u4ECA\u65E5\u539F\u4EF7\u989D\u5EA6\uFF1A${dailyInfo.remainingQuota} / ${dailyInfo.quota}\uFF08\u5238\u4E0D\u6DA8\u4EF7\uFF09</div>`, can1 = unlockSt.unlocked && engine.canAffordCost(eff1, 1), can10 = unlockSt.unlocked && engine.canAffordCost(eff10, 1), tickets = engine.getTicketCount(p.id);
       return `
       <div class="pack-card ${unlockSt.unlocked ? "" : "locked-pack"}" style="--pc:${meta.color}">
         ${isTextMode2() ? `
@@ -1163,6 +1906,7 @@
         ${unlockSt.unlocked || tickets > 0 ? `
           <div class="pack-meta">
             ${freeHtml}
+            ${dailyPriceTag}
             ${guaranteeHtml}
             ${pityHtml}
           </div>
@@ -1174,7 +1918,7 @@
             ` : `
               <button class="primary" data-buy-pack="${p.id}" data-times="1" ${can1 ? "" : "disabled"}>\u5F00 1 \u5305 (${costText})</button>
             `}
-            ${unlockSt.unlocked ? `<button class="btn-x10" data-buy-pack="${p.id}" data-times="10" ${can10 ? "" : "disabled"}>\xD710 \u901F\u5F00</button>` : ""}
+            ${unlockSt.unlocked ? `<button class="btn-x10" data-buy-pack="${p.id}" data-times="10" ${can10 ? "" : "disabled"} title="\u9010\u5305\u8BA1\u5165\u5F53\u65E5\u9636\u68AF\u4EF7\uFF1A${cost10Text}">\xD710 \u901F\u5F00 (${cost10Text})</button>` : ""}
           </div>
         ` : `
           <div class="pack-lock-box">
@@ -2020,7 +2764,7 @@
       (a, b) => (b.canCraft ? 1 : 0) - (a.canCraft ? 1 : 0) || b.progress - a.progress || a.card.stage - b.card.stage
     );
     let cardsHtml = recipes.length ? recipes.map((st) => {
-      let c = st.card, locked = !engine.isDiscovered(c.id), haveTarget = engine.getTotalCopies(c.id), cost = st.costs[0], [p1, p2] = st.parents, pct = Math.round(st.progress * 100), ingHtml = (p) => {
+      let c = st.card, locked = !engine.isDiscovered(c.id), haveTarget = engine.getTotalCopies(c.id), cost = st.costs[0], [p1, p2] = st.parents, pct = Math.round(st.progress * 100), gateBlocked = st.gate && !st.gate.ok, ingHtml = (p) => {
         let pLocked = !engine.isDiscovered(p.id);
         return `
         <div class="ing-slot ${p.ok ? "ok" : "lack"}" data-inspect="${p.id}" title="\u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F">
@@ -2032,9 +2776,9 @@
           </div>
         </div>
       `;
-      };
+      }, btnLabel = gateBlocked ? `\u{1F512} \u9700\u7A81\u7834 S${c.stage}` : st.queueFull ? "\u5B75\u5316\u69FD\u5DF2\u6EE1" : st.incubateSec > 0 ? `\u{1F95A} \u5B75\u5316 (${fmtDuration(st.incubateSec * 1e3)})` : "\u5408\u6210\u8FDB\u5316";
       return `
-      <div class="evo-card ${st.canCraft ? "ready" : ""}" data-evo-id="${c.id}">
+      <div class="evo-card ${st.canCraft ? "ready" : ""} ${gateBlocked ? "gate-locked" : ""}" data-evo-id="${c.id}">
         <div class="evo-top">
           <div class="evo-thumb ${locked ? "locked" : ""}" style="--rc:${c.color}" data-inspect="${c.id}">
             ${locked ? renderLockedMiniBackHtml(c) : imgTag(c)}
@@ -2044,6 +2788,7 @@
               <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span>
               <b>${locked ? `\u672A\u53D1\u73B0 \xB7 \u7B2C ${c.stage} \u9636` : c.zh}</b>
               <span class="muted" style="font-size:12px">\u5DF2\u6301\u6709 \xD7${haveTarget}</span>
+              ${st.incubateSec > 0 ? `<span class="badge" style="font-size:11px">\u23F1 ${fmtDuration(st.incubateSec * 1e3)}</span>` : ""}
             </div>
             <div class="muted" style="font-size:12px;margin-top:3px">
               ${c.eraZh} \xB7 ${c.affZh.join("/")} \xB7 \u57FA\u7840\u4EA7\u51FA <span class="mono" style="color:var(--good)">${fmtNum(c.rate)} ${c.resZh}/s</span>
@@ -2060,15 +2805,21 @@
           ${ingHtml(p2)}
         </div>
 
+        ${gateBlocked ? `
+          <div class="era-gate-inline">
+            ${st.gate.requirements.map((r) => `<span class="gate-chip ${r.ok ? "ok" : ""}">${r.ok ? "\u2713" : "\u{1F512}"} ${escapeHtml(r.label)} (${r.progress})</span>`).join("")}
+          </div>
+        ` : ""}
+
         <div class="evo-foot">
           <div class="evo-cost ${cost.ok ? "ok" : "lack"}" data-evo-cost>
             \u6D88\u8017\uFF1A${fmtNum(cost.need)} ${cost.zh} <span class="muted" data-evo-have>\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09</span>
           </div>
           <div style="display:flex;gap:6px">
             <button class="${st.canCraft ? "good" : ""}" data-craft="${c.id}" data-times="1" ${st.canCraft ? "" : "disabled"}>
-              \u5408\u6210\u8FDB\u5316
+              ${btnLabel}
             </button>
-            ${st.maxTimes > 1 ? `
+            ${st.maxTimes > 1 && st.incubateSec === 0 ? `
               <button class="primary" data-craft="${c.id}" data-times="${Math.min(st.maxTimes, 5)}" style="padding:8px 10px;font-size:12px">
                 \xD7${Math.min(st.maxTimes, 5)}
               </button>
@@ -2078,7 +2829,47 @@
       </div>
     `;
     }).join("") : '<div class="box muted" style="text-align:center;padding:36px">\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u4E0B\u6CA1\u6709\u53EF\u5408\u6210\u7684\u914D\u65B9\u3002\u5148\u53BB\u5F00\u5361\u5305\u6216\u6302\u673A\u79EF\u6512\u8D44\u6E90\u5427\uFF01</div>', evoEval = engine.getBoardEvaluation(), bonusTags = [];
-    evoEval.synthCostDiscount > 0 && bonusTags.push(`\u{1F525}\u7194\u706B\u7701\u6750 -${Math.round(evoEval.synthCostDiscount * 100)}%`), evoEval.astralDoubleChance > 0 && bonusTags.push(`\u2726\u661F\u8F89\u53CC\u4EA7 ${Math.round(evoEval.astralDoubleChance * 100)}%`), main.innerHTML = `
+    evoEval.synthCostDiscount > 0 && bonusTags.push(`\u{1F525}\u7194\u706B\u7701\u6750 -${Math.round(evoEval.synthCostDiscount * 100)}%`), evoEval.astralDoubleChance > 0 && bonusTags.push(`\u2726\u661F\u8F89\u53CC\u4EA7 ${Math.round(evoEval.astralDoubleChance * 100)}%`);
+    let incCap = engine.getIncubationCapacity(), incSpeed = engine.getIncubationSpeedMult(), incJobs = engine.state.incubations || [], incPanelHtml = `
+    <div class="inc-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="font-weight:800;font-size:14px">\u{1F95A} \u6F14\u5316\u5B75\u5316\u69FD\uFF08${incJobs.length} / ${incCap} \xB7 \u901F\u5EA6 ${incSpeed.toFixed(2)}\xD7\uFF09</div>
+        <span class="muted" style="font-size:12px">\u7B2C 1\u20134 \u9636\u77AC\u65F6\u5408\u6210\uFF1B\u7B2C 5\u201310 \u9636\u8FDB\u5165\u6052\u6E29\u5B75\u5316\uFF0C\u79BB\u7EBF\u7167\u5E38\u5012\u8BA1\u65F6\uFF01</span>
+      </div>
+      ${incJobs.length ? `
+        <div class="inc-grid">
+          ${incJobs.map((job) => {
+      let jc = engine.cardById[job.cardId];
+      if (!jc) return "";
+      let done = job.status === "completed", remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100);
+      return `
+              <div class="inc-slot-card ${done ? "ready" : ""}" data-inc-uid="${job.uid}" style="--rc:${jc.color}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><b>${escapeHtml(jc.zh)}</b> <span class="badge rarity" style="--rc:${jc.color}">${jc.rarity}</span></div>
+                  <span class="mono" data-inc-timer style="font-size:12px;color:${done ? "var(--good)" : "var(--text-dim)"}">${done ? "\u5DF2\u5C31\u7EEA\uFF01" : `\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`}</span>
+                </div>
+                <div class="evo-progress" style="margin:6px 0"><i data-inc-bar style="width:${pct.toFixed(1)}%"></i></div>
+                ${done ? `<button class="gold" data-claim-inc="${job.uid}" style="width:100%">\u2728 \u7834\u58F3\u9886\u5361</button>` : '<div class="muted" style="font-size:11.5px">\u53EF\u5728\u300C\u9762\u677F \u2192 \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u300D\u5347\u7EA7\u6052\u6E29\u5B75\u5316\u8231\u6269\u5BB9\u4E0E\u52A0\u901F</div>'}
+              </div>
+            `;
+    }).join("")}
+        </div>
+      ` : '<div class="muted" style="font-size:12px">\u5F53\u524D\u6CA1\u6709\u5B75\u5316\u4E2D\u7684\u9AD8\u9636\u7269\u79CD\u3002\u5347\u7EA7\u300C\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662 \u2192 \u6052\u6E29\u5B75\u5316\u8231\u300D\u6700\u9AD8\u53EF\u6269\u81F3 4 \u69FD\u3002</div>'}
+    </div>
+  `, highStage = engine.getHighestUnlockedStage(), nextGateStage = [6, 7, 8, 9, 10].find((s) => s > highStage), nextGate = nextGateStage ? engine.getEraGateStatus(nextGateStage) : null, gateBannerHtml = nextGate && !nextGate.ok ? `
+    <div class="era-gate-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">\u{1F512} \u4E0B\u4E00\u7EAA\u5143\u58C1\u5792\uFF1A\u7B2C ${nextGateStage} \u9636\u300C${engine.tierByStage[nextGateStage].eraZh}\u300D</div>
+          <div class="era-gate-chips">
+            ${nextGate.requirements.map((r) => `<span class="gate-chip ${r.ok ? "ok" : ""}">${r.ok ? "\u2713" : "\u25CB"} ${escapeHtml(r.label)} \xB7 <b>${r.progress}</b></span>`).join("")}
+          </div>
+        </div>
+        <button class="primary" id="btnGateGoTrials">\u524D\u5F80\u8BD5\u70BC\u7A81\u7834</button>
+      </div>
+    </div>
+  ` : "";
+    main.innerHTML = `
     <div class="panel-header">
       <div>
         <h2>\u57FA\u56E0\u5408\u6210\u4E0E\u6F14\u5316</h2>
@@ -2089,12 +2880,28 @@
       </button>
     </div>
 
+    ${incPanelHtml}
+    ${gateBannerHtml}
+
     <div class="filters">
       <div class="pill-group">${stageBtns}</div>
     </div>
 
     <div class="evo-list">${cardsHtml}</div>
-  `, document.getElementById("btnOnlyReady").onclick = () => {
+  `;
+    let btnGateTrials = document.getElementById("btnGateGoTrials");
+    btnGateTrials && (btnGateTrials.onclick = () => {
+      ui.trialsSub = "boss", switchTab("trials");
+    }), main.querySelectorAll("[data-claim-inc]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let results = engine.claimIncubation(btn.dataset.claimInc);
+          ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), document.getElementById("btnOnlyReady").onclick = () => {
       ui.evolveOnlyReady = !ui.evolveOnlyReady, renderEvolveView();
     }, main.querySelectorAll("[data-evo-stage]").forEach((btn) => {
       btn.onclick = () => {
@@ -2108,12 +2915,16 @@
         let id = btn.dataset.craft, times = Number(btn.dataset.times || 1), st = engine.getRecipeStatus(id);
         if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
           try {
-            let parentCards = st.parents.slice(0, 2).map((p) => p.card), results = engine.evolveCard(id, times);
+            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
+            if (res && res.incubated) {
+              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+              return;
+            }
             ui.stageSession = {
               type: "evolve",
               phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
               parents: parentCards,
-              results
+              results: res
             }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
           } catch (err) {
             toast(err.message, "warn");
@@ -2125,6 +2936,7 @@
     let main = document.getElementById("mainView");
     main.innerHTML = `
     <div class="codex-stats" id="codexStats"></div>
+    <div id="codexMasteryPanel"></div>
     <div class="filters" style="justify-content:space-between">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <input class="search-input" id="codexSearch" placeholder="\u641C\u7D22\u4E2D\u6587/\u82F1\u6587/\u7A00\u6709\u5EA6\u2026" value="${escapeHtml(ui.codexSearch)}">
@@ -2164,13 +2976,46 @@
   function renderCodexGrid() {
     let statsEl = document.getElementById("codexStats");
     if (!statsEl) return;
-    let summary = engine.getCollectionSummary(), affCounts = engine.getAffinityCounts(), preview = engine.getBatchRecyclePreview();
+    let summary = engine.getCollectionSummary(), affCounts = engine.getAffinityCounts(), preview = engine.getBatchRecyclePreview(), starB = engine.getStarGlobalBonuses();
     statsEl.innerHTML = `
     <div class="stat-mini"><div class="k">\u56FE\u9274\u5B8C\u6210\u5EA6</div><div class="v">${summary.discovered} / ${summary.total} <span class="muted" style="font-size:12px">(${(summary.discovered / summary.total * 100).toFixed(1)}%)</span></div></div>
-    <div class="stat-mini"><div class="k">\u5F53\u524D\u6301\u6709\u5361\u724C\u603B\u6570</div><div class="v">${summary.totalCopies}</div></div>
+    <div class="stat-mini"><div class="k">\u6C38\u4E45 488 \u56DB\u91CD\u53D8\u4F53</div><div class="v" style="color:var(--gold)">${engine.getPermanentCodexSummary().total} / ${CODEX_MASTERY_TOTAL}</div></div>
     <div class="stat-mini"><div class="k">\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D</div><div class="v" style="font-size:15px">${summary.variantHits.shiny} / ${summary.variantHits.mutant} / ${summary.variantHits.primal}</div></div>
-    <div class="stat-mini"><div class="k">\u8C31\u7CFB\u6700\u9AD8\u52A0\u6210</div><div class="v" style="color:var(--good)">+${Math.max(...Object.values(affCounts)) * 3}%</div></div>
+    <div class="stat-mini"><div class="k">\u603B\u89C9\u9192\u661F\u7EA7 / \u6EE1\u661F</div><div class="v" style="color:var(--good)">+${starB.totalStarsAdded}\u2605 / ${starB.fiveStarCount}\u6EE1</div></div>
   `;
+    let masteryEl = document.getElementById("codexMasteryPanel");
+    if (masteryEl) {
+      let ms = engine.getCodexMasteryStatus(), nextTier = ms.tiers.find((t) => !t.claimed);
+      masteryEl.innerHTML = `
+      <div class="codex-mastery-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <b>\u{1F3C6} 488 \u56DB\u91CD\u53D8\u4F53\u56FE\u9274\u5927\u5E08</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">\u666E\u901A ${ms.normal}/122 \xB7 \u95EA\u5149 ${ms.shiny}/122 \xB7 \u53D8\u5F02 ${ms.mutant}/122 \xB7 \u539F\u521D ${ms.primal}/122</span>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--good);font-weight:700">\u8DE8\u8F6E\u56DE\u6C38\u4E45 +${Math.round(ms.globalBonus * 100)}% \u4EA7\u51FA</span>
+        </div>
+        <div class="mastery-tiers-row">
+          ${ms.tiers.map((t) => `
+            <div class="mastery-chip ${t.claimed ? "claimed" : t.claimable ? "claimable" : ""}" title="${escapeHtml(t.label)}">
+              <span>${t.count}</span>
+              ${t.claimable ? `<button class="gold" data-claim-mastery="${t.count}" style="padding:2px 7px;font-size:11px">\u9886</button>` : `<span>${t.claimed ? "\u2713" : "\u{1F512}"}</span>`}
+            </div>
+          `).join("")}
+        </div>
+        ${nextTier ? `<div class="muted" style="font-size:11.5px">\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A<b>${nextTier.count} / ${CODEX_MASTERY_TOTAL}</b>\uFF08\u5956\u52B1\uFF1A${escapeHtml(nextTier.label)}\uFF09</div>` : ""}
+      </div>
+    `, masteryEl.querySelectorAll("[data-claim-mastery]").forEach((btn) => {
+        btn.onclick = () => {
+          try {
+            let def = engine.claimCodexMastery(Number(btn.dataset.claimMastery));
+            sfx.milestone?.(), toast(`\u{1F3C6} \u5DF2\u9886\u53D6 ${def.count} \u53D8\u4F53\u56FE\u9274\u5927\u5E08\u5956\u52B1\uFF1A${def.label}`, "good"), updateLiveMetrics(), renderCodexGrid();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+        };
+      });
+    }
     let btnBatch = document.getElementById("btnBatchRecycle");
     btnBatch && (preview.totalCards > 0 ? (btnBatch.disabled = !1, btnBatch.className = "good", btnBatch.textContent = `\u267B \u4E00\u952E\u63D0\u7EAF ${preview.totalCards} \u5F20 (${formatRewardText(preview.gained)})`) : (btnBatch.disabled = !0, btnBatch.className = "", btnBatch.textContent = "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361"));
     let ownGroup = document.getElementById("codexOwnGroup");
@@ -2178,7 +3023,8 @@
       ["all", "\u5168\u90E8"],
       ["discovered", "\u5DF2\u53D1\u73B0"],
       ["locked", "\u672A\u53D1\u73B0"],
-      ["variant", "\u542B\u7A00\u6709\u53D8\u4F53"]
+      ["variant", "\u542B\u7A00\u6709\u53D8\u4F53"],
+      ["star", "\u2B50\u53EF\u5347\u661F"]
     ].map(([k, lbl]) => `<button class="pill ${ui.codexOwn === k ? "active" : ""}" data-cx-own="${k}">${lbl}</button>`).join(""), ownGroup.querySelectorAll("[data-cx-own]").forEach((b) => {
       b.onclick = () => {
         ui.codexOwn = b.dataset.cxOwn, sfx.click(), renderCodexGrid();
@@ -2212,6 +3058,10 @@
         let e = engine.getEntry(c.id);
         if (!e || (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) === 0) return !1;
       }
+      if (ui.codexOwn === "star") {
+        let up = engine.getCardStarUpgradeInfo(c.id);
+        if (!up || up.maxed || !up.canUpgrade) return !1;
+      }
       return !(q && !`${c.zh} ${c.name} ${c.eraZh} ${c.rarity}`.toLowerCase().includes(q));
     });
     ui.codexSort === "rate" ? list.sort((a, b) => engine.getCardRate(b.id, affCounts) - engine.getCardRate(a.id, affCounts) || b.rate - a.rate) : ui.codexSort === "qty" ? list.sort((a, b) => engine.getTotalCopies(b.id) - engine.getTotalCopies(a.id) || a.stage - b.stage) : ui.codexSort === "rarity" ? list.sort((a, b) => b.stage - a.stage || b.rate - a.rate) : list.sort((a, b) => a.stage - b.stage || a.id.localeCompare(b.id));
@@ -2234,7 +3084,27 @@
     }, parentsHtml = card.recipe ? card.recipe.parents.map((p) => {
       let pc = engine.cardById[p.id];
       return nodeHtml(pc, ` (${engine.getTotalCopies(p.id)}/${p.copies})`);
-    }).join("") : '<span class="muted" style="font-size:12px">\u539F\u59CB\u5206\u5B50</span>', usedByHtml = card.usedBy.length ? card.usedBy.map((uid) => nodeHtml(engine.cardById[uid])).join("") : '<span class="muted" style="font-size:12px">\u7EC8\u6781\u5F62\u6001</span>', variantsText = entry ? VARIANT_ORDER.map((v) => `${engine.variantById[v].zh} \xD7${entry[v] || 0}`).join(" \xB7 ") : "\u5C1A\u672A\u6301\u6709", recycleVal = engine.getRecycleValue(cardId), canRecycleOne = (entry?.normal || 0) > 1, safeKeep = engine.getSafeKeepCount(cardId);
+    }).join("") : '<span class="muted" style="font-size:12px">\u539F\u59CB\u5206\u5B50</span>', usedByHtml = card.usedBy.length ? card.usedBy.map((uid) => nodeHtml(engine.cardById[uid])).join("") : '<span class="muted" style="font-size:12px">\u7EC8\u6781\u5F62\u6001</span>', variantsText = entry ? VARIANT_ORDER.map((v) => `${engine.variantById[v].zh} \xD7${entry[v] || 0}`).join(" \xB7 ") : "\u5C1A\u672A\u6301\u6709", recycleVal = engine.getRecycleValue(cardId), canRecycleOne = (entry?.normal || 0) > 1, safeKeep = engine.getSafeKeepCount(cardId), starInfo = !locked && engine.getTotalCopies(cardId) > 0 ? engine.getCardStarUpgradeInfo(cardId) : null, starHtml = starInfo ? `
+    <div class="star-upgrade-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <span style="font-weight:800">\u2B50 \u89C9\u9192\u661F\u7EA7\uFF1A</span>
+          <span style="color:var(--gold);letter-spacing:1px">${"\u2605".repeat(starInfo.star)}${"\u2606".repeat(5 - starInfo.star)}</span>
+          <span class="muted" style="font-size:12px;margin-left:4px">\u4EA7\u51FA \xD7${starInfo.curProdMult.toFixed(2)} \xB7 \u6218\u529B \xD7${starInfo.curCombatMult.toFixed(2)}</span>
+        </div>
+        ${starInfo.maxed ? '<span class="badge new" style="background:var(--gold);color:#0b0e14">\u6EE1\u661F\u5149\u73AF +1%</span>' : ""}
+      </div>
+      ${starInfo.maxed ? `<div class="muted" style="font-size:12px;margin-top:4px">\u5DF2\u8FBE\u6700\u9AD8 5\u2605\uFF01\u6C38\u4E45\u4E3A\u300C${card.affZh.join("/")}\u300D\u8C31\u7CFB\u63D0\u4F9B +1% \u5168\u5C40\u4EA7\u51FA\u5149\u73AF\u3002</div>` : `
+          <div class="muted" style="font-size:12px;margin-top:4px">
+            \u5347\u81F3 ${starInfo.nextStar}\u2605\uFF08\u4EA7\u51FA \xD7${starInfo.nextProdMult.toFixed(2)} \xB7 \u6218\u529B \xD7${starInfo.nextCombatMult.toFixed(2)}\uFF09\uFF1A
+            \u9700\u591A\u4F59\u526F\u672C <b>${starInfo.copyAvail}/${starInfo.copyNeed}</b> + <b>${fmtNum(starInfo.resAmt)} ${starInfo.resZh}</b>\uFF08\u4FDD\u7559\u5E95\u5361\u4E0E\u53D8\u4F53\uFF09
+          </div>
+          <div style="margin-top:8px">
+            <button class="${starInfo.canUpgrade ? "gold" : ""}" id="btnUpgradeStar" ${starInfo.canUpgrade ? "" : "disabled"}>\u2B50 \u89C9\u9192\u5347\u661F (${starInfo.star}\u2605 \u2192 ${starInfo.nextStar}\u2605)</button>
+          </div>
+        `}
+    </div>
+  ` : "";
     box.className = "detail-modal", box.innerHTML = `
     ${isTextMode2() ? "" : `
       <div class="detail-card-wrap">
@@ -2257,6 +3127,8 @@
         <dt>\u6301\u6709\u53D8\u4F53</dt><dd class="mono" style="font-size:12px">${variantsText}${engine.getBusyCount(cardId) > 0 ? `\uFF08\u6D3E\u9063\u9501\u5B9A \xD7${engine.getBusyCount(cardId)}\uFF09` : ""}</dd>
         <dt>\u5F00\u5305\u6765\u6E90</dt><dd style="font-size:12px">${dropPacks.length ? dropPacks.join("\u3001") : "\u4EC5\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u83B7\u5F97\uFF08\u4E0D\u53EF\u5F00\u5305\uFF09"}</dd>
       </dl>
+
+      ${starHtml}
 
       ${locked ? `
         <div class="detail-unlock-box" data-no-i18n="1">
@@ -2301,962 +3173,3 @@
     });
     let goEvo = document.getElementById("btnGoEvolve");
     goEvo && (goEvo.onclick = () => {
-      overlay.classList.add("hidden"), ui.evolveStage = card.stage, ui.evolveOnlyReady = !1, switchTab("evolve");
-    });
-    let btnToggleBoard = document.getElementById("btnDetailToggleBoard");
-    btnToggleBoard && (btnToggleBoard.onclick = () => {
-      try {
-        engine.isOnBoard(cardId) ? (engine.unequipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09`, "")) : (engine.equipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01`, "good")), updateLiveMetrics(), ui.tab === "eco" && renderEcoView(), openCardDetail(cardId);
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnRec = document.getElementById("btnRecycleOne");
-    btnRec && (btnRec.onclick = () => {
-      try {
-        let res = engine.recycleCard(cardId, 1, "normal");
-        sfx.recycle(), toast(`\u5DF2\u63D0\u7EAF 1 \u5F20\u300C${card.zh}\u300D\u666E\u901A\u5361\uFF1A+${fmtNum(res.total)} ${res.zh}`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-  }
-  function openShareModal() {
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "share-modal", box.style.maxWidth = "", box.style.width = "";
-    let st = engine.getReferralStatus(), sRef = ui.serverRef, serverActive = !!(sRef && sRef.ok), myCode = serverActive && sRef.code ? sRef.code : st.myCode, effectiveVerified = serverActive ? Math.max(st.verifiedCount, Number(sRef.inviteCount) || 0) : st.verifiedCount, serverClaimedTiers = new Set(serverActive && Array.isArray(sRef.claimedTiers) ? sRef.claimedTiers : []), effectiveMilestones = st.milestones.map((m) => {
-      let claimed = m.claimed || serverClaimedTiers.has(m.count), done = effectiveVerified >= m.count;
-      return {
-        ...m,
-        done,
-        claimed,
-        claimable: done && !claimed,
-        progress: `${Math.min(m.count, effectiveVerified)} / ${m.count}`
-      };
-    }), canClaimDaily = serverActive ? sRef.lastShareDay !== sRef.serverDate && st.canClaimDailyShare : st.canClaimDailyShare, shareUrl = hasGfs() ? buildPublicShareUrl(myCode, isTextMode2(), getLang()) : buildShareLink(`${location.origin}${location.pathname}`, myCode, isTextMode2()), copyText = hasGfs() ? translateShareText(shareUrl, myCode, engine.getCollectionSummary().discovered) : buildShareCopyText(shareUrl, myCode, engine.getCollectionSummary().discovered), canWebShare = typeof navigator < "u" && typeof navigator.share == "function", defaultInvInput = ui.pendingRefCode && !st.claimedInviterCode && ui.pendingRefCode !== myCode ? ui.pendingRefCode : "", handleDailyShareTrigger = async (sourceEl) => {
-      if (serverActive) {
-        let sr = await callReferralApi({ action: "daily_share", preferredCode: myCode });
-        if (sr && sr.ok && (ui.serverRef = { ...ui.serverRef, lastShareDay: sr.day }, !sr.granted)) {
-          toast("\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09", "");
-          return;
-        }
-      }
-      let res = engine.claimDailyShareReward();
-      res.granted && (sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 36, speed: 5.5 }), toast(`\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001 ${res.packZh} \u514D\u8D39\u5238 \xD71`, "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView());
-    };
-    box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
-      <div>
-        <h3 style="margin:0;font-size:19px">\u{1F381} \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305</h3>
-        <div class="muted" style="font-size:12px;margin-top:2px">\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956</div>
-      </div>
-      <button class="ghost" id="btnCloseShare">\u2715</button>
-    </div>
-
-    <div class="box" style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <div>
-          <span class="muted" style="font-size:12px">\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A</span>
-          <b class="mono" style="font-size:17px;color:var(--gold)">${escapeHtml(st.myCode)}</b>
-        </div>
-        <span class="badge ${canClaimDaily ? "new" : ""}">${canClaimDaily ? "\u4ECA\u65E5\u5206\u4EAB\u53EF\u9886 +1 \u5238" : "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886"}</span>
-      </div>
-      <input class="form-input mono" id="shareLinkBox" value="${escapeHtml(shareUrl)}" readonly style="font-size:12px;margin-bottom:8px">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="${canClaimDaily ? "gold" : "primary"}" id="btnCopyShareLink">\u{1F4CB} \u590D\u5236\u94FE\u63A5${canClaimDaily ? "\u5E76\u9886\u4ECA\u65E5\u5361\u5305" : ""}</button>
-        <button id="btnCopyShareText">\u{1F4DD} \u590D\u5236\u5206\u4EAB\u6587\u6848</button>
-        ${canWebShare ? '<button id="btnNativeShare">\u{1F4F1} \u547C\u8D77\u7CFB\u7EDF\u5206\u4EAB</button>' : ""}
-      </div>
-    </div>
-
-    <div class="box" style="margin-bottom:12px">
-      <h4 style="margin:0 0 6px;font-size:14px">\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09</h4>
-      ${st.claimedInviterCode ? `
-        <div class="muted" style="font-size:12px;margin-bottom:6px">
-          \u2705 \u5DF2\u7ED1\u5B9A\u9080\u8BF7\u7801 <b class="mono">${escapeHtml(st.claimedInviterCode)}</b>\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A
-        </div>
-        <textarea class="share-code-box" id="myAckBox" readonly>${escapeHtml(st.myAckCode)}</textarea>
-        <div style="margin-top:8px">
-          <button class="good" id="btnCopyMyAck">\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB</button>
-        </div>
-      ` : `
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input class="form-input mono" id="inpInviterCode" placeholder="\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P" value="${escapeHtml(defaultInvInput)}" style="flex:1;min-width:180px">
-          <button class="gold" id="btnRedeemInvite" style="flex-shrink:0">\u7ACB\u9886\u65B0\u4EBA\u793C\u5305</button>
-        </div>
-      `}
-    </div>
-
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h4 style="margin:0;font-size:14px">\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1</h4>
-        <span class="mono muted" style="font-size:12px">\u5DF2\u6838\u9500\u597D\u53CB\uFF1A<b>${effectiveVerified}</b> / ${st.maxVerified}</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        <input class="form-input mono" id="inpFriendAck" placeholder="\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242" style="flex:1;min-width:200px;font-size:11.5px">
-        <button class="primary" id="btnRedeemAck" style="flex-shrink:0">\u6838\u9500\u9886\u5361\u5305</button>
-      </div>
-      <div class="ref-ms-grid">
-        ${effectiveMilestones.map((m) => `
-          <div class="ref-ms-card ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
-            <div style="font-weight:800;font-size:13px">${m.count} \u4F4D\u597D\u53CB</div>
-            <div class="muted" style="font-size:11px;line-height:1.35">${escapeHtml(m.label)}</div>
-            <div style="margin-top:auto">
-              ${m.claimable ? `<button class="gold" data-claim-ref-ms="${m.count}" style="width:100%;padding:4px 8px;font-size:11.5px">\u9886\u53D6</button>` : `<span class="mono muted" style="font-size:11px">${m.claimed ? "\u2705 \u5DF2\u9886\u53D6" : m.progress}</span>`}
-            </div>
-          </div>
-        `).join("")}
-      </div>
-      ${st.verifiedFriends.length ? `
-        <div class="muted" style="font-size:11.5px;margin-top:10px">
-          \u5DF2\u6838\u9500\uFF1A${st.verifiedFriends.map((f) => `${escapeHtml(f.friendName)}(${escapeHtml(f.friendCode)})`).join("\u3001")}
-        </div>
-      ` : ""}
-      <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.45">
-        ${serverActive ? "\u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F\uFF1A\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01" : `\u8BF4\u660E\uFF1A\u5F53\u524D\u4E3A\u7EAF\u9759\u6001\u9632\u5237\u6A21\u5F0F\uFF0C\u6BCF\u65E5\u5206\u4EAB\u7ACB\u5F97 1 \u5238\uFF0C\u9080\u8BF7\u597D\u53CB\u901A\u8FC7 FNV \u6821\u9A8C\u56DE\u6267\u7801\u6838\u9500\uFF08\u4E0A\u9650 ${st.maxVerified} \u4EBA\uFF09\u3002`}
-      </div>
-    </div>
-  `, overlay.classList.remove("hidden"), document.getElementById("btnCloseShare").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnCopyShareLink").onclick = async (e) => {
-      try {
-        await navigator.clipboard.writeText(shareUrl), toast("\u4E13\u5C5E\u5206\u4EAB\u94FE\u63A5\u5DF2\u590D\u5236\uFF01", "good");
-      } catch {
-        document.getElementById("shareLinkBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5", "");
-      }
-      handleDailyShareTrigger(e.currentTarget), openShareModal();
-    }, document.getElementById("btnCopyShareText").onclick = async (e) => {
-      try {
-        await navigator.clipboard.writeText(copyText), toast("\u5206\u4EAB\u6587\u6848\u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u53D1\u5FAE\u4FE1/QQ/Discord\uFF01", "good");
-      } catch {
-        prompt("\u590D\u5236\u4EE5\u4E0B\u5206\u4EAB\u6587\u6848\uFF1A", copyText);
-      }
-      handleDailyShareTrigger(e.currentTarget), openShareModal();
-    };
-    let btnNative = document.getElementById("btnNativeShare");
-    btnNative && (btnNative.onclick = async (e) => {
-      try {
-        await navigator.share({ title: "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards", text: copyText, url: shareUrl }), handleDailyShareTrigger(e.currentTarget), openShareModal();
-      } catch {
-      }
-    });
-    let btnRedeemInv = document.getElementById("btnRedeemInvite");
-    btnRedeemInv && (btnRedeemInv.onclick = async () => {
-      let code = document.getElementById("inpInviterCode")?.value || "";
-      try {
-        let meta = getPlayerMeta();
-        if (serverActive) {
-          let clean = normalizeInviteCode(code);
-          if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
-          let b = await callReferralApi({
-            action: "bind",
-            refCode: clean,
-            preferredCode: myCode,
-            name: meta.playerName
-          });
-          if (!b || !b.ok) {
-            let errMap = {
-              self_referral: "\u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801",
-              already_bound: "\u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801",
-              code_not_found: "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5",
-              invalid_code: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E"
-            };
-            throw new Error(errMap[b?.error] || "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
-          }
-          ui.serverRef = { ...ui.serverRef, referredBy: b.inviterCode };
-        }
-        engine.redeemInviteCode(code, meta.playerName), ui.pendingRefCode = "", sfx.milestone(), toast("\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView(), openShareModal();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnCopyAck = document.getElementById("btnCopyMyAck");
-    btnCopyAck && (btnCopyAck.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(st.myAckCode), toast("\u56DE\u6267\u7801\u5DF2\u590D\u5236\uFF0C\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u597D\u53CB\u6838\u9500\u9886\u5361\u5305\u5427\uFF01", "good");
-      } catch {
-        document.getElementById("myAckBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801", "");
-      }
-    }), document.getElementById("btnRedeemAck").onclick = () => {
-      let raw = document.getElementById("inpFriendAck")?.value || "";
-      try {
-        let res = engine.redeemFriendAck(raw);
-        sfx.milestone(), toast(`\u6838\u9500\u6210\u529F\uFF01\u6765\u81EA\u300C${res.friend.friendName}\u300D\uFF1A\u83B7 ${res.rewardPackZh}\u5238\xD71 + ${MUTAGEN_DEFS[res.rewardMutagen]?.name || ""}\xD71`, "gold"), updateLiveMetrics(), ui.tab === "packs" && renderPacksView(), openShareModal();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    }, box.querySelectorAll("[data-claim-ref-ms]").forEach((btn) => {
-      btn.onclick = async () => {
-        let tier = Number(btn.dataset.claimRefMs);
-        try {
-          if (serverActive) {
-            let sr = await callReferralApi({ action: "claim_tier", tier, preferredCode: myCode });
-            if (!sr || !sr.ok) {
-              let m = { not_enough_invites: `\u9700\u5148\u9080\u8BF7 ${tier} \u4F4D\u6709\u6548\u597D\u53CB`, already_claimed: "\u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6" };
-              throw new Error(m[sr?.error] || "\u9886\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
-            }
-            ui.serverRef = { ...ui.serverRef, claimedTiers: sr.claimedTiers };
-            let def = effectiveMilestones.find((x) => x.count === tier);
-            if (def && !engine.state.referral.claimedMilestones.includes(tier)) {
-              engine.state.tickets[def.packId] = (engine.state.tickets[def.packId] || 0) + def.qty;
-              for (let [mid, qty] of Object.entries(def.mutagens || {}))
-                engine.addMutagen(mid, qty);
-              engine.state.referral.claimedMilestones.push(tier), engine.save(), maybeCloudSave(!0);
-            }
-            sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def?.label || tier}`, "gold");
-          } else {
-            let def = engine.claimReferralMilestone(tier);
-            sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def.label}`, "gold");
-          }
-          updateLiveMetrics(), ui.tab === "packs" && renderPacksView(), openShareModal();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    });
-  }
-  function openAccountModal(initialMode = null) {
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal"), user = accountMgr.getCurrentUser(), syncMode = accountMgr.getSyncMode(), accounts = accountMgr.listAccounts();
-    initialMode ? ui.accountMode = initialMode : !user && ui.accountMode !== "register" && ui.accountMode !== "sync" && (ui.accountMode = "login"), box.className = "account-modal", box.style.maxWidth = "", box.style.width = "";
-    let headerHtml = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
-      <div>
-        <h3 style="margin:0;font-size:19px">${user ? `${user.avatar} \u8D26\u53F7\u4E2D\u5FC3\uFF1A${escapeHtml(user.nickname)}` : "\u{1F464} \u8D26\u53F7\u4E0E\u5B58\u6863\u540C\u6B65"}</h3>
-        <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(syncMode.label)}</div>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <button class="gold" id="btnAccOpenShare" style="font-size:12px;padding:5px 10px">\u{1F381} \u5206\u4EAB\u9886\u5361\u5305</button>
-        <button class="ghost" id="btnCloseAccount">\u2715</button>
-      </div>
-    </div>
-  `;
-    if (user) {
-      let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary();
-      box.innerHTML = `
-      ${headerHtml}
-      <div class="box" style="margin-bottom:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div>
-            <div><b>${escapeHtml(user.nickname)}</b> <span class="muted mono" style="font-size:12px">@${escapeHtml(user.username)}</span></div>
-            <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21</div>
-          </div>
-          <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u5230\u6E38\u5BA2</button>
-        </div>
-        <div style="margin-top:12px">
-          <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
-          <div style="display:flex;gap:8px;margin-bottom:8px">
-            <input class="form-input" id="editNick" value="${escapeHtml(user.nickname)}" maxlength="20">
-            <button class="primary" id="btnSaveProfile" style="flex-shrink:0">\u4FDD\u5B58</button>
-          </div>
-          <div class="avatar-grid">
-            ${AVATAR_CHOICES.map((av) => `<button class="avatar-btn ${user.avatar === av ? "active" : ""}" data-pick-av="${av}">${av}</button>`).join("")}
-          </div>
-        </div>
-      </div>
-
-      <div class="box">
-        <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
-        <div class="muted" style="font-size:12px;margin-bottom:8px">\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u5373\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
-        <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
-        <div style="display:flex;gap:8px;margin:8px 0 14px">
-          <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
-        </div>
-        <div class="muted" style="font-size:12px;margin-bottom:6px">\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A</div>
-        <textarea class="sync-code-box" id="syncImportBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
-        <div style="margin-top:8px">
-          <button id="btnApplySync">\u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6</button>
-        </div>
-      </div>
-    `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
-        sfx.click(), openShareModal();
-      }, document.getElementById("btnLogoutAcc").onclick = () => {
-        accountMgr.logout(), toast("\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", ""), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-      }, box.querySelectorAll("[data-pick-av]").forEach((b) => {
-        b.onclick = () => {
-          try {
-            accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
-          } catch (err) {
-            toast(err.message, "warn");
-          }
-        };
-      }), document.getElementById("btnSaveProfile").onclick = () => {
-        try {
-          accountMgr.updateProfile({ nickname: document.getElementById("editNick").value }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      }, document.getElementById("btnCopySync").onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(syncCode), toast("\u540C\u6B65\u53E3\u4EE4\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F", "good");
-        } catch {
-          document.getElementById("syncExportBox").select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4", "");
-        }
-      }, document.getElementById("btnApplySync").onclick = () => {
-        let code = document.getElementById("syncImportBox").value;
-        try {
-          let res = accountMgr.importSyncPassport(code);
-          engine.importSave(JSON.stringify(res.save)), toast("\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01", "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-      return;
-    }
-    box.innerHTML = `
-    ${headerHtml}
-    <div class="nav-tabs" style="margin-bottom:14px">
-      <button class="nav-tab ${ui.accountMode === "login" ? "active" : ""}" data-acc-mode="login">\u767B\u5F55\u8D26\u53F7</button>
-      <button class="nav-tab ${ui.accountMode === "register" ? "active" : ""}" data-acc-mode="register">\u6CE8\u518C\u65B0\u8D26\u53F7</button>
-      <button class="nav-tab ${ui.accountMode === "sync" ? "active" : ""}" data-acc-mode="sync">\u53E3\u4EE4\u6062\u590D</button>
-    </div>
-    ${ui.accountMode === "login" ? `
-      <form id="accLoginForm">
-        <div class="form-field"><label for="loginUser">\u7528\u6237\u540D</label><input class="form-input" id="loginUser" autocomplete="username" placeholder="\u8F93\u5165\u6CE8\u518C\u7528\u6237\u540D" required></div>
-        <div class="form-field"><label for="loginPass">\u5BC6\u7801</label><input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="\u8F93\u5165\u5BC6\u7801" required></div>
-        <button class="primary" type="submit" style="width:100%">\u767B\u5F55\u5E76\u52A0\u8F7D\u8BE5\u8D26\u53F7\u5B58\u6863</button>
-      </form>
-      ${accounts.length ? `
-        <div style="margin-top:14px">
-          <div class="muted" style="font-size:12px;margin-bottom:6px">\u672C\u673A\u5DF2\u6CE8\u518C\u8D26\u53F7\uFF08\u70B9\u9009\u586B\u5165\u7528\u6237\u540D\uFF09\uFF1A</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px">
-            ${accounts.map((a) => `<button class="pill" data-fill-user="${escapeHtml(a.username)}">${a.avatar} ${escapeHtml(a.nickname)}</button>`).join("")}
-          </div>
-        </div>
-      ` : ""}
-    ` : ui.accountMode === "register" ? `
-      <form id="accRegForm">
-        <div class="form-field"><label for="regUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="regUser" autocomplete="username" placeholder="\u4F8B\u5982 evo_player" required></div>
-        <div class="form-field"><label for="regNick">\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09</label><input class="form-input" id="regNick" autocomplete="nickname" placeholder="\u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4"></div>
-        <div class="form-field"><label for="regPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09</label><input class="form-input" id="regPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
-        <div class="form-field">
-          <label>\u9009\u62E9\u5934\u50CF</label>
-          <div class="avatar-grid">
-            ${AVATAR_CHOICES.map((av) => `<button type="button" class="avatar-btn ${ui.selectedAvatar === av ? "active" : ""}" data-reg-av="${av}">${av}</button>`).join("")}
-          </div>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:14px;cursor:pointer">
-          <input type="checkbox" id="regBindGuest" checked>
-          <span>\u540C\u65F6\u7EE7\u627F\u5F53\u524D\u6E38\u5BA2\u6A21\u5F0F\u4E0B\u7684\u5361\u724C\u548C\u8D44\u6E90\u8FDB\u5EA6</span>
-        </label>
-        <button class="good" type="submit" style="width:100%">\u521B\u5EFA\u8D26\u53F7\u5E76\u767B\u5F55</button>
-      </form>
-    ` : `
-      <div class="muted" style="font-size:12px;margin-bottom:8px">\u7C98\u8D34\u4ECE\u5176\u4ED6\u8BBE\u5907\u5BFC\u51FA\u7684 <span class="mono">EVO2-</span> \u540C\u6B65\u53E3\u4EE4\uFF0C\u53EF\u76F4\u63A5\u6062\u590D\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF1A</div>
-      <textarea class="sync-code-box" id="guestSyncBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
-      <button class="primary" id="btnGuestSyncImport" style="width:100%;margin-top:10px">\u5BFC\u5165\u5230\u5F53\u524D\u5B58\u6863</button>
-    `}
-  `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
-      sfx.click(), openShareModal();
-    }, box.querySelectorAll("[data-acc-mode]").forEach((btn) => {
-      btn.onclick = () => openAccountModal(btn.dataset.accMode);
-    }), box.querySelectorAll("[data-fill-user]").forEach((btn) => {
-      btn.onclick = () => {
-        let inp = document.getElementById("loginUser");
-        inp && (inp.value = btn.dataset.fillUser);
-      };
-    }), box.querySelectorAll("[data-reg-av]").forEach((btn) => {
-      btn.onclick = () => {
-        ui.selectedAvatar = btn.dataset.regAv, box.querySelectorAll("[data-reg-av]").forEach((b) => b.classList.toggle("active", b === btn));
-      };
-    });
-    let loginForm = document.getElementById("accLoginForm");
-    loginForm && (loginForm.onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        let u = await accountMgr.login({
-          username: document.getElementById("loginUser").value,
-          password: document.getElementById("loginPass").value
-        });
-        toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let regForm = document.getElementById("accRegForm");
-    regForm && (regForm.onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        engine.save();
-        let u = await accountMgr.register({
-          username: document.getElementById("regUser").value,
-          nickname: document.getElementById("regNick").value,
-          password: document.getElementById("regPass").value,
-          avatar: ui.selectedAvatar,
-          bindGuestSave: document.getElementById("regBindGuest").checked
-        });
-        toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnGuestSync = document.getElementById("btnGuestSyncImport");
-    btnGuestSync && (btnGuestSync.onclick = () => {
-      try {
-        let res = accountMgr.importSyncPassport(document.getElementById("guestSyncBox").value);
-        engine.importSave(JSON.stringify(res.save)), toast("\u540C\u6B65\u53E3\u4EE4\u5DF2\u6210\u529F\u5BFC\u5165\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF01", "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-  }
-  function renderStatsView() {
-    let main = document.getElementById("mainView"), affCounts = engine.getAffinityCounts(), affTotals = Object.fromEntries(engine.data.affinities.map((a) => [a.id, 0]));
-    for (let c of engine.data.cards)
-      for (let a of c.aff) affTotals[a]++;
-    let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8), milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser(), rankProf = engine.getGlobalRankProfile();
-    main.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2>\u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891</h2>
-        <div class="panel-sub">\u5B9E\u65F6\u67E5\u770B\u8C31\u7CFB\u52A0\u6210\u3001\u4E3B\u529B\u4EA7\u51FA\u6392\u884C\u300110 \u9879\u6F14\u5316\u91CC\u7A0B\u7891\u4E0E\u5B58\u6863\u7EDF\u8BA1</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="gold" id="btnOpenGlobalRanks">\u{1F3C5} \u67E5\u770B\u5168\u670D\u603B\u699C</button>
-        <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
-      </div>
-    </div>
-
-    <div class="stats-grid">
-      <div class="box" style="grid-column: 1 / -1">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap">
-          <h3 style="margin:0;font-size:15px">\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6 ${claimedCount} / ${milestones.length}\uFF09</h3>
-        </div>
-        <div>
-          ${milestones.map((m) => `
-            <div class="mile-row ${m.claimed ? "claimed" : ""}">
-              <div style="min-width:0">
-                <div><b>${escapeHtml(m.title)}</b> <span class="muted" style="font-size:12px">${escapeHtml(m.desc)}</span></div>
-                <div class="muted" style="font-size:12px">\u8FDB\u5EA6\uFF1A<span class="mono">${m.progressText}</span> \xB7 \u5956\u52B1\uFF1A<span class="mono" style="color:var(--gold)">${formatRewardText(m.reward)}</span></div>
-              </div>
-              <div style="flex-shrink:0">
-                ${m.claimable ? `<button class="gold" data-claim-mile="${m.id}">\u9886\u53D6\u5956\u52B1</button>` : m.claimed ? '<span class="badge" style="background:var(--good);color:#0b0e14">\u5DF2\u9886\u53D6</span>' : '<span class="badge">\u8FDB\u884C\u4E2D</span>'}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 10px;font-size:15px">6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +3%\uFF09</h3>
-        ${engine.data.affinities.map((a) => `
-          <div class="aff-row">
-            <span><b style="color:${AFF_COLORS[a.id]}">\u25CF ${a.zh}</b> <span class="muted">(${affCounts[a.id]} / ${affTotals[a.id]} \u7269\u79CD)</span></span>
-            <span class="mono" style="color:var(--good);font-weight:700">+${affCounts[a.id] * 3}%</span>
-          </div>
-        `).join("")}
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 10px;font-size:15px">\u5F53\u524D\u4E3B\u529B\u4EA7\u51FA\u5361\u724C\uFF08Top 8\uFF09</h3>
-        ${topCards.length ? topCards.map((x) => `
-          <div class="aff-row" style="cursor:pointer" data-inspect="${x.card.id}">
-            <span><span class="badge rarity" style="--rc:${x.card.color}">${x.card.rarity}</span> ${x.card.zh}</span>
-            <span class="mono" style="color:var(--good)">+${fmtNum(x.rate)} ${x.card.resZh}/s</span>
-          </div>
-        `).join("") : '<div class="muted">\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01</div>'}
-      </div>
-
-      <div class="box" style="grid-column: 1 / -1">
-        <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
-        <div class="muted" style="font-size:12px;margin-bottom:10px">
-          \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6
-        </div>
-        <div class="muted" style="font-size:12px;margin-bottom:10px">
-          \u{1F3C6} \u7EFC\u5408\u6F14\u5316\u79EF\u5206 <b style="color:var(--gold)">${fmtNum(rankProf.evoScore)}</b> \xB7 \u2694\uFE0F \u6700\u5F3A 5 \u5361\u6218\u529B <b style="color:var(--accent)">${fmtNum(rankProf.power)}</b> \xB7 \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
-        </div>
-        <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
-          <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
-          <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
-        </div>
-      </div>
-    </div>
-  `, bindBattleSpeedControls(main);
-    let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
-    btnOpenRanks && (btnOpenRanks.onclick = () => {
-      sfx.click(), ui.trialsSub = "ranks", switchTab("trials");
-    }), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
-      btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
-    }), main.querySelectorAll("[data-inspect]").forEach((el) => {
-      el.onclick = () => openCardDetail(el.dataset.inspect);
-    }), document.getElementById("btnExport").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(engine.exportSave()), toast("\u5B58\u6863 JSON \u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F", "good");
-      } catch {
-        prompt("\u590D\u5236\u4EE5\u4E0B\u5B58\u6863 JSON\uFF1A", engine.exportSave());
-      }
-    }, document.getElementById("btnImport").onclick = () => {
-      let raw = prompt("\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u5B58\u6863 JSON\uFF1A");
-      if (raw)
-        try {
-          engine.importSave(raw), toast("\u5B58\u6863\u5BFC\u5165\u6210\u529F\uFF01", "good"), buildResBar(), renderStatsView(), updateLiveMetrics();
-        } catch (err) {
-          toast("\u5BFC\u5165\u5931\u8D25\uFF1A" + err.message, "warn");
-        }
-    }, document.getElementById("btnResetSave").onclick = () => {
-      confirm("\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F") && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
-    };
-  }
-  function showOfflineModal(rep) {
-    if (!rep) return;
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "box", box.style.maxWidth = "460px", box.style.width = "100%";
-    let items = Object.entries(rep.gained).map(([k, v]) => `
-    <div class="aff-row">
-      <span>${engine.resById[k].zh}</span>
-      <span class="mono" style="color:var(--good);font-weight:700">+${fmtNum(v)}</span>
-    </div>
-  `).join(""), offExpHtml = rep.completedOffline > 0 ? `<div class="aff-row" style="color:var(--gold);font-weight:700"><span>\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063</span><span>${rep.completedOffline} \u4E2A\u53EF\u9886</span></div>` : "";
-    box.innerHTML = `
-    <h3 style="margin:0 0 6px">\u23F3 \u6B22\u8FCE\u56DE\u6765\uFF01\u79BB\u7EBF\u6302\u673A\u6536\u76CA</h3>
-    <div class="muted" style="font-size:12px;margin-bottom:12px">
-      \u79BB\u7EBF\u7ED3\u7B97\u65F6\u957F\uFF1A${fmtDuration(rep.seconds * 1e3)}${rep.capped ? `\uFF08\u5DF2\u8FBE ${rep.capHours || 12} \u5C0F\u65F6\u4E0A\u9650\uFF09` : ""}
-    </div>
-    ${offExpHtml}
-    ${items}
-    <div style="margin-top:16px;text-align:right">
-      <button class="primary" id="btnOkOffline">\u5168\u90E8\u6536\u4E0B</button>
-    </div>
-  `, overlay.classList.remove("hidden"), document.getElementById("btnOkOffline").onclick = () => {
-      box.style.maxWidth = "", overlay.classList.add("hidden");
-    };
-  }
-  function stopBattleReplay() {
-    battleReplayTimer && (clearTimeout(battleReplayTimer), battleReplayTimer = null);
-  }
-  function formatMutagenSummary(mutMap) {
-    return Object.entries(mutMap || {}).filter(([, n]) => n > 0).map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.icon || "\u{1F9EA}"} ${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join(" \xB7 ");
-  }
-  function renderTrialsView() {
-    let main = document.getElementById("mainView"), ownedRelics = new Set(engine.state.relics || []), squadStats = engine.getSquadStats(), squadAffs = new Set(squadStats.flatMap((u) => u.aff)), squadSynergies = getSquadSynergies(squadStats), squadPower = squadStats.reduce((s, u) => s + u.power, 0), tw = engine.getTowerSnapshot(), relicBarHtml = `
-    <div class="relic-bar">
-      ${RELIC_LIST.map((rel) => {
-      let owned = ownedRelics.has(rel.id), bossName = BOSS_BY_ID[rel.bossId]?.name || "";
-      return `
-          <div class="relic-chip ${owned ? "owned" : ""}" style="--rc:${rel.color}" title="${escapeHtml(rel.summary)}">
-            <span class="relic-icon">${owned ? rel.icon : "\u{1F512}"}</span>
-            <div style="min-width:0">
-              <div class="relic-name">${owned ? escapeHtml(rel.name) : "\u672A\u89E3\u9501\u9057\u7269"}</div>
-              <div class="relic-desc">${owned ? escapeHtml(rel.summary) : `\u9996\u901A\u300C${escapeHtml(bossName)}\u300D\u83B7\u5F97`}</div>
-            </div>
-          </div>
-        `;
-    }).join("")}
-    </div>
-  `, squadSlotsHtml = [];
-    for (let i = 0; i < 5; i++) {
-      let u = squadStats[i];
-      if (u) {
-        let card = engine.cardById[u.id], vObj = engine.variantById[u.variant], hpRatio = tw && tw.hpRatios?.[u.id] !== void 0 ? tw.hpRatios[u.id] : 1;
-        squadSlotsHtml.push(`
-        <div class="squad-slot" style="--rc:${u.color}" data-remove-squad="${u.id}" title="\u70B9\u51FB\u79FB\u51FA\u5C0F\u961F">
-          <div class="squad-slot-top">
-            ${isTextMode2() ? "" : `<div class="squad-thumb">${imgTag(card)}</div>`}
-            <div style="min-width:0">
-              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.zh)}</div>
-              <div class="muted" style="font-size:10px">${u.rarity} \xB7 ${u.roleTag}${u.variant !== "normal" ? ` \xB7 ${vObj.zh}` : ""}</div>
-            </div>
-          </div>
-          <div class="mono" style="font-size:10.5px;display:flex;justify-content:space-between">
-            <span>\u2764${u.hp}</span>
-            <span>\u2694${u.atk}</span>
-          </div>
-          ${tw ? `<div class="squad-hp-mini ${hpRatio < 0.35 ? "low" : ""}"><i style="width:${Math.round(hpRatio * 100)}%"></i></div>` : ""}
-          <div class="muted" style="font-size:10px">${card.affZh.join("/")} \xB7 ${u.skillName}</div>
-        </div>
-      `);
-      } else
-        squadSlotsHtml.push(`
-        <div class="squad-slot empty" data-open-squad-picker="1">
-          <div style="font-size:18px;font-weight:700">\uFF0B</div>
-          <div>\u70B9\u51FB\u7F16\u5165 (${i + 1}/5)</div>
-        </div>
-      `);
-    }
-    let squadPanelHtml = `
-    <div class="squad-panel">
-      <div class="eco-section-bar" style="margin-bottom:4px">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <b style="font-size:15px">\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08${squadStats.length}/${5}\uFF09</b>
-          <span class="mono" style="color:var(--gold);font-weight:800">\u6218\u529B ${fmtNum(squadPower)}</span>
-          ${squadSynergies.map((s) => `<span class="rogue-buff-pill" style="--rc:${s.color}" title="${escapeHtml(s.summary)}">${s.icon} ${s.name}(${s.count})</span>`).join("")}
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="primary" id="btnAutoSquad">\u2728 \u667A\u80FD\u914D\u961F</button>
-          <button id="btnEditSquad">\u624B\u52A8\u9009\u5361</button>
-          ${squadStats.length ? '<button class="ghost" id="btnClearSquad">\u6E05\u7A7A</button>' : ""}
-        </div>
-      </div>
-      <div class="squad-grid">${squadSlotsHtml.join("")}</div>
-    </div>
-  `, bodyHtml = "", showSquadAndRelics = ui.trialsSub === "boss" || ui.trialsSub === "tower", achievements = engine.getAchievementsStatus(), unlockedBadgesCount = achievements.filter((a) => a.unlocked).length;
-    if (ui.trialsSub === "boss") {
-      let clearedSet = new Set(engine.state.clearedBosses || []), sweepMeta = engine.getBossDailySweepInfo(EXTINCTION_BOSSES[0].id);
-      bodyHtml = `
-      <div class="daily-info-strip">
-        <span>\u{1F6E1}\uFE0F \u6BCF\u65E5\u626B\u8361\u9650\u5236\uFF1A\u6BCF\u53EA Boss \u6BCF\u65E5\u7B2C 1 \u6B21\u5168\u989D\u5956\u52B1\uFF0C\u7B2C 2\u20133 \u6B21 20% \u8D44\u6E90\uFF08\u65E0\u8BF1\u53D8\u5242\uFF09\uFF0C\u7B2C 4 \u6B21\u8D77\u4E3A\u514D\u8D39\u7EC3\u4E60\u3002</span>
-        <span class="mono" style="color:var(--gold)">\u4ECA\u65E5\u626B\u8361\u8BF1\u53D8\u5242\uFF1A${sweepMeta.mutagenDropsToday} / ${sweepMeta.mutagenCap}</span>
-      </div>
-      <div class="boss-grid">
-        ${EXTINCTION_BOSSES.map((b) => {
-        let cleared = clearedSet.has(b.id), sweepInfo = engine.getBossDailySweepInfo(b.id), relic = RELIC_LIST.find((r) => r.id === b.relicId), counterChips = b.counterAffs.map((aid) => {
-          let aff = engine.affById[aid], matched = squadAffs.has(aid);
-          return `<span class="counter-chip ${matched ? "matched" : ""}">${matched ? "\u2713 " : ""}${aff?.zh || aid}</span>`;
-        }).join(""), firstRes = formatRewardText(b.firstRewards.res), firstMut = formatMutagenSummary(b.firstRewards.mutagens), firstTicket = b.firstRewards.ticketPackId ? `\u{1F39F}\uFE0F ${engine.packById[b.firstRewards.ticketPackId]?.zh || b.firstRewards.ticketPackId}\u5238\xD71` : "", repRes = formatRewardText(b.repeatRewards.res), repMut = b.repeatRewards.mutagen ? `${MUTAGEN_DEFS[b.repeatRewards.mutagen]?.name || b.repeatRewards.mutagen}\xD71` : "";
-        return `
-            <div class="boss-card ${cleared ? "cleared" : ""}" style="--bc:${b.color}">
-              <div class="boss-head">
-                <div>
-                  <div class="boss-title"><span>${b.icon}</span><span>${escapeHtml(b.name)}</span></div>
-                  <div class="muted" style="font-size:11px">\u5EFA\u8BAE\u7B2C ${b.stage} \u9636 \xB7 ${escapeHtml(b.era)}</div>
-                </div>
-                <span class="badge ${cleared ? "" : "rarity"}" style="${cleared ? "background:var(--good);color:#0b0e14" : `--rc:${b.color}`}">${cleared ? "\u5DF2\u9996\u901A" : `S${b.stage}`}</span>
-              </div>
-              <div class="boss-stats">
-                <span>\u2764 \u751F\u547D ${fmtNum(b.maxHp)}</span>
-                <span>\u2694 \u653B\u51FB ${fmtNum(b.atk)}</span>
-              </div>
-              <div style="font-size:12px;color:var(--text-dim);line-height:1.45">${escapeHtml(b.mechanicDesc)}</div>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
-                <span class="muted" style="font-size:11px">\u514B\u5236\u8C31\u7CFB\uFF1A</span>${counterChips}
-              </div>
-              <div class="boss-reward-box">
-                ${cleared ? `
-                  <div><b>\u4ECA\u65E5\u626B\u8361\uFF1A</b><span style="color:${sweepInfo.nextMult === 1 ? "var(--good)" : sweepInfo.nextMult > 0 ? "var(--gold)" : "var(--text-dim)"}">${sweepInfo.nextLabel}</span></div>
-                  <div class="muted">${sweepInfo.nextMult === 1 ? `${repRes}${sweepInfo.canDropMutagen ? ` \xB7 ${repMut}` : " \xB7 \u65E5\u8BF1\u53D8\u5242\u5DF2\u6EE1"}` : sweepInfo.nextMult > 0 ? `\u9884\u8BA1\u7EA6 ${formatRewardText(Object.fromEntries(Object.entries(b.repeatRewards.res).map(([k, v]) => [k, Math.max(1, Math.round(v * 0.2))])))}` : "\u53EF\u968F\u65F6\u7EC3\u4E60\u914D\u961F\u4E0E\u51B2\u51FB\u6210\u5C31"}</div>
-                  <div class="muted">\u9057\u7269\u5DF2\u83B7\uFF1A${relic ? `${relic.icon} ${relic.name}` : "\u2014"}</div>
-                ` : `
-                  <div><b>\u9996\u901A\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:700">${relic ? `${relic.icon} ${relic.name}\uFF08${relic.summary}\uFF09` : "\u2014"}</span></div>
-                  <div><b>\u9996\u901A\u7269\u8D44\uFF1A</b><span class="mono" style="color:var(--good)">${firstRes}</span>${firstMut ? ` \xB7 ${firstMut}` : ""}${firstTicket ? ` \xB7 ${firstTicket}` : ""}</div>
-                `}
-              </div>
-              <div class="boss-actions">
-                <button data-counter-boss="${b.id}">\u514B\u5236\u914D\u961F</button>
-                <button class="${cleared ? sweepInfo.nextMult > 0 ? "good" : "ghost" : "primary"}" data-fight-boss="${b.id}">${cleared ? sweepInfo.nextMult > 0 ? "\u626B\u8361\u91CD\u6218" : "\u7EC3\u4E60\u6311\u6218" : "\u53D1\u8D77\u6311\u6218"}</button>
-              </div>
-            </div>
-          `;
-      }).join("")}
-      </div>
-    `;
-    } else if (ui.trialsSub === "tower") {
-      let claimedFloorsToday = engine.getTowerDailyClaimedFloors(), dailyTowerNote = `<div class="daily-info-strip"><span>\u{1F6E1}\uFE0F \u53CD\u538B\u9636\u4FDD\u62A4\u5DF2\u5F00\u542F\uFF08\u6309\u6307\u6570\u6218\u529B\u4E0E\u961F\u5185\u6700\u9AD8\u9636\u52A8\u6001\u5B9A\u9636\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886 ${claimedFloorsToday.length}/10 \u5C42\uFF1A${claimedFloorsToday.length ? claimedFloorsToday.sort((a, b) => a - b).join(", ") : "\u65E0"}\uFF09\uFF0C\u91CD\u590D\u6311\u6218\u4ECD\u53EF\u51B2\u5C42\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span></div>`;
-      if (!tw)
-        bodyHtml = `
-        ${dailyTowerNote}
-        <div class="tower-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-            <div>
-              <h3 style="margin:0;font-size:18px">\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08\u5171 10 \u5C42\uFF09</h3>
-              <div class="muted" style="font-size:12.5px;margin-top:4px">
-                \u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE <b>3 \u9879\u57FA\u56E0\u7A81\u53D8</b> \u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u7B2C 5 / 10 \u5C42\u989D\u5916\u6389\u843D\u514D\u8D39\u5361\u5305\u5238\u3002
-              </div>
-            </div>
-            <span class="badge" style="font-size:12px;padding:4px 10px">\u5386\u53F2\u6700\u9AD8\uFF1A\u7B2C ${engine.state.bestTowerFloor || 0} / 10 \u5C42</span>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="gold" id="btnStartTower">\u{1F5FC} \u4F7F\u7528\u5F53\u524D\u5C0F\u961F\u5F00\u59CB\u722C\u5854</button>
-            <span class="muted" style="font-size:12px">\u654C\u4EBA\u5F3A\u5EA6\u5C06\u6309\u961F\u5185\u6218\u529B\u8FDE\u7EED\u6307\u6570\u5339\u914D\uFF08\u53EF\u968F\u65F6\u64A4\u79BB\u4FDD\u7559\u5168\u90E8\u5DF2\u83B7\u5956\u52B1\uFF09\u3002</span>
-          </div>
-        </div>
-      `;
-      else if (tw.status === "won" || tw.status === "lost") {
-        let bankedRes = formatRewardText(tw.bankedRes || {}), bankedMut = formatMutagenSummary(tw.bankedMutagens || {}), bankedTk = Object.entries(tw.bankedTickets || {}).filter(([, n]) => n > 0).map(([pid, n]) => `\u{1F39F}\uFE0F ${engine.packById[pid]?.zh || pid}\u5238 \xD7${n}`).join(" \xB7 ");
-        bodyHtml = `
-        ${dailyTowerNote}
-        <div class="tower-panel">
-          <h3 style="margin:0">${tw.status === "won" ? "\u{1F3C6} \u606D\u559C\u767B\u9876\u7B2C 10 \u5C42\u98DF\u7269\u94FE\u9876\u70B9\uFF01" : `\u672C\u8F6E\u722C\u5854\u7ED3\u675F\uFF08\u6B62\u6B65\u7B2C ${tw.floor} \u5C42 \xB7 \u5DF2\u901A\u5173 ${tw.clearedFloors} \u5C42\uFF09`}</h3>
-          <div class="boss-reward-box">
-            <div><b>\u672C\u8F6E\u5DF2\u843D\u888B\u8D44\u6E90\uFF1A</b><span class="mono" style="color:var(--good)">${bankedRes || "\u6682\u65E0"}</span></div>
-            <div><b>\u672C\u8F6E\u5DF2\u83B7\u8BF1\u53D8\u5242\uFF1A</b>${bankedMut || "\u6682\u65E0"}</div>
-            ${bankedTk ? `<div><b>\u672C\u8F6E\u5DF2\u83B7\u5361\u5305\u5238\uFF1A</b>${bankedTk}</div>` : ""}
-          </div>
-          <div style="display:flex;gap:10px">
-            <button class="gold" id="btnRestartTower">\u518D\u6765\u4E00\u8F6E</button>
-            <button class="ghost" id="btnCloseTowerSummary">\u8FD4\u56DE\u722C\u5854\u9996\u9875</button>
-          </div>
-        </div>
-      `;
-      } else {
-        let activeBuffPills = (tw.buffs || []).map((bid) => {
-          let bd = ROGUE_BUFF_BY_ID[bid];
-          return bd ? `<span class="rogue-buff-pill" style="--rc:${bd.color}" title="${escapeHtml(bd.desc)}">${bd.icon} ${bd.name}</span>` : "";
-        }).join(""), enemy = tw.enemy, ladderHtml = `
-        <div class="tower-ladder">
-          ${TOWER_FLOOR_CONFIG.map((cfg, idx) => {
-          let fl = idx + 1, done = fl <= tw.clearedFloors, cur = fl === tw.floor && tw.status === "active", icon = cfg.isBoss ? "\u{1F451}" : cfg.cardDrop ? "\u{1F9EC}" : cfg.isElite ? "\u2694" : cfg.mutCount >= 2 ? "\u{1F9EA}" : `${fl}`, tip = `\u7B2C ${fl} \u5C42\uFF08${cfg.tierTag}\uFF09\uFF1A\u8D44\u6E90 \xD7${cfg.resMult}${cfg.mutCount ? ` \xB7 \u5B9A\u5411\u8BF1\u53D8\xD7${cfg.mutCount}` : ""}${cfg.shinyBonus ? ` \xB7 \u9AD8\u80FD\xD7${cfg.shinyBonus}` : ""}${cfg.cardDrop ? " \xB7 \u7F3A\u53E3\u4EB2\u4EE3\u5361" : ""}${cfg.ticketTier ? " \xB7 \u514D\u8D39\u5361\u5305\u5238" : ""}`;
-          return `
-              <div class="tower-step ${done ? "done" : cur ? "current" : ""} ${cfg.isBoss ? "boss" : cfg.isElite ? "elite" : ""}" title="${escapeHtml(tip)}">
-                <div class="tower-step-num">F${fl}</div>
-                <div class="tower-step-icon">${done ? "\u2713" : icon}</div>
-              </div>
-            `;
-        }).join("")}
-        </div>
-      `, rewardPreview = enemy ? [
-          `<span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span>`,
-          formatMutagenSummary(enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 }),
-          enemy.rewardCardDrop ? "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71" : "",
-          enemy.rewardTicketPackId ? `\u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""
-        ].filter(Boolean).join(" \xB7 ") : "", rerollsLeft = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
-        bodyHtml = `
-        ${dailyTowerNote}
-        <div class="tower-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <div>
-              <h3 style="margin:0">\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C ${tw.clearedFloors} / ${tw.maxFloor} \u5C42 <span class="muted mono" style="font-size:12px">\uFF08\u654C\u5B9A\u9636 ${tw.refStage}\uFF09</span></h3>
-              <div class="muted" style="font-size:12px">\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361</div>
-            </div>
-            <button class="danger" id="btnAbandonTower">\u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E</button>
-          </div>
-          ${ladderHtml}
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <span class="muted" style="font-size:12px">\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A</span>
-            ${activeBuffPills || '<span class="muted" style="font-size:12px">\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09</span>'}
-          </div>
-
-          ${tw.status === "choose_buff" ? `
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-                <div style="font-weight:800;color:var(--gold)">\u2728 \u7B2C ${tw.clearedFloors} \u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A</div>
-                <button type="button" id="btnRerollTowerBuff" ${rerollsLeft > 0 ? "" : "disabled"}>\u{1F3B2} \u5237\u65B0\u7A81\u53D8 (\u5269 ${rerollsLeft} \u6B21)</button>
-              </div>
-              <div class="rogue-choices">
-                ${(tw.pendingChoices || []).map((bid) => {
-          let bd = ROGUE_BUFF_BY_ID[bid];
-          if (!bd) return "";
-          let rarLabel = bd.rarity === "epic" ? "\u53F2\u8BD7" : bd.rarity === "rare" ? "\u7A00\u6709" : "\u666E\u901A";
-          return `
-                    <button class="rogue-card" style="--rc:${bd.color}" data-pick-buff="${bd.id}">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%">
-                        <span style="font-size:15px;font-weight:800">${bd.icon} ${escapeHtml(bd.name)}</span>
-                        <span class="rogue-rarity-tag ${bd.rarity || "common"}">${rarLabel}</span>
-                      </div>
-                      <div class="muted" style="font-size:12.5px;line-height:1.45">${escapeHtml(bd.desc)}</div>
-                      <div style="margin-top:auto;font-size:12px;font-weight:700;color:${bd.color}">\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192</div>
-                    </button>
-                  `;
-        }).join("")}
-              </div>
-            </div>
-          ` : enemy ? `
-            <div class="tower-enemy-card ${enemy.isBoss ? "is-boss" : ""}" style="--bc:${enemy.color}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-                <div>
-                  <div style="font-size:17px;font-weight:800">${enemy.icon} ${escapeHtml(enemy.name)}</div>
-                  <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(enemy.mechanicDesc)}</div>
-                </div>
-                <span class="badge ${enemy.isBoss ? "new" : ""}">${claimedFloorsToday.includes(enemy.floor) ? "\u4ECA\u65E5\u5DF2\u9886\u5956" : enemy.tierTag || `\u7B2C ${enemy.floor} \u5C42`}</span>
-              </div>
-              <div class="boss-stats" style="margin:10px 0">
-                <span>\u2764 \u751F\u547D ${fmtNum(enemy.maxHp)}</span>
-                <span>\u2694 \u653B\u51FB ${fmtNum(enemy.atk)}</span>
-                <span>\u514B\u5236\uFF1A${enemy.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}</span>
-              </div>
-              <div class="boss-reward-box" style="margin-bottom:12px">
-                ${claimedFloorsToday.includes(enemy.floor) ? '<span class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u672C\u5C42\u5956\u52B1\uFF0C\u53EF\u7EE7\u7EED\u901A\u5173\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span>' : `<b>\u901A\u5C42\u5956\u52B1\uFF1A</b>${rewardPreview}`}
-              </div>
-              <button class="${enemy.isBoss ? "gold" : "primary"}" id="btnFightTowerFloor">\u2694\uFE0F \u8FCE\u6218\u7B2C ${enemy.floor} \u5C42\uFF08${enemy.tierTag || ""}\uFF09</button>
-            </div>
-          ` : ""}
-        </div>
-      `;
-      }
-    } else if (ui.trialsSub === "daily") {
-      let { challenge: ch, state: dc } = engine.getDailyChallengeStatus();
-      if (ui.dailySquadDate !== ch.dateKey) {
-        ui.dailySquadDate = ch.dateKey;
-        let poolIds = new Set(ch.pool.map((c) => c.id));
-        if (ui.dailySquad = (dc.bossSquad || []).filter((id) => poolIds.has(id)).slice(0, 5), !ui.dailySquad.length) {
-          let counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
-          ui.dailySquad = [...counters, ...rest].slice(0, 5).map((c) => c.id);
-        }
-      }
-      let pMeta = getPlayerMeta(), lb = engine.getDailyLeaderboard(pMeta.playerId), totalGrade = getScoreGrade(dc.bestTotal || 0), selectedSet = new Set(ui.dailySquad), gb = ui.globalBoardDate === ch.dateKey ? ui.globalBoard : null;
-      hasGfs() && ui.globalBoardDate !== ch.dateKey && (ui.globalBoardDate = ch.dateKey, refreshGlobalDailyBoard(ch.dateKey));
-      let globalBoardHtml = hasGfs() ? `
-      <div class="daily-lb-panel" style="margin-bottom:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <div>
-            <h3 style="margin:0;font-size:16px">\u{1F310} \u5168\u670D\u9A8C\u771F\u6392\u884C\u699C\uFF08${escapeHtml(ch.dateKey)}\uFF09</h3>
-            <div class="muted" style="font-size:11.5px;margin-top:2px">\u6BCF\u6761\u6210\u7EE9\u5747\u5728\u670D\u52A1\u5668\u91CD\u653E\u786E\u5B9A\u6027\u79CD\u5B50\u6218\u6597\u6838\u9A8C\uFF0C\u675C\u7EDD\u7BE1\u6539\u5206\u6570\u3002${gb ? ` \xB7 \u4ECA\u65E5\u5171 ${gb.players || 0} \u4F4D\u73A9\u5BB6\u4E0A\u699C` : ""}${gb?.me?.gap ? ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u8FD8\u5DEE ${gb.me.gap} \u5206` : ""}</div>
-          </div>
-          <button class="ghost" id="btnRefreshGlobalBoard" style="flex-shrink:0">\u5237\u65B0\u699C\u5355</button>
-        </div>
-        <div class="lb-list">
-          <div class="lb-row lb-head">
-            <span>#</span><span>\u73A9\u5BB6</span><span>\u6765\u6E90</span><span>Boss</span><span>\u901F\u901A\u5854</span><span>\u603B\u5206</span>
-          </div>
-          ${gb && gb.entries && gb.entries.length ? gb.entries.map((row, idx) => {
-        let g = getScoreGrade(row.score), isMe = gb.me && gb.me.rank === idx + 1 && gb.me.score === row.score;
-        return `
-              <div class="lb-row ${isMe ? "self" : "friend"}">
-                <span class="mono" style="font-weight:800">${idx < 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][idx] : idx + 1}</span>
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(row.meta?.avatar || "\u{1F464}")} <b>${escapeHtml(row.name || "Player")}</b>${row.meta?.badge ? ` <span>${escapeHtml(row.meta.badge)}</span>` : ""}</span>
-                <span><span class="lb-tag ${isMe ? "self" : "friend"}">\u5168\u670D\u9A8C\u771F</span></span>
-                <span class="mono">${row.meta?.boss ?? "-"}</span>
-                <span class="mono">${row.meta?.tower ?? "-"}</span>
-                <span class="mono" style="font-weight:800;color:${g.color}">${row.score} (${row.meta?.grade || g.grade})</span>
-              </div>
-            `;
-      }).join("") : '<div class="muted" style="padding:14px;text-align:center;font-size:12.5px">\u4ECA\u65E5\u5168\u670D\u699C\u6682\u65E0\u8BB0\u5F55\uFF0C\u5B8C\u6210\u4E00\u6B21\u6BCF\u65E5\u6311\u6218\u5373\u53EF\u62A2\u5360\u699C\u9996\uFF01</div>'}
-        </div>
-      </div>
-    ` : "";
-      bodyHtml = `
-      <div class="daily-hero">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <h3 style="margin:0;font-size:18px">\u{1F3C6} \u6BCF\u65E5\u516C\u5E73\u8BD5\u70BC \xB7 ${escapeHtml(ch.dateKey)} (UTC+8)</h3>
-              <span class="badge" style="background:${totalGrade.color};color:#0b0e14">\u5F53\u524D\u8BC4\u7EA7 ${totalGrade.grade}</span>
-            </div>
-            <div class="muted" style="font-size:12px;margin-top:4px">
-              \u5168\u5458\u5171\u7528\u5F53\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u4E0E 12 \u5F20 <b>S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60</b>\uFF0C\u7EAF\u62FC\u914D\u961F\u514B\u5236\u4E0E\u8BCD\u7F00\u5E94\u5BF9\uFF01
-            </div>
-          </div>
-          <div class="daily-score-boxes">
-            <div class="daily-score-mini"><span>\u6BCF\u65E5 Boss</span><b class="mono">${dc.bossBest || 0}</b></div>
-            <div class="daily-score-mini"><span>\u901F\u901A\u5854(3\u5C42)</span><b class="mono">${dc.towerBest || 0}</b></div>
-            <div class="daily-score-mini total"><span>\u4ECA\u65E5\u603B\u5206</span><b class="mono" style="color:${totalGrade.color}">${dc.bestTotal || 0}</b></div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span class="muted" style="font-size:12px">\u4ECA\u65E5\u707E\u5384\uFF1A<b>${ch.boss.icon} ${escapeHtml(ch.boss.shortName)}</b>\uFF08\u514B\u5236\uFF1A${ch.boss.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}\uFF09</span>
-          ${ch.affixes.map((af) => `<span class="affix-pill" style="--ac:${af.color}" title="${escapeHtml(af.desc)}">${af.icon} ${escapeHtml(af.name)}\uFF1A${escapeHtml(af.desc)}</span>`).join("")}
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="font-size:12.5px;font-weight:700">\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A${ui.dailySquad.length}/5\uFF09</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ghost" id="btnDailyAutoPick">\u2728 \u81EA\u52A8\u514B\u5236\u914D\u961F</button>
-            <button class="primary" id="btnPlayDailyBoss" ${ui.dailySquad.length ? "" : "disabled"}>\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss${dc.bossRewarded ? "\uFF08\u51B2\u5206\uFF09" : "\uFF08\u9996\u80DC\u5956\uFF09"}</button>
-            <button class="gold" id="btnPlayDailyTower" ${ui.dailySquad.length ? "" : "disabled"}>\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854${dc.towerRewarded ? "\uFF08\u51B2\u5206\uFF09" : "\uFF08\u9996\u901A\u5238\uFF09"}</button>
-          </div>
-        </div>
-
-        <div class="daily-pool-grid">
-          ${ch.pool.map((c) => {
-        let sel = selectedSet.has(c.id), isCounter = c.aff.some((a) => ch.boss.counterAffs.includes(a));
-        return `
-              <button class="daily-pool-card ${sel ? "selected" : ""}" style="--rc:${c.color}" data-pick-daily="${c.id}">
-                <div style="display:flex;align-items:center;gap:7px;min-width:0">
-                  ${isTextMode2() ? "" : `<div class="squad-thumb">${imgTag(c)}</div>`}
-                  <div style="min-width:0;text-align:left">
-                    <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c.zh)}</div>
-                    <div class="muted" style="font-size:10px">${c.affZh.join("/")} \xB7 ${c.traitZh}${isCounter ? ' \xB7 <span style="color:var(--good)">\u514B</span>' : ""}</div>
-                  </div>
-                </div>
-                <span class="mono" style="font-size:11px;font-weight:700;color:${sel ? "var(--good)" : "var(--text-mute)"}">${sel ? "\u2713" : "\uFF0B"}</span>
-              </button>
-            `;
-      }).join("")}
-        </div>
-      </div>
-
-      ${globalBoardHtml}
-      <div class="daily-lb-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <div>
-            <h3 style="margin:0;font-size:16px">\u{1F4CA} \u4ECA\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u6392\u884C\u699C\uFF08${escapeHtml(ch.dateKey)}\uFF09</h3>
-            <div class="muted" style="font-size:11.5px;margin-top:2px">${hasGfs() ? "\u672C\u673A\u591A\u8D26\u53F7\u4E0E 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u5BF9\u7167\u699C\uFF0C\u540C\u65F6\u652F\u6301\u5BFC\u5165\u597D\u53CB EVO2-SCORE- \u6218\u7EE9\u7801 PK\u3002" : "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\u3002"}</div>
-          </div>
-          <button class="good" id="btnCopyReceipt" ${dc.bestTotal > 0 ? "" : "disabled"}>\u{1F4CB} \u590D\u5236\u6211\u7684\u6218\u7EE9\u7801</button>
-        </div>
-
-        <div class="lb-list">
-          <div class="lb-row lb-head">
-            <span>#</span><span>\u73A9\u5BB6 / \u9635\u5BB9</span><span>\u6765\u6E90</span><span>Boss</span><span>\u901F\u901A\u5854</span><span>\u603B\u5206</span>
-          </div>
-          ${lb.map((row) => {
-        let g = getScoreGrade(row.totalScore);
-        return `
-              <div class="lb-row ${row.isSelf ? "self" : row.source === "friend" ? "friend" : "npc"}">
-                <span class="mono" style="font-weight:800">${row.rank <= 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][row.rank - 1] : row.rank}</span>
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(row.avatar || "\u{1F464}")} <b>${escapeHtml(row.playerName)}</b>${row.badgeIcon ? ` <span title="\u4F69\u6234\u5FBD\u7AE0">${row.badgeIcon}</span>` : ""}</span>
-                <span><span class="lb-tag ${row.isSelf ? "self" : row.source}">${escapeHtml(row.tag)}</span></span>
-                <span class="mono">${row.bossScore}</span>
-                <span class="mono">${row.towerScore}</span>
-                <span class="mono" style="font-weight:800;color:${g.color}">${row.totalScore} (${g.grade})</span>
-              </div>
-            `;
-      }).join("")}
-        </div>
-
-        <div class="receipt-bar">
-          <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
-          <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
-        </div>
-      </div>
-    `;
-    } else if (ui.trialsSub === "ranks")
-      !ui.rankCache[ui.rankBoard] && !ui.rankLoading && refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), bodyHtml = renderGlobalRanksSectionHtml();
-    else {
-      let ms = engine.getBadgeMilestonesStatus();
-      bodyHtml = `
-      <div class="badge-ms-bar">
-        <div style="font-weight:800;font-size:14px">\u{1F396}\uFE0F \u5FBD\u7AE0\u6536\u96C6\u91CC\u7A0B\u7891\uFF08\u5DF2\u89E3\u9501 ${unlockedBadgesCount} / ${achievements.length}\uFF09</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          ${ms.map((m) => `
-            <div class="badge-ms-chip ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
-              <span><b>${m.count} \u679A</b> \xB7 ${escapeHtml(m.label)}</span>
-              ${m.claimable ? `<button class="gold" data-claim-badge-ms="${m.count}" style="padding:3px 9px;font-size:11px">\u9886\u53D6</button>` : `<span class="mono muted" style="font-size:11px">${m.claimed ? "\u5DF2\u9886" : m.progress}</span>`}
-            </div>
-          `).join("")}
-        </div>
-      </div>
-      <div class="badges-grid">
-        ${achievements.map((a) => `
-          <div class="badge-card ${a.unlocked ? "unlocked" : ""} ${a.equipped ? "equipped" : ""}" style="--bc:${a.color}">
-            <div style="display:flex;align-items:center;gap:10px">
-              <div class="badge-card-icon">${a.unlocked ? a.icon : "\u{1F512}"}</div>
-              <div style="min-width:0">
-                <div style="font-weight:800;font-size:14px">${escapeHtml(a.name)}${a.equipped ? ' <span class="badge new">\u4F69\u6234\u4E2D</span>' : ""}</div>
-                <div class="muted" style="font-size:11.5px;margin-top:2px">${escapeHtml(a.desc)}</div>
-              </div>
-            </div>
-            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px">
-              <span class="muted" style="font-size:11px">\u79F0\u53F7\uFF1A<b>${escapeHtml(a.title)}</b></span>
-              ${a.unlocked ? `<button class="${a.equipped ? "ghost" : "primary"}" data-equip-badge="${a.equipped ? "" : a.id}" style="padding:4px 10px;font-size:11.5px">${a.equipped ? "\u53D6\u6D88\u4F69\u6234" : "\u4F69\u6234\u5230\u9876\u680F"}</button>` : '<span class="badge">\u672A\u89E3\u9501</span>'}
-            </div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-    }
-    main.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2>\u2604\uFE0F \u6F14\u5316\u8BD5\u70BC</h2>
-        <div class="panel-sub">\u6C38\u4E45\u57FA\u56E0\u9057\u7269 ${ownedRelics.size}/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58 ${engine.getTotalMutagens()} \xB7 \u6700\u9AD8\u722C\u5854\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0 ${unlockedBadgesCount}/12</div>
-      </div>
-    <div class="trials-top-controls">
-      <div class="pill-group">
-        <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
-        <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
-        <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
-        <button class="pill ${ui.trialsSub === "ranks" ? "active" : ""}" data-trials-sub="ranks">\u{1F3C5} \u5168\u670D\u603B\u699C</button>
-        <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
-      </div>
-      ${renderBattleSpeedBarHtml()}
-    </div>
-    </div>
-
-    ${showSquadAndRelics ? relicBarHtml : ""}
-    ${showSquadAndRelics ? squadPanelHtml : ""}
-    ${bodyHtml}
-  `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, ui.trialsSub === "ranks" && (syncGlobalRanks(!1).catch(() => {
-        }), refreshGlobalRankBoardView(ui.rankBoard, { force: !1 })), renderTrialsView();
-      };
-    }), main.querySelectorAll("[data-rank-board]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.rankBoard = btn.dataset.rankBoard, refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), renderTrialsView();
-      };
-    });
-    let btnSyncRanks = document.getElementById("btnSyncGlobalRanks");
-    btnSyncRanks && (btnSyncRanks.onclick = async () => {
-      sfx.click(), ui.rankLoading = !0, renderTrialsView();
-      try {
-        let res = await syncGlobalRanks(!0);

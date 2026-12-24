@@ -1,3 +1,1145 @@
+      overlay.classList.add("hidden"), ui.evolveStage = card.stage, ui.evolveOnlyReady = !1, switchTab("evolve");
+    });
+    let btnToggleBoard = document.getElementById("btnDetailToggleBoard");
+    btnToggleBoard && (btnToggleBoard.onclick = () => {
+      try {
+        engine.isOnBoard(cardId) ? (engine.unequipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09`, "")) : (engine.equipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01`, "good")), updateLiveMetrics(), ui.tab === "eco" && renderEcoView(), openCardDetail(cardId);
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnRec = document.getElementById("btnRecycleOne");
+    btnRec && (btnRec.onclick = () => {
+      try {
+        let res = engine.recycleCard(cardId, 1, "normal");
+        sfx.recycle(), toast(`\u5DF2\u63D0\u7EAF 1 \u5F20\u300C${card.zh}\u300D\u666E\u901A\u5361\uFF1A+${fmtNum(res.total)} ${res.zh}`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnStar = document.getElementById("btnUpgradeStar");
+    btnStar && (btnStar.onclick = () => {
+      try {
+        let res = engine.upgradeCardStar(cardId);
+        sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+  }
+  function openShareModal() {
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    box.className = "share-modal", box.style.maxWidth = "", box.style.width = "";
+    let st = engine.getReferralStatus(), sRef = ui.serverRef, serverActive = !!(sRef && sRef.ok), myCode = serverActive && sRef.code ? sRef.code : st.myCode, effectiveVerified = serverActive ? Math.max(st.verifiedCount, Number(sRef.inviteCount) || 0) : st.verifiedCount, serverClaimedTiers = new Set(serverActive && Array.isArray(sRef.claimedTiers) ? sRef.claimedTiers : []), effectiveMilestones = st.milestones.map((m) => {
+      let claimed = m.claimed || serverClaimedTiers.has(m.count), done = effectiveVerified >= m.count;
+      return {
+        ...m,
+        done,
+        claimed,
+        claimable: done && !claimed,
+        progress: `${Math.min(m.count, effectiveVerified)} / ${m.count}`
+      };
+    }), canClaimDaily = serverActive ? sRef.lastShareDay !== sRef.serverDate && st.canClaimDailyShare : st.canClaimDailyShare, shareUrl = hasGfs() ? buildPublicShareUrl(myCode, isTextMode2(), getLang()) : buildShareLink(`${location.origin}${location.pathname}`, myCode, isTextMode2()), copyText = hasGfs() ? translateShareText(shareUrl, myCode, engine.getCollectionSummary().discovered) : buildShareCopyText(shareUrl, myCode, engine.getCollectionSummary().discovered), canWebShare = typeof navigator < "u" && typeof navigator.share == "function", defaultInvInput = ui.pendingRefCode && !st.claimedInviterCode && ui.pendingRefCode !== myCode ? ui.pendingRefCode : "", handleDailyShareTrigger = async (sourceEl) => {
+      if (serverActive) {
+        let sr = await callReferralApi({ action: "daily_share", preferredCode: myCode });
+        if (sr && sr.ok && (ui.serverRef = { ...ui.serverRef, lastShareDay: sr.day }, !sr.granted)) {
+          toast("\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09", "");
+          return;
+        }
+      }
+      let res = engine.claimDailyShareReward();
+      res.granted && (sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 36, speed: 5.5 }), toast(`\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001 ${res.packZh} \u514D\u8D39\u5238 \xD71`, "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView());
+    };
+    box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0;font-size:19px">\u{1F381} \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305</h3>
+        <div class="muted" style="font-size:12px;margin-top:2px">\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956</div>
+      </div>
+      <button class="ghost" id="btnCloseShare">\u2715</button>
+    </div>
+
+    <div class="box" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <span class="muted" style="font-size:12px">\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A</span>
+          <b class="mono" style="font-size:17px;color:var(--gold)">${escapeHtml(st.myCode)}</b>
+        </div>
+        <span class="badge ${canClaimDaily ? "new" : ""}">${canClaimDaily ? "\u4ECA\u65E5\u5206\u4EAB\u53EF\u9886 +1 \u5238" : "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886"}</span>
+      </div>
+      <input class="form-input mono" id="shareLinkBox" value="${escapeHtml(shareUrl)}" readonly style="font-size:12px;margin-bottom:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="${canClaimDaily ? "gold" : "primary"}" id="btnCopyShareLink">\u{1F4CB} \u590D\u5236\u94FE\u63A5${canClaimDaily ? "\u5E76\u9886\u4ECA\u65E5\u5361\u5305" : ""}</button>
+        <button id="btnCopyShareText">\u{1F4DD} \u590D\u5236\u5206\u4EAB\u6587\u6848</button>
+        ${canWebShare ? '<button id="btnNativeShare">\u{1F4F1} \u547C\u8D77\u7CFB\u7EDF\u5206\u4EAB</button>' : ""}
+      </div>
+    </div>
+
+    <div class="box" style="margin-bottom:12px">
+      <h4 style="margin:0 0 6px;font-size:14px">\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09</h4>
+      ${st.claimedInviterCode ? `
+        <div class="muted" style="font-size:12px;margin-bottom:6px">
+          \u2705 \u5DF2\u7ED1\u5B9A\u9080\u8BF7\u7801 <b class="mono">${escapeHtml(st.claimedInviterCode)}</b>\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A
+        </div>
+        <textarea class="share-code-box" id="myAckBox" readonly>${escapeHtml(st.myAckCode)}</textarea>
+        <div style="margin-top:8px">
+          <button class="good" id="btnCopyMyAck">\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB</button>
+        </div>
+      ` : `
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="form-input mono" id="inpInviterCode" placeholder="\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P" value="${escapeHtml(defaultInvInput)}" style="flex:1;min-width:180px">
+          <button class="gold" id="btnRedeemInvite" style="flex-shrink:0">\u7ACB\u9886\u65B0\u4EBA\u793C\u5305</button>
+        </div>
+      `}
+    </div>
+
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h4 style="margin:0;font-size:14px">\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1</h4>
+        <span class="mono muted" style="font-size:12px">\u5DF2\u6838\u9500\u597D\u53CB\uFF1A<b>${effectiveVerified}</b> / ${st.maxVerified}</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <input class="form-input mono" id="inpFriendAck" placeholder="\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242" style="flex:1;min-width:200px;font-size:11.5px">
+        <button class="primary" id="btnRedeemAck" style="flex-shrink:0">\u6838\u9500\u9886\u5361\u5305</button>
+      </div>
+      <div class="ref-ms-grid">
+        ${effectiveMilestones.map((m) => `
+          <div class="ref-ms-card ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
+            <div style="font-weight:800;font-size:13px">${m.count} \u4F4D\u597D\u53CB</div>
+            <div class="muted" style="font-size:11px;line-height:1.35">${escapeHtml(m.label)}</div>
+            <div style="margin-top:auto">
+              ${m.claimable ? `<button class="gold" data-claim-ref-ms="${m.count}" style="width:100%;padding:4px 8px;font-size:11.5px">\u9886\u53D6</button>` : `<span class="mono muted" style="font-size:11px">${m.claimed ? "\u2705 \u5DF2\u9886\u53D6" : m.progress}</span>`}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      ${st.verifiedFriends.length ? `
+        <div class="muted" style="font-size:11.5px;margin-top:10px">
+          \u5DF2\u6838\u9500\uFF1A${st.verifiedFriends.map((f) => `${escapeHtml(f.friendName)}(${escapeHtml(f.friendCode)})`).join("\u3001")}
+        </div>
+      ` : ""}
+      <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.45">
+        ${serverActive ? "\u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F\uFF1A\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01" : `\u8BF4\u660E\uFF1A\u5F53\u524D\u4E3A\u7EAF\u9759\u6001\u9632\u5237\u6A21\u5F0F\uFF0C\u6BCF\u65E5\u5206\u4EAB\u7ACB\u5F97 1 \u5238\uFF0C\u9080\u8BF7\u597D\u53CB\u901A\u8FC7 FNV \u6821\u9A8C\u56DE\u6267\u7801\u6838\u9500\uFF08\u4E0A\u9650 ${st.maxVerified} \u4EBA\uFF09\u3002`}
+      </div>
+    </div>
+  `, overlay.classList.remove("hidden"), document.getElementById("btnCloseShare").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnCopyShareLink").onclick = async (e) => {
+      try {
+        await navigator.clipboard.writeText(shareUrl), toast("\u4E13\u5C5E\u5206\u4EAB\u94FE\u63A5\u5DF2\u590D\u5236\uFF01", "good");
+      } catch {
+        document.getElementById("shareLinkBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5", "");
+      }
+      handleDailyShareTrigger(e.currentTarget), openShareModal();
+    }, document.getElementById("btnCopyShareText").onclick = async (e) => {
+      try {
+        await navigator.clipboard.writeText(copyText), toast("\u5206\u4EAB\u6587\u6848\u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u53D1\u5FAE\u4FE1/QQ/Discord\uFF01", "good");
+      } catch {
+        prompt("\u590D\u5236\u4EE5\u4E0B\u5206\u4EAB\u6587\u6848\uFF1A", copyText);
+      }
+      handleDailyShareTrigger(e.currentTarget), openShareModal();
+    };
+    let btnNative = document.getElementById("btnNativeShare");
+    btnNative && (btnNative.onclick = async (e) => {
+      try {
+        await navigator.share({ title: "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards", text: copyText, url: shareUrl }), handleDailyShareTrigger(e.currentTarget), openShareModal();
+      } catch {
+      }
+    });
+    let btnRedeemInv = document.getElementById("btnRedeemInvite");
+    btnRedeemInv && (btnRedeemInv.onclick = async () => {
+      let code = document.getElementById("inpInviterCode")?.value || "";
+      try {
+        let meta = getPlayerMeta();
+        if (serverActive) {
+          let clean = normalizeInviteCode(code);
+          if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
+          let b = await callReferralApi({
+            action: "bind",
+            refCode: clean,
+            preferredCode: myCode,
+            name: meta.playerName
+          });
+          if (!b || !b.ok) {
+            let errMap = {
+              self_referral: "\u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801",
+              already_bound: "\u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801",
+              code_not_found: "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5",
+              invalid_code: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E"
+            };
+            throw new Error(errMap[b?.error] || "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
+          }
+          ui.serverRef = { ...ui.serverRef, referredBy: b.inviterCode };
+        }
+        engine.redeemInviteCode(code, meta.playerName), ui.pendingRefCode = "", sfx.milestone(), toast("\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView(), openShareModal();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnCopyAck = document.getElementById("btnCopyMyAck");
+    btnCopyAck && (btnCopyAck.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(st.myAckCode), toast("\u56DE\u6267\u7801\u5DF2\u590D\u5236\uFF0C\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u597D\u53CB\u6838\u9500\u9886\u5361\u5305\u5427\uFF01", "good");
+      } catch {
+        document.getElementById("myAckBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801", "");
+      }
+    }), document.getElementById("btnRedeemAck").onclick = () => {
+      let raw = document.getElementById("inpFriendAck")?.value || "";
+      try {
+        let res = engine.redeemFriendAck(raw);
+        sfx.milestone(), toast(`\u6838\u9500\u6210\u529F\uFF01\u6765\u81EA\u300C${res.friend.friendName}\u300D\uFF1A\u83B7 ${res.rewardPackZh}\u5238\xD71 + ${MUTAGEN_DEFS[res.rewardMutagen]?.name || ""}\xD71`, "gold"), updateLiveMetrics(), ui.tab === "packs" && renderPacksView(), openShareModal();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }, box.querySelectorAll("[data-claim-ref-ms]").forEach((btn) => {
+      btn.onclick = async () => {
+        let tier = Number(btn.dataset.claimRefMs);
+        try {
+          if (serverActive) {
+            let sr = await callReferralApi({ action: "claim_tier", tier, preferredCode: myCode });
+            if (!sr || !sr.ok) {
+              let m = { not_enough_invites: `\u9700\u5148\u9080\u8BF7 ${tier} \u4F4D\u6709\u6548\u597D\u53CB`, already_claimed: "\u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6" };
+              throw new Error(m[sr?.error] || "\u9886\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
+            }
+            ui.serverRef = { ...ui.serverRef, claimedTiers: sr.claimedTiers };
+            let def = effectiveMilestones.find((x) => x.count === tier);
+            if (def && !engine.state.referral.claimedMilestones.includes(tier)) {
+              engine.state.tickets[def.packId] = (engine.state.tickets[def.packId] || 0) + def.qty;
+              for (let [mid, qty] of Object.entries(def.mutagens || {}))
+                engine.addMutagen(mid, qty);
+              engine.state.referral.claimedMilestones.push(tier), engine.save(), maybeCloudSave(!0);
+            }
+            sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def?.label || tier}`, "gold");
+          } else {
+            let def = engine.claimReferralMilestone(tier);
+            sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def.label}`, "gold");
+          }
+          updateLiveMetrics(), ui.tab === "packs" && renderPacksView(), openShareModal();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    });
+  }
+  function openAccountModal(initialMode = null) {
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal"), user = accountMgr.getCurrentUser(), syncMode = accountMgr.getSyncMode(), accounts = accountMgr.listAccounts();
+    initialMode ? ui.accountMode = initialMode : !user && ui.accountMode !== "register" && ui.accountMode !== "sync" && (ui.accountMode = "login"), box.className = "account-modal", box.style.maxWidth = "", box.style.width = "";
+    let headerHtml = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0;font-size:19px">${user ? `${user.avatar} \u8D26\u53F7\u4E2D\u5FC3\uFF1A${escapeHtml(user.nickname)}` : "\u{1F464} \u8D26\u53F7\u4E0E\u5B58\u6863\u540C\u6B65"}</h3>
+        <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(syncMode.label)}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="gold" id="btnAccOpenShare" style="font-size:12px;padding:5px 10px">\u{1F381} \u5206\u4EAB\u9886\u5361\u5305</button>
+        <button class="ghost" id="btnCloseAccount">\u2715</button>
+      </div>
+    </div>
+  `;
+    if (user) {
+      let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary();
+      box.innerHTML = `
+      ${headerHtml}
+      <div class="box" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <div><b>${escapeHtml(user.nickname)}</b> <span class="muted mono" style="font-size:12px">@${escapeHtml(user.username)}</span></div>
+            <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21</div>
+          </div>
+          <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u5230\u6E38\u5BA2</button>
+        </div>
+        <div style="margin-top:12px">
+          <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input class="form-input" id="editNick" value="${escapeHtml(user.nickname)}" maxlength="20">
+            <button class="primary" id="btnSaveProfile" style="flex-shrink:0">\u4FDD\u5B58</button>
+          </div>
+          <div class="avatar-grid">
+            ${AVATAR_CHOICES.map((av) => `<button class="avatar-btn ${user.avatar === av ? "active" : ""}" data-pick-av="${av}">${av}</button>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
+        <div class="muted" style="font-size:12px;margin-bottom:8px">\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u5373\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
+        <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
+        <div style="display:flex;gap:8px;margin:8px 0 14px">
+          <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-bottom:6px">\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A</div>
+        <textarea class="sync-code-box" id="syncImportBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
+        <div style="margin-top:8px">
+          <button id="btnApplySync">\u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6</button>
+        </div>
+      </div>
+    `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
+        sfx.click(), openShareModal();
+      }, document.getElementById("btnLogoutAcc").onclick = () => {
+        accountMgr.logout(), toast("\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", ""), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+      }, box.querySelectorAll("[data-pick-av]").forEach((b) => {
+        b.onclick = () => {
+          try {
+            accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+        };
+      }), document.getElementById("btnSaveProfile").onclick = () => {
+        try {
+          accountMgr.updateProfile({ nickname: document.getElementById("editNick").value }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      }, document.getElementById("btnCopySync").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(syncCode), toast("\u540C\u6B65\u53E3\u4EE4\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F", "good");
+        } catch {
+          document.getElementById("syncExportBox").select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4", "");
+        }
+      }, document.getElementById("btnApplySync").onclick = () => {
+        let code = document.getElementById("syncImportBox").value;
+        try {
+          let res = accountMgr.importSyncPassport(code);
+          engine.importSave(JSON.stringify(res.save)), toast("\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01", "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+      return;
+    }
+    box.innerHTML = `
+    ${headerHtml}
+    <div class="nav-tabs" style="margin-bottom:14px">
+      <button class="nav-tab ${ui.accountMode === "login" ? "active" : ""}" data-acc-mode="login">\u767B\u5F55\u8D26\u53F7</button>
+      <button class="nav-tab ${ui.accountMode === "register" ? "active" : ""}" data-acc-mode="register">\u6CE8\u518C\u65B0\u8D26\u53F7</button>
+      <button class="nav-tab ${ui.accountMode === "sync" ? "active" : ""}" data-acc-mode="sync">\u53E3\u4EE4\u6062\u590D</button>
+    </div>
+    ${ui.accountMode === "login" ? `
+      <form id="accLoginForm">
+        <div class="form-field"><label for="loginUser">\u7528\u6237\u540D</label><input class="form-input" id="loginUser" autocomplete="username" placeholder="\u8F93\u5165\u6CE8\u518C\u7528\u6237\u540D" required></div>
+        <div class="form-field"><label for="loginPass">\u5BC6\u7801</label><input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="\u8F93\u5165\u5BC6\u7801" required></div>
+        <button class="primary" type="submit" style="width:100%">\u767B\u5F55\u5E76\u52A0\u8F7D\u8BE5\u8D26\u53F7\u5B58\u6863</button>
+      </form>
+      ${accounts.length ? `
+        <div style="margin-top:14px">
+          <div class="muted" style="font-size:12px;margin-bottom:6px">\u672C\u673A\u5DF2\u6CE8\u518C\u8D26\u53F7\uFF08\u70B9\u9009\u586B\u5165\u7528\u6237\u540D\uFF09\uFF1A</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${accounts.map((a) => `<button class="pill" data-fill-user="${escapeHtml(a.username)}">${a.avatar} ${escapeHtml(a.nickname)}</button>`).join("")}
+          </div>
+        </div>
+      ` : ""}
+    ` : ui.accountMode === "register" ? `
+      <form id="accRegForm">
+        <div class="form-field"><label for="regUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="regUser" autocomplete="username" placeholder="\u4F8B\u5982 evo_player" required></div>
+        <div class="form-field"><label for="regNick">\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09</label><input class="form-input" id="regNick" autocomplete="nickname" placeholder="\u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4"></div>
+        <div class="form-field"><label for="regPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09</label><input class="form-input" id="regPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
+        <div class="form-field">
+          <label>\u9009\u62E9\u5934\u50CF</label>
+          <div class="avatar-grid">
+            ${AVATAR_CHOICES.map((av) => `<button type="button" class="avatar-btn ${ui.selectedAvatar === av ? "active" : ""}" data-reg-av="${av}">${av}</button>`).join("")}
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:14px;cursor:pointer">
+          <input type="checkbox" id="regBindGuest" checked>
+          <span>\u540C\u65F6\u7EE7\u627F\u5F53\u524D\u6E38\u5BA2\u6A21\u5F0F\u4E0B\u7684\u5361\u724C\u548C\u8D44\u6E90\u8FDB\u5EA6</span>
+        </label>
+        <button class="good" type="submit" style="width:100%">\u521B\u5EFA\u8D26\u53F7\u5E76\u767B\u5F55</button>
+      </form>
+    ` : `
+      <div class="muted" style="font-size:12px;margin-bottom:8px">\u7C98\u8D34\u4ECE\u5176\u4ED6\u8BBE\u5907\u5BFC\u51FA\u7684 <span class="mono">EVO2-</span> \u540C\u6B65\u53E3\u4EE4\uFF0C\u53EF\u76F4\u63A5\u6062\u590D\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF1A</div>
+      <textarea class="sync-code-box" id="guestSyncBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
+      <button class="primary" id="btnGuestSyncImport" style="width:100%;margin-top:10px">\u5BFC\u5165\u5230\u5F53\u524D\u5B58\u6863</button>
+    `}
+  `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
+      sfx.click(), openShareModal();
+    }, box.querySelectorAll("[data-acc-mode]").forEach((btn) => {
+      btn.onclick = () => openAccountModal(btn.dataset.accMode);
+    }), box.querySelectorAll("[data-fill-user]").forEach((btn) => {
+      btn.onclick = () => {
+        let inp = document.getElementById("loginUser");
+        inp && (inp.value = btn.dataset.fillUser);
+      };
+    }), box.querySelectorAll("[data-reg-av]").forEach((btn) => {
+      btn.onclick = () => {
+        ui.selectedAvatar = btn.dataset.regAv, box.querySelectorAll("[data-reg-av]").forEach((b) => b.classList.toggle("active", b === btn));
+      };
+    });
+    let loginForm = document.getElementById("accLoginForm");
+    loginForm && (loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        let u = await accountMgr.login({
+          username: document.getElementById("loginUser").value,
+          password: document.getElementById("loginPass").value
+        });
+        toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let regForm = document.getElementById("accRegForm");
+    regForm && (regForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        engine.save();
+        let u = await accountMgr.register({
+          username: document.getElementById("regUser").value,
+          nickname: document.getElementById("regNick").value,
+          password: document.getElementById("regPass").value,
+          avatar: ui.selectedAvatar,
+          bindGuestSave: document.getElementById("regBindGuest").checked
+        });
+        toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnGuestSync = document.getElementById("btnGuestSyncImport");
+    btnGuestSync && (btnGuestSync.onclick = () => {
+      try {
+        let res = accountMgr.importSyncPassport(document.getElementById("guestSyncBox").value);
+        engine.importSave(JSON.stringify(res.save)), toast("\u540C\u6B65\u53E3\u4EE4\u5DF2\u6210\u529F\u5BFC\u5165\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF01", "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+  }
+  function renderStatsView() {
+    let main = document.getElementById("mainView"), affCounts = engine.getAffinityCounts(), affTotals = Object.fromEntries(engine.data.affinities.map((a) => [a.id, 0]));
+    for (let c of engine.data.cards)
+      for (let a of c.aff) affTotals[a]++;
+    let milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser(), rankProf = engine.getGlobalRankProfile(), researchB = engine.getResearchBonuses(), prestigePreview = engine.getPrestigePreview(), permCodex = engine.getPermanentCodexSummary(), starB = engine.getStarGlobalBonuses(), subTabsHtml = `
+    <div class="pill-group" style="margin-bottom:14px">
+      <button class="pill ${ui.statsSub === "overview" ? "active" : ""}" data-stats-sub="overview">\u{1F4CA} \u603B\u89C8\u4E0E\u91CC\u7A0B\u7891 (${claimedCount}/${milestones.length})</button>
+      <button class="pill ${ui.statsSub === "research" ? "active" : ""}" data-stats-sub="research">\u{1F52C} \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662 (Lv.${researchB.totalLevel})</button>
+      <button class="pill ${ui.statsSub === "prestige" ? "active" : ""}" data-stats-sub="prestige">\u{1F30C} \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE${prestigePreview.count > 0 ? ` (\u03A9${prestigePreview.count})` : ""}</button>
+    </div>
+  `, bodyHtml = "";
+    if (ui.statsSub === "research") {
+      let cap = engine.getResearchSlotCapacity(), activeJobs = engine.state.research?.active || [], list = engine.getResearchList(), filtered = ui.researchBranch === "all" ? list : list.filter((x) => x.branch === ui.researchBranch);
+      bodyHtml = `
+      <div class="research-active-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <b>\u{1F52C} \u5E76\u884C\u7814\u7A76\u69FD\uFF08${activeJobs.length} / ${cap}\uFF09</b>
+          <span class="muted" style="font-size:12px">\u603B\u79D1\u6280\u7B49\u7EA7 <b>Lv.${researchB.totalLevel}</b> \xB7 \u79BB\u7EBF\u81EA\u52A8\u5B8C\u6210\u5E76\u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559\uFF01</span>
+        </div>
+        ${activeJobs.length ? `
+          <div class="inc-grid">
+            ${activeJobs.map((j) => {
+        let def = list.find((x) => x.id === j.id), remSec = Math.max(0, j.durationSec - j.elapsedSec), pct = Math.min(100, j.elapsedSec / j.durationSec * 100);
+        return `
+                <div class="research-active-card" data-res-id="${j.id}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <span><b>${def?.icon || "\u{1F52C}"} ${escapeHtml(def?.name || j.id)}</b> \u2192 Lv.${(def?.level || 0) + 1}</span>
+                    <span class="mono muted" data-res-timer style="font-size:12px">\u5269\u4F59 ${fmtDuration(remSec * 1e3)}</span>
+                  </div>
+                  <div class="evo-progress" style="margin-top:6px"><i data-res-bar style="width:${pct.toFixed(1)}%"></i></div>
+                </div>
+              `;
+      }).join("")}
+          </div>
+        ` : '<div class="muted" style="font-size:12px">\u5F53\u524D\u7814\u7A76\u69FD\u7A7A\u95F2\uFF0C\u9009\u62E9\u4E0B\u65B9\u4EFB\u610F\u79D1\u6280\u5F00\u59CB\u7814\u53D1\uFF08\u6D88\u8017 S1\u2013S9 \u591A\u9636\u8D44\u6E90\uFF09\u3002</div>'}
+      </div>
+
+      <div class="filters">
+        <div class="pill-group">
+          <button class="pill ${ui.researchBranch === "all" ? "active" : ""}" data-res-branch="all">\u5168\u90E8\u5206\u652F (16)</button>
+          ${RESEARCH_BRANCHES.map((b) => `<button class="pill ${ui.researchBranch === b.id ? "active" : ""}" data-res-branch="${b.id}">${b.icon} ${b.name}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="research-grid">
+        ${filtered.map((item) => {
+        let br = RESEARCH_BRANCHES.find((x) => x.id === item.branch), costHtml = Object.entries(item.costs || {}).map(([rk, amt]) => `<span class="mono" style="color:${(engine.state.res[rk] || 0) >= amt ? "var(--good)" : "var(--danger)"}">${fmtNum(amt)} ${engine.resById[rk]?.zh || rk}</span>`).join(" + ");
+        return `
+            <div class="research-card ${item.maxed ? "maxed" : item.activeJob ? "running" : ""}" style="--rc:${br?.color || "#38bdf8"}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <div style="font-weight:800;font-size:14px">${item.icon} ${escapeHtml(item.name)}</div>
+                <span class="badge">Lv.${item.level} / ${item.maxLevel}</span>
+              </div>
+              <div class="muted" style="font-size:12px;line-height:1.45">${escapeHtml(item.desc)}</div>
+              ${item.maxed ? '<div style="margin-top:auto;color:var(--good);font-weight:700;font-size:12px">\u2713 \u5DF2\u8FBE\u6EE1\u7EA7</div>' : item.activeJob ? '<div style="margin-top:auto;color:var(--gold);font-weight:700;font-size:12px">\u23F3 \u7814\u53D1\u4E2D\u2026</div>' : `
+                    <div class="muted" style="font-size:11.5px;margin-top:auto">\u8017\u65F6 ${fmtDuration(item.durationSec * 1e3)} \xB7 ${costHtml}</div>
+                    <button class="${item.canAfford && activeJobs.length < cap ? "primary" : ""}" data-start-research="${item.id}" ${item.canAfford && activeJobs.length < cap ? "" : "disabled"}>\u5F00\u59CB\u7814\u7A76 (\u2192 Lv.${item.nextLevel})</button>
+                  `}
+            </div>
+          `;
+      }).join("")}
+      </div>
+    `;
+    } else if (ui.statsSub === "prestige") {
+      let pv = prestigePreview;
+      bodyHtml = `
+      <div class="prestige-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0;font-size:18px">\u{1F30C} \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE\uFF08\u5F53\u524D \u03A9${pv.count} \u7EAA\u5143\uFF09</h3>
+            <div class="muted" style="font-size:12.5px;margin-top:4px">
+              \u8FBE\u5230\u7B2C ${pv.minStage} \u9636\u300C\u6587\u660E\u300D\u540E\u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6<b>\u6697\u7269\u8D28\uFF08DM\uFF09</b>\uFF0C\u6BCF\u9897\u672A\u82B1\u8D39\u6697\u7269\u8D28\u4E5F\u63D0\u4F9B\u88AB\u52A8\u4EA7\u51FA\u589E\u76CA\uFF08\u5F53\u524D <b>+${Math.round(pv.unspentDmBonus * 100)}%</b>\uFF09\u3002
+            </div>
+          </div>
+          <div class="daily-score-boxes">
+            <div class="daily-score-mini"><span>\u53EF\u7528\u6697\u7269\u8D28</span><b class="mono" style="color:var(--accent-2)">${fmtNum(pv.darkMatter)} DM</b></div>
+            <div class="daily-score-mini"><span>\u7D2F\u8BA1\u6697\u7269\u8D28</span><b class="mono">${fmtNum(pv.totalDarkMatter)} DM</b></div>
+            <div class="daily-score-mini total"><span>\u672C\u8F6E\u9884\u8BA1\u53EF\u83B7</span><b class="mono" style="color:var(--gold)">+${pv.total} DM</b></div>
+          </div>
+        </div>
+
+        <div class="prestige-split">
+          <div class="prestige-col reset">
+            <b>\u267B \u574D\u7F29\u5C06\u91CD\u7F6E\uFF08\u5F53\u8F6E\u8FDB\u5EA6\uFF09</b>
+            <ul>
+              <li>1\u20139 \u9636\u8D44\u6E90\uFF08\u5F00\u5C40\u4EAB\u300C\u521B\u4E16\u4F59\u706B\u300D\u542F\u52A8\u91D1\uFF09</li>
+              <li>\u666E\u901A\u5361\u724C\u6301\u6709\u6570\u91CF\u3001\u751F\u6001\u76D8\u4E0E\u5C0F\u961F\u90E8\u7F72</li>
+              <li>\u8FDB\u884C\u4E2D\u7684\u5B75\u5316/\u6D3E\u9063\u3001\u91CC\u7A0B\u7891\u4E0E\u5F53\u65E5\u8D2D\u5305\u6B21\u6570</li>
+            </ul>
+          </div>
+          <div class="prestige-col keep">
+            <b>\u{1F48E} \u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559</b>
+            <ul>
+              <li>\u5168\u90E8 16 \u9879\u57FA\u56E0\u79D1\u6280\u7B49\u7EA7 & 10 \u9879\u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B</li>
+              <li>\u5168\u90E8\u5361\u724C\u89C9\u9192\u661F\u7EA7\uFF081\u2605\u20135\u2605\uFF09\u4E0E 488 \u6C38\u4E45\u53D8\u4F53\u56FE\u9274</li>
+              <li>8 \u5927\u706D\u7EDD Boss \u9996\u901A\u9057\u7269\u3001\u6210\u5C31\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="muted" style="font-size:12px">
+            ${pv.eligible ? `\u6536\u76CA\u6784\u6210\uFF1A\u9636\u6BB5\u57FA\u7840 ${pv.stageDM} + \u56FE\u9274 ${pv.codexDM} + \u5347\u661F ${pv.starDM} + \u6DF1\u6E0A ${pv.abyssDM}${pv.mult > 1 ? ` \xD7 ${pv.mult.toFixed(2)}` : ""}` : `\u{1F512} \u5F53\u524D\u6700\u9AD8\u7B2C ${pv.highestStage} \u9636\uFF0C\u9700\u8FBE\u5230\u7B2C ${pv.minStage} \u9636\u300C\u6587\u660E\u300D\u624D\u53EF\u89E6\u53D1\u8F6E\u56DE\u3002`}
+          </span>
+          <button class="${pv.eligible ? "gold" : ""}" id="btnTriggerPrestige" ${pv.eligible ? "" : "disabled"}>
+            ${pv.eligible ? `\u{1F30C} \u89E6\u53D1\u5927\u574D\u7F29 (+${pv.total} DM)` : `\u9700\u8FBE\u7B2C ${pv.minStage} \u9636\u89E3\u9501`}
+          </button>
+        </div>
+      </div>
+
+      <h3 style="margin:16px 0 10px;font-size:15px">\u2726 \u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B\uFF0810 \u9879\u6C38\u4E45\u5F3A\u5316\uFF09</h3>
+      <div class="research-grid">
+        ${pv.talents.map((t) => `
+          <div class="research-card ${t.maxed ? "maxed" : ""}" style="--rc:#a78bfa">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <div style="font-weight:800;font-size:14px">${t.icon} ${escapeHtml(t.name)}</div>
+              <span class="badge">Lv.${t.level} / ${t.maxLevel}</span>
+            </div>
+            <div class="muted" style="font-size:12px;line-height:1.45">${escapeHtml(t.desc)}</div>
+            ${t.maxed ? '<div style="margin-top:auto;color:var(--good);font-weight:700;font-size:12px">\u2713 \u5DF2\u6EE1\u7EA7</div>' : `<button class="${t.canBuy ? "gold" : ""}" data-buy-talent="${t.id}" ${t.canBuy ? "" : "disabled"} style="margin-top:auto">\u5347\u7EA7 (${t.cost} DM)</button>`}
+          </div>
+        `).join("")}
+      </div>
+    `;
+    } else {
+      let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8);
+      bodyHtml = `
+      <div class="stats-grid">
+        <div class="box" style="grid-column: 1 / -1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0;font-size:15px">\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6 ${claimedCount} / ${milestones.length}\uFF09</h3>
+          </div>
+          <div>
+            ${milestones.map((m) => `
+              <div class="mile-row ${m.claimed ? "claimed" : ""}">
+                <div style="min-width:0">
+                  <div><b>${escapeHtml(m.title)}</b> <span class="muted" style="font-size:12px">${escapeHtml(m.desc)}</span></div>
+                  <div class="muted" style="font-size:12px">\u8FDB\u5EA6\uFF1A<span class="mono">${m.progressText}</span> \xB7 \u5956\u52B1\uFF1A<span class="mono" style="color:var(--gold)">${formatRewardText(m.reward)}</span></div>
+                </div>
+                <div style="flex-shrink:0">
+                  ${m.claimable ? `<button class="gold" data-claim-mile="${m.id}">\u9886\u53D6\u5956\u52B1</button>` : m.claimed ? '<span class="badge" style="background:var(--good);color:#0b0e14">\u5DF2\u9886\u53D6</span>' : '<span class="badge">\u8FDB\u884C\u4E2D</span>'}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="box">
+          <h3 style="margin:0 0 10px;font-size:15px">6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +${((engine.data.rules.affinity_bonus_per_species + researchB.codexSpeciesBonus) * 100).toFixed(1)}%\uFF09</h3>
+          ${engine.data.affinities.map((a) => `
+            <div class="aff-row">
+              <span><b style="color:${AFF_COLORS[a.id]}">\u25CF ${a.zh}</b> <span class="muted">(${affCounts[a.id]} / ${affTotals[a.id]} \u7269\u79CD)</span></span>
+              <span class="mono" style="color:var(--good);font-weight:700">+${(affCounts[a.id] * (engine.data.rules.affinity_bonus_per_species + researchB.codexSpeciesBonus) * 100).toFixed(1)}%</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="box">
+          <h3 style="margin:0 0 10px;font-size:15px">\u5F53\u524D\u4E3B\u529B\u4EA7\u51FA\u5361\u724C\uFF08Top 8\uFF09</h3>
+          ${topCards.length ? topCards.map((x) => `
+            <div class="aff-row" style="cursor:pointer" data-inspect="${x.card.id}">
+              <span><span class="badge rarity" style="--rc:${x.card.color}">${x.card.rarity}</span> ${x.card.zh}</span>
+              <span class="mono" style="color:var(--good)">+${fmtNum(x.rate)} ${x.card.resZh}/s</span>
+            </div>
+          `).join("") : '<div class="muted">\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01</div>'}
+        </div>
+
+        <div class="box" style="grid-column: 1 / -1">
+          <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
+          <div class="muted" style="font-size:12px;margin-bottom:10px">
+            \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 ${12 + (engine.getBoardEvaluation().offlineExtraHours || 0) + (engine.getPrestigeBonuses().offlineExtraHours || 0)} \u5C0F\u65F6
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:10px">
+            \u{1F3C6} \u7EFC\u5408\u6F14\u5316\u79EF\u5206 <b style="color:var(--gold)">${fmtNum(rankProf.evoScore)}</b> \xB7 \u{1F30C} \u8F6E\u56DE <b>\u03A9${prestigePreview.count}</b> \xB7 \u{1F52C} \u79D1\u6280 <b>Lv.${researchB.totalLevel}</b> \xB7 \u2B50 \u5347\u661F <b>+${starB.totalStarsAdded}\u2605</b> \xB7 \u{1F4DA} \u6C38\u4E45\u56FE\u9274 <b>${permCodex.total}/${CODEX_MASTERY_TOTAL}</b> \xB7 \u2694\uFE0F \u6700\u5F3A\u6218\u529B <b style="color:var(--accent)">${fmtNum(rankProf.power)}</b> \xB7 \u{1F5FC} \u6700\u9AD8\u5C42 <b>F${rankProf.towerFloor}</b>
+          </div>
+          <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
+            <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
+            <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
+          </div>
+        </div>
+      </div>
+    `;
+    }
+    main.innerHTML = `
+    <div class="panel-header">
+      <div>
+        <h2>\u6F14\u5316\u6210\u957F\u4E2D\u67A2</h2>
+        <div class="panel-sub">\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="gold" id="btnOpenGlobalRanks">\u{1F3C5} \u67E5\u770B\u5168\u670D\u603B\u699C</button>
+        <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
+      </div>
+    </div>
+    ${subTabsHtml}
+    ${bodyHtml}
+  `, main.querySelectorAll("[data-stats-sub]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.statsSub = btn.dataset.statsSub, renderStatsView();
+      };
+    }), main.querySelectorAll("[data-res-branch]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.researchBranch = btn.dataset.resBranch, renderStatsView();
+      };
+    }), main.querySelectorAll("[data-start-research]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let job = engine.startResearch(btn.dataset.startResearch);
+          sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    });
+    let btnTrigPrestige = document.getElementById("btnTriggerPrestige");
+    btnTrigPrestige && (btnTrigPrestige.onclick = () => {
+      if (confirm(`\u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F
+\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)\uFF0C\u5E76\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488\u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238\uFF01`))
+        try {
+          let res = engine.triggerPrestige();
+          sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+    }), main.querySelectorAll("[data-buy-talent]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let res = engine.buyPrestigeTalent(btn.dataset.buyTalent);
+          sfx.milestone?.(), toast(`\u2726\u300C${res.talent.name}\u300D\u5DF2\u5347\u81F3 Lv.${res.level}\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), bindBattleSpeedControls(main);
+    let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
+    btnOpenRanks && (btnOpenRanks.onclick = () => {
+      sfx.click(), ui.trialsSub = "ranks", switchTab("trials");
+    }), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
+      btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
+    }), main.querySelectorAll("[data-inspect]").forEach((el) => {
+      el.onclick = () => openCardDetail(el.dataset.inspect);
+    });
+    let btnExp = document.getElementById("btnExport");
+    btnExp && (btnExp.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(engine.exportSave()), toast("\u5B58\u6863 JSON \u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F", "good");
+      } catch {
+        prompt("\u590D\u5236\u4EE5\u4E0B\u5B58\u6863 JSON\uFF1A", engine.exportSave());
+      }
+    });
+    let btnImp = document.getElementById("btnImport");
+    btnImp && (btnImp.onclick = () => {
+      let raw = prompt("\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u5B58\u6863 JSON\uFF1A");
+      if (raw)
+        try {
+          engine.importSave(raw), toast("\u5B58\u6863\u5BFC\u5165\u6210\u529F\uFF01", "good"), buildResBar(), renderStatsView(), updateLiveMetrics();
+        } catch (err) {
+          toast("\u5BFC\u5165\u5931\u8D25\uFF1A" + err.message, "warn");
+        }
+    });
+    let btnRst = document.getElementById("btnResetSave");
+    btnRst && (btnRst.onclick = () => {
+      confirm("\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F") && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
+    });
+  }
+  function showOfflineModal(rep) {
+    if (!rep) return;
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    box.className = "box", box.style.maxWidth = "460px", box.style.width = "100%";
+    let items = Object.entries(rep.gained).map(([k, v]) => `
+    <div class="aff-row">
+      <span>${engine.resById[k].zh}</span>
+      <span class="mono" style="color:var(--good);font-weight:700">+${fmtNum(v)}</span>
+    </div>
+  `).join(""), offExpHtml = rep.completedOffline > 0 ? `<div class="aff-row" style="color:var(--gold);font-weight:700"><span>\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063</span><span>${rep.completedOffline} \u4E2A\u53EF\u9886</span></div>` : "", offIncHtml = rep.completedIncubations > 0 ? `<div class="aff-row" style="color:var(--gold);font-weight:700"><span>\u{1F95A} \u79BB\u7EBF\u5B8C\u6210\u5B75\u5316</span><span>${rep.completedIncubations} \u4E2A\u53EF\u7834\u58F3</span></div>` : "", offResHtml = rep.completedResearches > 0 ? `<div class="aff-row" style="color:var(--good);font-weight:700"><span>\u{1F52C} \u79BB\u7EBF\u5B8C\u6210\u57FA\u56E0\u79D1\u6280</span><span>${rep.completedResearches} \u9879\u5DF2\u5347\u7EA7</span></div>` : "";
+    box.innerHTML = `
+    <h3 style="margin:0 0 6px">\u23F3 \u6B22\u8FCE\u56DE\u6765\uFF01\u79BB\u7EBF\u6302\u673A\u6536\u76CA</h3>
+    <div class="muted" style="font-size:12px;margin-bottom:12px">
+      \u79BB\u7EBF\u7ED3\u7B97\u65F6\u957F\uFF1A${fmtDuration(rep.seconds * 1e3)}${rep.capped ? `\uFF08\u5DF2\u8FBE ${rep.capHours || 12} \u5C0F\u65F6\u4E0A\u9650\uFF09` : ""}
+    </div>
+    ${offExpHtml}
+    ${offIncHtml}
+    ${offResHtml}
+    ${items}
+    <div style="margin-top:16px;text-align:right">
+      <button class="primary" id="btnOkOffline">\u5168\u90E8\u6536\u4E0B</button>
+    </div>
+  `, overlay.classList.remove("hidden"), document.getElementById("btnOkOffline").onclick = () => {
+      box.style.maxWidth = "", overlay.classList.add("hidden");
+    };
+  }
+  function stopBattleReplay() {
+    battleReplayTimer && (clearTimeout(battleReplayTimer), battleReplayTimer = null);
+  }
+  function formatMutagenSummary(mutMap) {
+    return Object.entries(mutMap || {}).filter(([, n]) => n > 0).map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.icon || "\u{1F9EA}"} ${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join(" \xB7 ");
+  }
+  function renderTrialsView() {
+    let main = document.getElementById("mainView"), ownedRelics = new Set(engine.state.relics || []), squadStats = engine.getSquadStats(), squadAffs = new Set(squadStats.flatMap((u) => u.aff)), squadSynergies = getSquadSynergies(squadStats), squadPower = squadStats.reduce((s, u) => s + u.power, 0), tw = engine.getTowerSnapshot(), relicBarHtml = `
+    <div class="relic-bar">
+      ${RELIC_LIST.map((rel) => {
+      let owned = ownedRelics.has(rel.id), bossName = BOSS_BY_ID[rel.bossId]?.name || "";
+      return `
+          <div class="relic-chip ${owned ? "owned" : ""}" style="--rc:${rel.color}" title="${escapeHtml(rel.summary)}">
+            <span class="relic-icon">${owned ? rel.icon : "\u{1F512}"}</span>
+            <div style="min-width:0">
+              <div class="relic-name">${owned ? escapeHtml(rel.name) : "\u672A\u89E3\u9501\u9057\u7269"}</div>
+              <div class="relic-desc">${owned ? escapeHtml(rel.summary) : `\u9996\u901A\u300C${escapeHtml(bossName)}\u300D\u83B7\u5F97`}</div>
+            </div>
+          </div>
+        `;
+    }).join("")}
+    </div>
+  `, squadSlotsHtml = [];
+    for (let i = 0; i < MAX_SQUAD_SIZE; i++) {
+      let u = squadStats[i];
+      if (u) {
+        let card = engine.cardById[u.id], vObj = engine.variantById[u.variant], hpRatio = tw && tw.hpRatios?.[u.id] !== void 0 ? tw.hpRatios[u.id] : 1;
+        squadSlotsHtml.push(`
+        <div class="squad-slot" style="--rc:${u.color}" data-remove-squad="${u.id}" title="\u70B9\u51FB\u79FB\u51FA\u5C0F\u961F">
+          <div class="squad-slot-top">
+            ${isTextMode2() ? "" : `<div class="squad-thumb">${imgTag(card)}</div>`}
+            <div style="min-width:0">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.zh)}</div>
+              <div class="muted" style="font-size:10px">${u.rarity} \xB7 ${u.roleTag}${u.variant !== "normal" ? ` \xB7 ${vObj.zh}` : ""}</div>
+            </div>
+          </div>
+          <div class="mono" style="font-size:10.5px;display:flex;justify-content:space-between">
+            <span>\u2764${u.hp}</span>
+            <span>\u2694${u.atk}</span>
+          </div>
+          ${tw ? `<div class="squad-hp-mini ${hpRatio < 0.35 ? "low" : ""}"><i style="width:${Math.round(hpRatio * 100)}%"></i></div>` : ""}
+          <div class="muted" style="font-size:10px">${card.affZh.join("/")} \xB7 ${u.skillName}</div>
+        </div>
+      `);
+      } else
+        squadSlotsHtml.push(`
+        <div class="squad-slot empty" data-open-squad-picker="1">
+          <div style="font-size:18px;font-weight:700">\uFF0B</div>
+          <div>\u70B9\u51FB\u7F16\u5165 (${i + 1}/5)</div>
+        </div>
+      `);
+    }
+    let squadPanelHtml = `
+    <div class="squad-panel">
+      <div class="eco-section-bar" style="margin-bottom:4px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <b style="font-size:15px">\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08${squadStats.length}/${MAX_SQUAD_SIZE}\uFF09</b>
+          <span class="mono" style="color:var(--gold);font-weight:800">\u6218\u529B ${fmtNum(squadPower)}</span>
+          ${squadSynergies.map((s) => `<span class="rogue-buff-pill" style="--rc:${s.color}" title="${escapeHtml(s.summary)}">${s.icon} ${s.name}(${s.count})</span>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="primary" id="btnAutoSquad">\u2728 \u667A\u80FD\u914D\u961F</button>
+          <button id="btnEditSquad">\u624B\u52A8\u9009\u5361</button>
+          ${squadStats.length ? '<button class="ghost" id="btnClearSquad">\u6E05\u7A7A</button>' : ""}
+        </div>
+      </div>
+      <div class="squad-grid">${squadSlotsHtml.join("")}</div>
+    </div>
+  `, bodyHtml = "", showSquadAndRelics = ui.trialsSub === "boss" || ui.trialsSub === "tower", achievements = engine.getAchievementsStatus(), unlockedBadgesCount = achievements.filter((a) => a.unlocked).length;
+    if (ui.trialsSub === "boss") {
+      let clearedSet = new Set(engine.state.clearedBosses || []), sweepMeta = engine.getBossDailySweepInfo(EXTINCTION_BOSSES[0].id);
+      bodyHtml = `
+      <div class="daily-info-strip">
+        <span>\u{1F6E1}\uFE0F \u6BCF\u65E5\u626B\u8361\u9650\u5236\uFF1A\u6BCF\u53EA Boss \u6BCF\u65E5\u7B2C 1 \u6B21\u5168\u989D\u5956\u52B1\uFF0C\u7B2C 2\u20133 \u6B21 20% \u8D44\u6E90\uFF08\u65E0\u8BF1\u53D8\u5242\uFF09\uFF0C\u7B2C 4 \u6B21\u8D77\u4E3A\u514D\u8D39\u7EC3\u4E60\u3002</span>
+        <span class="mono" style="color:var(--gold)">\u4ECA\u65E5\u626B\u8361\u8BF1\u53D8\u5242\uFF1A${sweepMeta.mutagenDropsToday} / ${sweepMeta.mutagenCap}</span>
+      </div>
+      <div class="boss-grid">
+        ${EXTINCTION_BOSSES.map((b) => {
+        let cleared = clearedSet.has(b.id), sweepInfo = engine.getBossDailySweepInfo(b.id), relic = RELIC_LIST.find((r) => r.id === b.relicId), counterChips = b.counterAffs.map((aid) => {
+          let aff = engine.affById[aid], matched = squadAffs.has(aid);
+          return `<span class="counter-chip ${matched ? "matched" : ""}">${matched ? "\u2713 " : ""}${aff?.zh || aid}</span>`;
+        }).join(""), firstRes = formatRewardText(b.firstRewards.res), firstMut = formatMutagenSummary(b.firstRewards.mutagens), firstTicket = b.firstRewards.ticketPackId ? `\u{1F39F}\uFE0F ${engine.packById[b.firstRewards.ticketPackId]?.zh || b.firstRewards.ticketPackId}\u5238\xD71` : "", repRes = formatRewardText(b.repeatRewards.res), repMut = b.repeatRewards.mutagen ? `${MUTAGEN_DEFS[b.repeatRewards.mutagen]?.name || b.repeatRewards.mutagen}\xD71` : "";
+        return `
+            <div class="boss-card ${cleared ? "cleared" : ""}" style="--bc:${b.color}">
+              <div class="boss-head">
+                <div>
+                  <div class="boss-title"><span>${b.icon}</span><span>${escapeHtml(b.name)}</span></div>
+                  <div class="muted" style="font-size:11px">\u5EFA\u8BAE\u7B2C ${b.stage} \u9636 \xB7 ${escapeHtml(b.era)}</div>
+                </div>
+                <span class="badge ${cleared ? "" : "rarity"}" style="${cleared ? "background:var(--good);color:#0b0e14" : `--rc:${b.color}`}">${cleared ? "\u5DF2\u9996\u901A" : `S${b.stage}`}</span>
+              </div>
+              <div class="boss-stats">
+                <span>\u2764 \u751F\u547D ${fmtNum(b.maxHp)}</span>
+                <span>\u2694 \u653B\u51FB ${fmtNum(b.atk)}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-dim);line-height:1.45">${escapeHtml(b.mechanicDesc)}</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                <span class="muted" style="font-size:11px">\u514B\u5236\u8C31\u7CFB\uFF1A</span>${counterChips}
+              </div>
+              <div class="boss-reward-box">
+                ${cleared ? `
+                  <div><b>\u4ECA\u65E5\u626B\u8361\uFF1A</b><span style="color:${sweepInfo.nextMult === 1 ? "var(--good)" : sweepInfo.nextMult > 0 ? "var(--gold)" : "var(--text-dim)"}">${sweepInfo.nextLabel}</span></div>
+                  <div class="muted">${sweepInfo.nextMult === 1 ? `${repRes}${sweepInfo.canDropMutagen ? ` \xB7 ${repMut}` : " \xB7 \u65E5\u8BF1\u53D8\u5242\u5DF2\u6EE1"}` : sweepInfo.nextMult > 0 ? `\u9884\u8BA1\u7EA6 ${formatRewardText(Object.fromEntries(Object.entries(b.repeatRewards.res).map(([k, v]) => [k, Math.max(1, Math.round(v * 0.2))])))}` : "\u53EF\u968F\u65F6\u7EC3\u4E60\u914D\u961F\u4E0E\u51B2\u51FB\u6210\u5C31"}</div>
+                  <div class="muted">\u9057\u7269\u5DF2\u83B7\uFF1A${relic ? `${relic.icon} ${relic.name}` : "\u2014"}</div>
+                ` : `
+                  <div><b>\u9996\u901A\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:700">${relic ? `${relic.icon} ${relic.name}\uFF08${relic.summary}\uFF09` : "\u2014"}</span></div>
+                  <div><b>\u9996\u901A\u7269\u8D44\uFF1A</b><span class="mono" style="color:var(--good)">${firstRes}</span>${firstMut ? ` \xB7 ${firstMut}` : ""}${firstTicket ? ` \xB7 ${firstTicket}` : ""}</div>
+                `}
+              </div>
+              <div class="boss-actions">
+                <button data-counter-boss="${b.id}">\u514B\u5236\u914D\u961F</button>
+                <button class="${cleared ? sweepInfo.nextMult > 0 ? "good" : "ghost" : "primary"}" data-fight-boss="${b.id}">${cleared ? sweepInfo.nextMult > 0 ? "\u626B\u8361\u91CD\u6218" : "\u7EC3\u4E60\u6311\u6218" : "\u53D1\u8D77\u6311\u6218"}</button>
+              </div>
+            </div>
+          `;
+      }).join("")}
+      </div>
+    `;
+    } else if (ui.trialsSub === "tower") {
+      let claimedFloorsToday = engine.getTowerDailyClaimedFloors(), abyssUnlocked = (engine.state.bestTowerFloor || 0) >= 10, dailyTowerNote = `<div class="daily-info-strip"><span>\u{1F6E1}\uFE0F \u5E38\u89C4\u5854\u5DF2\u542F\u7528\u56FA\u5B9A\u5B9E\u529B\u95E8\u69DB\uFF08\u7981\u6B62 S1 \u538B\u9636\u767D\u6253 F10\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886 ${claimedFloorsToday.length}/10 \u5C42\uFF1A${claimedFloorsToday.length ? claimedFloorsToday.sort((a, b) => a - b).join(", ") : "\u65E0"}\uFF09\uFF0C\u901A\u5173 F10 \u540E\u89E3\u9501\u300C\u{1F30C} \u65E0\u5C3D\u6DF1\u6E0A (F11\u2013F100+)\u300D\u4EA7\u51FA\u6697\u7269\u8D28\uFF01</span></div>`;
+      if (!tw)
+        bodyHtml = `
+        ${dailyTowerNote}
+        <div class="tower-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <h3 style="margin:0;font-size:18px">\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08F1\u2013F10\uFF09 & \u{1F30C} \u65E0\u5C3D\u6DF1\u6E0A\uFF08F11\u2013F${ABYSS_MAX_FLOOR}\uFF09</h3>
+              <div class="muted" style="font-size:12.5px;margin-top:4px">
+                \u5E38\u89C4\u5854\u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE <b>3 \u9879\u57FA\u56E0\u7A81\u53D8</b> \u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u901A\u5173 F10 \u89E3\u9501\u65E0\u5C3D\u6DF1\u6E0A\u6301\u7EED\u6389\u843D\u6697\u7269\u8D28 (DM)\u3002
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="badge" style="font-size:12px;padding:4px 10px">\u5E38\u89C4\u6700\u9AD8\uFF1AF${engine.state.bestTowerFloor || 0}/10</span>
+              <span class="badge" style="font-size:12px;padding:4px 10px;border-color:rgba(167,139,250,0.45);color:#c4b5fd">\u6DF1\u6E0A\u6700\u9AD8\uFF1AF${engine.state.bestAbyssFloor || 0}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="gold" id="btnStartTower">\u{1F5FC} \u5F00\u59CB\u5E38\u89C4\u722C\u5854 (F1\u2013F10)</button>
+            <button class="${abyssUnlocked ? "primary" : ""}" id="btnStartAbyss" ${abyssUnlocked ? "" : "disabled"}>${abyssUnlocked ? `\u{1F30C} \u8FDB\u5165\u65E0\u5C3D\u6DF1\u6E0A (\u4ECE F${Math.max(ABYSS_START_FLOOR, Math.floor((Math.max(ABYSS_START_FLOOR, engine.state.bestAbyssFloor || ABYSS_START_FLOOR) - 1) / 5) * 5 + 1)} \u8D77)` : "\u{1F512} \u65E0\u5C3D\u6DF1\u6E0A\uFF08\u9700\u901A\u5173 F10\uFF09"}</button>
+          </div>
+        </div>
+      `;
+      else if (tw.status === "won" || tw.status === "lost") {
+        let bankedRes = formatRewardText(tw.bankedRes || {}), bankedMut = formatMutagenSummary(tw.bankedMutagens || {}), bankedTk = Object.entries(tw.bankedTickets || {}).filter(([, n]) => n > 0).map(([pid, n]) => `\u{1F39F}\uFE0F ${engine.packById[pid]?.zh || pid}\u5238 \xD7${n}`).join(" \xB7 ");
+        bodyHtml = `
+        ${dailyTowerNote}
+        <div class="tower-panel">
+          <h3 style="margin:0">${tw.status === "won" ? "\u{1F3C6} \u606D\u559C\u767B\u9876\u7B2C 10 \u5C42\u98DF\u7269\u94FE\u9876\u70B9\uFF01" : `\u672C\u8F6E\u722C\u5854\u7ED3\u675F\uFF08\u6B62\u6B65\u7B2C ${tw.floor} \u5C42 \xB7 \u5DF2\u901A\u5173 ${tw.clearedFloors} \u5C42\uFF09`}</h3>
+          <div class="boss-reward-box">
+            <div><b>\u672C\u8F6E\u5DF2\u843D\u888B\u8D44\u6E90\uFF1A</b><span class="mono" style="color:var(--good)">${bankedRes || "\u6682\u65E0"}</span></div>
+            <div><b>\u672C\u8F6E\u5DF2\u83B7\u8BF1\u53D8\u5242\uFF1A</b>${bankedMut || "\u6682\u65E0"}</div>
+            ${bankedTk ? `<div><b>\u672C\u8F6E\u5DF2\u83B7\u5361\u5305\u5238\uFF1A</b>${bankedTk}</div>` : ""}
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="gold" id="btnRestartTower">\u518D\u6765\u4E00\u8F6E</button>
+            <button class="ghost" id="btnCloseTowerSummary">\u8FD4\u56DE\u722C\u5854\u9996\u9875</button>
+          </div>
+        </div>
+      `;
+      } else {
+        let activeBuffPills = (tw.buffs || []).map((bid) => {
+          let bd = ROGUE_BUFF_BY_ID[bid];
+          return bd ? `<span class="rogue-buff-pill" style="--rc:${bd.color}" title="${escapeHtml(bd.desc)}">${bd.icon} ${bd.name}</span>` : "";
+        }).join(""), enemy = tw.enemy, ladderHtml = `
+        <div class="tower-ladder">
+          ${TOWER_FLOOR_CONFIG.map((cfg, idx) => {
+          let fl = idx + 1, done = fl <= tw.clearedFloors, cur = fl === tw.floor && tw.status === "active", icon = cfg.isBoss ? "\u{1F451}" : cfg.cardDrop ? "\u{1F9EC}" : cfg.isElite ? "\u2694" : cfg.mutCount >= 2 ? "\u{1F9EA}" : `${fl}`, tip = `\u7B2C ${fl} \u5C42\uFF08${cfg.tierTag}\uFF09\uFF1A\u8D44\u6E90 \xD7${cfg.resMult}${cfg.mutCount ? ` \xB7 \u5B9A\u5411\u8BF1\u53D8\xD7${cfg.mutCount}` : ""}${cfg.shinyBonus ? ` \xB7 \u9AD8\u80FD\xD7${cfg.shinyBonus}` : ""}${cfg.cardDrop ? " \xB7 \u7F3A\u53E3\u4EB2\u4EE3\u5361" : ""}${cfg.ticketTier ? " \xB7 \u514D\u8D39\u5361\u5305\u5238" : ""}`;
+          return `
+              <div class="tower-step ${done ? "done" : cur ? "current" : ""} ${cfg.isBoss ? "boss" : cfg.isElite ? "elite" : ""}" title="${escapeHtml(tip)}">
+                <div class="tower-step-num">F${fl}</div>
+                <div class="tower-step-icon">${done ? "\u2713" : icon}</div>
+              </div>
+            `;
+        }).join("")}
+        </div>
+      `, rewardPreview = enemy ? [
+          `<span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span>`,
+          enemy.rewardDarkMatter > 0 ? `<span class="mono" style="color:#c4b5fd">\u{1F311} +${enemy.rewardDarkMatter} DM</span>` : "",
+          formatMutagenSummary(enemy.rewardMutagens || (enemy.rewardMutagen ? { [enemy.rewardMutagen]: 1 } : {})),
+          enemy.rewardCardDrop ? "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71" : "",
+          enemy.rewardTicketPackId ? `\u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""
+        ].filter(Boolean).join(" \xB7 ") : "", rerollsLeft = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
+        bodyHtml = `
+        ${dailyTowerNote}
+        <div class="tower-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h3 style="margin:0">\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C ${tw.clearedFloors} / ${tw.maxFloor} \u5C42 <span class="muted mono" style="font-size:12px">\uFF08\u654C\u5B9A\u9636 ${tw.refStage}\uFF09</span></h3>
+              <div class="muted" style="font-size:12px">\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361</div>
+            </div>
+            <button class="danger" id="btnAbandonTower">\u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E</button>
+          </div>
+          ${ladderHtml}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span class="muted" style="font-size:12px">\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A</span>
+            ${activeBuffPills || '<span class="muted" style="font-size:12px">\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09</span>'}
+          </div>
+
+          ${tw.status === "choose_buff" ? `
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="font-weight:800;color:var(--gold)">\u2728 \u7B2C ${tw.clearedFloors} \u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A</div>
+                <button type="button" id="btnRerollTowerBuff" ${rerollsLeft > 0 ? "" : "disabled"}>\u{1F3B2} \u5237\u65B0\u7A81\u53D8 (\u5269 ${rerollsLeft} \u6B21)</button>
+              </div>
+              <div class="rogue-choices">
+                ${(tw.pendingChoices || []).map((bid) => {
+          let bd = ROGUE_BUFF_BY_ID[bid];
+          if (!bd) return "";
+          let rarLabel = bd.rarity === "epic" ? "\u53F2\u8BD7" : bd.rarity === "rare" ? "\u7A00\u6709" : "\u666E\u901A";
+          return `
+                    <button class="rogue-card" style="--rc:${bd.color}" data-pick-buff="${bd.id}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%">
+                        <span style="font-size:15px;font-weight:800">${bd.icon} ${escapeHtml(bd.name)}</span>
+                        <span class="rogue-rarity-tag ${bd.rarity || "common"}">${rarLabel}</span>
+                      </div>
+                      <div class="muted" style="font-size:12.5px;line-height:1.45">${escapeHtml(bd.desc)}</div>
+                      <div style="margin-top:auto;font-size:12px;font-weight:700;color:${bd.color}">\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192</div>
+                    </button>
+                  `;
+        }).join("")}
+              </div>
+            </div>
+          ` : enemy ? `
+            <div class="tower-enemy-card ${enemy.isBoss ? "is-boss" : ""}" style="--bc:${enemy.color}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <div>
+                  <div style="font-size:17px;font-weight:800">${enemy.icon} ${escapeHtml(enemy.name)}</div>
+                  <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(enemy.mechanicDesc)}</div>
+                </div>
+                <span class="badge ${enemy.isBoss ? "new" : ""}">${claimedFloorsToday.includes(enemy.floor) ? "\u4ECA\u65E5\u5DF2\u9886\u5956" : enemy.tierTag || `\u7B2C ${enemy.floor} \u5C42`}</span>
+              </div>
+              <div class="boss-stats" style="margin:10px 0">
+                <span>\u2764 \u751F\u547D ${fmtNum(enemy.maxHp)}</span>
+                <span>\u2694 \u653B\u51FB ${fmtNum(enemy.atk)}</span>
+                <span>\u514B\u5236\uFF1A${enemy.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}</span>
+              </div>
+              <div class="boss-reward-box" style="margin-bottom:12px">
+                ${claimedFloorsToday.includes(enemy.floor) ? '<span class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u672C\u5C42\u5956\u52B1\uFF0C\u53EF\u7EE7\u7EED\u901A\u5173\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span>' : `<b>\u901A\u5C42\u5956\u52B1\uFF1A</b>${rewardPreview}`}
+              </div>
+              <button class="${enemy.isBoss ? "gold" : "primary"}" id="btnFightTowerFloor">\u2694\uFE0F \u8FCE\u6218\u7B2C ${enemy.floor} \u5C42\uFF08${enemy.tierTag || ""}\uFF09</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      }
+    } else if (ui.trialsSub === "daily") {
+      let { challenge: ch, state: dc } = engine.getDailyChallengeStatus();
+      if (ui.dailySquadDate !== ch.dateKey) {
+        ui.dailySquadDate = ch.dateKey;
+        let poolIds = new Set(ch.pool.map((c) => c.id));
+        if (ui.dailySquad = (dc.bossSquad || []).filter((id) => poolIds.has(id)).slice(0, MAX_SQUAD_SIZE), !ui.dailySquad.length) {
+          let counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
+          ui.dailySquad = [...counters, ...rest].slice(0, MAX_SQUAD_SIZE).map((c) => c.id);
+        }
+      }
+      let pMeta = getPlayerMeta(), lb = engine.getDailyLeaderboard(pMeta.playerId), totalGrade = getScoreGrade(dc.bestTotal || 0), selectedSet = new Set(ui.dailySquad), gb = ui.globalBoardDate === ch.dateKey ? ui.globalBoard : null;
+      hasGfs() && ui.globalBoardDate !== ch.dateKey && (ui.globalBoardDate = ch.dateKey, refreshGlobalDailyBoard(ch.dateKey));
+      let globalBoardHtml = hasGfs() ? `
+      <div class="daily-lb-panel" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0;font-size:16px">\u{1F310} \u5168\u670D\u9A8C\u771F\u6392\u884C\u699C\uFF08${escapeHtml(ch.dateKey)}\uFF09</h3>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">\u6BCF\u6761\u6210\u7EE9\u5747\u5728\u670D\u52A1\u5668\u91CD\u653E\u786E\u5B9A\u6027\u79CD\u5B50\u6218\u6597\u6838\u9A8C\uFF0C\u675C\u7EDD\u7BE1\u6539\u5206\u6570\u3002${gb ? ` \xB7 \u4ECA\u65E5\u5171 ${gb.players || 0} \u4F4D\u73A9\u5BB6\u4E0A\u699C` : ""}${gb?.me?.gap ? ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u8FD8\u5DEE ${gb.me.gap} \u5206` : ""}</div>
+          </div>
+          <button class="ghost" id="btnRefreshGlobalBoard" style="flex-shrink:0">\u5237\u65B0\u699C\u5355</button>
+        </div>
+        <div class="lb-list">
+          <div class="lb-row lb-head">
+            <span>#</span><span>\u73A9\u5BB6</span><span>\u6765\u6E90</span><span>Boss</span><span>\u901F\u901A\u5854</span><span>\u603B\u5206</span>
+          </div>
+          ${gb && gb.entries && gb.entries.length ? gb.entries.map((row, idx) => {
+        let g = getScoreGrade(row.score), isMe = gb.me && gb.me.rank === idx + 1 && gb.me.score === row.score;
+        return `
+              <div class="lb-row ${isMe ? "self" : "friend"}">
+                <span class="mono" style="font-weight:800">${idx < 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][idx] : idx + 1}</span>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(row.meta?.avatar || "\u{1F464}")} <b>${escapeHtml(row.name || "Player")}</b>${row.meta?.badge ? ` <span>${escapeHtml(row.meta.badge)}</span>` : ""}</span>
+                <span><span class="lb-tag ${isMe ? "self" : "friend"}">\u5168\u670D\u9A8C\u771F</span></span>
+                <span class="mono">${row.meta?.boss ?? "-"}</span>
+                <span class="mono">${row.meta?.tower ?? "-"}</span>
+                <span class="mono" style="font-weight:800;color:${g.color}">${row.score} (${row.meta?.grade || g.grade})</span>
+              </div>
+            `;
+      }).join("") : '<div class="muted" style="padding:14px;text-align:center;font-size:12.5px">\u4ECA\u65E5\u5168\u670D\u699C\u6682\u65E0\u8BB0\u5F55\uFF0C\u5B8C\u6210\u4E00\u6B21\u6BCF\u65E5\u6311\u6218\u5373\u53EF\u62A2\u5360\u699C\u9996\uFF01</div>'}
+        </div>
+      </div>
+    ` : "";
+      bodyHtml = `
+      <div class="daily-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h3 style="margin:0;font-size:18px">\u{1F3C6} \u6BCF\u65E5\u516C\u5E73\u8BD5\u70BC \xB7 ${escapeHtml(ch.dateKey)} (UTC+8)</h3>
+              <span class="badge" style="background:${totalGrade.color};color:#0b0e14">\u5F53\u524D\u8BC4\u7EA7 ${totalGrade.grade}</span>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:4px">
+              \u5168\u5458\u5171\u7528\u5F53\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u4E0E 12 \u5F20 <b>S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60</b>\uFF0C\u7EAF\u62FC\u914D\u961F\u514B\u5236\u4E0E\u8BCD\u7F00\u5E94\u5BF9\uFF01
+            </div>
+          </div>
+          <div class="daily-score-boxes">
+            <div class="daily-score-mini"><span>\u6BCF\u65E5 Boss</span><b class="mono">${dc.bossBest || 0}</b></div>
+            <div class="daily-score-mini"><span>\u901F\u901A\u5854(3\u5C42)</span><b class="mono">${dc.towerBest || 0}</b></div>
+            <div class="daily-score-mini total"><span>\u4ECA\u65E5\u603B\u5206</span><b class="mono" style="color:${totalGrade.color}">${dc.bestTotal || 0}</b></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="muted" style="font-size:12px">\u4ECA\u65E5\u707E\u5384\uFF1A<b>${ch.boss.icon} ${escapeHtml(ch.boss.shortName)}</b>\uFF08\u514B\u5236\uFF1A${ch.boss.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}\uFF09</span>
+          ${ch.affixes.map((af) => `<span class="affix-pill" style="--ac:${af.color}" title="${escapeHtml(af.desc)}">${af.icon} ${escapeHtml(af.name)}\uFF1A${escapeHtml(af.desc)}</span>`).join("")}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12.5px;font-weight:700">\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A${ui.dailySquad.length}/5\uFF09</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ghost" id="btnDailyAutoPick">\u2728 \u81EA\u52A8\u514B\u5236\u914D\u961F</button>
+            <button class="primary" id="btnPlayDailyBoss" ${ui.dailySquad.length ? "" : "disabled"}>\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss${dc.bossRewarded ? "\uFF08\u51B2\u5206\uFF09" : "\uFF08\u9996\u80DC\u5956\uFF09"}</button>
+            <button class="gold" id="btnPlayDailyTower" ${ui.dailySquad.length ? "" : "disabled"}>\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854${dc.towerRewarded ? "\uFF08\u51B2\u5206\uFF09" : "\uFF08\u9996\u901A\u5238\uFF09"}</button>
+          </div>
+        </div>
+
+        <div class="daily-pool-grid">
+          ${ch.pool.map((c) => {
+        let sel = selectedSet.has(c.id), isCounter = c.aff.some((a) => ch.boss.counterAffs.includes(a));
+        return `
+              <button class="daily-pool-card ${sel ? "selected" : ""}" style="--rc:${c.color}" data-pick-daily="${c.id}">
+                <div style="display:flex;align-items:center;gap:7px;min-width:0">
+                  ${isTextMode2() ? "" : `<div class="squad-thumb">${imgTag(c)}</div>`}
+                  <div style="min-width:0;text-align:left">
+                    <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c.zh)}</div>
+                    <div class="muted" style="font-size:10px">${c.affZh.join("/")} \xB7 ${c.traitZh}${isCounter ? ' \xB7 <span style="color:var(--good)">\u514B</span>' : ""}</div>
+                  </div>
+                </div>
+                <span class="mono" style="font-size:11px;font-weight:700;color:${sel ? "var(--good)" : "var(--text-mute)"}">${sel ? "\u2713" : "\uFF0B"}</span>
+              </button>
+            `;
+      }).join("")}
+        </div>
+      </div>
+
+      ${globalBoardHtml}
+      <div class="daily-lb-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0;font-size:16px">\u{1F4CA} \u4ECA\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u6392\u884C\u699C\uFF08${escapeHtml(ch.dateKey)}\uFF09</h3>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">${hasGfs() ? "\u672C\u673A\u591A\u8D26\u53F7\u4E0E 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u5BF9\u7167\u699C\uFF0C\u540C\u65F6\u652F\u6301\u5BFC\u5165\u597D\u53CB EVO2-SCORE- \u6218\u7EE9\u7801 PK\u3002" : "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\u3002"}</div>
+          </div>
+          <button class="good" id="btnCopyReceipt" ${dc.bestTotal > 0 ? "" : "disabled"}>\u{1F4CB} \u590D\u5236\u6211\u7684\u6218\u7EE9\u7801</button>
+        </div>
+
+        <div class="lb-list">
+          <div class="lb-row lb-head">
+            <span>#</span><span>\u73A9\u5BB6 / \u9635\u5BB9</span><span>\u6765\u6E90</span><span>Boss</span><span>\u901F\u901A\u5854</span><span>\u603B\u5206</span>
+          </div>
+          ${lb.map((row) => {
+        let g = getScoreGrade(row.totalScore);
+        return `
+              <div class="lb-row ${row.isSelf ? "self" : row.source === "friend" ? "friend" : "npc"}">
+                <span class="mono" style="font-weight:800">${row.rank <= 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][row.rank - 1] : row.rank}</span>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(row.avatar || "\u{1F464}")} <b>${escapeHtml(row.playerName)}</b>${row.badgeIcon ? ` <span title="\u4F69\u6234\u5FBD\u7AE0">${row.badgeIcon}</span>` : ""}</span>
+                <span><span class="lb-tag ${row.isSelf ? "self" : row.source}">${escapeHtml(row.tag)}</span></span>
+                <span class="mono">${row.bossScore}</span>
+                <span class="mono">${row.towerScore}</span>
+                <span class="mono" style="font-weight:800;color:${g.color}">${row.totalScore} (${g.grade})</span>
+              </div>
+            `;
+      }).join("")}
+        </div>
+
+        <div class="receipt-bar">
+          <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
+          <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
+        </div>
+      </div>
+    `;
+    } else if (ui.trialsSub === "ranks")
+      !ui.rankCache[ui.rankBoard] && !ui.rankLoading && refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), bodyHtml = renderGlobalRanksSectionHtml();
+    else {
+      let ms = engine.getBadgeMilestonesStatus();
+      bodyHtml = `
+      <div class="badge-ms-bar">
+        <div style="font-weight:800;font-size:14px">\u{1F396}\uFE0F \u5FBD\u7AE0\u6536\u96C6\u91CC\u7A0B\u7891\uFF08\u5DF2\u89E3\u9501 ${unlockedBadgesCount} / ${achievements.length}\uFF09</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          ${ms.map((m) => `
+            <div class="badge-ms-chip ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
+              <span><b>${m.count} \u679A</b> \xB7 ${escapeHtml(m.label)}</span>
+              ${m.claimable ? `<button class="gold" data-claim-badge-ms="${m.count}" style="padding:3px 9px;font-size:11px">\u9886\u53D6</button>` : `<span class="mono muted" style="font-size:11px">${m.claimed ? "\u5DF2\u9886" : m.progress}</span>`}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div class="badges-grid">
+        ${achievements.map((a) => `
+          <div class="badge-card ${a.unlocked ? "unlocked" : ""} ${a.equipped ? "equipped" : ""}" style="--bc:${a.color}">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="badge-card-icon">${a.unlocked ? a.icon : "\u{1F512}"}</div>
+              <div style="min-width:0">
+                <div style="font-weight:800;font-size:14px">${escapeHtml(a.name)}${a.equipped ? ' <span class="badge new">\u4F69\u6234\u4E2D</span>' : ""}</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px">${escapeHtml(a.desc)}</div>
+              </div>
+            </div>
+            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <span class="muted" style="font-size:11px">\u79F0\u53F7\uFF1A<b>${escapeHtml(a.title)}</b></span>
+              ${a.unlocked ? `<button class="${a.equipped ? "ghost" : "primary"}" data-equip-badge="${a.equipped ? "" : a.id}" style="padding:4px 10px;font-size:11.5px">${a.equipped ? "\u53D6\u6D88\u4F69\u6234" : "\u4F69\u6234\u5230\u9876\u680F"}</button>` : '<span class="badge">\u672A\u89E3\u9501</span>'}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    }
+    main.innerHTML = `
+    <div class="panel-header">
+      <div>
+        <h2>\u2604\uFE0F \u6F14\u5316\u8BD5\u70BC</h2>
+        <div class="panel-sub">\u6C38\u4E45\u57FA\u56E0\u9057\u7269 ${ownedRelics.size}/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58 ${engine.getTotalMutagens()} \xB7 \u6700\u9AD8\u722C\u5854\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0 ${unlockedBadgesCount}/12</div>
+      </div>
+    <div class="trials-top-controls">
+      <div class="pill-group">
+        <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
+        <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
+        <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
+        <button class="pill ${ui.trialsSub === "ranks" ? "active" : ""}" data-trials-sub="ranks">\u{1F3C5} \u5168\u670D\u603B\u699C</button>
+        <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
+      </div>
+      ${renderBattleSpeedBarHtml()}
+    </div>
+    </div>
+
+    ${showSquadAndRelics ? relicBarHtml : ""}
+    ${showSquadAndRelics ? squadPanelHtml : ""}
+    ${bodyHtml}
+  `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, ui.trialsSub === "ranks" && (syncGlobalRanks(!1).catch(() => {
+        }), refreshGlobalRankBoardView(ui.rankBoard, { force: !1 })), renderTrialsView();
+      };
+    }), main.querySelectorAll("[data-rank-board]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.rankBoard = btn.dataset.rankBoard, refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), renderTrialsView();
+      };
+    });
+    let btnSyncRanks = document.getElementById("btnSyncGlobalRanks");
+    btnSyncRanks && (btnSyncRanks.onclick = async () => {
+      sfx.click(), ui.rankLoading = !0, renderTrialsView();
+      try {
+        let res = await syncGlobalRanks(!0);
         await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
       } catch {
         ui.rankLoading = !1;
@@ -48,7 +1190,15 @@
     let btnStartTower = document.getElementById("btnStartTower");
     btnStartTower && (btnStartTower.onclick = () => {
       try {
-        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnStartAbyss = document.getElementById("btnStartAbyss");
+    btnStartAbyss && (btnStartAbyss.onclick = () => {
+      try {
+        engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -106,13 +1256,13 @@
     }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
       btn.onclick = () => {
         let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
-        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < 5 ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
+        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < MAX_SQUAD_SIZE ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
       };
     });
     let btnDailyAuto = document.getElementById("btnDailyAutoPick");
     btnDailyAuto && (btnDailyAuto.onclick = () => {
       let { challenge: ch } = engine.getDailyChallengeStatus(), counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
-      ui.dailySquad = [...counters, ...rest].slice(0, 5).map((c) => c.id), sfx.click(), renderTrialsView();
+      ui.dailySquad = [...counters, ...rest].slice(0, MAX_SQUAD_SIZE).map((c) => c.id), sfx.click(), renderTrialsView();
     });
     let btnRefGb = document.getElementById("btnRefreshGlobalBoard");
     btnRefGb && (btnRefGb.onclick = () => {
@@ -225,7 +1375,7 @@
       box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <div>
-          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${5}\uFF09</h3>
+          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${MAX_SQUAD_SIZE}\uFF09</h3>
           <div class="muted" style="font-size:12px">\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09</div>
         </div>
         <button class="ghost" id="btnClosePicker">\u2715</button>
@@ -259,7 +1409,7 @@
       }, box.querySelectorAll("[data-pick-sq]").forEach((btn) => {
         btn.onclick = () => {
           let id = btn.dataset.pickSq, idx = picked.indexOf(id);
-          idx >= 0 ? picked.splice(idx, 1) : picked.length < 5 ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderBody();
+          idx >= 0 ? picked.splice(idx, 1) : picked.length < MAX_SQUAD_SIZE ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderBody();
         };
       });
     };

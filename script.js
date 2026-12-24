@@ -37,7 +37,7 @@
   }
 
   // gefei/cards-gefei.json
-  var cards_gefei_default = { version: 2, generated: "2026-12-21T06:43:23.823Z", tiers: [{ stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", base: 0.4, color: "#9aa3ad", res: "rna", resZh: "RNA" }, { stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", base: 1.6, color: "#4caf50", res: "dna", resZh: "DNA" }, { stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", base: 6, color: "#2196f3", res: "atp", resZh: "ATP" }, { stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", base: 22, color: "#9c27b0", res: "biomass", resZh: "\u751F\u7269\u8D28" }, { stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", base: 80, color: "#ff9800", res: "nutrient", resZh: "\u517B\u5206" }, { stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", base: 300, color: "#f44336", res: "food", resZh: "\u98DF\u7269" }, { stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", base: 1100, color: "#e91e63", res: "knowledge", resZh: "\u77E5\u8BC6" }, { stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", base: 4e3, color: "#00e5ff", res: "energy", resZh: "\u80FD\u91CF" }, { stage: 9, era: "stellar", eraZh: "\u661F\u9645", rarity: "XR", rarityZh: "\u661F\u8FB0", base: 15e3, color: "#b388ff", res: "stardust", resZh: "\u661F\u5C18" }, { stage: 10, era: "singularity", eraZh: "\u5947\u70B9", rarity: "SG", rarityZh: "\u5947\u70B9", base: 6e4, color: "#ffffff", res: "stardust", resZh: "\u661F\u5C18" }], affinities: [{ id: "verdant", zh: "\u751F\u673A", palette: "emerald green and gold" }, { id: "spark", zh: "\u96F7\u7535", palette: "electric yellow and cyan" }, { id: "tide", zh: "\u6F6E\u6C50", palette: "deep blue and pearl white" }, { id: "ember", zh: "\u7194\u706B", palette: "crimson red and molten orange" }, { id: "stone", zh: "\u6676\u5CA9", palette: "amber and crystal purple" }, { id: "astral", zh: "\u661F\u8F89", palette: "violet and silver starlight" }], traits: [{ id: "sluggish", zh: "\u8FDF\u7F13", mult: 0.75 }, { id: "steady", zh: "\u7A33\u5B9A", mult: 0.9 }, { id: "balanced", zh: "\u5747\u8861", mult: 1 }, { id: "vigorous", zh: "\u65FA\u76DB", mult: 1.15 }, { id: "prolific", zh: "\u591A\u4EA7", mult: 1.35 }], variants: [{ id: "normal", zh: "\u666E\u901A", odds: 1, mult: 1 }, { id: "shiny", zh: "\u95EA\u5149", odds: 0.025, mult: 2.5 }, { id: "mutant", zh: "\u53D8\u5F02", odds: 25e-4, mult: 8 }, { id: "primal", zh: "\u539F\u521D", odds: 25e-5, mult: 30 }], packs: [{ id: "soup", zh: "\u539F\u59CB\u6C64\u5361\u5305", cards: 5, cost: { rna: 120 }, free_every_hours: 4, odds: { N: 0.85, R: 0.14, SR: 0.01 } }, { id: "prokaryote", zh: "\u539F\u6838\u5361\u5305", cards: 5, cost: { rna: 1200 }, unlock: { type: "stage1_species", count: 6, hint: "\u6536\u96C6 6 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\uFF08\u6216\u89E3\u9501\u4EFB\u610F\u7B2C 2 \u9636\u5361\uFF09\u540E\u5F00\u653E" }, odds: { N: 0.6, R: 0.3, SR: 0.09, SSR: 0.01 } }, { id: "eukaryote", zh: "\u771F\u6838\u5361\u5305", cards: 5, cost: { dna: 2400 }, unlock: { type: "stage", stage: 2, hint: "\u5148\u901A\u8FC7\u539F\u6838\u5361\u5305\u6216\u5408\u6210\u83B7\u5F97\u4EFB\u610F\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u4EA7\u51FA DNA" }, odds: { N: 0.3, R: 0.4, SR: 0.22, SSR: 0.075, UR: 5e-3 }, guarantee: { slot: "last", min: "R" } }, { id: "multicell", zh: "\u591A\u7EC6\u80DE\u5361\u5305", cards: 6, cost: { atp: 6e3 }, unlock: { type: "stage", stage: 3, hint: "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 3 \u9636\u300C\u771F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA ATP" }, odds: { R: 0.3, SR: 0.4, SSR: 0.22, UR: 0.075, LR: 5e-3 }, guarantee: { slot: "last", min: "SR" } }, { id: "cambrian", zh: "\u5BD2\u6B66\u7EAA\u5927\u7206\u53D1", cards: 6, cost: { biomass: 18e3 }, unlock: { type: "stage", stage: 4, hint: "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 4 \u9636\u300C\u591A\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA\u751F\u7269\u8D28" }, odds: { SR: 0.35, SSR: 0.4, UR: 0.2, LR: 0.05 }, guarantee: { slot: "last", min: "SSR" }, pity: { packs: 30, min: "LR" } }], rules: { copies_per_parent: { "2": 3, "3": 3, "4": 2, "5": 2, "6": 2, "7": 2, "8": 1, "9": 1, "10": 1 }, affinity_bonus_per_species: 0.03, offline_cap_hours: 12, rate_formula: "\u6BCF\u79D2\u4EA7\u51FA = rate \xD7 \u53D8\u4F53\u500D\u7387 \xD7 (1 + \u540C\u8C31\u7CFB\u5DF2\u6536\u96C6\u7269\u79CD\u6570 \xD7 3%)", pack_max_stage: 6 }, cards: [{ id: "glycine-mote", name: "Glycine Mote", zh: "\u7518\u6C28\u9178", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["rna-strand"], art: "/_a/glycine-mote.6926f0deec.webp", w: 640, h: 700 }, { id: "alanine-twin", name: "Alanine Twin", zh: "\u4E19\u6C28\u9178\u53CC\u5B50", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["rna-strand", "ribozyme"], art: "/_a/alanine-twin.f7a7a05f25.webp", w: 640, h: 676 }, { id: "ribose-ring", name: "Ribose Ring", zh: "\u6838\u7CD6\u73AF", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["ribozyme", "cyanobacterium"], art: "/_a/ribose-ring.a1157c3824.webp", w: 640, h: 700 }, { id: "peptide-thread", name: "Peptide Thread", zh: "\u80BD\u94FE", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["cyanobacterium", "stromatolite-mat"], art: "/_a/peptide-thread.7cff6f124f.webp", w: 640, h: 681 }, { id: "porphyrin-ring", name: "Porphyrin Ring", zh: "\u535F\u5549\u73AF", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["stromatolite-mat", "protocell-spark"], art: "/_a/porphyrin-ring.cac6383a26.webp", w: 640, h: 700 }, { id: "miller-spark", name: "Miller Spark", zh: "\u7C73\u52D2\u7535\u706B\u82B1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["protocell-spark", "atp-spinner"], art: "/_a/miller-spark.8ab9c4a8fd.webp", w: 640, h: 700 }, { id: "phosphate-flicker", name: "Phosphate Flicker", zh: "\u78F7\u9178\u95EA\u5149", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["atp-spinner"], art: "/_a/phosphate-flicker.87b62f9b26.webp", w: 640, h: 676 }, { id: "electron-drifter", name: "Electron Drifter", zh: "\u6E38\u79BB\u7535\u5B50", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["flagellum-darter"], art: "/_a/electron-drifter.ab52243de7.webp", w: 640, h: 677 }, { id: "ion-pair", name: "Ion Pair", zh: "\u79BB\u5B50\u5BF9", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["flagellum-darter", "geobacter-wire"], art: "/_a/ion-pair.10d3e9fc72.webp", w: 640, h: 700 }, { id: "iron-sulfur-spark", name: "Iron-Sulfur Spark", zh: "\u94C1\u786B\u7C07", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["geobacter-wire", "vesicle-protocell"], art: "/_a/iron-sulfur-spark.6f8ee697c1.webp", w: 640, h: 700 }, { id: "lipid-bubble", name: "Lipid Bubble", zh: "\u8102\u8D28\u6CE1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["vesicle-protocell", "membrane-sac"], art: "/_a/lipid-bubble.bd3dc8f1d5.webp", w: 640, h: 700 }, { id: "brine-droplet", name: "Brine Droplet", zh: "\u76D0\u6C34\u6EF4", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["membrane-sac", "halobacterium"], art: "/_a/brine-droplet.4938e7581e.webp", w: 640, h: 700 }, { id: "foam-vesicle", name: "Foam Vesicle", zh: "\u6CE1\u6CAB\u5C0F\u56CA", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["halobacterium", "glow-vibrio"], art: "/_a/foam-vesicle.467747b3fc.webp", w: 640, h: 700 }, { id: "tidepool-drop", name: "Tidepool Drop", zh: "\u6F6E\u6C60\u6C34\u6EF4", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["glow-vibrio"], art: "/_a/tidepool-drop.4a1973ec4b.webp", w: 640, h: 700 }, { id: "micelle-swirl", name: "Micelle Swirl", zh: "\u80F6\u675F\u6F29\u6DA1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["thermophile"], art: "/_a/micelle-swirl.0ab6b96968.webp", w: 640, h: 679 }, { id: "vent-plume", name: "Vent Plume", zh: "\u70ED\u6CC9\u70DF\u67F1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["thermophile", "sulfur-archaeon"], art: "/_a/vent-plume.0c3aecc2b4.webp", w: 640, h: 700 }, { id: "sulfur-globule", name: "Sulfur Globule", zh: "\u786B\u78FA\u7403", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["sulfur-archaeon", "methanogen"], art: "/_a/sulfur-globule.1aa62e7823.webp", w: 640, h: 700 }, { id: "methane-wisp", name: "Methane Wisp", zh: "\u7532\u70F7\u6C14\u56E2", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["methanogen", "vent-bacterium"], art: "/_a/methane-wisp.176e5a2e96.webp", w: 640, h: 700 }, { id: "cyanide-flame", name: "Cyanide Flame", zh: "\u6C30\u5316\u6C22\u706B\u82D7", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["vent-bacterium", "iron-bacterium"], art: "/_a/cyanide-flame.b69286c3ce.webp", w: 640, h: 700 }, { id: "ammonia-haze", name: "Ammonia Haze", zh: "\u6C28\u6C14\u96FE", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["iron-bacterium", "magnetotactic-chain"], art: "/_a/ammonia-haze.7ba5de8fd0.webp", w: 640, h: 700 }, { id: "clay-crystal", name: "Clay Crystal", zh: "\u9ECF\u571F\u6676\u7247", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["magnetotactic-chain"], art: "/_a/clay-crystal.ca3df90074.webp", w: 640, h: 700 }, { id: "pyrite-grain", name: "Pyrite Grain", zh: "\u9EC4\u94C1\u77FF\u7C92", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["clay-replicator"], art: "/_a/pyrite-grain.6ad8abd70a.webp", w: 640, h: 700 }, { id: "silica-bead", name: "Silica Bead", zh: "\u7845\u77F3\u73E0", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["clay-replicator", "endolith"], art: "/_a/silica-bead.b04def89bc.webp", w: 640, h: 700 }, { id: "mineral-pore", name: "Mineral Pore", zh: "\u77FF\u7269\u5B54\u6D1E", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["endolith", "panspermia-spore"], art: "/_a/mineral-pore.0e40465c4d.webp", w: 640, h: 700 }, { id: "meteorite-amino", name: "Meteorite Amino", zh: "\u9668\u77F3\u6C28\u57FA\u9178", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["panspermia-spore", "deinococcus-shield"], art: "/_a/meteorite-amino.584b3dbd2f.webp", w: 640, h: 700 }, { id: "comet-ice-shard", name: "Comet Ice Shard", zh: "\u5F57\u661F\u51B0\u5C51", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["deinococcus-shield", "comet-microbe"], art: "/_a/comet-ice-shard.073afdabb7.webp", w: 640, h: 700 }, { id: "stardust-grain", name: "Stardust Grain", zh: "\u661F\u5C18\u9897\u7C92", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["comet-microbe", "archaea-nomad"], art: "/_a/stardust-grain.8a1249313e.webp", w: 640, h: 700 }, { id: "cosmic-ray-mote", name: "Cosmic Ray Mote", zh: "\u5B87\u5B99\u5C04\u7EBF\u7C92\u5B50", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["archaea-nomad"], art: "/_a/cosmic-ray-mote.becc077b22.webp", w: 640, h: 700 }, { id: "rna-strand", name: "RNA Strand", zh: "RNA \u94FE", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "dna", resZh: "DNA", rate: 2.16, recipe: { parents: [{ id: "glycine-mote", copies: 3 }, { id: "alanine-twin", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["chloroplast-cell"], art: "/_a/rna-strand.5c08d456b9.webp", w: 640, h: 700 }, { id: "ribozyme", name: "Ribozyme", zh: "\u6838\u9176", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "alanine-twin", copies: 3 }, { id: "ribose-ring", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["chloroplast-cell", "green-alga"], art: "/_a/ribozyme.a6e1fc081c.webp", w: 640, h: 700 }, { id: "cyanobacterium", name: "Cyanobacterium", zh: "\u84DD\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "ribose-ring", copies: 3 }, { id: "peptide-thread", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["green-alga", "euglena"], art: "/_a/cyanobacterium.38e774e3cd.webp", w: 640, h: 700 }, { id: "stromatolite-mat", name: "Stromatolite Mat", zh: "\u53E0\u5C42\u77F3\u83CC\u6BEF", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "peptide-thread", copies: 3 }, { id: "porphyrin-ring", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["euglena", "mitochondrion-engine"], art: "/_a/stromatolite-mat.b2f294592e.webp", w: 640, h: 700 }, { id: "protocell-spark", name: "Protocell Spark", zh: "\u539F\u59CB\u7EC6\u80DE", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "porphyrin-ring", copies: 3 }, { id: "miller-spark", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["mitochondrion-engine", "paramecium-dart"], art: "/_a/protocell-spark.2aa15ce631.webp", w: 640, h: 427 }, { id: "atp-spinner", name: "ATP Spinner", zh: "ATP \u5408\u6210\u9176", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "miller-spark", copies: 3 }, { id: "phosphate-flicker", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["paramecium-dart"], art: "/_a/atp-spinner.9af32d679c.webp", w: 640, h: 699 }, { id: "flagellum-darter", name: "Flagellum Darter", zh: "\u97AD\u6BDB\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "electron-drifter", copies: 3 }, { id: "ion-pair", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["dinoflagellate-spark"], art: "/_a/flagellum-darter.31192c5288.webp", w: 640, h: 427 }, { id: "geobacter-wire", name: "Geobacter Wire", zh: "\u5730\u6746\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "ion-pair", copies: 3 }, { id: "iron-sulfur-spark", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["dinoflagellate-spark", "amoeba"], art: "/_a/geobacter-wire.dd155fd132.webp", w: 640, h: 700 }, { id: "vesicle-protocell", name: "Vesicle Protocell", zh: "\u56CA\u6CE1\u539F\u7EC6\u80DE", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "iron-sulfur-spark", copies: 3 }, { id: "lipid-bubble", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["amoeba", "diatom"], art: "/_a/vesicle-protocell.f3431daa68.webp", w: 640, h: 427 }, { id: "membrane-sac", name: "Membrane Sac", zh: "\u819C\u56CA", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "lipid-bubble", copies: 3 }, { id: "brine-droplet", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["diatom", "vorticella-bell"], art: "/_a/membrane-sac.7ea749af56.webp", w: 640, h: 700 }, { id: "halobacterium", name: "Halobacterium", zh: "\u55DC\u76D0\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "brine-droplet", copies: 3 }, { id: "foam-vesicle", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["vorticella-bell", "red-alga-ember"], art: "/_a/halobacterium.d3d925ae6b.webp", w: 640, h: 700 }, { id: "glow-vibrio", name: "Glow Vibrio", zh: "\u53D1\u5149\u5F27\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "foam-vesicle", copies: 3 }, { id: "tidepool-drop", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["red-alga-ember"], art: "/_a/glow-vibrio.78677318b0.webp", w: 640, h: 700 }, { id: "thermophile", name: "Thermophile", zh: "\u55DC\u70ED\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "micelle-swirl", copies: 3 }, { id: "vent-plume", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["nucleus-forge"], art: "/_a/thermophile.dde07a0169.webp", w: 640, h: 661 }, { id: "sulfur-archaeon", name: "Sulfur Archaeon", zh: "\u786B\u53E4\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "vent-plume", copies: 3 }, { id: "sulfur-globule", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["nucleus-forge", "furnace-ciliate"], art: "/_a/sulfur-archaeon.b1f3ef26dd.webp", w: 640, h: 680 }, { id: "methanogen", name: "Methanogen", zh: "\u4EA7\u7532\u70F7\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "sulfur-globule", copies: 3 }, { id: "methane-wisp", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["furnace-ciliate", "radiolarian-lattice"], art: "/_a/methanogen.a897a467df.webp", w: 640, h: 700 }, { id: "vent-bacterium", name: "Vent Bacterium", zh: "\u70ED\u6CC9\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "methane-wisp", copies: 3 }, { id: "cyanide-flame", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["radiolarian-lattice", "coccolithophore"], art: "/_a/vent-bacterium.6b1b46e19c.webp", w: 640, h: 700 }, { id: "iron-bacterium", name: "Iron Bacterium", zh: "\u94C1\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "cyanide-flame", copies: 3 }, { id: "ammonia-haze", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["coccolithophore", "foraminifera-shell"], art: "/_a/iron-bacterium.afd0eb3ecb.webp", w: 640, h: 677 }, { id: "magnetotactic-chain", name: "Magnetotactic Chain", zh: "\u8D8B\u78C1\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "ammonia-haze", copies: 3 }, { id: "clay-crystal", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["foraminifera-shell"], art: "/_a/magnetotactic-chain.7d7a54c5b0.webp", w: 640, h: 700 }, { id: "clay-replicator", name: "Clay Replicator", zh: "\u9ECF\u571F\u590D\u5236\u5B50", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "pyrite-grain", copies: 3 }, { id: "silica-bead", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["testate-amoeba"], art: "/_a/clay-replicator.1c3100f620.webp", w: 640, h: 700 }, { id: "endolith", name: "Endolith", zh: "\u77F3\u5185\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "silica-bead", copies: 3 }, { id: "mineral-pore", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["testate-amoeba", "slime-mold-web"], art: "/_a/endolith.d571a578f6.webp", w: 640, h: 680 }, { id: "panspermia-spore", name: "Panspermia Spore", zh: "\u80DA\u79CD\u5B62\u5B50", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "mineral-pore", copies: 3 }, { id: "meteorite-amino", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["slime-mold-web", "choanoflagellate"], art: "/_a/panspermia-spore.5290f72de9.webp", w: 640, h: 700 }, { id: "deinococcus-shield", name: "Deinococcus Shield", zh: "\u8010\u8F90\u5C04\u7403\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "meteorite-amino", copies: 3 }, { id: "comet-ice-shard", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["choanoflagellate", "yeast-bud"], art: "/_a/deinococcus-shield.dae98d40e0.webp", w: 640, h: 427 }, { id: "comet-microbe", name: "Comet Microbe", zh: "\u5F57\u661F\u5FAE\u751F\u7269", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "comet-ice-shard", copies: 3 }, { id: "stardust-grain", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["yeast-bud", "stentor-trumpet"], art: "/_a/comet-microbe.8400c0fa03.webp", w: 640, h: 700 }, { id: "archaea-nomad", name: "Archaea Nomad", zh: "\u6E38\u8361\u53E4\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "stardust-grain", copies: 3 }, { id: "cosmic-ray-mote", copies: 3 }], cost: { rna: 1500 } }, usedBy: ["stentor-trumpet"], art: "/_a/archaea-nomad.8f6f50700e.webp", w: 640, h: 681 }, { id: "chloroplast-cell", name: "Chloroplast Cell", zh: "\u53F6\u7EFF\u4F53\u7EC6\u80DE", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "rna-strand", copies: 3 }, { id: "ribozyme", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["volvox-sphere"], art: "/_a/chloroplast-cell.e6cbd9bedc.webp", w: 640, h: 700 }, { id: "green-alga", name: "Green Alga", zh: "\u8863\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "ribozyme", copies: 3 }, { id: "cyanobacterium", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["volvox-sphere", "kelp-frond"], art: "/_a/green-alga.023bb79a88.webp", w: 640, h: 680 }, { id: "euglena", name: "Euglena", zh: "\u773C\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "cyanobacterium", copies: 3 }, { id: "stromatolite-mat", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["kelp-frond", "lichen-crust"], art: "/_a/euglena.6a144e5765.webp", w: 640, h: 960 }, { id: "mitochondrion-engine", name: "Mitochondrion Engine", zh: "\u7EBF\u7C92\u4F53\u5F15\u64CE", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "stromatolite-mat", copies: 3 }, { id: "protocell-spark", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["lichen-crust", "comb-jelly"], art: "/_a/mitochondrion-engine.5fea1da183.webp", w: 640, h: 700 }, { id: "paramecium-dart", name: "Paramecium Dart", zh: "\u8349\u5C65\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "protocell-spark", copies: 3 }, { id: "atp-spinner", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["comb-jelly"], art: "/_a/paramecium-dart.e5dba636dd.webp", w: 640, h: 853 }, { id: "dinoflagellate-spark", name: "Dinoflagellate Spark", zh: "\u7532\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "atp", resZh: "ATP", rate: 6.9, recipe: { parents: [{ id: "flagellum-darter", copies: 3 }, { id: "geobacter-wire", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["hydra"], art: "/_a/dinoflagellate-spark.9a785b8c65.webp", w: 640, h: 700 }, { id: "amoeba", name: "Amoeba", zh: "\u53D8\u5F62\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "geobacter-wire", copies: 3 }, { id: "vesicle-protocell", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["hydra", "rotifer-wheel"], art: "/_a/amoeba.6a84bba4bc.webp", w: 640, h: 700 }, { id: "diatom", name: "Diatom", zh: "\u7845\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "vesicle-protocell", copies: 3 }, { id: "membrane-sac", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["rotifer-wheel", "sea-sponge"], art: "/_a/diatom.20794248b2.webp", w: 640, h: 700 }, { id: "vorticella-bell", name: "Vorticella Bell", zh: "\u949F\u5F62\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "membrane-sac", copies: 3 }, { id: "halobacterium", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["sea-sponge", "placozoan-disk"], art: "/_a/vorticella-bell.8388b83994.webp", w: 640, h: 700 }, { id: "red-alga-ember", name: "Red Alga Ember", zh: "\u7EA2\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "halobacterium", copies: 3 }, { id: "glow-vibrio", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["placozoan-disk"], art: "/_a/red-alga-ember.5b4270ab2c.webp", w: 640, h: 700 }, { id: "nucleus-forge", name: "Nucleus Forge", zh: "\u7EC6\u80DE\u6838\u7194\u7089", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "thermophile", copies: 3 }, { id: "sulfur-archaeon", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["sea-pen"], art: "/_a/nucleus-forge.f791898212.webp", w: 640, h: 700 }, { id: "furnace-ciliate", name: "Furnace Ciliate", zh: "\u7194\u7089\u7EA4\u6BDB\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "sulfur-archaeon", copies: 3 }, { id: "methanogen", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["sea-pen", "fire-coral-polyp"], art: "/_a/furnace-ciliate.a7dfb1a94e.webp", w: 640, h: 700 }, { id: "radiolarian-lattice", name: "Radiolarian Lattice", zh: "\u653E\u5C04\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "methanogen", copies: 3 }, { id: "vent-bacterium", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["fire-coral-polyp", "ember-flatworm"], art: "/_a/radiolarian-lattice.b4f09cb7e0.webp", w: 640, h: 700 }, { id: "coccolithophore", name: "Coccolithophore", zh: "\u9897\u77F3\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "atp", resZh: "ATP", rate: 6.9, recipe: { parents: [{ id: "vent-bacterium", copies: 3 }, { id: "iron-bacterium", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["ember-flatworm", "dickinsonia-quilt"], art: "/_a/coccolithophore.2474d68306.webp", w: 640, h: 640 }, { id: "foraminifera-shell", name: "Foraminifera Shell", zh: "\u6709\u5B54\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "iron-bacterium", copies: 3 }, { id: "magnetotactic-chain", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["dickinsonia-quilt"], art: "/_a/foraminifera-shell.ace853acaf.webp", w: 640, h: 681 }, { id: "testate-amoeba", name: "Testate Amoeba", zh: "\u6709\u58F3\u53D8\u5F62\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "atp", resZh: "ATP", rate: 6.9, recipe: { parents: [{ id: "clay-replicator", copies: 3 }, { id: "endolith", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["charnia-frond"], art: "/_a/testate-amoeba.c2278f702c.webp", w: 640, h: 700 }, { id: "slime-mold-web", name: "Slime Mold Web", zh: "\u9ECF\u83CC\u7F51\u7EDC", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "endolith", copies: 3 }, { id: "panspermia-spore", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["charnia-frond", "kimberella"], art: "/_a/slime-mold-web.52fe41b46b.webp", w: 640, h: 700 }, { id: "choanoflagellate", name: "Choanoflagellate", zh: "\u9886\u97AD\u6BDB\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "panspermia-spore", copies: 3 }, { id: "deinococcus-shield", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["kimberella", "mycelium-web"], art: "/_a/choanoflagellate.74fb0b87c7.webp", w: 640, h: 700 }, { id: "yeast-bud", name: "Yeast Bud", zh: "\u9175\u6BCD\u82BD", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "deinococcus-shield", copies: 3 }, { id: "comet-microbe", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["mycelium-web", "glowing-nematode"], art: "/_a/yeast-bud.53539f6d05.webp", w: 640, h: 677 }, { id: "stentor-trumpet", name: "Stentor Trumpet", zh: "\u5587\u53ED\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "comet-microbe", copies: 3 }, { id: "archaea-nomad", copies: 3 }], cost: { dna: 6500 } }, usedBy: ["glowing-nematode"], art: "/_a/stentor-trumpet.cfbe0892c0.webp", w: 640, h: 700 }, { id: "volvox-sphere", name: "Volvox Sphere", zh: "\u56E2\u85FB", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 25.3, recipe: { parents: [{ id: "chloroplast-cell", copies: 2 }, { id: "green-alga", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["crinoid-lily"], art: "/_a/volvox-sphere.8ba6166b6b.webp", w: 640, h: 655 }, { id: "kelp-frond", name: "Kelp Frond", zh: "\u6D77\u5E26\u53F6", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 19.8, recipe: { parents: [{ id: "green-alga", copies: 2 }, { id: "euglena", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["crinoid-lily", "kelpwyrm"], art: "/_a/kelp-frond.13d2febbd5.webp", w: 640, h: 700 }, { id: "lichen-crust", name: "Lichen Crust", zh: "\u5730\u8863", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 22, recipe: { parents: [{ id: "euglena", copies: 2 }, { id: "mitochondrion-engine", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["kelpwyrm", "electric-ray"], art: "/_a/lichen-crust.cd26382de5.webp", w: 640, h: 700 }, { id: "comb-jelly", name: "Comb Jelly", zh: "\u6809\u6C34\u6BCD", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "mitochondrion-engine", copies: 2 }, { id: "paramecium-dart", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["electric-ray"], art: "/_a/comb-jelly.039ac67dc7.webp", w: 640, h: 700 }, { id: "hydra", name: "Hydra", zh: "\u6C34\u8785", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 19.8, recipe: { parents: [{ id: "dinoflagellate-spark", copies: 2 }, { id: "amoeba", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["lantern-jellyfish"], art: "/_a/hydra.c1a546f069.webp", w: 640, h: 700 }, { id: "rotifer-wheel", name: "Rotifer Wheel", zh: "\u8F6E\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "balanced", traitZh: "\u5747\u8861", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 22, recipe: { parents: [{ id: "amoeba", copies: 2 }, { id: "diatom", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["lantern-jellyfish", "nautilus"], art: "/_a/rotifer-wheel.194ad6a5b9.webp", w: 640, h: 700 }, { id: "sea-sponge", name: "Sea Sponge", zh: "\u6D77\u7EF5", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 25.3, recipe: { parents: [{ id: "diatom", copies: 2 }, { id: "vorticella-bell", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["nautilus", "coelacanth"], art: "/_a/sea-sponge.2d935ca3bb.webp", w: 640, h: 700 }, { id: "placozoan-disk", name: "Placozoan Disk", zh: "\u6241\u76D8\u52A8\u7269", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "vorticella-bell", copies: 2 }, { id: "red-alga-ember", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["coelacanth"], art: "/_a/placozoan-disk.424e335420.webp", w: 640, h: 655 }, { id: "sea-pen", name: "Sea Pen", zh: "\u6D77\u9CC3", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "nucleus-forge", copies: 2 }, { id: "furnace-ciliate", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["anomalocaris"], art: "/_a/sea-pen.720c96c30a.webp", w: 640, h: 853 }, { id: "fire-coral-polyp", name: "Fire Coral Polyp", zh: "\u706B\u73CA\u745A", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "furnace-ciliate", copies: 2 }, { id: "radiolarian-lattice", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["anomalocaris", "sea-scorpion"], art: "/_a/fire-coral-polyp.774ced3fc2.webp", w: 640, h: 700 }, { id: "ember-flatworm", name: "Ember Flatworm", zh: "\u706B\u7130\u6241\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "radiolarian-lattice", copies: 2 }, { id: "coccolithophore", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["sea-scorpion", "trilobite"], art: "/_a/ember-flatworm.d299718723.webp", w: 640, h: 700 }, { id: "dickinsonia-quilt", name: "Dickinsonia Quilt", zh: "\u72C4\u66F4\u900A\u6C34\u6BCD", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "coccolithophore", copies: 2 }, { id: "foraminifera-shell", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["trilobite"], art: "/_a/dickinsonia-quilt.ae565bf2fe.webp", w: 640, h: 700 }, { id: "charnia-frond", name: "Charnia Frond", zh: "\u6070\u5C3C\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 19.8, recipe: { parents: [{ id: "testate-amoeba", copies: 2 }, { id: "slime-mold-web", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["ammonite"], art: "/_a/charnia-frond.3ea11d8166.webp", w: 640, h: 700 }, { id: "kimberella", name: "Kimberella", zh: "\u91D1\u4F2F\u62C9\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "slime-mold-web", copies: 2 }, { id: "choanoflagellate", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["ammonite", "opabinia"], art: "/_a/kimberella.5ac675c579.webp", w: 640, h: 427 }, { id: "mycelium-web", name: "Mycelium Web", zh: "\u83CC\u4E1D\u7F51\u7EDC", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 25.3, recipe: { parents: [{ id: "choanoflagellate", copies: 2 }, { id: "yeast-bud", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["opabinia", "hallucigenia"], art: "/_a/mycelium-web.686e9c1a83.webp", w: 640, h: 700 }, { id: "glowing-nematode", name: "Glowing Nematode", zh: "\u53D1\u5149\u7EBF\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "yeast-bud", copies: 2 }, { id: "stentor-trumpet", copies: 2 }], cost: { atp: 3e4 } }, usedBy: ["hallucigenia"], art: "/_a/glowing-nematode.3df1f6cc62.webp", w: 640, h: 700 }, { id: "crinoid-lily", name: "Crinoid Lily", zh: "\u6D77\u767E\u5408", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "nutrient", resZh: "\u517B\u5206", rate: 80, recipe: { parents: [{ id: "volvox-sphere", copies: 2 }, { id: "kelp-frond", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["canopy-titan"], art: "/_a/crinoid-lily.bcbc034f04.webp", w: 640, h: 700 }, { id: "kelpwyrm", name: "Kelpwyrm", zh: "\u5DE8\u85FB\u6D77\u86C7", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "nutrient", resZh: "\u517B\u5206", rate: 72, recipe: { parents: [{ id: "kelp-frond", copies: 2 }, { id: "lichen-crust", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["canopy-titan", "meganeura"], art: "/_a/kelpwyrm.448e672da3.webp", w: 640, h: 700 }, { id: "electric-ray", name: "Electric Ray", zh: "\u7535\u9CD0", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "nutrient", resZh: "\u517B\u5206", rate: 72, recipe: { parents: [{ id: "lichen-crust", copies: 2 }, { id: "comb-jelly", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["meganeura", "thunder-raptor"], art: "/_a/electric-ray.d0b209d97f.webp", w: 640, h: 700 }, { id: "lantern-jellyfish", name: "Lantern Jellyfish", zh: "\u706F\u7B3C\u6C34\u6BCD", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "nutrient", resZh: "\u517B\u5206", rate: 92, recipe: { parents: [{ id: "hydra", copies: 2 }, { id: "rotifer-wheel", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["thunder-raptor"], art: "/_a/lantern-jellyfish.7473c525ba.webp", w: 640, h: 674 }, { id: "nautilus", name: "Nautilus", zh: "\u9E66\u9E49\u87BA", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "nutrient", resZh: "\u517B\u5206", rate: 92, recipe: { parents: [{ id: "rotifer-wheel", copies: 2 }, { id: "sea-sponge", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["tiktaalik"], art: "/_a/nautilus.ffdc4ddedf.webp", w: 640, h: 681 }, { id: "coelacanth", name: "Coelacanth", zh: "\u8154\u68D8\u9C7C", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "nutrient", resZh: "\u517B\u5206", rate: 80, recipe: { parents: [{ id: "sea-sponge", copies: 2 }, { id: "placozoan-disk", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["tiktaalik", "dimetrodon"], art: "/_a/coelacanth.b3b0b97ff9.webp", w: 640, h: 681 }, { id: "anomalocaris", name: "Anomalocaris", zh: "\u5947\u867E", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "nutrient", resZh: "\u517B\u5206", rate: 108, recipe: { parents: [{ id: "sea-pen", copies: 2 }, { id: "fire-coral-polyp", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["dimetrodon", "sabertooth"], art: "/_a/anomalocaris.83707d436a.webp", w: 640, h: 700 }, { id: "sea-scorpion", name: "Sea Scorpion", zh: "\u677F\u8DB3\u9C8E", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "nutrient", resZh: "\u517B\u5206", rate: 108, recipe: { parents: [{ id: "fire-coral-polyp", copies: 2 }, { id: "ember-flatworm", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["sabertooth"], art: "/_a/sea-scorpion.5393a88aa9.webp", w: 640, h: 700 }, { id: "trilobite", name: "Trilobite", zh: "\u4E09\u53F6\u866B", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "nutrient", resZh: "\u517B\u5206", rate: 60, recipe: { parents: [{ id: "ember-flatworm", copies: 2 }, { id: "dickinsonia-quilt", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["shieldhorn"], art: "/_a/trilobite.c89046e539.webp", w: 640, h: 700 }, { id: "ammonite", name: "Ammonite", zh: "\u83CA\u77F3", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "nutrient", resZh: "\u517B\u5206", rate: 108, recipe: { parents: [{ id: "charnia-frond", copies: 2 }, { id: "kimberella", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["shieldhorn", "archaeopteryx"], art: "/_a/ammonite.4dfafcaad7.webp", w: 640, h: 679 }, { id: "opabinia", name: "Opabinia", zh: "\u6B27\u5DF4\u5BBE\u6D77\u874E", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "nutrient", resZh: "\u517B\u5206", rate: 92, recipe: { parents: [{ id: "kimberella", copies: 2 }, { id: "mycelium-web", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["archaeopteryx", "starwing-pterosaur"], art: "/_a/opabinia.cc2869f5a8.webp", w: 640, h: 700 }, { id: "hallucigenia", name: "Hallucigenia", zh: "\u602A\u8BDE\u866B", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "nutrient", resZh: "\u517B\u5206", rate: 72, recipe: { parents: [{ id: "mycelium-web", copies: 2 }, { id: "glowing-nematode", copies: 2 }], cost: { biomass: 165e3 } }, usedBy: ["starwing-pterosaur"], art: "/_a/hallucigenia.924919fd11.webp", w: 640, h: 700 }, { id: "canopy-titan", name: "Canopy Titan", zh: "\u5DE8\u51A0\u8725\u811A\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "food", resZh: "\u98DF\u7269", rate: 270, recipe: { parents: [{ id: "crinoid-lily", copies: 2 }, { id: "kelpwyrm", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["grove-druids"], art: "/_a/canopy-titan.232280ceec.webp", w: 640, h: 700 }, { id: "meganeura", name: "Meganeura", zh: "\u5DE8\u8109\u873B\u8713", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "balanced", traitZh: "\u5747\u8861", res: "food", resZh: "\u98DF\u7269", rate: 300, recipe: { parents: [{ id: "kelpwyrm", copies: 2 }, { id: "electric-ray", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["grove-druids", "storm-callers"], art: "/_a/meganeura.efa5b3dc9a.webp", w: 640, h: 700 }, { id: "thunder-raptor", name: "Thunder Raptor", zh: "\u96F7\u9706\u8FC5\u731B\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "food", resZh: "\u98DF\u7269", rate: 405, recipe: { parents: [{ id: "electric-ray", copies: 2 }, { id: "lantern-jellyfish", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["storm-callers"], art: "/_a/thunder-raptor.0fcd861095.webp", w: 640, h: 700 }, { id: "tiktaalik", name: "Tiktaalik", zh: "\u63D0\u5854\u5229\u514B\u9C7C", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "food", resZh: "\u98DF\u7269", rate: 270, recipe: { parents: [{ id: "nautilus", copies: 2 }, { id: "coelacanth", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["reef-nomads"], art: "/_a/tiktaalik.bf1c8a8120.webp", w: 640, h: 700 }, { id: "dimetrodon", name: "Dimetrodon", zh: "\u5F02\u9F7F\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "food", resZh: "\u98DF\u7269", rate: 345, recipe: { parents: [{ id: "coelacanth", copies: 2 }, { id: "anomalocaris", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["reef-nomads", "fire-keepers"], art: "/_a/dimetrodon.5ea829b6a9.webp", w: 640, h: 427 }, { id: "sabertooth", name: "Sabertooth", zh: "\u5251\u9F7F\u864E", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "food", resZh: "\u98DF\u7269", rate: 225, recipe: { parents: [{ id: "anomalocaris", copies: 2 }, { id: "sea-scorpion", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["fire-keepers"], art: "/_a/sabertooth.932868e215.webp", w: 640, h: 700 }, { id: "shieldhorn", name: "Shieldhorn", zh: "\u76FE\u89D2\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "balanced", traitZh: "\u5747\u8861", res: "food", resZh: "\u98DF\u7269", rate: 300, recipe: { parents: [{ id: "trilobite", copies: 2 }, { id: "ammonite", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["stone-builders"], art: "/_a/shieldhorn.91a9e1d9ce.webp", w: 640, h: 661 }, { id: "archaeopteryx", name: "Archaeopteryx", zh: "\u59CB\u7956\u9E1F", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "food", resZh: "\u98DF\u7269", rate: 345, recipe: { parents: [{ id: "ammonite", copies: 2 }, { id: "opabinia", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["stone-builders", "star-watchers"], art: "/_a/archaeopteryx.56f8756a6d.webp", w: 640, h: 679 }, { id: "starwing-pterosaur", name: "Starwing Pterosaur", zh: "\u661F\u7FFC\u7FFC\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "food", resZh: "\u98DF\u7269", rate: 270, recipe: { parents: [{ id: "opabinia", copies: 2 }, { id: "hallucigenia", copies: 2 }], cost: { nutrient: 92e4 } }, usedBy: ["star-watchers"], art: "/_a/starwing-pterosaur.7823fe87d6.webp", w: 640, h: 700 }, { id: "grove-druids", name: "Grove Druids", zh: "\u6797\u8BED\u5FB7\u9C81\u4F0A", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1100, recipe: { parents: [{ id: "canopy-titan", copies: 2 }, { id: "meganeura", copies: 2 }], cost: { food: 56e5 } }, usedBy: ["arcology-garden"], art: "/_a/grove-druids.5ed5008926.webp", w: 640, h: 700 }, { id: "storm-callers", name: "Storm Callers", zh: "\u5524\u96F7\u90E8\u65CF", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 825, recipe: { parents: [{ id: "meganeura", copies: 2 }, { id: "thunder-raptor", copies: 2 }], cost: { food: 56e5 } }, usedBy: ["arcology-garden", "lightning-empire"], art: "/_a/storm-callers.2d91b2a757.webp", w: 640, h: 700 }, { id: "reef-nomads", name: "Reef Nomads", zh: "\u73CA\u745A\u6E38\u6C11", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1100, recipe: { parents: [{ id: "tiktaalik", copies: 2 }, { id: "dimetrodon", copies: 2 }], cost: { food: 56e5 } }, usedBy: ["lightning-empire"], art: "/_a/reef-nomads.9ae1cd5e94.webp", w: 640, h: 700 }, { id: "fire-keepers", name: "Fire Keepers", zh: "\u5B88\u706B\u8005", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1100, recipe: { parents: [{ id: "dimetrodon", copies: 2 }, { id: "sabertooth", copies: 2 }], cost: { food: 56e5 } }, usedBy: ["crystal-metropolis"], art: "/_a/fire-keepers.e15aebde6a.webp", w: 640, h: 700 }, { id: "stone-builders", name: "Stone Builders", zh: "\u5DE8\u77F3\u5EFA\u9020\u8005", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1485, recipe: { parents: [{ id: "shieldhorn", copies: 2 }, { id: "archaeopteryx", copies: 2 }], cost: { food: 56e5 } }, usedBy: ["crystal-metropolis", "observatory-state"], art: "/_a/stone-builders.207f566a7d.webp", w: 640, h: 700 }, { id: "star-watchers", name: "Star Watchers", zh: "\u89C2\u661F\u8005", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1265, recipe: { parents: [{ id: "archaeopteryx", copies: 2 }, { id: "starwing-pterosaur", copies: 2 }], cost: { food: 56e5 } }, usedBy: ["observatory-state"], art: "/_a/star-watchers.6d525a3360.webp", w: 640, h: 700 }, { id: "arcology-garden", name: "Arcology Garden", zh: "\u751F\u6001\u7A79\u9876\u57CE", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["verdant", "tide"], affZh: ["\u751F\u673A", "\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "energy", resZh: "\u80FD\u91CF", rate: 4e3, recipe: { parents: [{ id: "grove-druids", copies: 1 }, { id: "storm-callers", copies: 1 }], cost: { knowledge: 32e6 } }, usedBy: ["galactic-ark"], art: "/_a/arcology-garden.e0d6b57004.webp", w: 640, h: 360 }, { id: "lightning-empire", name: "Lightning Empire", zh: "\u96F7\u9706\u5E1D\u56FD", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["spark", "ember"], affZh: ["\u96F7\u7535", "\u7194\u706B"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "energy", resZh: "\u80FD\u91CF", rate: 3600, recipe: { parents: [{ id: "storm-callers", copies: 1 }, { id: "reef-nomads", copies: 1 }], cost: { knowledge: 32e6 } }, usedBy: ["galactic-ark"], art: "/_a/lightning-empire.46c26a7320.webp", w: 640, h: 360 }, { id: "crystal-metropolis", name: "Crystal Metropolis", zh: "\u6676\u7C07\u90FD\u5E02", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["stone", "verdant"], affZh: ["\u6676\u5CA9", "\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "energy", resZh: "\u80FD\u91CF", rate: 4600, recipe: { parents: [{ id: "fire-keepers", copies: 1 }, { id: "stone-builders", copies: 1 }], cost: { knowledge: 32e6 } }, usedBy: ["dyson-swarm"], art: "/_a/crystal-metropolis.20253b929c.webp", w: 640, h: 360 }, { id: "observatory-state", name: "Observatory State", zh: "\u5929\u6587\u57CE\u90A6", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["astral", "tide"], affZh: ["\u661F\u8F89", "\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "energy", resZh: "\u80FD\u91CF", rate: 3600, recipe: { parents: [{ id: "stone-builders", copies: 1 }, { id: "star-watchers", copies: 1 }], cost: { knowledge: 32e6 } }, usedBy: ["dyson-swarm"], art: "/_a/observatory-state.9fd28e590b.webp", w: 640, h: 360 }, { id: "dyson-swarm", name: "Dyson Swarm", zh: "\u6234\u68EE\u4E91", stage: 9, era: "stellar", eraZh: "\u661F\u9645", rarity: "XR", rarityZh: "\u661F\u8FB0", color: "#b388ff", aff: ["spark", "ember", "stone"], affZh: ["\u96F7\u7535", "\u7194\u706B", "\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "stardust", resZh: "\u661F\u5C18", rate: 17250, recipe: { parents: [{ id: "crystal-metropolis", copies: 1 }, { id: "observatory-state", copies: 1 }], cost: { energy: 195e6 } }, usedBy: ["the-first-spark"], art: "/_a/dyson-swarm.6b1764e28b.webp", w: 640, h: 700 }, { id: "galactic-ark", name: "Galactic Ark", zh: "\u661F\u6CB3\u65B9\u821F", stage: 9, era: "stellar", eraZh: "\u661F\u9645", rarity: "XR", rarityZh: "\u661F\u8FB0", color: "#b388ff", aff: ["verdant", "tide", "astral"], affZh: ["\u751F\u673A", "\u6F6E\u6C50", "\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "stardust", resZh: "\u661F\u5C18", rate: 13500, recipe: { parents: [{ id: "arcology-garden", copies: 1 }, { id: "lightning-empire", copies: 1 }], cost: { energy: 195e6 } }, usedBy: ["the-first-spark"], art: "/_a/galactic-ark.72e1a6246b.webp", w: 640, h: 427 }, { id: "the-first-spark", name: "The First Spark", zh: "\u6700\u521D\u7684\u706B\u82B1", stage: 10, era: "singularity", eraZh: "\u5947\u70B9", rarity: "SG", rarityZh: "\u5947\u70B9", color: "#ffffff", aff: ["verdant", "spark", "tide", "ember", "stone", "astral"], affZh: ["\u751F\u673A", "\u96F7\u7535", "\u6F6E\u6C50", "\u7194\u706B", "\u6676\u5CA9", "\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "stardust", resZh: "\u661F\u5C18", rate: 6e4, recipe: { parents: [{ id: "galactic-ark", copies: 1 }, { id: "dyson-swarm", copies: 1 }], cost: { stardust: 12e8 } }, usedBy: [], art: "/_a/the-first-spark.bfd8466a3c.webp", w: 640, h: 700 }], cover: "/_a/card-evolution-cover.406cecdfa8.png" };
+  var cards_gefei_default = { version: 2, generated: "2026-12-24T04:20:49.828Z", tiers: [{ stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", base: 0.4, color: "#9aa3ad", res: "rna", resZh: "RNA" }, { stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", base: 1.6, color: "#4caf50", res: "dna", resZh: "DNA" }, { stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", base: 6, color: "#2196f3", res: "atp", resZh: "ATP" }, { stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", base: 22, color: "#9c27b0", res: "biomass", resZh: "\u751F\u7269\u8D28" }, { stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", base: 80, color: "#ff9800", res: "nutrient", resZh: "\u517B\u5206" }, { stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", base: 300, color: "#f44336", res: "food", resZh: "\u98DF\u7269" }, { stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", base: 1100, color: "#e91e63", res: "knowledge", resZh: "\u77E5\u8BC6" }, { stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", base: 4e3, color: "#00e5ff", res: "energy", resZh: "\u80FD\u91CF" }, { stage: 9, era: "stellar", eraZh: "\u661F\u9645", rarity: "XR", rarityZh: "\u661F\u8FB0", base: 15e3, color: "#b388ff", res: "stardust", resZh: "\u661F\u5C18" }, { stage: 10, era: "singularity", eraZh: "\u5947\u70B9", rarity: "SG", rarityZh: "\u5947\u70B9", base: 6e4, color: "#ffffff", res: "stardust", resZh: "\u661F\u5C18" }], affinities: [{ id: "verdant", zh: "\u751F\u673A", palette: "emerald green and gold" }, { id: "spark", zh: "\u96F7\u7535", palette: "electric yellow and cyan" }, { id: "tide", zh: "\u6F6E\u6C50", palette: "deep blue and pearl white" }, { id: "ember", zh: "\u7194\u706B", palette: "crimson red and molten orange" }, { id: "stone", zh: "\u6676\u5CA9", palette: "amber and crystal purple" }, { id: "astral", zh: "\u661F\u8F89", palette: "violet and silver starlight" }], traits: [{ id: "sluggish", zh: "\u8FDF\u7F13", mult: 0.75 }, { id: "steady", zh: "\u7A33\u5B9A", mult: 0.9 }, { id: "balanced", zh: "\u5747\u8861", mult: 1 }, { id: "vigorous", zh: "\u65FA\u76DB", mult: 1.15 }, { id: "prolific", zh: "\u591A\u4EA7", mult: 1.35 }], variants: [{ id: "normal", zh: "\u666E\u901A", odds: 1, mult: 1 }, { id: "shiny", zh: "\u95EA\u5149", odds: 0.025, mult: 2.5 }, { id: "mutant", zh: "\u53D8\u5F02", odds: 25e-4, mult: 8 }, { id: "primal", zh: "\u539F\u521D", odds: 25e-5, mult: 30 }], packs: [{ id: "soup", zh: "\u539F\u59CB\u6C64\u5361\u5305", cards: 5, cost: { rna: 120 }, free_every_hours: 4, odds: { N: 0.85, R: 0.14, SR: 0.01 } }, { id: "prokaryote", zh: "\u539F\u6838\u5361\u5305", cards: 5, cost: { rna: 1200 }, unlock: { type: "stage1_species", count: 6, hint: "\u6536\u96C6 6 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\uFF08\u6216\u89E3\u9501\u4EFB\u610F\u7B2C 2 \u9636\u5361\uFF09\u540E\u5F00\u653E" }, odds: { N: 0.62, R: 0.31, SR: 0.07 } }, { id: "eukaryote", zh: "\u771F\u6838\u5361\u5305", cards: 5, cost: { dna: 2800 }, unlock: { type: "stage", stage: 2, hint: "\u5148\u901A\u8FC7\u539F\u6838\u5361\u5305\u6216\u5408\u6210\u83B7\u5F97\u4EFB\u610F\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u4EA7\u51FA DNA" }, odds: { N: 0.3, R: 0.42, SR: 0.24, SSR: 0.04 }, guarantee: { slot: "last", min: "R" } }, { id: "multicell", zh: "\u591A\u7EC6\u80DE\u5361\u5305", cards: 6, cost: { atp: 9e3 }, unlock: { type: "stage", stage: 3, hint: "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 3 \u9636\u300C\u771F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA ATP" }, odds: { R: 0.3, SR: 0.42, SSR: 0.23, UR: 0.05 }, guarantee: { slot: "last", min: "SR" } }, { id: "cambrian", zh: "\u5BD2\u6B66\u7EAA\u5927\u7206\u53D1", cards: 6, cost: { biomass: 36e3 }, unlock: { type: "cambrian_gate", stage: 4, bossId: "devonian_anoxia", species: 36, hint: "\u9700\u89E3\u9501\u7B2C 4 \u9636\u3001\u51FB\u8D25\u300C\u6CE5\u76C6\u7EAA\u6DF1\u6D77\u7F3A\u6C27\u300D\u4E14\u56FE\u9274\u8FBE 36 \u79CD" }, odds: { SR: 0.36, SSR: 0.42, UR: 0.19, LR: 0.03 }, guarantee: { slot: "last", min: "SSR" }, pity: { packs: 30, min: "LR" } }], rules: { copies_per_parent: { "2": 3, "3": 3, "4": 3, "5": 3, "6": 2, "7": 2, "8": 2, "9": 2, "10": 1 }, affinity_bonus_per_species: 0.03, offline_cap_hours: 12, rate_formula: "\u6BCF\u79D2\u4EA7\u51FA = rate \xD7 \u53D8\u4F53\u500D\u7387 \xD7 (1 + \u540C\u8C31\u7CFB\u5DF2\u6536\u96C6\u7269\u79CD\u6570 \xD7 3%)", pack_max_stage: 6 }, cards: [{ id: "glycine-mote", name: "Glycine Mote", zh: "\u7518\u6C28\u9178", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["rna-strand"], art: "/_a/glycine-mote.6926f0deec.webp", w: 640, h: 700 }, { id: "alanine-twin", name: "Alanine Twin", zh: "\u4E19\u6C28\u9178\u53CC\u5B50", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["rna-strand", "ribozyme"], art: "/_a/alanine-twin.f7a7a05f25.webp", w: 640, h: 676 }, { id: "ribose-ring", name: "Ribose Ring", zh: "\u6838\u7CD6\u73AF", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["ribozyme", "cyanobacterium"], art: "/_a/ribose-ring.a1157c3824.webp", w: 640, h: 700 }, { id: "peptide-thread", name: "Peptide Thread", zh: "\u80BD\u94FE", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["cyanobacterium", "stromatolite-mat"], art: "/_a/peptide-thread.7cff6f124f.webp", w: 640, h: 681 }, { id: "porphyrin-ring", name: "Porphyrin Ring", zh: "\u535F\u5549\u73AF", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["stromatolite-mat", "protocell-spark"], art: "/_a/porphyrin-ring.cac6383a26.webp", w: 640, h: 700 }, { id: "miller-spark", name: "Miller Spark", zh: "\u7C73\u52D2\u7535\u706B\u82B1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["protocell-spark", "atp-spinner"], art: "/_a/miller-spark.8ab9c4a8fd.webp", w: 640, h: 700 }, { id: "phosphate-flicker", name: "Phosphate Flicker", zh: "\u78F7\u9178\u95EA\u5149", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["atp-spinner"], art: "/_a/phosphate-flicker.87b62f9b26.webp", w: 640, h: 676 }, { id: "electron-drifter", name: "Electron Drifter", zh: "\u6E38\u79BB\u7535\u5B50", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["flagellum-darter"], art: "/_a/electron-drifter.ab52243de7.webp", w: 640, h: 677 }, { id: "ion-pair", name: "Ion Pair", zh: "\u79BB\u5B50\u5BF9", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["flagellum-darter", "geobacter-wire"], art: "/_a/ion-pair.10d3e9fc72.webp", w: 640, h: 700 }, { id: "iron-sulfur-spark", name: "Iron-Sulfur Spark", zh: "\u94C1\u786B\u7C07", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["geobacter-wire", "vesicle-protocell"], art: "/_a/iron-sulfur-spark.6f8ee697c1.webp", w: 640, h: 700 }, { id: "lipid-bubble", name: "Lipid Bubble", zh: "\u8102\u8D28\u6CE1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["vesicle-protocell", "membrane-sac"], art: "/_a/lipid-bubble.bd3dc8f1d5.webp", w: 640, h: 700 }, { id: "brine-droplet", name: "Brine Droplet", zh: "\u76D0\u6C34\u6EF4", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["membrane-sac", "halobacterium"], art: "/_a/brine-droplet.4938e7581e.webp", w: 640, h: 700 }, { id: "foam-vesicle", name: "Foam Vesicle", zh: "\u6CE1\u6CAB\u5C0F\u56CA", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["halobacterium", "glow-vibrio"], art: "/_a/foam-vesicle.467747b3fc.webp", w: 640, h: 700 }, { id: "tidepool-drop", name: "Tidepool Drop", zh: "\u6F6E\u6C60\u6C34\u6EF4", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["glow-vibrio"], art: "/_a/tidepool-drop.4a1973ec4b.webp", w: 640, h: 700 }, { id: "micelle-swirl", name: "Micelle Swirl", zh: "\u80F6\u675F\u6F29\u6DA1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "rna", resZh: "RNA", rate: 0.46, recipe: null, usedBy: ["thermophile"], art: "/_a/micelle-swirl.0ab6b96968.webp", w: 640, h: 679 }, { id: "vent-plume", name: "Vent Plume", zh: "\u70ED\u6CC9\u70DF\u67F1", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["thermophile", "sulfur-archaeon"], art: "/_a/vent-plume.0c3aecc2b4.webp", w: 640, h: 700 }, { id: "sulfur-globule", name: "Sulfur Globule", zh: "\u786B\u78FA\u7403", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["sulfur-archaeon", "methanogen"], art: "/_a/sulfur-globule.1aa62e7823.webp", w: 640, h: 700 }, { id: "methane-wisp", name: "Methane Wisp", zh: "\u7532\u70F7\u6C14\u56E2", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["methanogen", "vent-bacterium"], art: "/_a/methane-wisp.176e5a2e96.webp", w: 640, h: 700 }, { id: "cyanide-flame", name: "Cyanide Flame", zh: "\u6C30\u5316\u6C22\u706B\u82D7", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["vent-bacterium", "iron-bacterium"], art: "/_a/cyanide-flame.b69286c3ce.webp", w: 640, h: 700 }, { id: "ammonia-haze", name: "Ammonia Haze", zh: "\u6C28\u6C14\u96FE", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["iron-bacterium", "magnetotactic-chain"], art: "/_a/ammonia-haze.7ba5de8fd0.webp", w: 640, h: 700 }, { id: "clay-crystal", name: "Clay Crystal", zh: "\u9ECF\u571F\u6676\u7247", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["magnetotactic-chain"], art: "/_a/clay-crystal.ca3df90074.webp", w: 640, h: 700 }, { id: "pyrite-grain", name: "Pyrite Grain", zh: "\u9EC4\u94C1\u77FF\u7C92", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "rna", resZh: "RNA", rate: 0.54, recipe: null, usedBy: ["clay-replicator"], art: "/_a/pyrite-grain.6ad8abd70a.webp", w: 640, h: 700 }, { id: "silica-bead", name: "Silica Bead", zh: "\u7845\u77F3\u73E0", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["clay-replicator", "endolith"], art: "/_a/silica-bead.b04def89bc.webp", w: 640, h: 700 }, { id: "mineral-pore", name: "Mineral Pore", zh: "\u77FF\u7269\u5B54\u6D1E", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["endolith", "panspermia-spore"], art: "/_a/mineral-pore.0e40465c4d.webp", w: 640, h: 700 }, { id: "meteorite-amino", name: "Meteorite Amino", zh: "\u9668\u77F3\u6C28\u57FA\u9178", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["panspermia-spore", "deinococcus-shield"], art: "/_a/meteorite-amino.584b3dbd2f.webp", w: 640, h: 700 }, { id: "comet-ice-shard", name: "Comet Ice Shard", zh: "\u5F57\u661F\u51B0\u5C51", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "rna", resZh: "RNA", rate: 0.4, recipe: null, usedBy: ["deinococcus-shield", "comet-microbe"], art: "/_a/comet-ice-shard.073afdabb7.webp", w: 640, h: 700 }, { id: "stardust-grain", name: "Stardust Grain", zh: "\u661F\u5C18\u9897\u7C92", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "rna", resZh: "RNA", rate: 0.3, recipe: null, usedBy: ["comet-microbe", "archaea-nomad"], art: "/_a/stardust-grain.8a1249313e.webp", w: 640, h: 700 }, { id: "cosmic-ray-mote", name: "Cosmic Ray Mote", zh: "\u5B87\u5B99\u5C04\u7EBF\u7C92\u5B50", stage: 1, era: "soup", eraZh: "\u539F\u59CB\u6C64", rarity: "N", rarityZh: "\u666E\u901A", color: "#9aa3ad", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "rna", resZh: "RNA", rate: 0.36, recipe: null, usedBy: ["archaea-nomad"], art: "/_a/cosmic-ray-mote.becc077b22.webp", w: 640, h: 700 }, { id: "rna-strand", name: "RNA Strand", zh: "RNA \u94FE", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "dna", resZh: "DNA", rate: 2.16, recipe: { parents: [{ id: "glycine-mote", copies: 3 }, { id: "alanine-twin", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["chloroplast-cell"], art: "/_a/rna-strand.5c08d456b9.webp", w: 640, h: 700 }, { id: "ribozyme", name: "Ribozyme", zh: "\u6838\u9176", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "alanine-twin", copies: 3 }, { id: "ribose-ring", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["chloroplast-cell", "green-alga"], art: "/_a/ribozyme.a6e1fc081c.webp", w: 640, h: 700 }, { id: "cyanobacterium", name: "Cyanobacterium", zh: "\u84DD\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "ribose-ring", copies: 3 }, { id: "peptide-thread", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["green-alga", "euglena"], art: "/_a/cyanobacterium.38e774e3cd.webp", w: 640, h: 700 }, { id: "stromatolite-mat", name: "Stromatolite Mat", zh: "\u53E0\u5C42\u77F3\u83CC\u6BEF", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "peptide-thread", copies: 3 }, { id: "porphyrin-ring", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["euglena", "mitochondrion-engine"], art: "/_a/stromatolite-mat.b2f294592e.webp", w: 640, h: 700 }, { id: "protocell-spark", name: "Protocell Spark", zh: "\u539F\u59CB\u7EC6\u80DE", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "porphyrin-ring", copies: 3 }, { id: "miller-spark", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["mitochondrion-engine", "paramecium-dart"], art: "/_a/protocell-spark.2aa15ce631.webp", w: 640, h: 427 }, { id: "atp-spinner", name: "ATP Spinner", zh: "ATP \u5408\u6210\u9176", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "miller-spark", copies: 3 }, { id: "phosphate-flicker", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["paramecium-dart"], art: "/_a/atp-spinner.9af32d679c.webp", w: 640, h: 699 }, { id: "flagellum-darter", name: "Flagellum Darter", zh: "\u97AD\u6BDB\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "electron-drifter", copies: 3 }, { id: "ion-pair", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["dinoflagellate-spark"], art: "/_a/flagellum-darter.31192c5288.webp", w: 640, h: 427 }, { id: "geobacter-wire", name: "Geobacter Wire", zh: "\u5730\u6746\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "ion-pair", copies: 3 }, { id: "iron-sulfur-spark", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["dinoflagellate-spark", "amoeba"], art: "/_a/geobacter-wire.dd155fd132.webp", w: 640, h: 700 }, { id: "vesicle-protocell", name: "Vesicle Protocell", zh: "\u56CA\u6CE1\u539F\u7EC6\u80DE", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "iron-sulfur-spark", copies: 3 }, { id: "lipid-bubble", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["amoeba", "diatom"], art: "/_a/vesicle-protocell.f3431daa68.webp", w: 640, h: 427 }, { id: "membrane-sac", name: "Membrane Sac", zh: "\u819C\u56CA", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "lipid-bubble", copies: 3 }, { id: "brine-droplet", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["diatom", "vorticella-bell"], art: "/_a/membrane-sac.7ea749af56.webp", w: 640, h: 700 }, { id: "halobacterium", name: "Halobacterium", zh: "\u55DC\u76D0\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "brine-droplet", copies: 3 }, { id: "foam-vesicle", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["vorticella-bell", "red-alga-ember"], art: "/_a/halobacterium.d3d925ae6b.webp", w: 640, h: 700 }, { id: "glow-vibrio", name: "Glow Vibrio", zh: "\u53D1\u5149\u5F27\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "foam-vesicle", copies: 3 }, { id: "tidepool-drop", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["red-alga-ember"], art: "/_a/glow-vibrio.78677318b0.webp", w: 640, h: 700 }, { id: "thermophile", name: "Thermophile", zh: "\u55DC\u70ED\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "micelle-swirl", copies: 3 }, { id: "vent-plume", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["nucleus-forge"], art: "/_a/thermophile.dde07a0169.webp", w: 640, h: 661 }, { id: "sulfur-archaeon", name: "Sulfur Archaeon", zh: "\u786B\u53E4\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "vent-plume", copies: 3 }, { id: "sulfur-globule", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["nucleus-forge", "furnace-ciliate"], art: "/_a/sulfur-archaeon.b1f3ef26dd.webp", w: 640, h: 680 }, { id: "methanogen", name: "Methanogen", zh: "\u4EA7\u7532\u70F7\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "sulfur-globule", copies: 3 }, { id: "methane-wisp", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["furnace-ciliate", "radiolarian-lattice"], art: "/_a/methanogen.a897a467df.webp", w: 640, h: 700 }, { id: "vent-bacterium", name: "Vent Bacterium", zh: "\u70ED\u6CC9\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "methane-wisp", copies: 3 }, { id: "cyanide-flame", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["radiolarian-lattice", "coccolithophore"], art: "/_a/vent-bacterium.6b1b46e19c.webp", w: 640, h: 700 }, { id: "iron-bacterium", name: "Iron Bacterium", zh: "\u94C1\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "cyanide-flame", copies: 3 }, { id: "ammonia-haze", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["coccolithophore", "foraminifera-shell"], art: "/_a/iron-bacterium.afd0eb3ecb.webp", w: 640, h: 677 }, { id: "magnetotactic-chain", name: "Magnetotactic Chain", zh: "\u8D8B\u78C1\u7EC6\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "dna", resZh: "DNA", rate: 1.84, recipe: { parents: [{ id: "ammonia-haze", copies: 3 }, { id: "clay-crystal", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["foraminifera-shell"], art: "/_a/magnetotactic-chain.7d7a54c5b0.webp", w: 640, h: 700 }, { id: "clay-replicator", name: "Clay Replicator", zh: "\u9ECF\u571F\u590D\u5236\u5B50", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "pyrite-grain", copies: 3 }, { id: "silica-bead", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["testate-amoeba"], art: "/_a/clay-replicator.1c3100f620.webp", w: 640, h: 700 }, { id: "endolith", name: "Endolith", zh: "\u77F3\u5185\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "dna", resZh: "DNA", rate: 1.44, recipe: { parents: [{ id: "silica-bead", copies: 3 }, { id: "mineral-pore", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["testate-amoeba", "slime-mold-web"], art: "/_a/endolith.d571a578f6.webp", w: 640, h: 680 }, { id: "panspermia-spore", name: "Panspermia Spore", zh: "\u80DA\u79CD\u5B62\u5B50", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "mineral-pore", copies: 3 }, { id: "meteorite-amino", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["slime-mold-web", "choanoflagellate"], art: "/_a/panspermia-spore.5290f72de9.webp", w: 640, h: 700 }, { id: "deinococcus-shield", name: "Deinococcus Shield", zh: "\u8010\u8F90\u5C04\u7403\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "meteorite-amino", copies: 3 }, { id: "comet-ice-shard", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["choanoflagellate", "yeast-bud"], art: "/_a/deinococcus-shield.dae98d40e0.webp", w: 640, h: 427 }, { id: "comet-microbe", name: "Comet Microbe", zh: "\u5F57\u661F\u5FAE\u751F\u7269", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "dna", resZh: "DNA", rate: 1.2, recipe: { parents: [{ id: "comet-ice-shard", copies: 3 }, { id: "stardust-grain", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["yeast-bud", "stentor-trumpet"], art: "/_a/comet-microbe.8400c0fa03.webp", w: 640, h: 700 }, { id: "archaea-nomad", name: "Archaea Nomad", zh: "\u6E38\u8361\u53E4\u83CC", stage: 2, era: "prokaryote", eraZh: "\u539F\u6838\u7EC6\u80DE", rarity: "R", rarityZh: "\u4F18\u79C0", color: "#4caf50", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "dna", resZh: "DNA", rate: 1.6, recipe: { parents: [{ id: "stardust-grain", copies: 3 }, { id: "cosmic-ray-mote", copies: 3 }], cost: { rna: 1800 } }, usedBy: ["stentor-trumpet"], art: "/_a/archaea-nomad.8f6f50700e.webp", w: 640, h: 681 }, { id: "chloroplast-cell", name: "Chloroplast Cell", zh: "\u53F6\u7EFF\u4F53\u7EC6\u80DE", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "rna-strand", copies: 3 }, { id: "ribozyme", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["volvox-sphere"], art: "/_a/chloroplast-cell.e6cbd9bedc.webp", w: 640, h: 700 }, { id: "green-alga", name: "Green Alga", zh: "\u8863\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "ribozyme", copies: 3 }, { id: "cyanobacterium", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["volvox-sphere", "kelp-frond"], art: "/_a/green-alga.023bb79a88.webp", w: 640, h: 680 }, { id: "euglena", name: "Euglena", zh: "\u773C\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "cyanobacterium", copies: 3 }, { id: "stromatolite-mat", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["kelp-frond", "lichen-crust"], art: "/_a/euglena.6a144e5765.webp", w: 640, h: 960 }, { id: "mitochondrion-engine", name: "Mitochondrion Engine", zh: "\u7EBF\u7C92\u4F53\u5F15\u64CE", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "stromatolite-mat", copies: 3 }, { id: "protocell-spark", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["lichen-crust", "comb-jelly"], art: "/_a/mitochondrion-engine.5fea1da183.webp", w: 640, h: 700 }, { id: "paramecium-dart", name: "Paramecium Dart", zh: "\u8349\u5C65\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "protocell-spark", copies: 3 }, { id: "atp-spinner", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["comb-jelly"], art: "/_a/paramecium-dart.e5dba636dd.webp", w: 640, h: 853 }, { id: "dinoflagellate-spark", name: "Dinoflagellate Spark", zh: "\u7532\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "atp", resZh: "ATP", rate: 6.9, recipe: { parents: [{ id: "flagellum-darter", copies: 3 }, { id: "geobacter-wire", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["hydra"], art: "/_a/dinoflagellate-spark.9a785b8c65.webp", w: 640, h: 700 }, { id: "amoeba", name: "Amoeba", zh: "\u53D8\u5F62\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "geobacter-wire", copies: 3 }, { id: "vesicle-protocell", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["hydra", "rotifer-wheel"], art: "/_a/amoeba.6a84bba4bc.webp", w: 640, h: 700 }, { id: "diatom", name: "Diatom", zh: "\u7845\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "vesicle-protocell", copies: 3 }, { id: "membrane-sac", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["rotifer-wheel", "sea-sponge"], art: "/_a/diatom.20794248b2.webp", w: 640, h: 700 }, { id: "vorticella-bell", name: "Vorticella Bell", zh: "\u949F\u5F62\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "membrane-sac", copies: 3 }, { id: "halobacterium", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["sea-sponge", "placozoan-disk"], art: "/_a/vorticella-bell.8388b83994.webp", w: 640, h: 700 }, { id: "red-alga-ember", name: "Red Alga Ember", zh: "\u7EA2\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "halobacterium", copies: 3 }, { id: "glow-vibrio", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["placozoan-disk"], art: "/_a/red-alga-ember.5b4270ab2c.webp", w: 640, h: 700 }, { id: "nucleus-forge", name: "Nucleus Forge", zh: "\u7EC6\u80DE\u6838\u7194\u7089", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "thermophile", copies: 3 }, { id: "sulfur-archaeon", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["sea-pen"], art: "/_a/nucleus-forge.f791898212.webp", w: 640, h: 700 }, { id: "furnace-ciliate", name: "Furnace Ciliate", zh: "\u7194\u7089\u7EA4\u6BDB\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "sulfur-archaeon", copies: 3 }, { id: "methanogen", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["sea-pen", "fire-coral-polyp"], art: "/_a/furnace-ciliate.a7dfb1a94e.webp", w: 640, h: 700 }, { id: "radiolarian-lattice", name: "Radiolarian Lattice", zh: "\u653E\u5C04\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "methanogen", copies: 3 }, { id: "vent-bacterium", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["fire-coral-polyp", "ember-flatworm"], art: "/_a/radiolarian-lattice.b4f09cb7e0.webp", w: 640, h: 700 }, { id: "coccolithophore", name: "Coccolithophore", zh: "\u9897\u77F3\u85FB", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "atp", resZh: "ATP", rate: 6.9, recipe: { parents: [{ id: "vent-bacterium", copies: 3 }, { id: "iron-bacterium", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["ember-flatworm", "dickinsonia-quilt"], art: "/_a/coccolithophore.2474d68306.webp", w: 640, h: 640 }, { id: "foraminifera-shell", name: "Foraminifera Shell", zh: "\u6709\u5B54\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "iron-bacterium", copies: 3 }, { id: "magnetotactic-chain", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["dickinsonia-quilt"], art: "/_a/foraminifera-shell.ace853acaf.webp", w: 640, h: 681 }, { id: "testate-amoeba", name: "Testate Amoeba", zh: "\u6709\u58F3\u53D8\u5F62\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "atp", resZh: "ATP", rate: 6.9, recipe: { parents: [{ id: "clay-replicator", copies: 3 }, { id: "endolith", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["charnia-frond"], art: "/_a/testate-amoeba.c2278f702c.webp", w: 640, h: 700 }, { id: "slime-mold-web", name: "Slime Mold Web", zh: "\u9ECF\u83CC\u7F51\u7EDC", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "atp", resZh: "ATP", rate: 6, recipe: { parents: [{ id: "endolith", copies: 3 }, { id: "panspermia-spore", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["charnia-frond", "kimberella"], art: "/_a/slime-mold-web.52fe41b46b.webp", w: 640, h: 700 }, { id: "choanoflagellate", name: "Choanoflagellate", zh: "\u9886\u97AD\u6BDB\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "panspermia-spore", copies: 3 }, { id: "deinococcus-shield", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["kimberella", "mycelium-web"], art: "/_a/choanoflagellate.74fb0b87c7.webp", w: 640, h: 700 }, { id: "yeast-bud", name: "Yeast Bud", zh: "\u9175\u6BCD\u82BD", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "atp", resZh: "ATP", rate: 4.5, recipe: { parents: [{ id: "deinococcus-shield", copies: 3 }, { id: "comet-microbe", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["mycelium-web", "glowing-nematode"], art: "/_a/yeast-bud.53539f6d05.webp", w: 640, h: 677 }, { id: "stentor-trumpet", name: "Stentor Trumpet", zh: "\u5587\u53ED\u866B", stage: 3, era: "eukaryote", eraZh: "\u771F\u6838\u7EC6\u80DE", rarity: "SR", rarityZh: "\u7A00\u6709", color: "#2196f3", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "atp", resZh: "ATP", rate: 8.1, recipe: { parents: [{ id: "comet-microbe", copies: 3 }, { id: "archaea-nomad", copies: 3 }], cost: { dna: 11e3 } }, usedBy: ["glowing-nematode"], art: "/_a/stentor-trumpet.cfbe0892c0.webp", w: 640, h: 700 }, { id: "volvox-sphere", name: "Volvox Sphere", zh: "\u56E2\u85FB", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 25.3, recipe: { parents: [{ id: "chloroplast-cell", copies: 3 }, { id: "green-alga", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["crinoid-lily"], art: "/_a/volvox-sphere.8ba6166b6b.webp", w: 640, h: 655 }, { id: "kelp-frond", name: "Kelp Frond", zh: "\u6D77\u5E26\u53F6", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 19.8, recipe: { parents: [{ id: "green-alga", copies: 3 }, { id: "euglena", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["crinoid-lily", "kelpwyrm"], art: "/_a/kelp-frond.13d2febbd5.webp", w: 640, h: 700 }, { id: "lichen-crust", name: "Lichen Crust", zh: "\u5730\u8863", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 22, recipe: { parents: [{ id: "euglena", copies: 3 }, { id: "mitochondrion-engine", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["kelpwyrm", "electric-ray"], art: "/_a/lichen-crust.cd26382de5.webp", w: 640, h: 700 }, { id: "comb-jelly", name: "Comb Jelly", zh: "\u6809\u6C34\u6BCD", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "mitochondrion-engine", copies: 3 }, { id: "paramecium-dart", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["electric-ray"], art: "/_a/comb-jelly.039ac67dc7.webp", w: 640, h: 700 }, { id: "hydra", name: "Hydra", zh: "\u6C34\u8785", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 19.8, recipe: { parents: [{ id: "dinoflagellate-spark", copies: 3 }, { id: "amoeba", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["lantern-jellyfish"], art: "/_a/hydra.c1a546f069.webp", w: 640, h: 700 }, { id: "rotifer-wheel", name: "Rotifer Wheel", zh: "\u8F6E\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "balanced", traitZh: "\u5747\u8861", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 22, recipe: { parents: [{ id: "amoeba", copies: 3 }, { id: "diatom", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["lantern-jellyfish", "nautilus"], art: "/_a/rotifer-wheel.194ad6a5b9.webp", w: 640, h: 700 }, { id: "sea-sponge", name: "Sea Sponge", zh: "\u6D77\u7EF5", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 25.3, recipe: { parents: [{ id: "diatom", copies: 3 }, { id: "vorticella-bell", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["nautilus", "coelacanth"], art: "/_a/sea-sponge.2d935ca3bb.webp", w: 640, h: 700 }, { id: "placozoan-disk", name: "Placozoan Disk", zh: "\u6241\u76D8\u52A8\u7269", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "vorticella-bell", copies: 3 }, { id: "red-alga-ember", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["coelacanth"], art: "/_a/placozoan-disk.424e335420.webp", w: 640, h: 655 }, { id: "sea-pen", name: "Sea Pen", zh: "\u6D77\u9CC3", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "nucleus-forge", copies: 3 }, { id: "furnace-ciliate", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["anomalocaris"], art: "/_a/sea-pen.720c96c30a.webp", w: 640, h: 853 }, { id: "fire-coral-polyp", name: "Fire Coral Polyp", zh: "\u706B\u73CA\u745A", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "furnace-ciliate", copies: 3 }, { id: "radiolarian-lattice", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["anomalocaris", "sea-scorpion"], art: "/_a/fire-coral-polyp.774ced3fc2.webp", w: 640, h: 700 }, { id: "ember-flatworm", name: "Ember Flatworm", zh: "\u706B\u7130\u6241\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "radiolarian-lattice", copies: 3 }, { id: "coccolithophore", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["sea-scorpion", "trilobite"], art: "/_a/ember-flatworm.d299718723.webp", w: 640, h: 700 }, { id: "dickinsonia-quilt", name: "Dickinsonia Quilt", zh: "\u72C4\u66F4\u900A\u6C34\u6BCD", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 29.7, recipe: { parents: [{ id: "coccolithophore", copies: 3 }, { id: "foraminifera-shell", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["trilobite"], art: "/_a/dickinsonia-quilt.ae565bf2fe.webp", w: 640, h: 700 }, { id: "charnia-frond", name: "Charnia Frond", zh: "\u6070\u5C3C\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 19.8, recipe: { parents: [{ id: "testate-amoeba", copies: 3 }, { id: "slime-mold-web", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["ammonite"], art: "/_a/charnia-frond.3ea11d8166.webp", w: 640, h: 700 }, { id: "kimberella", name: "Kimberella", zh: "\u91D1\u4F2F\u62C9\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "slime-mold-web", copies: 3 }, { id: "choanoflagellate", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["ammonite", "opabinia"], art: "/_a/kimberella.5ac675c579.webp", w: 640, h: 427 }, { id: "mycelium-web", name: "Mycelium Web", zh: "\u83CC\u4E1D\u7F51\u7EDC", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 25.3, recipe: { parents: [{ id: "choanoflagellate", copies: 3 }, { id: "yeast-bud", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["opabinia", "hallucigenia"], art: "/_a/mycelium-web.686e9c1a83.webp", w: 640, h: 700 }, { id: "glowing-nematode", name: "Glowing Nematode", zh: "\u53D1\u5149\u7EBF\u866B", stage: 4, era: "multicell", eraZh: "\u591A\u7EC6\u80DE", rarity: "SSR", rarityZh: "\u53F2\u8BD7", color: "#9c27b0", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "biomass", resZh: "\u751F\u7269\u8D28", rate: 16.5, recipe: { parents: [{ id: "yeast-bud", copies: 3 }, { id: "stentor-trumpet", copies: 3 }], cost: { atp: 75e3 } }, usedBy: ["hallucigenia"], art: "/_a/glowing-nematode.3df1f6cc62.webp", w: 640, h: 700 }, { id: "crinoid-lily", name: "Crinoid Lily", zh: "\u6D77\u767E\u5408", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "nutrient", resZh: "\u517B\u5206", rate: 80, recipe: { parents: [{ id: "volvox-sphere", copies: 3 }, { id: "kelp-frond", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["canopy-titan"], art: "/_a/crinoid-lily.bcbc034f04.webp", w: 640, h: 700 }, { id: "kelpwyrm", name: "Kelpwyrm", zh: "\u5DE8\u85FB\u6D77\u86C7", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "nutrient", resZh: "\u517B\u5206", rate: 72, recipe: { parents: [{ id: "kelp-frond", copies: 3 }, { id: "lichen-crust", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["canopy-titan", "meganeura"], art: "/_a/kelpwyrm.448e672da3.webp", w: 640, h: 700 }, { id: "electric-ray", name: "Electric Ray", zh: "\u7535\u9CD0", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "nutrient", resZh: "\u517B\u5206", rate: 72, recipe: { parents: [{ id: "lichen-crust", copies: 3 }, { id: "comb-jelly", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["meganeura", "thunder-raptor"], art: "/_a/electric-ray.d0b209d97f.webp", w: 640, h: 700 }, { id: "lantern-jellyfish", name: "Lantern Jellyfish", zh: "\u706F\u7B3C\u6C34\u6BCD", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "nutrient", resZh: "\u517B\u5206", rate: 92, recipe: { parents: [{ id: "hydra", copies: 3 }, { id: "rotifer-wheel", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["thunder-raptor"], art: "/_a/lantern-jellyfish.7473c525ba.webp", w: 640, h: 674 }, { id: "nautilus", name: "Nautilus", zh: "\u9E66\u9E49\u87BA", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "nutrient", resZh: "\u517B\u5206", rate: 92, recipe: { parents: [{ id: "rotifer-wheel", copies: 3 }, { id: "sea-sponge", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["tiktaalik"], art: "/_a/nautilus.ffdc4ddedf.webp", w: 640, h: 681 }, { id: "coelacanth", name: "Coelacanth", zh: "\u8154\u68D8\u9C7C", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "nutrient", resZh: "\u517B\u5206", rate: 80, recipe: { parents: [{ id: "sea-sponge", copies: 3 }, { id: "placozoan-disk", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["tiktaalik", "dimetrodon"], art: "/_a/coelacanth.b3b0b97ff9.webp", w: 640, h: 681 }, { id: "anomalocaris", name: "Anomalocaris", zh: "\u5947\u867E", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "nutrient", resZh: "\u517B\u5206", rate: 108, recipe: { parents: [{ id: "sea-pen", copies: 3 }, { id: "fire-coral-polyp", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["dimetrodon", "sabertooth"], art: "/_a/anomalocaris.83707d436a.webp", w: 640, h: 700 }, { id: "sea-scorpion", name: "Sea Scorpion", zh: "\u677F\u8DB3\u9C8E", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "nutrient", resZh: "\u517B\u5206", rate: 108, recipe: { parents: [{ id: "fire-coral-polyp", copies: 3 }, { id: "ember-flatworm", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["sabertooth"], art: "/_a/sea-scorpion.5393a88aa9.webp", w: 640, h: 700 }, { id: "trilobite", name: "Trilobite", zh: "\u4E09\u53F6\u866B", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "nutrient", resZh: "\u517B\u5206", rate: 60, recipe: { parents: [{ id: "ember-flatworm", copies: 3 }, { id: "dickinsonia-quilt", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["shieldhorn"], art: "/_a/trilobite.c89046e539.webp", w: 640, h: 700 }, { id: "ammonite", name: "Ammonite", zh: "\u83CA\u77F3", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "nutrient", resZh: "\u517B\u5206", rate: 108, recipe: { parents: [{ id: "charnia-frond", copies: 3 }, { id: "kimberella", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["shieldhorn", "archaeopteryx"], art: "/_a/ammonite.4dfafcaad7.webp", w: 640, h: 679 }, { id: "opabinia", name: "Opabinia", zh: "\u6B27\u5DF4\u5BBE\u6D77\u874E", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "nutrient", resZh: "\u517B\u5206", rate: 92, recipe: { parents: [{ id: "kimberella", copies: 3 }, { id: "mycelium-web", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["archaeopteryx", "starwing-pterosaur"], art: "/_a/opabinia.cc2869f5a8.webp", w: 640, h: 700 }, { id: "hallucigenia", name: "Hallucigenia", zh: "\u602A\u8BDE\u866B", stage: 5, era: "ocean", eraZh: "\u8FDC\u53E4\u6D77\u6D0B", rarity: "UR", rarityZh: "\u4F20\u8BF4", color: "#ff9800", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "nutrient", resZh: "\u517B\u5206", rate: 72, recipe: { parents: [{ id: "mycelium-web", copies: 3 }, { id: "glowing-nematode", copies: 3 }], cost: { biomass: 55e4 } }, usedBy: ["starwing-pterosaur"], art: "/_a/hallucigenia.924919fd11.webp", w: 640, h: 700 }, { id: "canopy-titan", name: "Canopy Titan", zh: "\u5DE8\u51A0\u8725\u811A\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "food", resZh: "\u98DF\u7269", rate: 270, recipe: { parents: [{ id: "crinoid-lily", copies: 2 }, { id: "kelpwyrm", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["grove-druids"], art: "/_a/canopy-titan.232280ceec.webp", w: 640, h: 700 }, { id: "meganeura", name: "Meganeura", zh: "\u5DE8\u8109\u873B\u8713", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "balanced", traitZh: "\u5747\u8861", res: "food", resZh: "\u98DF\u7269", rate: 300, recipe: { parents: [{ id: "kelpwyrm", copies: 2 }, { id: "electric-ray", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["grove-druids", "storm-callers"], art: "/_a/meganeura.efa5b3dc9a.webp", w: 640, h: 700 }, { id: "thunder-raptor", name: "Thunder Raptor", zh: "\u96F7\u9706\u8FC5\u731B\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "food", resZh: "\u98DF\u7269", rate: 405, recipe: { parents: [{ id: "electric-ray", copies: 2 }, { id: "lantern-jellyfish", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["storm-callers"], art: "/_a/thunder-raptor.0fcd861095.webp", w: 640, h: 700 }, { id: "tiktaalik", name: "Tiktaalik", zh: "\u63D0\u5854\u5229\u514B\u9C7C", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "food", resZh: "\u98DF\u7269", rate: 270, recipe: { parents: [{ id: "nautilus", copies: 2 }, { id: "coelacanth", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["reef-nomads"], art: "/_a/tiktaalik.bf1c8a8120.webp", w: 640, h: 700 }, { id: "dimetrodon", name: "Dimetrodon", zh: "\u5F02\u9F7F\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "food", resZh: "\u98DF\u7269", rate: 345, recipe: { parents: [{ id: "coelacanth", copies: 2 }, { id: "anomalocaris", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["reef-nomads", "fire-keepers"], art: "/_a/dimetrodon.5ea829b6a9.webp", w: 640, h: 427 }, { id: "sabertooth", name: "Sabertooth", zh: "\u5251\u9F7F\u864E", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "food", resZh: "\u98DF\u7269", rate: 225, recipe: { parents: [{ id: "anomalocaris", copies: 2 }, { id: "sea-scorpion", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["fire-keepers"], art: "/_a/sabertooth.932868e215.webp", w: 640, h: 700 }, { id: "shieldhorn", name: "Shieldhorn", zh: "\u76FE\u89D2\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "balanced", traitZh: "\u5747\u8861", res: "food", resZh: "\u98DF\u7269", rate: 300, recipe: { parents: [{ id: "trilobite", copies: 2 }, { id: "ammonite", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["stone-builders"], art: "/_a/shieldhorn.91a9e1d9ce.webp", w: 640, h: 661 }, { id: "archaeopteryx", name: "Archaeopteryx", zh: "\u59CB\u7956\u9E1F", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "food", resZh: "\u98DF\u7269", rate: 345, recipe: { parents: [{ id: "ammonite", copies: 2 }, { id: "opabinia", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["stone-builders", "star-watchers"], art: "/_a/archaeopteryx.56f8756a6d.webp", w: 640, h: 679 }, { id: "starwing-pterosaur", name: "Starwing Pterosaur", zh: "\u661F\u7FFC\u7FFC\u9F99", stage: 6, era: "land", eraZh: "\u767B\u9646", rarity: "LR", rarityZh: "\u795E\u8BDD", color: "#f44336", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "food", resZh: "\u98DF\u7269", rate: 270, recipe: { parents: [{ id: "opabinia", copies: 2 }, { id: "hallucigenia", copies: 2 }], cost: { nutrient: 42e5 } }, usedBy: ["star-watchers"], art: "/_a/starwing-pterosaur.7823fe87d6.webp", w: 640, h: 700 }, { id: "grove-druids", name: "Grove Druids", zh: "\u6797\u8BED\u5FB7\u9C81\u4F0A", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["verdant"], affZh: ["\u751F\u673A"], trait: "balanced", traitZh: "\u5747\u8861", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1100, recipe: { parents: [{ id: "canopy-titan", copies: 2 }, { id: "meganeura", copies: 2 }], cost: { food: 36e6 } }, usedBy: ["arcology-garden"], art: "/_a/grove-druids.5ed5008926.webp", w: 640, h: 700 }, { id: "storm-callers", name: "Storm Callers", zh: "\u5524\u96F7\u90E8\u65CF", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["spark"], affZh: ["\u96F7\u7535"], trait: "sluggish", traitZh: "\u8FDF\u7F13", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 825, recipe: { parents: [{ id: "meganeura", copies: 2 }, { id: "thunder-raptor", copies: 2 }], cost: { food: 36e6 } }, usedBy: ["arcology-garden", "lightning-empire"], art: "/_a/storm-callers.2d91b2a757.webp", w: 640, h: 700 }, { id: "reef-nomads", name: "Reef Nomads", zh: "\u73CA\u745A\u6E38\u6C11", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["tide"], affZh: ["\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1100, recipe: { parents: [{ id: "tiktaalik", copies: 2 }, { id: "dimetrodon", copies: 2 }], cost: { food: 36e6 } }, usedBy: ["lightning-empire"], art: "/_a/reef-nomads.9ae1cd5e94.webp", w: 640, h: 700 }, { id: "fire-keepers", name: "Fire Keepers", zh: "\u5B88\u706B\u8005", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["ember"], affZh: ["\u7194\u706B"], trait: "balanced", traitZh: "\u5747\u8861", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1100, recipe: { parents: [{ id: "dimetrodon", copies: 2 }, { id: "sabertooth", copies: 2 }], cost: { food: 36e6 } }, usedBy: ["crystal-metropolis"], art: "/_a/fire-keepers.e15aebde6a.webp", w: 640, h: 700 }, { id: "stone-builders", name: "Stone Builders", zh: "\u5DE8\u77F3\u5EFA\u9020\u8005", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["stone"], affZh: ["\u6676\u5CA9"], trait: "prolific", traitZh: "\u591A\u4EA7", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1485, recipe: { parents: [{ id: "shieldhorn", copies: 2 }, { id: "archaeopteryx", copies: 2 }], cost: { food: 36e6 } }, usedBy: ["crystal-metropolis", "observatory-state"], art: "/_a/stone-builders.207f566a7d.webp", w: 640, h: 700 }, { id: "star-watchers", name: "Star Watchers", zh: "\u89C2\u661F\u8005", stage: 7, era: "tribe", eraZh: "\u667A\u6167\u90E8\u843D", rarity: "AR", rarityZh: "\u8FDC\u53E4", color: "#e91e63", aff: ["astral"], affZh: ["\u661F\u8F89"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "knowledge", resZh: "\u77E5\u8BC6", rate: 1265, recipe: { parents: [{ id: "archaeopteryx", copies: 2 }, { id: "starwing-pterosaur", copies: 2 }], cost: { food: 36e6 } }, usedBy: ["observatory-state"], art: "/_a/star-watchers.6d525a3360.webp", w: 640, h: 700 }, { id: "arcology-garden", name: "Arcology Garden", zh: "\u751F\u6001\u7A79\u9876\u57CE", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["verdant", "tide"], affZh: ["\u751F\u673A", "\u6F6E\u6C50"], trait: "balanced", traitZh: "\u5747\u8861", res: "energy", resZh: "\u80FD\u91CF", rate: 4e3, recipe: { parents: [{ id: "grove-druids", copies: 2 }, { id: "storm-callers", copies: 2 }], cost: { knowledge: 32e7 } }, usedBy: ["galactic-ark"], art: "/_a/arcology-garden.e0d6b57004.webp", w: 640, h: 360 }, { id: "lightning-empire", name: "Lightning Empire", zh: "\u96F7\u9706\u5E1D\u56FD", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["spark", "ember"], affZh: ["\u96F7\u7535", "\u7194\u706B"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "energy", resZh: "\u80FD\u91CF", rate: 3600, recipe: { parents: [{ id: "storm-callers", copies: 2 }, { id: "reef-nomads", copies: 2 }], cost: { knowledge: 32e7 } }, usedBy: ["galactic-ark"], art: "/_a/lightning-empire.46c26a7320.webp", w: 640, h: 360 }, { id: "crystal-metropolis", name: "Crystal Metropolis", zh: "\u6676\u7C07\u90FD\u5E02", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["stone", "verdant"], affZh: ["\u6676\u5CA9", "\u751F\u673A"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "energy", resZh: "\u80FD\u91CF", rate: 4600, recipe: { parents: [{ id: "fire-keepers", copies: 2 }, { id: "stone-builders", copies: 2 }], cost: { knowledge: 32e7 } }, usedBy: ["dyson-swarm"], art: "/_a/crystal-metropolis.20253b929c.webp", w: 640, h: 360 }, { id: "observatory-state", name: "Observatory State", zh: "\u5929\u6587\u57CE\u90A6", stage: 8, era: "civ", eraZh: "\u6587\u660E", rarity: "GR", rarityZh: "\u521B\u4E16", color: "#00e5ff", aff: ["astral", "tide"], affZh: ["\u661F\u8F89", "\u6F6E\u6C50"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "energy", resZh: "\u80FD\u91CF", rate: 3600, recipe: { parents: [{ id: "stone-builders", copies: 2 }, { id: "star-watchers", copies: 2 }], cost: { knowledge: 32e7 } }, usedBy: ["dyson-swarm"], art: "/_a/observatory-state.9fd28e590b.webp", w: 640, h: 360 }, { id: "dyson-swarm", name: "Dyson Swarm", zh: "\u6234\u68EE\u4E91", stage: 9, era: "stellar", eraZh: "\u661F\u9645", rarity: "XR", rarityZh: "\u661F\u8FB0", color: "#b388ff", aff: ["spark", "ember", "stone"], affZh: ["\u96F7\u7535", "\u7194\u706B", "\u6676\u5CA9"], trait: "vigorous", traitZh: "\u65FA\u76DB", res: "stardust", resZh: "\u661F\u5C18", rate: 17250, recipe: { parents: [{ id: "crystal-metropolis", copies: 2 }, { id: "observatory-state", copies: 2 }], cost: { energy: 28e8 } }, usedBy: ["the-first-spark"], art: "/_a/dyson-swarm.6b1764e28b.webp", w: 640, h: 700 }, { id: "galactic-ark", name: "Galactic Ark", zh: "\u661F\u6CB3\u65B9\u821F", stage: 9, era: "stellar", eraZh: "\u661F\u9645", rarity: "XR", rarityZh: "\u661F\u8FB0", color: "#b388ff", aff: ["verdant", "tide", "astral"], affZh: ["\u751F\u673A", "\u6F6E\u6C50", "\u661F\u8F89"], trait: "steady", traitZh: "\u7A33\u5B9A", res: "stardust", resZh: "\u661F\u5C18", rate: 13500, recipe: { parents: [{ id: "arcology-garden", copies: 2 }, { id: "lightning-empire", copies: 2 }], cost: { energy: 28e8 } }, usedBy: ["the-first-spark"], art: "/_a/galactic-ark.72e1a6246b.webp", w: 640, h: 427 }, { id: "the-first-spark", name: "The First Spark", zh: "\u6700\u521D\u7684\u706B\u82B1", stage: 10, era: "singularity", eraZh: "\u5947\u70B9", rarity: "SG", rarityZh: "\u5947\u70B9", color: "#ffffff", aff: ["verdant", "spark", "tide", "ember", "stone", "astral"], affZh: ["\u751F\u673A", "\u96F7\u7535", "\u6F6E\u6C50", "\u7194\u706B", "\u6676\u5CA9", "\u661F\u8F89"], trait: "balanced", traitZh: "\u5747\u8861", res: "stardust", resZh: "\u661F\u5C18", rate: 6e4, recipe: { parents: [{ id: "galactic-ark", copies: 1 }, { id: "dyson-swarm", copies: 1 }], cost: { stardust: 24e9 } }, usedBy: [], art: "/_a/the-first-spark.bfd8466a3c.webp", w: 640, h: 700 }], cover: "/_a/card-evolution-cover.406cecdfa8.png" };
 
   // gameplay.js
   var TRAIT_ROLES = {
@@ -84,9 +84,9 @@
       icon: "\u26A1",
       color: "#facc15",
       tiers: [
-        { count: 2, summary: "\u96F7\u7535\u76F8\u90BB\u683C +35% \xB7 \u50AC\u5316 \xD71.5", sparkAdj: 0.35, catalyzeMult: 1.5, freeSpeed: 0 },
-        { count: 4, summary: "\u96F7\u7535\u76F8\u90BB\u683C +75% \xB7 \u50AC\u5316 \xD72 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 25%", sparkAdj: 0.75, catalyzeMult: 2, freeSpeed: 0.25 },
-        { count: 6, summary: "\u96F7\u7535\u76F8\u90BB\u683C +140% \xB7 \u50AC\u5316 \xD73 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 50%", sparkAdj: 1.4, catalyzeMult: 3, freeSpeed: 0.5 }
+        { count: 2, summary: "\u96F7\u7535\u76F8\u90BB\u683C +25% \xB7 \u50AC\u5316 \xD71.5", sparkAdj: 0.25, catalyzeMult: 1.5, freeSpeed: 0 },
+        { count: 4, summary: "\u96F7\u7535\u76F8\u90BB\u683C +55% \xB7 \u50AC\u5316 \xD72 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 25%", sparkAdj: 0.55, catalyzeMult: 2, freeSpeed: 0.25 },
+        { count: 6, summary: "\u96F7\u7535\u76F8\u90BB\u683C +95% \xB7 \u50AC\u5316 \xD73 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 50%", sparkAdj: 0.95, catalyzeMult: 3, freeSpeed: 0.5 }
       ]
     },
     tide: {
@@ -106,9 +106,9 @@
       icon: "\u{1F525}",
       color: "#fb7185",
       tiers: [
-        { count: 2, summary: "\u5408\u6210\u8017\u6750 -15% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.6", synthDiscount: 0.15, variantMult: 1.6, preserveParentChance: 0 },
-        { count: 4, summary: "\u5408\u6210\u8017\u6750 -30% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD72.4", synthDiscount: 0.3, variantMult: 2.4, preserveParentChance: 0 },
-        { count: 6, summary: "\u5408\u6210\u8017\u6750 -45% \xB7 \u53D8\u4F53 \xD73.0 \xB7 20% \u5408\u6210\u514D\u8017\u4EB2\u4EE3", synthDiscount: 0.45, variantMult: 3, preserveParentChance: 0.2 }
+        { count: 2, summary: "\u5408\u6210\u8017\u6750 -10% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.35", synthDiscount: 0.1, variantMult: 1.35, preserveParentChance: 0 },
+        { count: 4, summary: "\u5408\u6210\u8017\u6750 -20% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.85", synthDiscount: 0.2, variantMult: 1.85, preserveParentChance: 0 },
+        { count: 6, summary: "\u5408\u6210\u8017\u6750 -30% \xB7 \u53D8\u4F53 \xD72.35 \xB7 12% \u5408\u6210\u514D\u8017\u4EB2\u4EE3", synthDiscount: 0.3, variantMult: 2.35, preserveParentChance: 0.12 }
       ]
     },
     stone: {
@@ -128,9 +128,9 @@
       icon: "\u2726",
       color: "#a5b4fc",
       tiers: [
-        { count: 2, summary: "\u5408\u6210 18% \u89E6\u53D1\u300C\u7EF4\u5EA6\u53CC\u4EA7 \xD72\u300D", astralDouble: 0.18, astralOverflow: 0 },
-        { count: 4, summary: "\u5408\u6210 35% \u53CC\u4EA7 \xB7 \u5168\u76D8 15% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90", astralDouble: 0.35, astralOverflow: 0.15 },
-        { count: 6, summary: "\u5408\u6210 60% \u53CC\u4EA7 \xB7 \u5168\u76D8 35% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90", astralDouble: 0.6, astralOverflow: 0.35 }
+        { count: 2, summary: "\u5408\u6210 10% \u89E6\u53D1\u300C\u7EF4\u5EA6\u53CC\u4EA7 \xD72\u300D", astralDouble: 0.1, astralOverflow: 0 },
+        { count: 4, summary: "\u5408\u6210 18% \u53CC\u4EA7 \xB7 \u5168\u76D8 8% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90", astralDouble: 0.18, astralOverflow: 0.08 },
+        { count: 6, summary: "\u5408\u6210 28% \u53CC\u4EA7 \xB7 \u5168\u76D8 16% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90", astralDouble: 0.28, astralOverflow: 0.16 }
       ]
     }
   }, SYNERGY_LIST = Object.values(SYNERGY_DEFS);
@@ -349,7 +349,292 @@
     };
   }
 
+  // endgame.js
+  function getDailyPackMultiplier(paidCountToday, freeQuota = 4) {
+    let n = Math.max(0, Math.floor(Number(paidCountToday) || 0)), q = Math.max(1, Math.floor(Number(freeQuota) || 4));
+    return n < q ? 1 : Math.min(12, Math.pow(1.18, n - q + 1));
+  }
+  function computeBatchPackCost(baseCostObj, paidCountToday, batchCount = 1, freeQuota = 4) {
+    let cnt = Math.max(1, Math.floor(Number(batchCount) || 1)), start = Math.max(0, Math.floor(Number(paidCountToday) || 0)), totals = {};
+    for (let [res, raw] of Object.entries(baseCostObj || {})) {
+      let sum = 0;
+      for (let i = 0; i < cnt; i++) {
+        let m = getDailyPackMultiplier(start + i, freeQuota);
+        sum += Math.max(1, Math.round(raw * m));
+      }
+      totals[res] = sum;
+    }
+    return totals;
+  }
+  var ERA_GATES = {
+    6: {
+      stage: 6,
+      bossId: "permian_volcano",
+      bossName: "\u4E8C\u53E0\u7EAA\u5927\u706B\u5C71",
+      minDiscovered: 42
+    },
+    7: {
+      stage: 7,
+      bossId: "cretaceous_impact",
+      bossName: "\u767D\u57A9\u7EAA\u5C0F\u884C\u661F",
+      prevStage: 6,
+      minPrevStageSpecies: 4
+    },
+    8: {
+      stage: 8,
+      bossId: "dyson_entropy",
+      bossName: "\u6234\u68EE\u71B5\u589E\u98CE\u66B4",
+      prevStage: 7,
+      minPrevStageSpecies: 4
+    },
+    9: {
+      stage: 9,
+      prevStage: 8,
+      minPrevStageSpecies: 4,
+      minDiscovered: 75
+    },
+    10: {
+      stage: 10,
+      bossId: "cosmic_heat_death",
+      bossName: "\u5B87\u5B99\u70ED\u5BC2\u5947\u70B9",
+      prevStage: 9,
+      minPrevStageSpecies: 2,
+      minDiscovered: 85
+    }
+  };
+  function evaluateEraGate(stage, ctx2 = {}) {
+    let gate = ERA_GATES[stage];
+    if (!gate) return { ok: !0, requirements: [] };
+    let clearedBosses = new Set(ctx2.clearedBosses || []), discovered = Math.max(0, Number(ctx2.discovered) || 0), byStage = ctx2.byStage || {}, requirements = [];
+    if (gate.bossId) {
+      let ok = clearedBosses.has(gate.bossId);
+      requirements.push({
+        type: "boss",
+        bossId: gate.bossId,
+        label: `\u51FB\u8D25\u706D\u7EDD Boss\u300C${gate.bossName}\u300D`,
+        ok,
+        progress: ok ? "\u5DF2\u5B8C\u6210" : "\u672A\u51FB\u8D25"
+      });
+    }
+    if (gate.prevStage && gate.minPrevStageSpecies) {
+      let have = byStage[gate.prevStage]?.discovered || 0, need = gate.minPrevStageSpecies;
+      requirements.push({
+        type: "stage_species",
+        stage: gate.prevStage,
+        label: `\u6536\u96C6\u7B2C ${gate.prevStage} \u9636\u7269\u79CD \u2265 ${need} \u79CD`,
+        ok: have >= need,
+        progress: `${Math.min(need, have)} / ${need}`
+      });
+    }
+    if (gate.minDiscovered) {
+      let need = gate.minDiscovered;
+      requirements.push({
+        type: "discovered",
+        label: `\u603B\u56FE\u9274\u6536\u96C6 \u2265 ${need} \u79CD`,
+        ok: discovered >= need,
+        progress: `${Math.min(need, discovered)} / ${need}`
+      });
+    }
+    return {
+      ok: requirements.every((r) => r.ok),
+      requirements
+    };
+  }
+  var INCUBATION_SEC_BY_STAGE = {
+    5: 600,
+    // 10m
+    6: 1500,
+    // 25m
+    7: 3600,
+    // 1h
+    8: 7200,
+    // 2h
+    9: 16200,
+    // 4.5h
+    10: 28800
+    // 8h
+  }, BASE_INCUBATION_SLOTS = 1, MAX_INCUBATION_SLOTS = 4, MAX_INCUBATION_SPEED_MULT = 2;
+  function getIncubationBaseSec(stage) {
+    return INCUBATION_SEC_BY_STAGE[stage] || 0;
+  }
+  var MAX_CARD_STAR = 5, STAR_COPY_COSTS_NORMAL = [0, 3, 6, 12, 20], STAR_COPY_COSTS_HIGH = [0, 1, 2, 3, 5], STAR_RES_MULT = [0, 180, 750, 3200, 14e3], MAX_STAR_AFF_AURA = 0.3;
+  function getStarCopyCost(stage, currentStar) {
+    let s = Math.max(1, Math.min(MAX_CARD_STAR - 1, Math.floor(currentStar) || 1));
+    return stage >= 7 ? STAR_COPY_COSTS_HIGH[s] : STAR_COPY_COSTS_NORMAL[s];
+  }
+  function getStarResCost(tierBase, currentStar, starDiscount = 0) {
+    let s = Math.max(1, Math.min(MAX_CARD_STAR - 1, Math.floor(currentStar) || 1)), raw = Math.max(20, Math.round((Number(tierBase) || 0.4) * STAR_RES_MULT[s])), disc = Math.max(0, Math.min(0.45, Number(starDiscount) || 0));
+    return Math.max(10, Math.round(raw * (1 - disc)));
+  }
+  function getStarProdMult(star, extraPerStar = 0) {
+    return 1 + (Math.max(1, Math.min(MAX_CARD_STAR, Math.floor(star) || 1)) - 1) * (0.25 + (Number(extraPerStar) || 0));
+  }
+  function getStarCombatMult(star) {
+    return 1 + (Math.max(1, Math.min(MAX_CARD_STAR, Math.floor(star) || 1)) - 1) * 0.22;
+  }
+  var CODEX_MASTERY_TOTAL = 488, VARIANT_BITS = { normal: 1, shiny: 2, mutant: 4, primal: 8 };
+  function encodeCodexBitmask(cardsObj = {}, cardList = [], prevHex = "") {
+    let prev = typeof prevHex == "string" ? prevHex : "", hex = "";
+    for (let i = 0; i < cardList.length; i++) {
+      let id = cardList[i].id, prevNib = i < prev.length && parseInt(prev[i], 16) || 0, e = cardsObj?.[id], nib = prevNib;
+      e && (((e.normal || 0) > 0 || e.discovered) && (nib |= VARIANT_BITS.normal), (e.shiny || 0) > 0 && (nib |= VARIANT_BITS.shiny), (e.mutant || 0) > 0 && (nib |= VARIANT_BITS.mutant), (e.primal || 0) > 0 && (nib |= VARIANT_BITS.primal)), hex += (nib & 15).toString(16);
+    }
+    return hex;
+  }
+  function decodeCodexBitmask(hex = "", cardList = []) {
+    let s = typeof hex == "string" ? hex : "", normal = 0, shiny = 0, mutant = 0, primal = 0, byId = {};
+    for (let i = 0; i < cardList.length; i++) {
+      let nib = i < s.length && parseInt(s[i], 16) || 0, id = cardList[i].id, mask = nib & 15;
+      mask && (byId[id] = mask), mask & 1 && normal++, mask & 2 && shiny++, mask & 4 && mutant++, mask & 8 && primal++;
+    }
+    return {
+      normal,
+      shiny,
+      mutant,
+      primal,
+      total: normal + shiny + mutant + primal,
+      max: cardList.length * 4,
+      byId
+    };
+  }
+  var CODEX_MASTERY_TIERS = [
+    { count: 25, dm: 3, mutagen: null, ticket: "soup", label: "\u6697\u7269\u8D28 \xD73 + \u539F\u59CB\u6C64\u5238 \xD71" },
+    { count: 50, dm: 6, mutagen: "shiny", ticket: "prokaryote", label: "\u6697\u7269\u8D28 \xD76 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + \u539F\u6838\u5238 \xD71" },
+    { count: 90, dm: 10, mutagen: "shiny", ticket: "eukaryote", label: "\u6697\u7269\u8D28 \xD710 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + \u771F\u6838\u5238 \xD71" },
+    { count: 140, dm: 16, mutagen: "shiny", ticket: "multicell", label: "\u6697\u7269\u8D28 \xD716 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD72 + \u591A\u7EC6\u80DE\u5238 \xD71" },
+    { count: 200, dm: 24, mutagen: "shiny", ticket: "cambrian", label: "\u6697\u7269\u8D28 \xD724 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD72 + \u5BD2\u6B66\u7EAA\u5238 \xD71" },
+    { count: 260, dm: 36, mutagen: "shiny", ticket: "cambrian", label: "\u6697\u7269\u8D28 \xD736 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD73 + \u5BD2\u6B66\u7EAA\u5238 \xD71" },
+    { count: 320, dm: 50, mutagen: "shiny", ticket: "cambrian", label: "\u6697\u7269\u8D28 \xD750 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD73 + \u5BD2\u6B66\u7EAA\u5238 \xD72" },
+    { count: 380, dm: 70, mutagen: "shiny", ticket: "cambrian", label: "\u6697\u7269\u8D28 \xD770 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD74 + \u5BD2\u6B66\u7EAA\u5238 \xD72" },
+    { count: 430, dm: 100, mutagen: "shiny", ticket: "cambrian", label: "\u6697\u7269\u8D28 \xD7100 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD75 + \u5BD2\u6B66\u7EAA\u5238 \xD73" },
+    { count: 488, dm: 200, mutagen: "shiny", ticket: "cambrian", label: "\u6697\u7269\u8D28 \xD7200 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD78 + \u5BD2\u6B66\u7EAA\u5238 \xD75" }
+  ], RESEARCH_BRANCHES = [
+    { id: "eco", name: "\u751F\u6001\u589E\u5E45", icon: "\u{1F33F}", color: "#34d399" },
+    { id: "pack", name: "\u62BD\u5361\u53D8\u4F53", icon: "\u{1F3B4}", color: "#38bdf8" },
+    { id: "synth", name: "\u5408\u6210\u6D3E\u9063", icon: "\u{1F9EC}", color: "#fbbf24" },
+    { id: "trial", name: "\u8BD5\u70BC\u6DF1\u6E0A", icon: "\u2694\uFE0F", color: "#fb7185" }
+  ], RESEARCH_DEFS = [
+    // 生态增幅
+    { id: "bio_catalysis", branch: "eco", icon: "\u{1F9EA}", name: "\u751F\u7269\u50AC\u5316\u9176", maxLevel: 5, baseSec: 120, baseCosts: { rna: 600, dna: 180 }, desc: "\u5168\u751F\u6001\u76D8\u4EA7\u51FA +8% / \u7EA7", effect: (lv) => ({ boardRateBonus: lv * 0.08 }) },
+    { id: "symbiotic_matrix", branch: "eco", icon: "\u{1F517}", name: "\u5171\u751F\u77E9\u9635\u8BBA", maxLevel: 5, baseSec: 300, baseCosts: { dna: 1200, atp: 450 }, desc: "\u8C31\u7CFB\u56FE\u9274\u6536\u96C6\u52A0\u6210\u6BCF\u7269\u79CD\u989D\u5916 +0.4% / \u7EA7", effect: (lv) => ({ codexSpeciesBonus: lv * 4e-3 }) },
+    { id: "deep_bench", branch: "eco", icon: "\u{1F5C4}\uFE0F", name: "\u4F11\u7720\u4ED3\u5E93\u6FC0\u6D3B", maxLevel: 5, baseSec: 420, baseCosts: { atp: 2200, biomass: 600 }, desc: "\u4ED3\u5E93\u95F2\u7F6E\u5361\u57FA\u7840\u4EA7\u51FA\u989D\u5916 +4% / \u7EA7", effect: (lv) => ({ benchExtra: lv * 0.04 }) },
+    { id: "biosphere_grid", branch: "eco", icon: "\u{1F310}", name: "\u751F\u7269\u5708\u6269\u5BB9\u7F51", maxLevel: 2, baseSec: 1800, baseCosts: { biomass: 28e3, nutrient: 8500 }, desc: "\u751F\u6001\u76D8\u69FD\u4F4D\u4E0A\u9650 +1 / \u7EA7\uFF08\u6700\u9AD8 +2\uFF09", effect: (lv) => ({ extraBoardSlots: lv }) },
+    // 抽卡变体
+    { id: "pack_bulk_deal", branch: "pack", icon: "\u{1F4E6}", name: "\u914D\u989D\u534F\u5546\u534F\u8BAE", maxLevel: 5, baseSec: 240, baseCosts: { rna: 1200, atp: 350 }, desc: "\u6BCF\u65E5\u539F\u4EF7\u8D2D\u5305\u989D\u5EA6 +1 / \u7EA7", effect: (lv) => ({ extraPackQuota: lv }) },
+    { id: "mutagen_distill", branch: "pack", icon: "\u2728", name: "\u53D8\u4F53\u84B8\u998F\u8403\u53D6", maxLevel: 5, baseSec: 600, baseCosts: { dna: 4500, biomass: 1800 }, desc: "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387\u989D\u5916 +12% / \u7EA7", effect: (lv) => ({ variantBonus: lv * 0.12 }) },
+    { id: "star_forge", branch: "pack", icon: "\u2B50", name: "\u661F\u6838\u953B\u9020\u7089", maxLevel: 5, baseSec: 900, baseCosts: { atp: 9500, nutrient: 3200 }, desc: "\u89C9\u9192\u5347\u661F\u8D44\u6E90\u6D88\u8017 -6% / \u7EA7\uFF08\u4E0A\u9650 -30%\uFF09", effect: (lv) => ({ starDiscount: lv * 0.06 }) },
+    { id: "codex_archive", branch: "pack", icon: "\u{1F4DA}", name: "\u56DB\u91CD\u56FE\u9274\u6863\u6848", maxLevel: 5, baseSec: 1200, baseCosts: { biomass: 22e3, food: 6500 }, desc: "\u6BCF\u6863 488 \u56FE\u9274\u5927\u5E08\u989D\u5916 +1% \u4EA7\u51FA / \u7EA7", effect: (lv) => ({ masteryTierExtra: lv * 0.01 }) },
+    // 合成派遣
+    { id: "incubator_bay", branch: "synth", icon: "\u{1F95A}", name: "\u6052\u6E29\u5B75\u5316\u8231", maxLevel: 3, baseSec: 900, baseCosts: { atp: 8e3, biomass: 3600 }, desc: "Lv.1/Lv.3 \u5404\u6269\u5BB9 +1 \u4E2A\u6F14\u5316\u5B75\u5316\u69FD", effect: (lv) => ({ extraIncubationSlots: lv >= 3 ? 2 : lv >= 1 ? 1 : 0 }) },
+    { id: "thermal_accel", branch: "synth", icon: "\u23F1\uFE0F", name: "\u70ED\u573A\u50AC\u5316\u52A0\u901F", maxLevel: 5, baseSec: 600, baseCosts: { biomass: 14e3, nutrient: 5500 }, desc: "\u6F14\u5316\u5B75\u5316\u901F\u5EA6 +12% / \u7EA7", effect: (lv) => ({ incubationSpeedBonus: lv * 0.12 }) },
+    { id: "dispatch_radar", branch: "synth", icon: "\u{1F9ED}", name: "\u6F14\u5316\u6D3E\u9063\u4FE1\u6807", maxLevel: 5, baseSec: 480, baseCosts: { dna: 3200, nutrient: 1800 }, desc: "\u5168\u6D3E\u9063\u961F\u4F0D\u901F\u5EA6 +10% / \u7EA7", effect: (lv) => ({ expeditionSpeedBonus: lv * 0.1 }) },
+    { id: "parallel_lab", branch: "synth", icon: "\u{1F52C}", name: "\u5E76\u884C\u57FA\u56E0\u5B9E\u9A8C\u5BA4", maxLevel: 1, baseSec: 3600, baseCosts: { nutrient: 95e3, food: 35e3 }, desc: "\u89E3\u9501\u7B2C 2 \u4E2A\u5E76\u53D1\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u69FD", effect: (lv) => ({ extraResearchSlots: lv >= 1 ? 1 : 0 }) },
+    // 试炼深渊
+    { id: "predator_genes", branch: "trial", icon: "\u{1F9B7}", name: "\u63A0\u98DF\u8005\u57FA\u56E0\u6BB5", maxLevel: 5, baseSec: 480, baseCosts: { dna: 3800, atp: 2400 }, desc: "\u8BD5\u70BC\u5168\u5458\u653B\u51FB +10% / \u7EA7", effect: (lv) => ({ squadAtkBonus: lv * 0.1 }) },
+    { id: "chitin_armor", branch: "trial", icon: "\u{1F6E1}\uFE0F", name: "\u7532\u58F3\u6297\u538B\u5C42", maxLevel: 5, baseSec: 600, baseCosts: { atp: 6800, biomass: 3200 }, desc: "\u8BD5\u70BC\u5168\u5458\u751F\u547D +12% / \u7EA7", effect: (lv) => ({ squadHpBonus: lv * 0.12 }) },
+    { id: "abyss_protocol", branch: "trial", icon: "\u{1F30C}", name: "\u6DF1\u6E0A\u538B\u5236\u534F\u8BAE", maxLevel: 5, baseSec: 1500, baseCosts: { food: 48e3, knowledge: 14e3 }, desc: "\u65E0\u5C3D\u6DF1\u6E0A (F11+) \u989D\u5916\u4F24\u5BB3 +10% / \u7EA7", effect: (lv) => ({ abyssDmgBonus: lv * 0.1 }) },
+    { id: "singularity_lens", branch: "trial", icon: "\u{1F52D}", name: "\u5947\u70B9\u89C2\u6D4B\u900F\u955C", maxLevel: 3, baseSec: 3600, baseCosts: { knowledge: 18e4, energy: 45e3 }, desc: "\u5347\u661F\u989D\u5916\u4EA7\u51FA\u52A0\u6210 +5% / \u7EA7\uFF08\u4E0A\u9650 +15%\uFF09", effect: (lv) => ({ starProdBonus: lv * 0.05 }) }
+  ], RESEARCH_BY_ID = Object.fromEntries(RESEARCH_DEFS.map((r) => [r.id, r]));
+  function getResearchUpgradeSpec(techId, currentLevel = 0) {
+    let def = RESEARCH_BY_ID[techId];
+    if (!def) return null;
+    let lv = Math.max(0, Math.floor(Number(currentLevel) || 0));
+    if (lv >= def.maxLevel) return { maxed: !0, durationSec: 0, costs: {} };
+    let durMult = Math.pow(2.1, lv), costMult = Math.pow(2.4, lv), costs = {};
+    for (let [res, amt] of Object.entries(def.baseCosts))
+      costs[res] = Math.max(10, Math.round(amt * costMult));
+    return {
+      maxed: !1,
+      nextLevel: lv + 1,
+      durationSec: Math.max(60, Math.round(def.baseSec * durMult)),
+      costs
+    };
+  }
+  function computeResearchBonuses(levels = {}) {
+    let out = {
+      boardRateBonus: 0,
+      codexSpeciesBonus: 0,
+      benchExtra: 0,
+      extraBoardSlots: 0,
+      extraPackQuota: 0,
+      variantBonus: 0,
+      starDiscount: 0,
+      masteryTierExtra: 0,
+      extraIncubationSlots: 0,
+      incubationSpeedBonus: 0,
+      expeditionSpeedBonus: 0,
+      extraResearchSlots: 0,
+      squadAtkBonus: 0,
+      squadHpBonus: 0,
+      abyssDmgBonus: 0,
+      starProdBonus: 0,
+      totalLevel: 0
+    };
+    for (let def of RESEARCH_DEFS) {
+      let lv = Math.max(0, Math.min(def.maxLevel, Math.floor(Number(levels?.[def.id]) || 0)));
+      if (lv <= 0) continue;
+      out.totalLevel += lv;
+      let ef = def.effect(lv);
+      for (let [k, v] of Object.entries(ef))
+        out[k] !== void 0 && (out[k] += v);
+    }
+    return out;
+  }
+  var PRESTIGE_MIN_STAGE = 8, PRESTIGE_TALENTS = [
+    { id: "cosmic_output", icon: "\u2600\uFE0F", name: "\u5B87\u5B99\u80FD\u6D41", maxLevel: 10, baseCost: 5, stepCost: 5, desc: "\u5168\u751F\u6001\u76D8\u4EA7\u51FA\u6C38\u4E45 +20% / \u7EA7", effect: (lv) => ({ boardRateBonus: lv * 0.2 }) },
+    { id: "variant_resonance", icon: "\u2728", name: "\u91CF\u5B50\u53D8\u4F53\u5F8B", maxLevel: 6, baseCost: 8, stepCost: 8, desc: "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387\u6C38\u4E45 +18% / \u7EA7", effect: (lv) => ({ variantBonus: lv * 0.18 }) },
+    { id: "chrono_incubator", icon: "\u23F3", name: "\u65F6\u7A7A\u5B75\u5316\u573A", maxLevel: 5, baseCost: 10, stepCost: 10, desc: "\u5B75\u5316\u901F\u5EA6 +10%/\u7EA7\uFF1BLv.3 \u6C38\u4E45 +1 \u5B75\u5316\u69FD", effect: (lv) => ({ incubationSpeedBonus: lv * 0.1, extraIncubationSlots: lv >= 3 ? 1 : 0 }) },
+    { id: "expanded_biosphere", icon: "\u{1FA90}", name: "\u661F\u73AF\u751F\u6001\u5E26", maxLevel: 3, baseCost: 16, stepCost: 16, desc: "\u751F\u6001\u76D8\u5BB9\u91CF\u6C38\u4E45 +1 / \u7EA7\uFF08\u6700\u9AD8 +3\uFF09", effect: (lv) => ({ extraBoardSlots: lv }) },
+    { id: "warp_expedition", icon: "\u{1F680}", name: "\u66F2\u7387\u8FDC\u5F81\u961F", maxLevel: 5, baseCost: 10, stepCost: 9, desc: "\u6D3E\u9063\u901F\u5EA6 +15%/\u7EA7\uFF1BLv.3 \u6C38\u4E45\u89E3\u9501\u7B2C 4 \u59D4\u6258\u69FD", effect: (lv) => ({ expeditionSpeedBonus: lv * 0.15, extraExpeditionSlots: lv >= 3 ? 1 : 0 }) },
+    { id: "genesis_spark", icon: "\u{1F525}", name: "\u521B\u4E16\u4F59\u706B", maxLevel: 5, baseCost: 6, stepCost: 6, desc: "\u6BCF\u6B21\u8F6E\u56DE\u5F00\u5C40\u5373\u8D60 400\xD7\u7B49\u7EA7 RNA + 1\xD7\u7B49\u7EA7 \u6C64\u5238", effect: (lv) => ({ starterRna: lv * 400, starterSoupTickets: lv }) },
+    { id: "apex_combat", icon: "\u2694\uFE0F", name: "\u661F\u8FB0\u6218\u9B42", maxLevel: 8, baseCost: 8, stepCost: 7, desc: "\u8BD5\u70BC\u4E0E\u6DF1\u6E0A\u5168\u5458\u653B\u8840\u6C38\u4E45 +15% / \u7EA7", effect: (lv) => ({ squadStatBonus: lv * 0.15 }) },
+    { id: "synth_mastery", icon: "\u{1F9EC}", name: "\u71B5\u51CF\u5408\u6210\u5B66", maxLevel: 5, baseCost: 12, stepCost: 12, desc: "\u5408\u6210\u8D44\u6E90\u8017\u6750\u6C38\u4E45 -3% / \u7EA7\uFF08\u4E0E\u7194\u706B/\u9057\u7269\u5C01\u9876\uFF09", effect: (lv) => ({ synthDiscountBonus: lv * 0.03 }) },
+    { id: "dark_harvest", icon: "\u{1F311}", name: "\u6697\u7269\u8D28\u8679\u5438", maxLevel: 5, baseCost: 15, stepCost: 14, desc: "\u8F6E\u56DE\u4E0E\u6DF1\u6E0A\u6697\u7269\u8D28\u6536\u76CA +15% / \u7EA7", effect: (lv) => ({ darkMatterBonus: lv * 0.15 }) },
+    { id: "eternal_offline", icon: "\u{1F319}", name: "\u6C38\u6052\u4F11\u7720\u8231", maxLevel: 4, baseCost: 12, stepCost: 12, desc: "\u79BB\u7EBF\u6302\u673A\u4E0A\u9650\u6C38\u4E45 +6 \u5C0F\u65F6 / \u7EA7", effect: (lv) => ({ offlineExtraHours: lv * 6 }) }
+  ], PRESTIGE_TALENT_BY_ID = Object.fromEntries(PRESTIGE_TALENTS.map((t) => [t.id, t]));
+  function getPrestigeTalentCost(talentId, currentLevel = 0) {
+    let def = PRESTIGE_TALENT_BY_ID[talentId];
+    if (!def) return 1 / 0;
+    let lv = Math.max(0, Math.floor(Number(currentLevel) || 0));
+    return lv >= def.maxLevel ? 1 / 0 : def.baseCost + lv * def.stepCost;
+  }
+  function computePrestigeBonuses(talents = {}, unspentDM = 0) {
+    let out = {
+      boardRateBonus: 0,
+      unspentDmBonus: Math.min(1.5, Math.sqrt(Math.max(0, Number(unspentDM) || 0)) * 0.04),
+      variantBonus: 0,
+      incubationSpeedBonus: 0,
+      extraIncubationSlots: 0,
+      extraBoardSlots: 0,
+      expeditionSpeedBonus: 0,
+      extraExpeditionSlots: 0,
+      starterRna: 0,
+      starterSoupTickets: 0,
+      squadStatBonus: 0,
+      synthDiscountBonus: 0,
+      darkMatterBonus: 0,
+      offlineExtraHours: 0
+    };
+    for (let def of PRESTIGE_TALENTS) {
+      let lv = Math.max(0, Math.min(def.maxLevel, Math.floor(Number(talents?.[def.id]) || 0)));
+      if (lv <= 0) continue;
+      let ef = def.effect(lv);
+      for (let [k, v] of Object.entries(ef))
+        out[k] !== void 0 && (out[k] += v);
+    }
+    return out;
+  }
+  function computePrestigeGain({ highestStage = 0, discovered = 0, totalStarsAdded = 0, bestAbyssThisRun = 0, darkMatterBonus = 0 } = {}) {
+    let st = Math.max(0, Math.floor(Number(highestStage) || 0));
+    if (st < PRESTIGE_MIN_STAGE)
+      return { eligible: !1, total: 0, stageDM: 0, codexDM: 0, starDM: 0, abyssDM: 0, mult: 1 };
+    let stageDM = st >= 10 ? 120 : st === 9 ? 35 : 12, codexDM = Math.floor(Math.max(0, Number(discovered) || 0) / 5) * 2, starDM = Math.floor(Math.max(0, Number(totalStarsAdded) || 0) / 4) * 3, abyssDM = Math.max(0, Math.floor(Number(bestAbyssThisRun) || 0)) * 5, mult = 1 + Math.max(0, Number(darkMatterBonus) || 0);
+    return { eligible: !0, total: Math.max(1, Math.round((stageDM + codexDM + starDM + abyssDM) * mult)), stageDM, codexDM, starDM, abyssDM, mult };
+  }
+  var TOWER_FLOOR_MIN_STAGES = [1, 1.5, 2.2, 3, 3.8, 4.6, 5.4, 6.2, 7, 7.8], ABYSS_START_FLOOR = 11, ABYSS_MAX_FLOOR = 100;
+
   // trials.js
+  var MAX_SQUAD_SIZE = 5, TOWER_MAX_FLOOR = 10, MAX_SYNTH_DISCOUNT = 0.48, MAX_DOUBLE_CHANCE = 0.4, MAX_VARIANT_BOOST = 8, DAILY_BOSS_MUTAGEN_CAP = 3;
   var MUTAGEN_DEFS = {
     verdant: { id: "verdant", name: "\u751F\u673A\u8BF1\u53D8\u5242", icon: "\u{1F331}", color: "#34d399", kind: "aff", short: "\u5F00\u5305\u751F\u673A\u8C31\u7CFB\u6743\u91CD \xD73.5" },
     spark: { id: "spark", name: "\u96F7\u7535\u8BF1\u53D8\u5242", icon: "\u26A1", color: "#facc15", kind: "aff", short: "\u5F00\u5305\u96F7\u7535\u8C31\u7CFB\u6743\u91CD \xD73.5" },
@@ -616,7 +901,7 @@
     astral: "\u661F\u8F89\u5760\u51FB"
   };
   function computeCardCombatStats(card, engine2) {
-    let S = Math.pow(2.15, Math.max(0, (card.stage || 1) - 1)), best = engine2.getBestOwnedVariant(card.id) || "normal", vMult = VARIANT_COMBAT_MULT[best] || 1, totalCopies = engine2.getTotalCopies(card.id), dupBonus = 1 + Math.min(0.3, Math.max(0, totalCopies - 1) * 0.03), hp = 105 * S, atk = 22 * S, spd = 10, crit = 0.08, critDmg = 1.55, def = 0, regen = 0, hasteAura = 0, roleTag = "\u5747\u8861";
+    let S = Math.pow(2.15, Math.max(0, (card.stage || 1) - 1)), best = engine2.getBestOwnedVariant(card.id) || "normal", vMult = VARIANT_COMBAT_MULT[best] || 1, totalCopies = engine2.getTotalCopies(card.id), dupBonus = 1 + Math.min(0.3, Math.max(0, totalCopies - 1) * 0.03), star = typeof engine2.getCardStar == "function" ? engine2.getCardStar(card.id) : 1, starMult = getStarCombatMult(star), researchB = typeof engine2.getResearchBonuses == "function" ? engine2.getResearchBonuses() : null, prestigeB = typeof engine2.getPrestigeBonuses == "function" ? engine2.getPrestigeBonuses() : null, hpExtra = 1 + (researchB?.squadHpBonus || 0) + (prestigeB?.squadStatBonus || 0), atkExtra = 1 + (researchB?.squadAtkBonus || 0) + (prestigeB?.squadStatBonus || 0), hp = 105 * S, atk = 22 * S, spd = 10, crit = 0.08, critDmg = 1.55, def = 0, regen = 0, hasteAura = 0, roleTag = "\u5747\u8861";
     switch (card.trait) {
       case "sluggish":
         hp *= 1.45, atk *= 0.85, spd *= 0.85, def = 0.16, roleTag = "\u539A\u7532";
@@ -636,12 +921,13 @@
       default:
         break;
     }
-    hp = Math.round(hp * vMult * dupBonus), atk = Math.round(atk * vMult * dupBonus);
+    hp = Math.round(hp * vMult * dupBonus * starMult * hpExtra), atk = Math.round(atk * vMult * dupBonus * starMult * atkExtra);
     let primaryAff = card.aff?.[0] || "verdant", power = Math.round(hp * 0.35 + atk * 3.8 * (1 + crit * (critDmg - 1)));
     return {
       id: card.id,
       zh: card.zh,
       stage: card.stage,
+      star,
       rarity: card.rarity,
       color: card.color,
       aff: [...card.aff || []],
@@ -710,9 +996,51 @@
     { scale: 2.24, tierTag: "\u7CBE\u82F1", isElite: !0, isBoss: !1, hpMult: 1.08, atkMult: 1.06, mechanic: "enrage_stack", mechanicDesc: "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01", resMult: 8.4, mutCount: 1, shinyBonus: 1, affixes: ["thorns_field"], cardDrop: !0 },
     { scale: 2.6, tierTag: "\u5B88\u95E8\u9738\u4E3B", isElite: !0, isBoss: !1, hpMult: 1.1, atkMult: 1.08, mechanic: "heat_death", mechanicDesc: "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01", resMult: 11.5, mutCount: 1, shinyBonus: 1, cardDrop: !0 },
     { scale: 3.1, tierTag: "\u7EC8\u7109\u9876\u70B9", isElite: !1, isBoss: !0, hpMult: 1.22, atkMult: 1.14, mechanic: "heat_death", mechanicDesc: "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01", resMult: 18, mutCount: 0, shinyBonus: 3, ticketTier: "top", cardDrop: !0 }
-  ];
-  function generateTowerFloorEnemy(floor, refStage, data) {
-    let f = Math.max(1, Math.min(10, floor)), st = Math.max(1, Math.min(9, Number.isFinite(refStage) ? refStage : 1)), S = Math.pow(2.15, Math.max(0, st - 1)), cfg = TOWER_FLOOR_CONFIG[f - 1], affList = data.affinities, aff = affList[(f + Math.floor(st)) % affList.length], tierIdx = Math.min(data.tiers.length - 1, Math.max(0, Math.floor(st) - 1)), tier = data.tiers[tierIdx], baseResAmt = Math.max(40, Math.round(tier.base * 140 * cfg.resMult)), rewardMutagens = {};
+  ], ABYSS_FOE_NAMES = [
+    "\u865A\u7A7A\u88C2\u9699\u4F53",
+    "\u6697\u7269\u8D28\u730E\u624B",
+    "\u661F\u9AB8\u541E\u566C\u8005",
+    "\u71B5\u5BC2\u7F16\u7EC7\u8005",
+    "\u6DF1\u6E0A\u53E4\u795E\u5316\u8EAB"
+  ], ABYSS_AFFIX_POOL = ["iron_skin", "frenzy_tide", "anti_heal", "glass_cannon", "thorns_field", "swift_storm"];
+  function generateTowerFloorEnemy(floor, refStage, data, { abyss = !1 } = {}) {
+    if (!!abyss || floor >= ABYSS_START_FLOOR) {
+      let f2 = Math.max(ABYSS_START_FLOOR, Math.min(ABYSS_MAX_FLOOR, Math.floor(floor))), depth = f2 - TOWER_MAX_FLOOR, isBoss = f2 % 5 === 0, isElite = !isBoss && f2 % 3 === 0, baseS = Math.pow(2.15, 6.8), hpScale = 3.2 * Math.pow(1.2, depth) * (isBoss ? 1.18 : 1), atkScale = 3 * Math.pow(1.15, depth) * (isBoss ? 1.1 : 1), affList2 = data.affinities, aff2 = affList2[(f2 * 3 + 1) % affList2.length], aff22 = affList2[(f2 * 5 + 2) % affList2.length], counterAffs = aff2.id === aff22.id ? [aff2.id] : [aff2.id, aff22.id], tierIdx2 = Math.min(data.tiers.length - 1, Math.min(8, 6 + Math.floor(depth / 12))), tier2 = data.tiers[tierIdx2], wantAffixCnt = depth >= 20 ? 3 : 2, affixes = [];
+      for (let k = 0; k < ABYSS_AFFIX_POOL.length && affixes.length < wantAffixCnt; k++) {
+        let idx = (f2 * 7 + k * 5) % ABYSS_AFFIX_POOL.length, af = ABYSS_AFFIX_POOL[idx];
+        affixes.includes(af) || af === "glass_cannon" && affixes.includes("iron_skin") || af === "iron_skin" && affixes.includes("glass_cannon") || affixes.push(af);
+      }
+      let baseDm = 1 + Math.floor(depth / 5), rewardDarkMatter = isBoss ? baseDm * 2 : baseDm, rewardMutagens2 = isBoss ? { shiny: 1, [aff2.id]: 1 } : isElite ? { [aff2.id]: 1 } : {}, foeName = ABYSS_FOE_NAMES[(f2 - 1) % ABYSS_FOE_NAMES.length], mechanic = isBoss ? "heat_death" : f2 % 4 === 0 ? "enrage_stack" : f2 % 2 === 0 ? "burn_aoe" : "gamma_pierce";
+      return {
+        id: `abyss_f${f2}`,
+        name: `\u6DF1\u6E0A\u7B2C ${f2} \u5C42 \xB7 ${foeName}`,
+        shortName: foeName,
+        floor: f2,
+        stage: Math.min(10, 7 + Math.floor(depth / 10)),
+        tierTag: isBoss ? "\u6DF1\u6E0A\u53E4\u795E" : isElite ? "\u6DF1\u6E0A\u7CBE\u82F1" : "\u65E0\u5C3D\u6DF1\u6E0A",
+        isAbyss: !0,
+        isElite,
+        isBoss,
+        affixes,
+        icon: isBoss ? "\u{1F573}\uFE0F" : isElite ? "\u{1F441}\uFE0F" : "\u{1F47E}",
+        color: isBoss ? "#f472b6" : "#a78bfa",
+        maxHp: Math.round(420 * baseS * hpScale),
+        atk: Math.round(38 * baseS * atkScale),
+        mechanic,
+        mechanicDesc: isBoss ? "\u6DF1\u6E0A\u53E4\u795E\uFF1A\u6BCF 2 \u56DE\u5408\u5D29\u7F29\u6A2A\u626B\u5E76\u6C38\u4E45\u589E\u4F24 +8%\uFF0C\u9996\u901A\u5FC5\u6389\u53CC\u500D\u6697\u7269\u8D28\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01" : `\u65E0\u5C3D\u6DF1\u6E0A\u7B2C ${f2} \u5C42\uFF08\u8BCD\u7F00 \xD7${affixes.length}\uFF09\uFF0C\u6BCF\u65E5\u9996\u901A\u4EA7\u51FA\u6697\u7269\u8D28 \xD7${rewardDarkMatter}\u3002`,
+        counterAffs,
+        rewardRes: tier2.res,
+        rewardResAmt: Math.round(tier2.base * 220 * (1 + depth * 0.25)),
+        rewardDarkMatter,
+        rewardMutagen: isBoss ? "shiny" : aff2.id,
+        rewardMutagens: rewardMutagens2,
+        rewardMutagenCount: isBoss || isElite ? 1 : 0,
+        rewardShinyCount: isBoss ? 1 : 0,
+        rewardCardDrop: !1,
+        rewardTicketPackId: null
+      };
+    }
+    let f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor)), minSt = TOWER_FLOOR_MIN_STAGES[f - 1] || 1, rawSt = Number.isFinite(refStage) ? refStage : 1, st = Math.max(minSt, Math.min(rawSt, minSt + 1.1)), S = Math.pow(2.15, Math.max(0, st - 1)), cfg = TOWER_FLOOR_CONFIG[f - 1], affList = data.affinities, aff = affList[(f + Math.floor(st)) % affList.length], tierIdx = Math.min(data.tiers.length - 1, Math.max(0, Math.floor(st) - 1)), tier = data.tiers[tierIdx], baseResAmt = Math.max(40, Math.round(tier.base * 140 * cfg.resMult)), rewardMutagens = {};
     cfg.mutCount > 0 && (rewardMutagens[aff.id] = cfg.mutCount), cfg.shinyBonus > 0 && (rewardMutagens.shiny = (rewardMutagens.shiny || 0) + cfg.shinyBonus);
     let rewardTicketPackId = null;
     return cfg.ticketTier === "mid" ? rewardTicketPackId = st >= 4 ? "multicell" : st >= 3 ? "eukaryote" : st >= 2 ? "prokaryote" : "soup" : cfg.ticketTier === "top" && (rewardTicketPackId = st >= 6 ? "cambrian" : st >= 4 ? "multicell" : st >= 3 ? "eukaryote" : st >= 2 ? "prokaryote" : "soup"), {
@@ -720,8 +1048,10 @@
       name: `\u7B2C ${f} \u5C42 \xB7 ${TOWER_FOE_NAMES[f - 1]}`,
       shortName: TOWER_FOE_NAMES[f - 1],
       floor: f,
-      stage: st,
+      minStage: minSt,
+      stage: Number(st.toFixed(1)),
       tierTag: cfg.tierTag,
+      isAbyss: !1,
       isElite: !!cfg.isElite,
       isBoss: !!cfg.isBoss,
       affixes: cfg.affixes ? [...cfg.affixes] : [],
@@ -734,6 +1064,7 @@
       counterAffs: [aff.id],
       rewardRes: tier.res,
       rewardResAmt: baseResAmt,
+      rewardDarkMatter: 0,
       rewardMutagen: cfg.shinyBonus > 0 && cfg.mutCount === 0 ? "shiny" : aff.id,
       rewardMutagens,
       rewardMutagenCount: cfg.mutCount,
@@ -742,10 +1073,10 @@
       rewardTicketPackId
     };
   }
-  function simulateBattle(squadIds, enemy, { engine: engine2, rogueBuffs = [], affixes = [], initialHpRatioMap = null, rng = Math.random } = {}) {
+  function simulateBattle(squadIds, enemy, { engine: engine2, rogueBuffs = [], affixes = [], initialHpRatioMap = null, abyssDmgBonus = 0, rng = Math.random } = {}) {
     if (!Array.isArray(squadIds) || squadIds.length === 0)
       throw new Error("\u8BF7\u5148\u81F3\u5C11\u4E0A\u9635 1 \u5F20\u7269\u79CD\u5361\u724C\u5230\u8BD5\u70BC\u5C0F\u961F");
-    let buffSet = new Set(rogueBuffs || []), affixSet = new Set(affixes || []), enemyDmgMult = (affixSet.has("frenzy_tide") ? 1.15 : 1) * (affixSet.has("glass_cannon") ? 1.25 : 1), playerDmgTakenMult = affixSet.has("iron_skin") ? 0.85 : 1, playerGlassMult = affixSet.has("glass_cannon") ? 1.25 : 1, healMult = affixSet.has("anti_heal") ? 0.5 : 1, thornsField = affixSet.has("thorns_field"), rawUnits = squadIds.filter((id) => engine2.cardById[id] && engine2.getTotalCopies(id) > 0).slice(0, 5).map((id) => computeCardCombatStats(engine2.cardById[id], engine2));
+    let buffSet = new Set(rogueBuffs || []), affixSet = new Set(affixes || []), enemyDmgMult = (affixSet.has("frenzy_tide") ? 1.15 : 1) * (affixSet.has("glass_cannon") ? 1.25 : 1), playerDmgTakenMult = affixSet.has("iron_skin") ? 0.85 : 1, playerGlassMult = (affixSet.has("glass_cannon") ? 1.25 : 1) * (enemy.isAbyss && abyssDmgBonus > 0 ? 1 + abyssDmgBonus : 1), healMult = affixSet.has("anti_heal") ? 0.5 : 1, thornsField = affixSet.has("thorns_field"), rawUnits = squadIds.filter((id) => engine2.cardById[id] && engine2.getTotalCopies(id) > 0).slice(0, MAX_SQUAD_SIZE).map((id) => computeCardCombatStats(engine2.cardById[id], engine2));
     if (!rawUnits.length)
       throw new Error("\u8BD5\u70BC\u5C0F\u961F\u4E2D\u6CA1\u6709\u6709\u6548\u6301\u6709\u7684\u5361\u724C");
     let maxSquadStage = Math.max(...rawUnits.map((u) => u.stage)), synergies = getSquadSynergies(rawUnits), synSet = new Set(synergies.map((s) => s.id)), hasteBonus = rawUnits.reduce((s, u) => s + (u.hasteAura || 0), 0), counterHits = enemy.counterAffs?.length ? rawUnits.filter((u) => u.aff.some((a) => enemy.counterAffs.includes(a))).length : 0, counterDmgMult = counterHits >= 2 ? 1.35 : counterHits === 1 ? 1.2 : 1, counterReduce = counterHits >= 1 ? 0.6 : 1, squadPower = 0, units = rawUnits.map((u) => {
@@ -1050,7 +1381,7 @@
     return totalScore >= 3600 ? { grade: "S", color: "#fbbf24" } : totalScore >= 2900 ? { grade: "A", color: "#34d399" } : totalScore >= 1800 ? { grade: "B", color: "#38bdf8" } : { grade: "C", color: "#94a3b8" };
   }
   function runDailyBossBattle(dateKey, squadIds, data) {
-    let ch = generateDailyChallenge(dateKey, data), poolIdSet = new Set(ch.pool.map((c) => c.id)), cleanSquad = [...new Set((squadIds || []).filter((id) => poolIdSet.has(id)))].slice(0, 5);
+    let ch = generateDailyChallenge(dateKey, data), poolIdSet = new Set(ch.pool.map((c) => c.id)), cleanSquad = [...new Set((squadIds || []).filter((id) => poolIdSet.has(id)))].slice(0, MAX_SQUAD_SIZE);
     if (!cleanSquad.length) throw new Error("\u8BF7\u5148\u4ECE\u4ECA\u65E5 12 \u5F20\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\u4E2D\u7F16\u5165\u81F3\u5C11 1 \u5F20\u5361\u724C");
     let vEng = buildDailyVirtualEngine(ch.pool, data), rng = createSeededRng(`EVO2|v1|${ch.dateKey}|boss_battle|${cleanSquad.join(",")}`), battle = simulateBattle(cleanSquad, ch.boss, {
       engine: vEng,
@@ -1060,7 +1391,7 @@
     return { dateKey: ch.dateKey, challenge: ch, squad: cleanSquad, battle, score };
   }
   function runDailyTowerGauntlet(dateKey, squadIds, data) {
-    let ch = generateDailyChallenge(dateKey, data), poolIdSet = new Set(ch.pool.map((c) => c.id)), cleanSquad = [...new Set((squadIds || []).filter((id) => poolIdSet.has(id)))].slice(0, 5);
+    let ch = generateDailyChallenge(dateKey, data), poolIdSet = new Set(ch.pool.map((c) => c.id)), cleanSquad = [...new Set((squadIds || []).filter((id) => poolIdSet.has(id)))].slice(0, MAX_SQUAD_SIZE);
     if (!cleanSquad.length) throw new Error("\u8BF7\u5148\u4ECE\u4ECA\u65E5 12 \u5F20\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\u4E2D\u7F16\u5165\u81F3\u5C11 1 \u5F20\u5361\u724C");
     let vEng = buildDailyVirtualEngine(ch.pool, data), hpRatios = Object.fromEntries(cleanSquad.map((id) => [id, 1])), floorResults = [], rawSum = 0, clearedFloors = 0;
     for (let foe of ch.towerFloors) {
@@ -1145,8 +1476,8 @@
       n: String(playerName || "\u6F14\u5316\u73A9\u5BB6").slice(0, 20),
       a: String(avatar || "\u{1F464}").slice(0, 4),
       bi: String(badgeIcon || "").slice(0, 4),
-      bs: [...bossSquad || []].slice(0, 5),
-      ts: [...towerSquad || []].slice(0, 5),
+      bs: [...bossSquad || []].slice(0, MAX_SQUAD_SIZE),
+      ts: [...towerSquad || []].slice(0, MAX_SQUAD_SIZE),
       bp: Math.round(Number(bossScore) || 0),
       tp: Math.round(Number(towerScore) || 0)
     }, json = JSON.stringify(payload);
@@ -2284,6 +2615,29 @@
       completedDates: []
     };
   }
+  function createEmptyPrestigeState() {
+    return {
+      count: 0,
+      darkMatter: 0,
+      totalDarkMatter: 0,
+      talents: {},
+      bestEverStage: 0,
+      bestEverAbyss: 0,
+      permanentCodex: ""
+    };
+  }
+  function createEmptyResearchState() {
+    return {
+      levels: {},
+      active: []
+    };
+  }
+  function createEmptyDailyPackBuys() {
+    return { date: "", counts: {} };
+  }
+  function createEmptyDailyAbyssClaimed() {
+    return { date: "", floors: [] };
+  }
   var SAVE_KEY = "evolve_cards_save_v2", VARIANT_ORDER = ["normal", "shiny", "mutant", "primal"], MILESTONES = [
     {
       id: "first_pack",
@@ -2404,6 +2758,14 @@
       dailyBossClears: createEmptyDailyBossClears(),
       dailyTowerClaimed: createEmptyDailyTowerClaimed(),
       dailyChallenge: createEmptyDailyChallengeState(),
+      dailyPackBuys: createEmptyDailyPackBuys(),
+      dailyAbyssClaimed: createEmptyDailyAbyssClaimed(),
+      bestAbyssFloor: 0,
+      cardStars: {},
+      incubations: [],
+      research: createEmptyResearchState(),
+      prestige: createEmptyPrestigeState(),
+      codexMasteryClaimed: [],
       achievements: [],
       claimedBadgeTiers: [],
       equippedBadge: null,
@@ -2435,7 +2797,7 @@
       let seenRes = /* @__PURE__ */ new Set();
       for (let t of data.tiers)
         seenRes.has(t.res) || (seenRes.add(t.res), this.resList.push({ id: t.res, zh: t.resZh, color: t.color, stage: t.stage }));
-      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._researchEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
     }
     _touch() {
       this._rev++;
@@ -2447,15 +2809,38 @@
         let v = rawMut[k];
         baseMut[k] = Number.isInteger(v) && v >= 0 && v <= 99999 ? v : 0;
       }
-      this.state.mutagens = baseMut, (!this.state.activeMutagen || !MUTAGEN_DEFS[this.state.activeMutagen] || this.state.mutagens[this.state.activeMutagen] <= 0) && (this.state.activeMutagen = null), this.state.clearedBosses = [...new Set(this.state.clearedBosses.filter((id) => !!BOSS_BY_ID[id]))], this.state.relics = [...new Set(this.state.relics.filter((id) => !!RELIC_DEFS[id]))], (!Number.isInteger(this.state.bestTowerFloor) || this.state.bestTowerFloor < 0) && (this.state.bestTowerFloor = 0), (!this.state.dailyBossClears || typeof this.state.dailyBossClears != "object") && (this.state.dailyBossClears = createEmptyDailyBossClears()), (!this.state.dailyBossClears.bosses || typeof this.state.dailyBossClears.bosses != "object") && (this.state.dailyBossClears.bosses = {}), (!Number.isInteger(this.state.dailyBossClears.mutagenDrops) || this.state.dailyBossClears.mutagenDrops < 0) && (this.state.dailyBossClears.mutagenDrops = 0), (!this.state.dailyTowerClaimed || typeof this.state.dailyTowerClaimed != "object") && (this.state.dailyTowerClaimed = createEmptyDailyTowerClaimed()), Array.isArray(this.state.dailyTowerClaimed.floors) || (this.state.dailyTowerClaimed.floors = []), (!this.state.dailyChallenge || typeof this.state.dailyChallenge != "object") && (this.state.dailyChallenge = createEmptyDailyChallengeState()), this.state.tutorial = normalizeTutorialState(this.state.tutorial, this.state.stats), Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.achievements = Array.isArray(this.state.achievements) ? [...new Set(this.state.achievements.filter((id) => !!ACHIEVEMENT_BY_ID[id]))] : [], this.state.claimedBadgeTiers = Array.isArray(this.state.claimedBadgeTiers) ? [...new Set(this.state.claimedBadgeTiers.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.equippedBadge || !this.state.achievements.includes(this.state.equippedBadge)) && (this.state.equippedBadge = null), (!this.state.referral || typeof this.state.referral != "object") && (this.state.referral = createEmptyReferralState());
+      this.state.mutagens = baseMut, (!this.state.activeMutagen || !MUTAGEN_DEFS[this.state.activeMutagen] || this.state.mutagens[this.state.activeMutagen] <= 0) && (this.state.activeMutagen = null), this.state.clearedBosses = [...new Set(this.state.clearedBosses.filter((id) => !!BOSS_BY_ID[id]))], this.state.relics = [...new Set(this.state.relics.filter((id) => !!RELIC_DEFS[id]))], (!Number.isInteger(this.state.bestTowerFloor) || this.state.bestTowerFloor < 0) && (this.state.bestTowerFloor = 0), (!Number.isInteger(this.state.bestAbyssFloor) || this.state.bestAbyssFloor < 0) && (this.state.bestAbyssFloor = 0), (!this.state.dailyPackBuys || typeof this.state.dailyPackBuys != "object") && (this.state.dailyPackBuys = createEmptyDailyPackBuys()), (!this.state.dailyPackBuys.counts || typeof this.state.dailyPackBuys.counts != "object") && (this.state.dailyPackBuys.counts = {}), (!this.state.dailyAbyssClaimed || typeof this.state.dailyAbyssClaimed != "object") && (this.state.dailyAbyssClaimed = createEmptyDailyAbyssClaimed()), Array.isArray(this.state.dailyAbyssClaimed.floors) || (this.state.dailyAbyssClaimed.floors = []);
+      let cleanStars = {};
+      if (this.state.cardStars && typeof this.state.cardStars == "object")
+        for (let [cid, st] of Object.entries(this.state.cardStars)) {
+          let iv = Math.floor(Number(st) || 1);
+          this.cardById[cid] && iv >= 2 && iv <= MAX_CARD_STAR && (cleanStars[cid] = iv);
+        }
+      this.state.cardStars = cleanStars, Array.isArray(this.state.incubations) || (this.state.incubations = []), this.state.incubations = this.state.incubations.filter((j) => j && j.uid && this.cardById[j.cardId] && Number.isFinite(j.durationSec) && j.durationSec > 0).slice(0, MAX_INCUBATION_SLOTS + 2), (!this.state.research || typeof this.state.research != "object") && (this.state.research = createEmptyResearchState());
+      let cleanLevels = {};
+      if (this.state.research.levels && typeof this.state.research.levels == "object")
+        for (let def of RESEARCH_DEFS) {
+          let lv = Math.floor(Number(this.state.research.levels[def.id]) || 0);
+          lv > 0 && (cleanLevels[def.id] = Math.min(def.maxLevel, lv));
+        }
+      this.state.research.levels = cleanLevels, this.state.research.active = Array.isArray(this.state.research.active) ? this.state.research.active.filter((j) => j && RESEARCH_BY_ID[j.id] && Number.isFinite(j.durationSec) && j.durationSec > 0).slice(0, 2) : [], (!this.state.prestige || typeof this.state.prestige != "object") && (this.state.prestige = createEmptyPrestigeState());
+      let pr = this.state.prestige;
+      pr.count = Number.isInteger(pr.count) && pr.count >= 0 ? Math.min(999, pr.count) : 0, pr.darkMatter = Number.isFinite(pr.darkMatter) && pr.darkMatter >= 0 ? Math.floor(pr.darkMatter) : 0, pr.totalDarkMatter = Number.isFinite(pr.totalDarkMatter) && pr.totalDarkMatter >= 0 ? Math.floor(pr.totalDarkMatter) : pr.darkMatter;
+      let cleanTalents = {};
+      if (pr.talents && typeof pr.talents == "object")
+        for (let def of PRESTIGE_TALENTS) {
+          let lv = Math.floor(Number(pr.talents[def.id]) || 0);
+          lv > 0 && (cleanTalents[def.id] = Math.min(def.maxLevel, lv));
+        }
+      pr.talents = cleanTalents, pr.bestEverStage = Number.isInteger(pr.bestEverStage) ? Math.max(0, Math.min(10, pr.bestEverStage)) : 0, pr.bestEverAbyss = Number.isInteger(pr.bestEverAbyss) ? Math.max(0, Math.min(ABYSS_MAX_FLOOR, pr.bestEverAbyss)) : 0, pr.permanentCodex = encodeCodexBitmask(this.state.cards, this.data.cards, pr.permanentCodex), this.state.codexMasteryClaimed = Array.isArray(this.state.codexMasteryClaimed) ? [...new Set(this.state.codexMasteryClaimed.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.dailyBossClears || typeof this.state.dailyBossClears != "object") && (this.state.dailyBossClears = createEmptyDailyBossClears()), (!this.state.dailyBossClears.bosses || typeof this.state.dailyBossClears.bosses != "object") && (this.state.dailyBossClears.bosses = {}), (!Number.isInteger(this.state.dailyBossClears.mutagenDrops) || this.state.dailyBossClears.mutagenDrops < 0) && (this.state.dailyBossClears.mutagenDrops = 0), (!this.state.dailyTowerClaimed || typeof this.state.dailyTowerClaimed != "object") && (this.state.dailyTowerClaimed = createEmptyDailyTowerClaimed()), Array.isArray(this.state.dailyTowerClaimed.floors) || (this.state.dailyTowerClaimed.floors = []), (!this.state.dailyChallenge || typeof this.state.dailyChallenge != "object") && (this.state.dailyChallenge = createEmptyDailyChallengeState()), this.state.tutorial = normalizeTutorialState(this.state.tutorial, this.state.stats), Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.achievements = Array.isArray(this.state.achievements) ? [...new Set(this.state.achievements.filter((id) => !!ACHIEVEMENT_BY_ID[id]))] : [], this.state.claimedBadgeTiers = Array.isArray(this.state.claimedBadgeTiers) ? [...new Set(this.state.claimedBadgeTiers.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.equippedBadge || !this.state.achievements.includes(this.state.equippedBadge)) && (this.state.equippedBadge = null), (!this.state.referral || typeof this.state.referral != "object") && (this.state.referral = createEmptyReferralState());
       let ref = this.state.referral;
       if (ref.myCode = normalizeInviteCode(ref.myCode) || generateInviteCode(this.storageKey), ref.lastDailyShareDate = typeof ref.lastDailyShareDate == "string" ? ref.lastDailyShareDate : "", ref.claimedInviterCode = normalizeInviteCode(ref.claimedInviterCode) || "", ref.myAckCode = typeof ref.myAckCode == "string" ? ref.myAckCode : "", ref.verifiedFriends = Array.isArray(ref.verifiedFriends) ? ref.verifiedFriends.filter((f) => f && normalizeInviteCode(f.friendCode)).slice(0, MAX_VERIFIED_REFERRALS) : [], ref.claimedMilestones = Array.isArray(ref.claimedMilestones) ? [...new Set(ref.claimedMilestones.filter((n) => Number.isInteger(n) && n > 0))] : [], ref.totalShares = Number.isInteger(ref.totalShares) && ref.totalShares >= 0 ? ref.totalShares : 0, this._syncDailyRollover(), this.state.tower && typeof this.state.tower == "object") {
-        let tw = this.state.tower;
-        (!Number.isInteger(tw.floor) || tw.floor < 1 || tw.floor > 10 || !Array.isArray(tw.squad) || !tw.squad.length) && (this.state.tower = null);
+        let tw = this.state.tower, maxAllowed = tw.isAbyss ? ABYSS_MAX_FLOOR : TOWER_MAX_FLOOR;
+        (!Number.isInteger(tw.floor) || tw.floor < 1 || tw.floor > maxAllowed || !Array.isArray(tw.squad) || !tw.squad.length) && (this.state.tower = null);
       } else
         this.state.tower = null;
       let sqSeen = /* @__PURE__ */ new Set();
-      this.state.squad = this.state.squad.filter((id) => sqSeen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (sqSeen.add(id), !0)).slice(0, 5);
+      this.state.squad = this.state.squad.filter((id) => sqSeen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (sqSeen.add(id), !0)).slice(0, MAX_SQUAD_SIZE);
       let cap = this.getBoardCapacity(), seen = /* @__PURE__ */ new Set();
       this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
       let high = Math.max(1, this.getHighestUnlockedStage());
@@ -2468,10 +2853,13 @@
       }
       this._ensureExpeditions();
     }
+    getExpeditionSlotsLimit() {
+      return 3 + (this.getPrestigeBonuses().extraExpeditionSlots || 0);
+    }
     _ensureExpeditions() {
-      let high = Math.max(1, this.getHighestUnlockedStage());
-      for (; this.state.expeditions.length < 3; ) {
-        let idx = this.state.expeditions.length, force = idx === 0 ? "short" : idx === 1 ? "medium" : "long";
+      let high = Math.max(1, this.getHighestUnlockedStage()), limit = this.getExpeditionSlotsLimit();
+      for (; this.state.expeditions.length < limit; ) {
+        let idx = this.state.expeditions.length, force = idx === 0 ? "short" : idx === 1 ? "medium" : idx === 2 ? "long" : "medium";
         this.state.expeditions.push(generateExpedition(high, this.data, this.state.expeditionSeq++, force));
       }
     }
@@ -2572,7 +2960,7 @@
         mutagens: { ...createEmptyMutagens(), ...parsed.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
         activeMutagen: typeof parsed.activeMutagen == "string" ? parsed.activeMutagen : null,
         tower: parsed.tower && typeof parsed.tower == "object" ? parsed.tower : null,
-        bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? Math.min(10, parsed.bestTowerFloor) : 0,
+        bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? Math.min(TOWER_MAX_FLOOR, parsed.bestTowerFloor) : 0,
         dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
         dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
         dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
@@ -2607,7 +2995,53 @@
     }
     addCard(id, variant = "normal", count = 1) {
       let e = this.state.cards[id], isNew = !e || !e.discovered;
-      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, this._touch(), isNew;
+      e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0;
+      let c = this.cardById[id];
+      return c && this.state.prestige && (c.stage > (this.state.prestige.bestEverStage || 0) && (this.state.prestige.bestEverStage = c.stage), this.state.prestige.permanentCodex = encodeCodexBitmask(this.state.cards, this.data.cards, this.state.prestige.permanentCodex)), this._touch(), isNew;
+    }
+    // ---- v12 长周期：基因科技、宇宙轮回、升星光环与永久 488 图鉴大师缓存 ----
+    getResearchBonuses() {
+      if (this._cache.researchBonuses?.rev === this._rev)
+        return this._cache.researchBonuses.val;
+      let val = computeResearchBonuses(this.state.research?.levels || {});
+      return this._cache.researchBonuses = { rev: this._rev, val }, val;
+    }
+    getPrestigeBonuses() {
+      if (this._cache.prestigeBonuses?.rev === this._rev)
+        return this._cache.prestigeBonuses.val;
+      let pr = this.state.prestige || {}, val = computePrestigeBonuses(pr.talents || {}, pr.darkMatter || 0);
+      return this._cache.prestigeBonuses = { rev: this._rev, val }, val;
+    }
+    getCardStar(cardId) {
+      let raw = this.state.cardStars?.[cardId];
+      return Number.isInteger(raw) && raw >= 2 && raw <= MAX_CARD_STAR ? raw : 1;
+    }
+    getStarGlobalBonuses() {
+      if (this._cache.starGlobal?.rev === this._rev)
+        return this._cache.starGlobal.val;
+      let byAff = Object.fromEntries(this.data.affinities.map((a) => [a.id, 0])), totalStarsAdded = 0, fiveStarCount = 0;
+      for (let [cid, raw] of Object.entries(this.state.cardStars || {})) {
+        let st = Math.max(1, Math.min(MAX_CARD_STAR, Math.floor(Number(raw) || 1)));
+        if (!(st <= 1) && (totalStarsAdded += st - 1, st >= MAX_CARD_STAR)) {
+          fiveStarCount++;
+          let card = this.cardById[cid];
+          if (card)
+            for (let a of card.aff || [])
+              byAff[a] !== void 0 && (byAff[a] = Math.min(MAX_STAR_AFF_AURA, byAff[a] + 0.01));
+        }
+      }
+      let val = { byAff, totalStarsAdded, fiveStarCount };
+      return this._cache.starGlobal = { rev: this._rev, val }, val;
+    }
+    getPermanentCodexSummary() {
+      if (this._cache.permCodex?.rev === this._rev)
+        return this._cache.permCodex.val;
+      let hex = this.state.prestige?.permanentCodex || "", decoded = decodeCodexBitmask(hex, this.data.cards), unlockedTiers = CODEX_MASTERY_TIERS.filter((t) => decoded.total >= t.count).length, perTierBonus = 0.03 + (this.getResearchBonuses().masteryTierExtra || 0), globalBonus = unlockedTiers * perTierBonus, val = { ...decoded, unlockedTiers, perTierBonus, globalBonus };
+      return this._cache.permCodex = { rev: this._rev, val }, val;
+    }
+    getGlobalOutputMultiplier() {
+      let rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), pc = this.getPermanentCodexSummary();
+      return (1 + rb.boardRateBonus) * (1 + pb.boardRateBonus) * (1 + pb.unspentDmBonus) * (1 + pc.globalBonus);
     }
     // ---- 同谱系收集加成 ----
     getAffinityCounts() {
@@ -2620,9 +3054,11 @@
       return this._cache.affCounts = { rev: this._rev, val: counts }, counts;
     }
     getCardAffinityMultiplier(card, affCounts = null) {
-      let counts = affCounts || this.getAffinityCounts(), bonusPer = this.data.rules.affinity_bonus_per_species || 0.03, totalSpecies = 0;
-      for (let a of card.aff) totalSpecies += counts[a] || 0;
-      return 1 + totalSpecies * bonusPer;
+      let counts = affCounts || this.getAffinityCounts(), bonusPer = (this.data.rules.affinity_bonus_per_species || 0.03) + (this.getResearchBonuses().codexSpeciesBonus || 0), starAura = this.getStarGlobalBonuses().byAff, totalSpecies = 0, auraBonus = 0;
+      for (let a of card.aff)
+        totalSpecies += counts[a] || 0, auraBonus += starAura[a] || 0;
+      let starProd = getStarProdMult(this.getCardStar(card.id), this.getResearchBonuses().starProdBonus || 0);
+      return (1 + totalSpecies * bonusPer) * (1 + auraBonus) * starProd;
     }
     // ---- 永久基因遗物加成 ----
     getRelicBonuses() {
@@ -2633,7 +3069,10 @@
     }
     // ---- 生态盘与派遣可用份数管理 ----
     getBoardCapacity() {
-      return Math.min(14, 6 + Math.max(0, this.getHighestUnlockedStage() - 1) + this.getRelicBonuses().extraBoardSlots);
+      return Math.min(
+        18,
+        6 + Math.max(0, this.getHighestUnlockedStage() - 1) + this.getRelicBonuses().extraBoardSlots + (this.getResearchBonuses().extraBoardSlots || 0) + (this.getPrestigeBonuses().extraBoardSlots || 0)
+      );
     }
     isOnBoard(id) {
       return this.state.board.includes(id);
@@ -2678,9 +3117,9 @@
       if (!best || this.getAvailableCopiesForAction(id) <= 0) return 0;
       let ev = boardEval || this.getBoardEvaluation();
       if (ev.rateById[id] !== void 0)
-        return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus);
-      let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchFactor = high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15;
-      return card.rate * vMult * affMult * benchFactor;
+        return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus) * this.getGlobalOutputMultiplier();
+      let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchExtra = this.getResearchBonuses().benchExtra || 0, benchFactor = (high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15) + benchExtra;
+      return card.rate * vMult * affMult * benchFactor * this.getGlobalOutputMultiplier();
     }
     getProductionRates() {
       if (this._cache.prodRates?.rev === this._rev)
@@ -2693,14 +3132,17 @@
       if (ev.astralOverflowRatio > 0) {
         let high = this.getHighestUnlockedStage();
         if (high >= 2) {
-          let highRes = this.tierByStage[high]?.res;
-          highRes && rates[highRes] !== void 0 && (rates[highRes] += ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * ev.astralOverflowRatio);
+          let highTier = this.tierByStage[high], highRes = highTier?.res;
+          if (highRes && rates[highRes] !== void 0) {
+            let overflowRaw = ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * this.getGlobalOutputMultiplier() * ev.astralOverflowRatio, overflowCap = (highTier.base || 1) * 4 * this.getGlobalOutputMultiplier();
+            rates[highRes] += Math.min(overflowCap, overflowRaw);
+          }
         }
       }
       return this._cache.prodRates = { rev: this._rev, val: rates }, rates;
     }
     getBoardRateSummary() {
-      let ev = this.getBoardEvaluation(), relicBoardMult = 1 + this.getRelicBonuses().boardRateBonus, affCounts = this.getAffinityCounts(), benchTotal = 0;
+      let ev = this.getBoardEvaluation(), relicBoardMult = (1 + this.getRelicBonuses().boardRateBonus) * this.getGlobalOutputMultiplier(), affCounts = this.getAffinityCounts(), benchTotal = 0;
       for (let c of this.data.cards)
         ev.rateById[c.id] === void 0 && this.getAvailableCopiesForAction(c.id) > 0 && (benchTotal += this.getCardRate(c.id, affCounts, ev));
       return {
@@ -2775,7 +3217,7 @@
       return (this.state.expeditions || []).filter((e) => e.status === "completed").length;
     }
     getExpeditionRelicSpeedMult() {
-      return 1 + this.getRelicBonuses().expeditionSpeedBonus;
+      return 1 + this.getRelicBonuses().expeditionSpeedBonus + (this.getResearchBonuses().expeditionSpeedBonus || 0) + (this.getPrestigeBonuses().expeditionSpeedBonus || 0);
     }
     startExpedition(uid, cardIds) {
       let exp = this.state.expeditions.find((e) => e.uid === uid);
@@ -2801,16 +3243,18 @@
       }
       return candidates.sort((a, b) => b.score - a.score), candidates.slice(0, exp.slotsNeed).map((x) => x.id);
     }
-    _pickMissingParentCardForReward() {
-      let high = Math.max(1, this.getHighestUnlockedStage()), targets = this.data.cards.filter((c) => c.recipe && c.stage <= high + 1 && c.stage >= 2), missing = [];
+    _pickMissingParentCardForReward({ maxStage = 5 } = {}) {
+      let hardCap = Math.min(5, Math.max(1, Number(maxStage) || 5)), high = Math.min(hardCap, Math.max(1, this.getHighestUnlockedStage())), targets = this.data.cards.filter((c) => c.recipe && c.stage <= high + 1 && c.stage >= 2), missing = [];
       for (let tc of targets)
         for (let p of tc.recipe.parents) {
+          let pCard = this.cardById[p.id];
+          if (!pCard || pCard.stage > hardCap) continue;
           let have = this.getTotalCopies(p.id);
-          have < p.copies && missing.push({ id: p.id, gap: p.copies - have, stage: this.cardById[p.id].stage });
+          have < p.copies && missing.push({ id: p.id, gap: p.copies - have, stage: pCard.stage });
         }
       if (missing.length)
         return missing.sort((a, b) => a.stage - b.stage || b.gap - a.gap), this.cardById[missing[0].id];
-      let pool = this.data.cards.filter((c) => c.stage <= Math.max(1, high));
+      let pool = this.data.cards.filter((c) => c.stage <= high);
       return pool[Math.floor(Math.random() * pool.length)];
     }
     claimExpedition(uid) {
@@ -2908,6 +3352,24 @@
         v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v * eff);
       for (let exp of this.state.expeditions || [])
         exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", this._touch()));
+      let incSpeed = this.getIncubationSpeedMult();
+      for (let job of this.state.incubations || [])
+        job.status === "running" && (job.elapsedSec = (job.elapsedSec || 0) + eff * incSpeed, job.elapsedSec >= job.durationSec && (job.elapsedSec = job.durationSec, job.status = "completed", this._touch()));
+      let activeRes = this.state.research?.active || [];
+      if (activeRes.length > 0) {
+        let stillRunning = [], completedAny = !1;
+        for (let rj of activeRes)
+          if (rj.elapsedSec = (rj.elapsedSec || 0) + eff, rj.elapsedSec >= rj.durationSec) {
+            let def = RESEARCH_BY_ID[rj.id];
+            if (def) {
+              let nextLv = Math.min(def.maxLevel, (this.state.research.levels[rj.id] || 0) + 1);
+              this.state.research.levels[rj.id] = nextLv, this._researchEvents.push({ id: rj.id, name: def.name, icon: def.icon, level: nextLv });
+            }
+            completedAny = !0;
+          } else
+            stillRunning.push(rj);
+        completedAny && (this.state.research.active = stillRunning, this._touch());
+      }
       let ev = this.getBoardEvaluation();
       if (ev.verdantBreedInterval > 0 && ev.slots.length > 0) {
         this.state.breedTimer = (this.state.breedTimer || 0) + eff;
@@ -2931,16 +3393,34 @@
     applyOfflineEarnings() {
       let now = Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
       if (rawSec < 15) return null;
-      let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
+      let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0) + (this.getPrestigeBonuses().offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
       for (let exp of this.state.expeditions || [])
         exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + sec * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", completedOffline++));
+      let completedIncubations = 0, incSpeed = this.getIncubationSpeedMult();
+      for (let job of this.state.incubations || [])
+        job.status === "running" && (job.elapsedSec = (job.elapsedSec || 0) + sec * incSpeed, job.elapsedSec >= job.durationSec && (job.elapsedSec = job.durationSec, job.status = "completed", completedIncubations++));
+      let completedResearches = 0, activeRes = this.state.research?.active || [];
+      if (activeRes.length > 0) {
+        let stillRunning = [];
+        for (let rj of activeRes)
+          if (rj.elapsedSec = (rj.elapsedSec || 0) + sec, rj.elapsedSec >= rj.durationSec) {
+            let def = RESEARCH_BY_ID[rj.id];
+            if (def) {
+              let nextLv = Math.min(def.maxLevel, (this.state.research.levels[rj.id] || 0) + 1);
+              this.state.research.levels[rj.id] = nextLv, this._researchEvents.push({ id: rj.id, name: def.name, icon: def.icon, level: nextLv });
+            }
+            completedResearches++;
+          } else
+            stillRunning.push(rj);
+        this.state.research.active = stillRunning, completedResearches > 0 && this._touch();
+      }
       let rates = this.getProductionRates(), gained = {}, any = !1;
       for (let [k, v] of Object.entries(rates))
         if (v > 0) {
           let amt = v * sec;
           this.state.res[k] = (this.state.res[k] || 0) + amt, gained[k] = amt, any = !0;
         }
-      return this.state.lastTick = now, !any && completedOffline === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, gained });
+      return this.state.lastTick = now, !any && completedOffline === 0 && completedIncubations === 0 && completedResearches === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, completedIncubations, completedResearches, gained });
     }
     getHighestUnlockedStage() {
       if (this._cache.highestStage?.rev === this._rev)
@@ -2950,31 +3430,32 @@
         this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
       return this._cache.highestStage = { rev: this._rev, val: maxStage }, maxStage;
     }
-    // ---- 全服四大排行榜指标计算（O(1) _rev 缓存） ----
+    // ---- 全服四大排行榜指标计算（O(1) _rev 缓存，纳入轮回/升星/科技/488永久图鉴/无尽深渊） ----
     getGlobalRankProfile() {
       if (this._cache.rankProfile?.rev === this._rev)
         return this._cache.rankProfile.val;
-      let summary = this.getCollectionSummary(), discovered = Math.max(0, Math.min(122, summary.discovered || 0)), copies = Math.max(0, Math.min(1e7, summary.totalCopies || 0)), stage = Math.max(0, Math.min(10, this.getHighestUnlockedStage() || 0)), relics = Math.max(0, Math.min(8, (this.state.relics || []).length)), bosses = Math.max(0, Math.min(8, (this.state.clearedBosses || []).length)), towerFloor = Math.max(0, Math.min(10, this.state.bestTowerFloor || 0)), badges = Math.max(0, Math.min(12, (this.state.achievements || []).length)), evolutions = Math.max(0, this.state.stats?.evolutions || 0), shinyUnique = 0, mutantUnique = 0, primalUnique = 0, powers = [], leadCard = null, leadPower = -1;
+      let summary = this.getCollectionSummary(), permCodex = this.getPermanentCodexSummary(), researchB = this.getResearchBonuses(), starB = this.getStarGlobalBonuses(), prestigeCount = Math.max(0, Math.min(999, this.state.prestige?.count || 0)), discovered = Math.max(0, Math.min(122, summary.discovered || 0)), copies = Math.max(0, Math.min(1e7, summary.totalCopies || 0)), stage = Math.max(0, Math.min(10, Math.max(this.getHighestUnlockedStage() || 0, this.state.prestige?.bestEverStage || 0))), relics = Math.max(0, Math.min(8, (this.state.relics || []).length)), bosses = Math.max(0, Math.min(8, (this.state.clearedBosses || []).length)), towerFloor = Math.max(0, Math.min(999, Math.max(this.state.bestTowerFloor || 0, this.state.bestAbyssFloor || 0, this.state.prestige?.bestEverAbyss || 0))), bestAbyss = Math.max(0, Math.min(ABYSS_MAX_FLOOR, Math.max(this.state.bestAbyssFloor || 0, this.state.prestige?.bestEverAbyss || 0))), badges = Math.max(0, Math.min(12, (this.state.achievements || []).length)), evolutions = Math.max(0, this.state.stats?.evolutions || 0), shinyUnique = 0, mutantUnique = 0, primalUnique = 0, powers = [], leadCard = null, leadPower = -1;
       for (let c of this.data.cards) {
         let e = this.state.cards[c.id];
-        if (e && ((e.shiny || 0) > 0 && shinyUnique++, (e.mutant || 0) > 0 && mutantUnique++, (e.primal || 0) > 0 && primalUnique++, this.getTotalCopies(c.id) > 0)) {
+        if (e && ((e.shiny || 0) > 0 && shinyUnique++, (e.mutant || 0) > 0 && mutantUnique++, (e.primal || 0) > 0 && primalUnique++), this.getTotalCopies(c.id) > 0) {
           let st = computeCardCombatStats(c, this);
           powers.push(st.power), st.power > leadPower && (leadPower = st.power, leadCard = c);
         }
       }
       powers.sort((a, b) => b - a);
-      let top5Power = powers.slice(0, 5).reduce((s, p) => s + p, 0), power = Math.max(0, Math.min(5e7, Math.round(top5Power))), shiny = Math.min(122, shinyUnique), mutant = Math.min(122, mutantUnique), primal = Math.min(122, primalUnique), codexScore = Math.min(
-        1e6,
-        discovered * 100 + shiny * 15 + mutant * 60 + primal * 250
+      let top5Power = powers.slice(0, MAX_SQUAD_SIZE).reduce((s, p) => s + p, 0), power = Math.max(0, Math.min(5e8, Math.round(top5Power))), shiny = Math.min(122, Math.max(shinyUnique, permCodex.shiny || 0)), mutant = Math.min(122, Math.max(mutantUnique, permCodex.mutant || 0)), primal = Math.min(122, Math.max(primalUnique, permCodex.primal || 0)), codexScore = Math.min(
+        5e6,
+        permCodex.total * 120 + discovered * 100 + shiny * 30 + mutant * 90 + primal * 300
       ), evoScore = Math.min(
-        1e7,
-        discovered * 100 + stage * 500 + relics * 800 + bosses * 400 + towerFloor * 300 + badges * 250 + shiny * 40 + mutant * 180 + primal * 800 + Math.min(15e3, evolutions * 15) + Math.floor(Math.log10(Math.max(1, power)) * 600)
-      ), towerScore = towerFloor > 0 ? Math.min(1e6, towerFloor * 1e3 + stage * 50 + Math.min(49, bosses * 6)) : 0, lead = leadCard ? String(leadCard.zh || leadCard.name || "").slice(0, 24) : "", leadEn = leadCard ? String(leadCard.name || leadCard.zh || "").slice(0, 24) : "", val = {
+        1e8,
+        discovered * 100 + permCodex.total * 45 + stage * 500 + relics * 800 + bosses * 400 + towerFloor * 300 + bestAbyss * 500 + prestigeCount * 6e3 + researchB.totalLevel * 120 + starB.totalStarsAdded * 90 + badges * 250 + shiny * 40 + mutant * 180 + primal * 800 + Math.min(15e3, evolutions * 15) + Math.floor(Math.log10(Math.max(1, power)) * 600)
+      ), towerScore = towerFloor > 0 ? Math.min(1e7, towerFloor * 1e3 + stage * 50 + Math.min(49, bosses * 6) + prestigeCount * 200) : 0, lead = leadCard ? String(leadCard.zh || leadCard.name || "").slice(0, 24) : "", leadEn = leadCard ? String(leadCard.name || leadCard.zh || "").slice(0, 24) : "", val = {
         power,
         codexScore,
         evoScore,
         towerScore,
         discovered,
+        permCodexTotal: permCodex.total,
         copies,
         shiny,
         mutant,
@@ -2983,6 +3464,10 @@
         relics,
         bosses,
         towerFloor,
+        bestAbyss,
+        prestigeCount,
+        researchLevel: researchB.totalLevel,
+        totalStarsAdded: starB.totalStarsAdded,
         badges,
         lead,
         leadEn
@@ -3152,6 +3637,16 @@
           hint: u.hint || ""
         };
       }
+      if (u.type === "cambrian_gate") {
+        let high = this.getHighestUnlockedStage();
+        if (high >= 6) return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
+        let okStage = high >= (u.stage || 4), okBoss = (this.state.clearedBosses || []).includes(u.bossId), okSpecies = summary.discovered >= (u.species || 36), unlocked = okStage && okBoss && okSpecies, parts = [];
+        return okStage || parts.push(`S${u.stage || 4}`), okBoss || parts.push("\u51FB\u8D25\u6CE5\u76C6\u7EAABoss"), okSpecies || parts.push(`\u56FE\u9274${summary.discovered}/${u.species || 36}`), {
+          unlocked,
+          progressText: unlocked ? "\u5DF2\u89E3\u9501" : `\u5F85\u8FBE\u6210\uFF1A${parts.join(" \xB7 ")}`,
+          hint: u.hint || ""
+        };
+      }
       return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
     }
     isPackUnlocked(packId) {
@@ -3258,6 +3753,22 @@
     getTicketCount(packId) {
       return this.state.tickets?.[packId] || 0;
     }
+    // ---- 每日购包阶梯涨价 API ----
+    getDailyPackQuota() {
+      return 4 + (this.getResearchBonuses().extraPackQuota || 0);
+    }
+    getPackDailyInfo(packId) {
+      this._syncDailyRollover();
+      let count = Math.max(0, Math.floor(Number(this.state.dailyPackBuys?.counts?.[packId]) || 0)), quota = this.getDailyPackQuota(), mult = getDailyPackMultiplier(count, quota), remainingQuota = Math.max(0, quota - count);
+      return { count, quota, mult, remainingQuota, escalated: mult > 1.001 };
+    }
+    getPackEffectiveCost(packId, batchCount = 1) {
+      let pack = this.packById[packId];
+      if (!pack) return {};
+      this._syncDailyRollover();
+      let count = Math.max(0, Math.floor(Number(this.state.dailyPackBuys?.counts?.[packId]) || 0));
+      return computeBatchPackCost(pack.cost, count, batchCount, this.getDailyPackQuota());
+    }
     canAffordCost(cost, times = 1) {
       for (let [k, v] of Object.entries(cost))
         if ((this.state.res[k] || 0) < v * times) return !1;
@@ -3268,7 +3779,7 @@
         this.state.res[k] = Math.max(0, (this.state.res[k] || 0) - v * times);
     }
     rollVariant(boost = 1) {
-      let effBoost = Math.min(8, Math.max(0.1, boost)), r = Math.random(), primal = Math.min(8e-3, (this.variantById.primal.odds || 1 / 4e3) * effBoost), mutant = Math.min(0.05, (this.variantById.mutant.odds || 1 / 400) * effBoost), shiny = Math.min(0.22, (this.variantById.shiny.odds || 1 / 40) * effBoost);
+      let effBoost = Math.min(MAX_VARIANT_BOOST, Math.max(0.1, boost)), r = Math.random(), primal = Math.min(8e-3, (this.variantById.primal.odds || 1 / 4e3) * effBoost), mutant = Math.min(0.05, (this.variantById.mutant.odds || 1 / 400) * effBoost), shiny = Math.min(0.22, (this.variantById.shiny.odds || 1 / 40) * effBoost);
       return r < primal ? "primal" : r < primal + mutant ? "mutant" : r < primal + mutant + shiny ? "shiny" : "normal";
     }
     rollRarity(odds, minRarity = null) {
@@ -3290,16 +3801,17 @@
         let unlockSt = this.getPackUnlockStatus(packId);
         if (!unlockSt.unlocked)
           throw new Error(`\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A${unlockSt.hint}`);
-        if (!this.canAffordCost(pack.cost, count)) throw new Error("\u8D44\u6E90\u4E0D\u8DB3");
-        this.spendCost(pack.cost, count);
+        let effCost = this.getPackEffectiveCost(packId, count);
+        if (!this.canAffordCost(effCost, 1)) throw new Error("\u8D44\u6E90\u4E0D\u8DB3");
+        this.spendCost(effCost, 1), this._syncDailyRollover(), this.state.dailyPackBuys.counts[packId] = (this.state.dailyPackBuys.counts[packId] || 0) + count;
       }
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), baseVariantBoost = (ev.variantOddsMult || 1) * relicB.variantOddsMult, pulls = [];
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), baseVariantBoost = (ev.variantOddsMult || 1) * relicB.variantOddsMult * (1 + rb.variantBonus) * (1 + pb.variantBonus), pulls = [];
       this._lastMutagensConsumed = {};
       for (let pIdx = 0; pIdx < count; pIdx++) {
         this.state.stats.packsOpened++;
         let pityRule = pack.pity, hitPityTarget = !1, pityBefore = this.state.pity[packId] || 0, forcePity = pityRule && pityBefore + 1 >= pityRule.packs, packMut = null;
         this.state.activeMutagen && this.getMutagenCount(this.state.activeMutagen) > 0 && (packMut = this.state.activeMutagen, this.state.mutagens[packMut] -= 1, this._lastMutagensConsumed[packMut] = (this._lastMutagensConsumed[packMut] || 0) + 1, this.state.mutagens[packMut] <= 0 && (this.state.activeMutagen = null));
-        let variantBoost = Math.min(8, baseVariantBoost * (packMut === "shiny" ? 3 : 1)), targetAff = packMut && packMut !== "shiny" ? packMut : null;
+        let variantBoost = Math.min(MAX_VARIANT_BOOST, baseVariantBoost * (packMut === "shiny" ? 3 : 1)), targetAff = packMut && packMut !== "shiny" ? packMut : null;
         for (let i = 0; i < pack.cards; i++) {
           let isLast = i === pack.cards - 1, minRarity = null;
           isLast && pack.guarantee?.slot === "last" && (minRarity = pack.guarantee.min);
@@ -3323,11 +3835,55 @@
       }
       return count === 1 && pulls.sort((a, b) => a.card.stage !== b.card.stage ? a.card.stage - b.card.stage : VARIANT_ORDER.indexOf(a.variant) - VARIANT_ORDER.indexOf(b.variant)), this._syncBoardPreset(), this.save(), pulls;
     }
-    // ---- 进化合成（集成熔火省材、遗物加成、派遣锁卡保护与星辉双产） ----
+    // ---- 纪元突破壁垒 & 孵化槽辅助 ----
+    getEraGateStatus(stage) {
+      if (this.getHighestUnlockedStage() >= stage)
+        return { ok: !0, bypassed: !0, requirements: [] };
+      let summary = this.getCollectionSummary();
+      return {
+        ...evaluateEraGate(stage, {
+          clearedBosses: this.state.clearedBosses || [],
+          discovered: summary.discovered,
+          byStage: summary.byStage
+        }),
+        bypassed: !1
+      };
+    }
+    getIncubationCapacity() {
+      return Math.min(
+        MAX_INCUBATION_SLOTS,
+        BASE_INCUBATION_SLOTS + (this.getResearchBonuses().extraIncubationSlots || 0) + (this.getPrestigeBonuses().extraIncubationSlots || 0)
+      );
+    }
+    getIncubationSpeedMult() {
+      return Math.min(
+        MAX_INCUBATION_SPEED_MULT,
+        1 + (this.getResearchBonuses().incubationSpeedBonus || 0) + (this.getPrestigeBonuses().incubationSpeedBonus || 0)
+      );
+    }
+    getEffectiveIncubationSec(stage) {
+      let base = getIncubationBaseSec(stage);
+      return base <= 0 ? 0 : Math.max(60, Math.round(base / this.getIncubationSpeedMult()));
+    }
+    getCompletedIncubationCount() {
+      return (this.state.incubations || []).filter((j) => j.status === "completed").length;
+    }
+    claimIncubation(uid) {
+      let idx = (this.state.incubations || []).findIndex((j) => j.uid === uid);
+      if (idx === -1) throw new Error("\u672A\u627E\u5230\u5BF9\u5E94\u7684\u5B75\u5316\u4EFB\u52A1");
+      let job = this.state.incubations[idx];
+      if (job.status !== "completed") throw new Error("\u8BE5\u7269\u79CD\u4ECD\u5728\u5B75\u5316\u4E2D");
+      let card = this.cardById[job.cardId];
+      if (!card) throw new Error("\u672A\u77E5\u7269\u79CD\u5361\u724C");
+      this.state.incubations.splice(idx, 1);
+      let variant = this.rollVariant(job.variantBoost || 1), isNew = this.addCard(card.id, variant, 1);
+      return job.doubled && this.addCard(card.id, "normal", 1), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(card.id) && this.state.board.push(card.id), this.state.stats.evolutions++, this._syncBoardPreset(), this.save(), [{ card, variant, isNew, doubled: !!job.doubled, preserved: !!job.preserved }];
+    }
+    // ---- 进化合成（集成纪元突破壁垒、S5+ 孵化队列、熔火省材、遗物加成、派遣锁卡保护与星辉双产） ----
     getRecipeStatus(cardId) {
       let card = this.cardById[cardId];
       if (!card?.recipe) return null;
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), parents = card.recipe.parents.map((p) => {
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), pb = this.getPrestigeBonuses(), discount = Math.min(MAX_SYNTH_DISCOUNT, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus + (pb.synthDiscountBonus || 0)), doubleChance = Math.min(MAX_DOUBLE_CHANCE, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), gate = this.getEraGateStatus(card.stage), incubateSec = this.getEffectiveIncubationSec(card.stage), queueFull = incubateSec > 0 && (this.state.incubations || []).length >= this.getIncubationCapacity(), parents = card.recipe.parents.map((p) => {
         let have = this.getAvailableCopiesForAction(p.id), totalHave = this.getTotalCopies(p.id);
         return {
           id: p.id,
@@ -3340,7 +3896,7 @@
       }), costs = Object.entries(card.recipe.cost).map(([res, rawNeed]) => {
         let need = Math.max(1, Math.round(rawNeed * (1 - discount))), have = this.state.res[res] || 0;
         return { res, zh: this.resById[res].zh, need, rawNeed, discounted: discount > 0, have, ok: have >= need };
-      }), canCraft = parents.every((p) => p.ok) && costs.every((c) => c.ok), willConsumeRareVariant = !1;
+      }), canCraft = gate.ok && !queueFull && parents.every((p) => p.ok) && costs.every((c) => c.ok), willConsumeRareVariant = !1;
       for (let p of parents) {
         let e = this.getEntry(p.id);
         e && (e.normal || 0) < p.need && p.have >= p.need && (willConsumeRareVariant = !0);
@@ -3358,8 +3914,11 @@
         parents,
         costs,
         canCraft,
+        gate,
+        incubateSec,
+        queueFull,
         willConsumeRareVariant,
-        maxTimes,
+        maxTimes: incubateSec > 0 ? Math.min(1, maxTimes) : maxTimes,
         progress,
         discount,
         astralDoubleChance: doubleChance,
@@ -3368,9 +3927,11 @@
       };
     }
     getCraftableCount() {
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), busyMap = this._getBusyMap(), res = this.state.res, n = 0;
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), pb = this.getPrestigeBonuses(), discount = Math.min(MAX_SYNTH_DISCOUNT, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus + (pb.synthDiscountBonus || 0)), busyMap = this._getBusyMap(), res = this.state.res, high = this.getHighestUnlockedStage(), incQueueFull = (this.state.incubations || []).length >= this.getIncubationCapacity(), n = 0;
       for (let i = 0; i < this._recipeCards.length; i++) {
-        let rec = this._recipeCards[i].recipe, ok = !0;
+        let c = this._recipeCards[i];
+        if (c.stage > high && !this.getEraGateStatus(c.stage).ok || c.stage >= 5 && incQueueFull) continue;
+        let rec = c.recipe, ok = !0;
         for (let j = 0; j < rec.parents.length; j++) {
           let p = rec.parents[j], e = this.state.cards[p.id];
           if ((e ? (e.normal || 0) + (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) : 0) - (busyMap[p.id] || 0) < p.copies) {
@@ -3389,7 +3950,7 @@
           ok && n++;
         }
       }
-      return n;
+      return n + this.getCompletedIncubationCount();
     }
     consumeCopiesLowestFirst(id, need) {
       let e = this.state.cards[id], left = need, highestConsumed = 0;
@@ -3401,10 +3962,35 @@
     }
     evolveCard(cardId, times = 1) {
       let st = this.getRecipeStatus(cardId);
-      if (!st || !st.canCraft || times < 1 || times > st.maxTimes)
+      if (!st) throw new Error("\u672A\u77E5\u5408\u6210\u914D\u65B9");
+      if (!st.gate.ok)
+        throw new Error(`\u5C1A\u672A\u7A81\u7834\u7B2C ${st.card.stage} \u9636\u7EAA\u5143\u58C1\u5792`);
+      if (st.queueFull)
+        throw new Error(`\u6F14\u5316\u5B75\u5316\u69FD\u5DF2\u6EE1\uFF08${this.state.incubations.length}/${this.getIncubationCapacity()}\uFF09\uFF0C\u8BF7\u7B49\u5F85\u5B8C\u6210\u6216\u5347\u7EA7\u300C\u6052\u6E29\u5B75\u5316\u8231\u300D`);
+      if (!st.canCraft || times < 1 || times > st.maxTimes)
         throw new Error("\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210");
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), doubleChance = Math.min(MAX_DOUBLE_CHANCE, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
       for (let c of st.costs) discountedCost[c.res] = c.need;
+      if (st.incubateSec > 0) {
+        let preserved = (ev.preserveParentChance || 0) > 0 && Math.random() < ev.preserveParentChance, maxParentTier = 0;
+        if (!preserved)
+          for (let p of st.parents) {
+            let consumedTier = this.consumeCopiesLowestFirst(p.id, p.need);
+            maxParentTier = Math.max(maxParentTier, consumedTier), this.getTotalCopies(p.id) <= 0 && (this.unequipCard(p.id), this._pruneSquadIfZero(p.id));
+          }
+        this.spendCost(discountedCost, 1);
+        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult * (1 + rb.variantBonus) * (1 + pb.variantBonus), doubled = doubleChance > 0 && Math.random() < doubleChance, baseSec = getIncubationBaseSec(st.card.stage), job = {
+          uid: `inc_${Date.now()}_${Math.floor(Math.random() * 1e4)}`,
+          cardId: st.card.id,
+          durationSec: baseSec,
+          elapsedSec: 0,
+          status: "running",
+          variantBoost: Number(boost.toFixed(3)),
+          doubled,
+          preserved
+        };
+        return this.state.incubations.push(job), this._syncBoardPreset(), this.save(), { incubated: !0, job, effectiveSec: st.incubateSec };
+      }
       let results = [];
       for (let t = 0; t < times; t++) {
         let preserved = (ev.preserveParentChance || 0) > 0 && Math.random() < ev.preserveParentChance, maxParentTier = 0;
@@ -3414,10 +4000,162 @@
             maxParentTier = Math.max(maxParentTier, consumedTier), this.getTotalCopies(p.id) <= 0 && (this.unequipCard(p.id), this._pruneSquadIfZero(p.id));
           }
         this.spendCost(discountedCost, 1);
-        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult, variant = this.rollVariant(boost), isNew = this.addCard(cardId, variant, 1), doubled = doubleChance > 0 && Math.random() < doubleChance;
+        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult * (1 + rb.variantBonus) * (1 + pb.variantBonus), variant = this.rollVariant(boost), isNew = this.addCard(cardId, variant, 1), doubled = doubleChance > 0 && Math.random() < doubleChance;
         doubled && this.addCard(cardId, "normal", 1), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(cardId) && this.state.board.push(cardId), this.state.stats.evolutions++, results.push({ card: st.card, variant, isNew, doubled, preserved });
       }
       return this._syncBoardPreset(), this.save(), results;
+    }
+    // ---- v12 长周期：卡牌觉醒升星 (1★→5★) ----
+    getCardStarUpgradeInfo(cardId) {
+      let card = this.cardById[cardId];
+      if (!card) return null;
+      let star = this.getCardStar(cardId), tier = this.tierByStage[card.stage], prodBonusExtra = this.getResearchBonuses().starProdBonus || 0, curProdMult = getStarProdMult(star, prodBonusExtra), curCombatMult = getStarCombatMult(star);
+      if (star >= MAX_CARD_STAR)
+        return { card, star, maxed: !0, curProdMult, curCombatMult, nextProdMult: curProdMult, nextCombatMult: curCombatMult };
+      let copyNeed = getStarCopyCost(card.stage, star), resAmt = getStarResCost(tier?.base || 0.4, star, this.getResearchBonuses().starDiscount || 0), availForSac = Math.max(0, this.getAvailableCopiesForAction(cardId) - 1), resId = card.res, resHave = this.state.res[resId] || 0, canUpgrade = availForSac >= copyNeed && resHave >= resAmt;
+      return {
+        card,
+        star,
+        nextStar: star + 1,
+        maxed: !1,
+        copyNeed,
+        copyAvail: availForSac,
+        res: resId,
+        resZh: this.resById[resId]?.zh || resId,
+        resAmt,
+        resHave,
+        canUpgrade,
+        curProdMult,
+        nextProdMult: getStarProdMult(star + 1, prodBonusExtra),
+        curCombatMult,
+        nextCombatMult: getStarCombatMult(star + 1)
+      };
+    }
+    upgradeCardStar(cardId) {
+      let info = this.getCardStarUpgradeInfo(cardId);
+      if (!info) throw new Error("\u672A\u77E5\u7269\u79CD\u5361\u724C");
+      if (info.maxed) throw new Error("\u8BE5\u7269\u79CD\u5DF2\u8FBE 5\u2605 \u6EE1\u661F\u89C9\u9192");
+      if (this.getTotalCopies(cardId) <= 0) throw new Error("\u5C1A\u672A\u6301\u6709\u8BE5\u7269\u79CD\u5361\u724C");
+      if (info.copyAvail < info.copyNeed)
+        throw new Error(`\u53EF\u7528\u91CD\u590D\u526F\u672C\u4E0D\u8DB3\uFF08\u9700\u989D\u5916 ${info.copyNeed} \u5F20\uFF0C\u4FDD\u7559\u6700\u540E 1 \u5F20\u4E0E\u6D3E\u9063\u9501\u5361\uFF0C\u5F53\u524D\u53EF\u7528 ${info.copyAvail}\uFF09`);
+      if (info.resHave < info.resAmt)
+        throw new Error(`${info.resZh} \u4E0D\u8DB3\uFF08\u9700\u8981 ${fmtNum(info.resAmt)}\uFF09`);
+      return this.consumeCopiesLowestFirst(cardId, info.copyNeed), this.state.res[info.res] = Math.max(0, (this.state.res[info.res] || 0) - info.resAmt), this.state.cardStars[cardId] = info.nextStar, this.save(), { card: info.card, star: info.nextStar };
+    }
+    // ---- v12 长周期：488 永久四重变体图鉴大师 ----
+    getCodexMasteryStatus() {
+      let pc = this.getPermanentCodexSummary(), claimed = new Set(this.state.codexMasteryClaimed || []), tiers = CODEX_MASTERY_TIERS.map((t) => ({
+        ...t,
+        done: pc.total >= t.count,
+        claimed: claimed.has(t.count),
+        claimable: pc.total >= t.count && !claimed.has(t.count)
+      }));
+      return {
+        ...pc,
+        totalMax: CODEX_MASTERY_TOTAL,
+        tiers,
+        claimableCount: tiers.filter((t) => t.claimable).length
+      };
+    }
+    claimCodexMastery(tierCount) {
+      let count = Number(tierCount), def = CODEX_MASTERY_TIERS.find((t) => t.count === count);
+      if (!def) throw new Error("\u672A\u77E5\u56FE\u9274\u5927\u5E08\u6863\u4F4D");
+      if (this.state.codexMasteryClaimed.includes(def.count)) throw new Error("\u8BE5\u6863\u4F4D\u5956\u52B1\u5DF2\u9886\u53D6");
+      if (this.getPermanentCodexSummary().total < def.count) throw new Error(`\u6C38\u4E45\u53D8\u4F53\u56FE\u9274\u5C1A\u672A\u8FBE\u5230 ${def.count}/${CODEX_MASTERY_TOTAL}`);
+      if (this.state.codexMasteryClaimed.push(def.count), def.dm > 0 && (this.state.prestige.darkMatter += def.dm, this.state.prestige.totalDarkMatter += def.dm), def.mutagen && this.addMutagen(def.mutagen, def.count >= 400 ? 4 : def.count >= 200 ? 2 : 1), def.ticket) {
+        let qty = def.count >= 488 ? 5 : def.count >= 430 ? 3 : def.count >= 320 ? 2 : 1;
+        this.state.tickets[def.ticket] = (this.state.tickets[def.ticket] || 0) + qty;
+      }
+      return this.save(), def;
+    }
+    // ---- v12 长周期：16 项基因科技研究院 ----
+    getResearchSlotCapacity() {
+      return 1 + (this.getResearchBonuses().extraResearchSlots || 0);
+    }
+    getResearchList() {
+      let activeMap = Object.fromEntries((this.state.research?.active || []).map((j) => [j.id, j]));
+      return RESEARCH_DEFS.map((def) => {
+        let lv = this.state.research?.levels?.[def.id] || 0, spec = getResearchUpgradeSpec(def.id, lv), activeJob = activeMap[def.id] || null, canAfford = !spec.maxed && !activeJob && Object.entries(spec.costs).every(([rk, amt]) => (this.state.res[rk] || 0) >= amt);
+        return {
+          ...def,
+          level: lv,
+          maxed: spec.maxed,
+          nextLevel: spec.nextLevel || lv,
+          durationSec: spec.durationSec,
+          costs: spec.costs,
+          activeJob,
+          canAfford
+        };
+      });
+    }
+    startResearch(techId) {
+      if (!RESEARCH_BY_ID[techId]) throw new Error("\u672A\u77E5\u79D1\u6280\u9879\u76EE");
+      let lv = this.state.research?.levels?.[techId] || 0, spec = getResearchUpgradeSpec(techId, lv);
+      if (spec.maxed) throw new Error("\u8BE5\u79D1\u6280\u5DF2\u6EE1\u7EA7");
+      if (this.state.research.active.some((j) => j.id === techId)) throw new Error("\u8BE5\u79D1\u6280\u6B63\u5728\u7814\u7A76\u4E2D");
+      let cap = this.getResearchSlotCapacity();
+      if (this.state.research.active.length >= cap)
+        throw new Error(`\u7814\u7A76\u69FD\u5DF2\u6EE1\uFF08${this.state.research.active.length}/${cap}\uFF09\uFF0C\u53EF\u89E3\u9501\u300C\u5E76\u884C\u57FA\u56E0\u5B9E\u9A8C\u5BA4\u300D\u6269\u81F3 2 \u69FD`);
+      for (let [rk, amt] of Object.entries(spec.costs))
+        if ((this.state.res[rk] || 0) < amt)
+          throw new Error(`${this.resById[rk]?.zh || rk} \u4E0D\u8DB3\uFF08\u9700 ${fmtNum(amt)}\uFF09`);
+      for (let [rk, amt] of Object.entries(spec.costs))
+        this.state.res[rk] = Math.max(0, (this.state.res[rk] || 0) - amt);
+      let job = { id: techId, startAt: Date.now(), elapsedSec: 0, durationSec: spec.durationSec };
+      return this.state.research.active.push(job), this.save(), job;
+    }
+    drainResearchEvents() {
+      if (!this._researchEvents.length) return [];
+      let out = [...this._researchEvents];
+      return this._researchEvents = [], out;
+    }
+    // ---- v12 长周期：宇宙大坍缩轮回 (Ω Prestige) ----
+    getPrestigePreview() {
+      let high = this.getHighestUnlockedStage(), summary = this.getCollectionSummary(), starB = this.getStarGlobalBonuses(), pb = this.getPrestigeBonuses();
+      return {
+        ...computePrestigeGain({
+          highestStage: high,
+          discovered: summary.discovered,
+          totalStarsAdded: starB.totalStarsAdded,
+          bestAbyssThisRun: Math.max(0, (this.state.bestAbyssFloor || 0) - 10),
+          darkMatterBonus: pb.darkMatterBonus
+        }),
+        minStage: PRESTIGE_MIN_STAGE,
+        highestStage: high,
+        count: this.state.prestige?.count || 0,
+        darkMatter: this.state.prestige?.darkMatter || 0,
+        totalDarkMatter: this.state.prestige?.totalDarkMatter || 0,
+        unspentDmBonus: pb.unspentDmBonus,
+        talents: PRESTIGE_TALENTS.map((t) => {
+          let lv = this.state.prestige?.talents?.[t.id] || 0, cost = getPrestigeTalentCost(t.id, lv);
+          return {
+            ...t,
+            level: lv,
+            maxed: lv >= t.maxLevel,
+            cost,
+            canBuy: lv < t.maxLevel && (this.state.prestige?.darkMatter || 0) >= cost
+          };
+        })
+      };
+    }
+    triggerPrestige() {
+      let preview = this.getPrestigePreview();
+      if (!preview.eligible)
+        throw new Error(`\u9700\u8FBE\u5230\u7B2C ${PRESTIGE_MIN_STAGE} \u9636\u300C\u6587\u660E\u300D\u540E\u624D\u53EF\u89E6\u53D1\u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE`);
+      let pr = this.state.prestige;
+      pr.permanentCodex = encodeCodexBitmask(this.state.cards, this.data.cards, pr.permanentCodex), pr.bestEverStage = Math.max(pr.bestEverStage || 0, preview.highestStage), pr.bestEverAbyss = Math.max(pr.bestEverAbyss || 0, this.state.bestAbyssFloor || 0), pr.count = (pr.count || 0) + 1, pr.darkMatter = (pr.darkMatter || 0) + preview.total, pr.totalDarkMatter = (pr.totalDarkMatter || 0) + preview.total;
+      for (let t of this.data.tiers) this.state.res[t.res] = 0;
+      let pb = computePrestigeBonuses(pr.talents, pr.darkMatter);
+      return this.state.res.rna = pb.starterRna || 0, pb.starterSoupTickets > 0 && (this.state.tickets.soup = (this.state.tickets.soup || 0) + pb.starterSoupTickets), this.state.cards = {}, this.state.board = [], this.state.presets = [[], [], []], this.state.activePreset = 0, this.state.squad = [], this.state.incubations = [], this.state.expeditions = [], this.state.claimedMilestones = [], this.state.tower = null, this.state.bestAbyssFloor = 0, this.state.pity = {}, this.state.freePackAt = {}, this.state.breedTimer = 0, this._syncDailyRollover(), this.state.dailyPackBuys.counts = {}, this._ensureExpeditions(), this.save(), { count: pr.count, gainedDM: preview.total, totalDM: pr.darkMatter, starterRna: this.state.res.rna, starterSoupTickets: pb.starterSoupTickets || 0 };
+    }
+    buyPrestigeTalent(talentId) {
+      let def = PRESTIGE_TALENT_BY_ID[talentId];
+      if (!def) throw new Error("\u672A\u77E5\u661F\u56FE\u5929\u8D4B");
+      let pr = this.state.prestige, lv = pr.talents?.[talentId] || 0;
+      if (lv >= def.maxLevel) throw new Error("\u8BE5\u5929\u8D4B\u5DF2\u8FBE\u6EE1\u7EA7");
+      let cost = getPrestigeTalentCost(talentId, lv);
+      if ((pr.darkMatter || 0) < cost) throw new Error(`\u6697\u7269\u8D28\u4E0D\u8DB3\uFF08\u9700\u8981 ${cost} DM\uFF09`);
+      return pr.darkMatter -= cost, pr.talents[talentId] = lv + 1, this._ensureExpeditions(), this.save(), { talent: def, level: lv + 1, remainingDM: pr.darkMatter };
     }
     // ---- 定向诱变剂 ----
     getMutagenCount(id) {
@@ -3450,7 +4188,7 @@
       if (!Array.isArray(cardIds)) throw new Error("\u5C0F\u961F\u6570\u636E\u65E0\u6548");
       let seen = /* @__PURE__ */ new Set(), cleaned = [];
       for (let id of cardIds)
-        if (!seen.has(id) && !(!this.cardById[id] || this.getTotalCopies(id) <= 0) && (seen.add(id), cleaned.push(id), cleaned.length >= 5))
+        if (!seen.has(id) && !(!this.cardById[id] || this.getTotalCopies(id) <= 0) && (seen.add(id), cleaned.push(id), cleaned.length >= MAX_SQUAD_SIZE))
           break;
       return this.state.squad = cleaned, this.save(), [...cleaned];
     }
@@ -3459,7 +4197,7 @@
         let st = computeCardCombatStats(c, this), counterMatch = counterSet.size > 0 && c.aff.some((a) => counterSet.has(a)), score = st.power * (counterMatch ? 1.28 : 1);
         return { id: c.id, score, aff: c.aff };
       }).sort((a, b) => b.score - a.score), picked = [], affCnt = {}, pool = [...candidates];
-      for (; picked.length < 5 && pool.length > 0; ) {
+      for (; picked.length < MAX_SQUAD_SIZE && pool.length > 0; ) {
         let bestIdx = 0, bestVal = -1;
         for (let i = 0; i < Math.min(pool.length, 18); i++) {
           let it = pool[i], bonus = 1;
@@ -3482,7 +4220,7 @@
     }
     _syncDailyRollover(nowMs = Date.now()) {
       let today = getChinaDateKey(nowMs);
-      if (this.state.dailyBossClears.date !== today && (this.state.dailyBossClears = { date: today, bosses: {}, mutagenDrops: 0 }), this.state.dailyTowerClaimed.date !== today && (this.state.dailyTowerClaimed = { date: today, floors: [] }), this.state.dailyChallenge.date !== today) {
+      if (this.state.dailyBossClears.date !== today && (this.state.dailyBossClears = { date: today, bosses: {}, mutagenDrops: 0 }), this.state.dailyTowerClaimed.date !== today && (this.state.dailyTowerClaimed = { date: today, floors: [] }), this.state.dailyPackBuys.date !== today && (this.state.dailyPackBuys = { date: today, counts: {} }), this.state.dailyAbyssClaimed.date !== today && (this.state.dailyAbyssClaimed = { date: today, floors: [] }), this.state.dailyChallenge.date !== today) {
         let prevDates = Array.isArray(this.state.dailyChallenge.completedDates) ? this.state.dailyChallenge.completedDates : [];
         this.state.dailyChallenge = {
           ...createEmptyDailyChallengeState(),
@@ -3501,8 +4239,8 @@
         nextMult: mult,
         nextLabel,
         mutagenDropsToday: mutDrops,
-        mutagenCap: 3,
-        canDropMutagen: clearsToday === 0 && mutDrops < 3
+        mutagenCap: DAILY_BOSS_MUTAGEN_CAP,
+        canDropMutagen: clearsToday === 0 && mutDrops < DAILY_BOSS_MUTAGEN_CAP
       };
     }
     getTowerDailyClaimedFloors() {
@@ -3533,7 +4271,7 @@
           if (this.state.dailyBossClears.bosses[bossId] = sweepCnt + 1, sweepCnt === 0) {
             for (let [k, v] of Object.entries(boss.repeatRewards.res || {}))
               this.state.res[k] = (this.state.res[k] || 0) + v, rewards.res[k] = v;
-            boss.repeatRewards.mutagen && this.state.dailyBossClears.mutagenDrops < 3 && (this.addMutagen(boss.repeatRewards.mutagen, 1), rewards.mutagens[boss.repeatRewards.mutagen] = 1, this.state.dailyBossClears.mutagenDrops += 1);
+            boss.repeatRewards.mutagen && this.state.dailyBossClears.mutagenDrops < DAILY_BOSS_MUTAGEN_CAP && (this.addMutagen(boss.repeatRewards.mutagen, 1), rewards.mutagens[boss.repeatRewards.mutagen] = 1, this.state.dailyBossClears.mutagenDrops += 1);
           } else if (sweepCnt < 3) {
             rewards.reducedSweep = !0;
             for (let [k, v] of Object.entries(boss.repeatRewards.res || {})) {
@@ -3547,16 +4285,20 @@
       }
       return this.save(), { boss, battle, rewards, newBadges };
     }
-    // ---- 食物链肉鸽爬塔（10 层，多模型审计后：反压阶连续指数 + 每日每层首通领奖 + 存活优于阵亡） ----
-    startTowerRun(squadIds = null) {
+    // ---- 食物链肉鸽爬塔（10 层固定实力门槛）& 无尽深渊（F11-F100+ 产出暗物质） ----
+    startTowerRun(squadIds = null, { abyss = !1 } = {}) {
+      if (abyss && (this.state.bestTowerFloor || 0) < TOWER_MAX_FLOOR)
+        throw new Error("\u8BF7\u5148\u901A\u5173\u5E38\u89C4\u5854\u7B2C 10 \u5C42\uFF0C\u518D\u89E3\u9501\u65E0\u5C3D\u6DF1\u6E0A\uFF08F11\u2013F100+\uFF09");
       let team = Array.isArray(squadIds) && squadIds.length ? squadIds : this.state.squad;
-      if ((!team || !team.length) && (team = this.autoBuildSquad()), team = [...new Set(team.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0))].slice(0, 5), !team.length)
+      if ((!team || !team.length) && (team = this.autoBuildSquad()), team = [...new Set(team.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0))].slice(0, MAX_SQUAD_SIZE), !team.length)
         throw new Error("\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218");
-      let avgScale = team.reduce((s, id) => s + Math.pow(2.15, (this.cardById[id].stage || 1) - 1), 0) / team.length, equivStage = Math.log(avgScale) / Math.log(2.15) + 1, maxStage = Math.max(...team.map((id) => this.cardById[id].stage)), useRef = Math.max(1, Math.min(9, Number(Math.max(equivStage, maxStage - 0.6).toFixed(2)))), hpRatios = {};
+      let startFloor = abyss ? Math.max(ABYSS_START_FLOOR, Math.floor((Math.max(ABYSS_START_FLOOR, this.state.bestAbyssFloor || ABYSS_START_FLOOR) - 1) / 5) * 5 + 1) : 1, avgScale = team.reduce((s, id) => s + Math.pow(2.15, (this.cardById[id].stage || 1) - 1), 0) / team.length, equivStage = Math.log(avgScale) / Math.log(2.15) + 1, maxStage = Math.max(...team.map((id) => this.cardById[id].stage)), useRef = Math.max(1, Math.min(9, Number(Math.max(equivStage, maxStage - 0.6).toFixed(2)))), hpRatios = {};
       for (let id of team) hpRatios[id] = 1;
       return this.state.tower = {
-        floor: 1,
-        clearedFloors: 0,
+        isAbyss: !!abyss,
+        floor: startFloor,
+        startFloor,
+        clearedFloors: abyss ? Math.max(TOWER_MAX_FLOOR, startFloor - 1) : 0,
         refStage: useRef,
         squad: team,
         hpRatios,
@@ -3564,6 +4306,7 @@
         pendingChoices: null,
         rerollsLeft: 2,
         bankedRes: {},
+        bankedDarkMatter: 0,
         bankedMutagens: {},
         bankedTickets: {},
         bankedCards: [],
@@ -3574,10 +4317,10 @@
     getTowerSnapshot() {
       let tw = this.state.tower;
       if (!tw) return null;
-      let enemy = tw.floor <= 10 ? generateTowerFloorEnemy(tw.floor, tw.refStage, this.data) : null;
+      let maxFloor = tw.isAbyss ? ABYSS_MAX_FLOOR : TOWER_MAX_FLOOR, enemy = tw.floor <= maxFloor ? generateTowerFloorEnemy(tw.floor, tw.refStage, this.data, { abyss: tw.isAbyss }) : null;
       return {
         ...tw,
-        maxFloor: 10,
+        maxFloor,
         enemy
       };
     }
@@ -3585,30 +4328,37 @@
       this._syncDailyRollover();
       let tw = this.state.tower;
       if (!tw || tw.status !== "active") throw new Error("\u5F53\u524D\u4E0D\u5728\u53EF\u6218\u6597\u7684\u722C\u5854\u5C42\u6570");
-      let enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data), battle = simulateBattle(tw.squad, enemy, {
+      let isAbyss = !!tw.isAbyss, maxFloor = isAbyss ? ABYSS_MAX_FLOOR : TOWER_MAX_FLOOR, enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data, { abyss: isAbyss }), battle = simulateBattle(tw.squad, enemy, {
         engine: this,
         rogueBuffs: tw.buffs,
         affixes: enemy.affixes || [],
-        initialHpRatioMap: tw.hpRatios
+        initialHpRatioMap: tw.hpRatios,
+        abyssDmgBonus: isAbyss && this.getResearchBonuses().abyssDmgBonus || 0
       });
       if (battle.won) {
-        this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
-        let alreadyClaimed = this.state.dailyTowerClaimed.floors.includes(tw.floor), rewards;
+        this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, isAbyss ? (tw.floor > (this.state.bestAbyssFloor || 0) && (this.state.bestAbyssFloor = tw.floor), tw.floor > (this.state.prestige?.bestEverAbyss || 0) && (this.state.prestige.bestEverAbyss = tw.floor)) : tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
+        let claimedArr = isAbyss ? this.state.dailyAbyssClaimed.floors : this.state.dailyTowerClaimed.floors, alreadyClaimed = claimedArr.includes(tw.floor), rewards;
         if (alreadyClaimed)
-          rewards = { res: {}, mutagens: {}, ticketPackId: null, bonusCards: [], alreadyClaimedToday: !0 };
+          rewards = { res: {}, darkMatter: 0, mutagens: {}, ticketPackId: null, bonusCards: [], alreadyClaimedToday: !0 };
         else {
-          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt;
-          let grantedMutagens = {}, mutMap = enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 };
+          claimedArr.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt;
+          let darkMatterGain = 0;
+          if (isAbyss && enemy.rewardDarkMatter > 0) {
+            let dmMult = 1 + (this.getPrestigeBonuses().darkMatterBonus || 0);
+            darkMatterGain = Math.max(1, Math.round(enemy.rewardDarkMatter * dmMult)), this.state.prestige.darkMatter += darkMatterGain, this.state.prestige.totalDarkMatter += darkMatterGain, tw.bankedDarkMatter = (tw.bankedDarkMatter || 0) + darkMatterGain;
+          }
+          let grantedMutagens = {}, mutMap = enemy.rewardMutagens || (enemy.rewardMutagen ? { [enemy.rewardMutagen]: 1 } : {});
           for (let [mid, qty] of Object.entries(mutMap))
             qty > 0 && (this.addMutagen(mid, qty), tw.bankedMutagens[mid] = (tw.bankedMutagens[mid] || 0) + qty, grantedMutagens[mid] = (grantedMutagens[mid] || 0) + qty);
           let bonusCards = [];
           if (enemy.rewardCardDrop) {
-            let dropCard = this._pickMissingParentCardForReward(), variant = tw.floor === 10 && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(dropCard.id, variant, 1);
+            let dropCard = this._pickMissingParentCardForReward({ maxStage: 5 }), variant = tw.floor === TOWER_MAX_FLOOR && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(dropCard.id, variant, 1);
             bonusCards.push({ card: dropCard, variant, isNew }), Array.isArray(tw.bankedCards) || (tw.bankedCards = []), tw.bankedCards.push({ id: dropCard.id, zh: dropCard.zh, variant }), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(dropCard.id) && (this.state.board.push(dropCard.id), this._syncBoardPreset());
           }
           let ticketPackId = null;
           enemy.rewardTicketPackId && (ticketPackId = enemy.rewardTicketPackId, this.state.tickets[ticketPackId] = (this.state.tickets[ticketPackId] || 0) + 1, tw.bankedTickets[ticketPackId] = (tw.bankedTickets[ticketPackId] || 0) + 1), rewards = {
             res: { [enemy.rewardRes]: enemy.rewardResAmt },
+            darkMatter: darkMatterGain,
             mutagens: grantedMutagens,
             ticketPackId,
             bonusCards,
@@ -3618,8 +4368,8 @@
         let nextRatios = {};
         for (let id of tw.squad)
           nextRatios[id] = battle.remainingHpRatioMap[id] !== void 0 ? Math.max(0.25, battle.remainingHpRatioMap[id]) : 0.15;
-        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), tw.status = "choose_buff");
-        let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: tw.clearedFloors });
+        tw.hpRatios = nextRatios, tw.floor >= maxFloor ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), tw.status = "choose_buff");
+        let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: isAbyss ? TOWER_MAX_FLOOR : tw.clearedFloors });
         return this.save(), {
           enemy,
           battle,
@@ -4818,14 +5568,14 @@
       {
         key: "score",
         game: GLOBAL_RANK_BOARDS.score,
-        score: clampInt(profile.evoScore, 0, 1e7),
+        score: clampInt(profile.evoScore, 0, 1e8),
         meta: {
           discovered: clampInt(profile.discovered, 0, 122),
           stage: clampInt(profile.stage, 0, 10),
           relics: clampInt(profile.relics, 0, 8),
-          tower: clampInt(profile.towerFloor, 0, 10),
+          tower: clampInt(profile.towerFloor, 0, 999),
           badges: clampInt(profile.badges, 0, 12),
-          power: clampInt(profile.power, 0, 5e7),
+          power: clampInt(profile.power, 0, 5e8),
           avatar: safeAvatar,
           badge: safeBadge
         }
@@ -4833,7 +5583,7 @@
       {
         key: "power",
         game: GLOBAL_RANK_BOARDS.power,
-        score: clampInt(profile.power, 0, 5e7),
+        score: clampInt(profile.power, 0, 5e8),
         meta: {
           stage: clampInt(profile.stage, 0, 10),
           discovered: clampInt(profile.discovered, 0, 122),
@@ -4845,7 +5595,7 @@
       {
         key: "codex",
         game: GLOBAL_RANK_BOARDS.codex,
-        score: clampInt(profile.codexScore, 0, 1e6),
+        score: clampInt(profile.codexScore, 0, 5e6),
         meta: {
           discovered: clampInt(profile.discovered, 0, 122),
           copies: clampInt(profile.copies, 0, 1e7),
@@ -4860,12 +5610,13 @@
       {
         key: "tower",
         game: GLOBAL_RANK_BOARDS.tower,
-        score: clampInt(profile.towerScore, 0, 1e6),
+        score: clampInt(profile.towerScore, 0, 1e7),
         meta: {
-          floor: clampInt(profile.towerFloor, 0, 10),
+          floor: clampInt(profile.towerFloor, 0, 999),
           stage: clampInt(profile.stage, 0, 10),
           bosses: clampInt(profile.bosses, 0, 8),
           relics: clampInt(profile.relics, 0, 8),
+          prestige: clampInt(profile.prestigeCount, 0, 999),
           avatar: safeAvatar,
           badge: safeBadge
         }
@@ -4921,9 +5672,18 @@
   function compactSaveForCloud(saveObj) {
     if (!saveObj || typeof saveObj != "object") return null;
     let slim = { ...saveObj };
-    delete slim.battleLog;
+    if (delete slim.battleLog, slim.cards && typeof slim.cards == "object") {
+      let cMin = {};
+      for (let [id, e] of Object.entries(slim.cards)) {
+        if (!e || typeof e != "object") continue;
+        let o = {};
+        e.normal && (o.normal = e.normal), e.shiny && (o.shiny = e.shiny), e.mutant && (o.mutant = e.mutant), e.primal && (o.primal = e.primal), e.discovered && (o.discovered = !0), cMin[id] = o;
+      }
+      slim.cards = cMin;
+    }
+    Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.map((e) => e && typeof e == "object" ? { ...e, desc: "" } : e)), slim.prestige && typeof slim.prestige == "object" && (slim.prestige = { ...slim.prestige });
     let json = JSON.stringify(slim);
-    return json.length <= 15e3 || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= 15e3) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 6)), JSON.stringify(slim).length <= 15e3 ? slim : null);
+    return json.length <= 15e3 || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= 15e3) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 4).map(({ title, ...rest }) => rest)), JSON.stringify(slim).length <= 15e3 ? slim : null);
   }
   async function cloudSave(saveObj) {
     if (!hasGfs() || typeof GFS.save != "function") return { ok: !1, skipped: !0 };
@@ -5715,7 +6475,57 @@
     \u5168\u670D\u603B\u699C: "Global Ranks",
     \u67E5\u770B\u5168\u670D\u603B\u699C: "Global Ranks",
     \u7EFC\u5408\u6F14\u5316\u79EF\u5206: "Evolution Score",
-    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power"
+    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power",
+    // === v11 遗留爬塔短词补全 ===
+    "\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09": "None (pick 1 of 3 after clearing)",
+    \u901A\u5C42\u540E: "After clear:",
+    \u5269: "left:",
+    \u9009: "pick",
+    \u6B21: "x",
+    // === v12 长周期深度扩展与反速通重平衡 ===
+    \u6F14\u5316\u6210\u957F\u4E2D\u67A2: "Evolution Growth Hub",
+    "\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B": "Milestones, 16-node Gene Research Lab & Cosmic Rebirth \u03A9 talents",
+    \u603B\u89C8\u4E0E\u91CC\u7A0B\u7891: "Overview & Milestones",
+    \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662: "Gene Research Lab",
+    \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE: "Cosmic Rebirth (\u03A9)",
+    \u5E76\u884C\u7814\u7A76\u69FD: "Research Slots",
+    "\u5168\u90E8\u5206\u652F (16)": "All Branches (16)",
+    \u751F\u6001\u589E\u5E45: "Eco Output",
+    \u62BD\u5361\u53D8\u4F53: "Packs & Variants",
+    \u5408\u6210\u6D3E\u9063: "Synth & Dispatch",
+    \u8BD5\u70BC\u6DF1\u6E0A: "Trials & Abyss",
+    \u5F00\u59CB\u7814\u7A76: "Start Research",
+    "\u7814\u53D1\u4E2D\u2026": "Researching\u2026",
+    \u5DF2\u8FBE\u6EE1\u7EA7: "MAXED",
+    \u5DF2\u6EE1\u7EA7: "MAXED",
+    \u5B75\u5316\u69FD\u5DF2\u6EE1: "Incubator Full",
+    \u6F14\u5316\u5B75\u5316\u69FD: "Evolution Incubators",
+    \u7834\u58F3\u9886\u5361: "Hatch & Claim",
+    "\u5DF2\u5C31\u7EEA\uFF01": "Ready!",
+    \u4E0B\u4E00\u7EAA\u5143\u58C1\u5792: "Next Era Breakthrough Gate",
+    \u524D\u5F80\u8BD5\u70BC\u7A81\u7834: "Go to Trials",
+    \u89C9\u9192\u5347\u661F: "Awaken Star",
+    "\u89C9\u9192\u661F\u7EA7\uFF1A": "Star Level:",
+    \u53EF\u5347\u661F: "Upgradeable",
+    "488 \u56DB\u91CD\u53D8\u4F53\u56FE\u9274\u5927\u5E08": "488 Quad-Variant Codex Mastery",
+    "\u6C38\u4E45 488 \u56DB\u91CD\u53D8\u4F53": "Permanent 488 Codex",
+    "\u603B\u89C9\u9192\u661F\u7EA7 / \u6EE1\u661F": "Total Stars / 5\u2605",
+    \u8DE8\u8F6E\u56DE\u6C38\u4E45: "Permanent across Rebirth",
+    "\u6EE1\u661F\u5149\u73AF +1%": "5\u2605 Aura +1%",
+    \u65E0\u5C3D\u6DF1\u6E0A: "Endless Abyss",
+    "\u5F00\u59CB\u5E38\u89C4\u722C\u5854 (F1\u2013F10)": "Start Tower (F1\u2013F10)",
+    \u89E6\u53D1\u5927\u574D\u7F29: "Trigger Rebirth",
+    "\u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B\uFF0810 \u9879\u6C38\u4E45\u5F3A\u5316\uFF09": "Dark Matter Star Map (10 Permanent Talents)",
+    \u53EF\u7528\u6697\u7269\u8D28: "Available DM",
+    \u7D2F\u8BA1\u6697\u7269\u8D28: "Lifetime DM",
+    \u672C\u8F6E\u9884\u8BA1\u53EF\u83B7: "Pending DM",
+    "\u574D\u7F29\u5C06\u91CD\u7F6E\uFF08\u5F53\u8F6E\u8FDB\u5EA6\uFF09": "Resets on Rebirth (This Run)",
+    \u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559: "Kept Forever Across Rebirths",
+    \u79BB\u7EBF\u5B8C\u6210\u5B75\u5316: "Offline Incubations Ready",
+    \u79BB\u7EBF\u5B8C\u6210\u57FA\u56E0\u79D1\u6280: "Offline Research Completed",
+    "\u4ECA\u65E5\u539F\u4EF7\u989D\u5EA6\uFF1A": "Daily Base Quota: ",
+    "\uFF08\u5238\u4E0D\u6DA8\u4EF7\uFF09": " (tickets exempt)",
+    "\uFF08\u6B21\u65E5\u91CD\u7F6E\uFF0C\u5238\u4E0D\u6DA8\u4EF7\uFF09": " (resets daily; tickets exempt)"
   };
 
   // i18n.js
@@ -6596,7 +7406,10 @@
     // 'login'|'register'|'sync'
     selectedAvatar: "\u{1F9EA}",
     trialsSub: "boss",
-    // 'boss'|'tower'|'daily'|'badges'
+    // 'boss'|'tower'|'daily'|'ranks'|'badges'
+    statsSub: "overview",
+    // 'overview'|'research'|'prestige'
+    researchBranch: "all",
     dailySquad: [],
     tutorialModal: { open: !1, tab: "quickstart", slide: 0 },
     lastTutKey: "",
@@ -6662,12 +7475,12 @@
     let now = Date.now();
     if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
     ui.lastRankSyncAt = now;
-    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null;
+    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
     (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
     let lead = getLang() === "en" && prof.leadEn || prof.lead;
     return await submitGlobalRankProfile(prof, {
       avatar: pMeta.avatar || "\u{1F464}",
-      badge: eqBadge ? `${eqBadge.icon}` : "",
+      badge: badgeStr,
       lead,
       force
     });
@@ -6692,7 +7505,17 @@
       { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
     ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], myRankText = boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
       let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
-      return curKey === "score" ? detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}` : curKey === "power" ? detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122` : curKey === "codex" ? detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : detail = isEn ? `Floor ${m.floor || 0}/10 \xB7 Bosses ${m.bosses || 0}/8 \xB7 Relics ${m.relics || 0}/8` : `\u7B2C ${m.floor || 0}/10 \u5C42 \xB7 \u9996\u9886 ${m.bosses || 0}/8 \xB7 \u9057\u7269 ${m.relics || 0}/8`, `
+      if (curKey === "score")
+        detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}`;
+      else if (curKey === "power")
+        detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
+      else if (curKey === "codex")
+        detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}`;
+      else {
+        let pTag = m.prestige > 0 ? ` \xB7 \u03A9${m.prestige}` : "";
+        detail = isEn ? `Floor ${m.floor || 0}${m.floor > 10 ? " (Abyss)" : "/10"} \xB7 Bosses ${m.bosses || 0}/8${pTag}` : `\u7B2C ${m.floor || 0}${m.floor > 10 ? " \u5C42\uFF08\u6DF1\u6E0A\uFF09" : "/10 \u5C42"} \xB7 \u9996\u9886 ${m.bosses || 0}/8${pTag}`;
+      }
+      return `
         <div class="rank-row ${isMe ? "self" : ""}">
           <span class="rank-pos">${medal}</span>
           <div class="rank-player">
@@ -6851,7 +7674,7 @@
       zeroCopy ? "zero-copy" : "",
       clickable ? "clickable" : "",
       tiltable ? "tiltable" : ""
-    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1);
+    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1), star = locked ? 1 : engine.getCardStar(card.id), starBadgeText = star >= 2 ? "\u2605".repeat(star) : "";
     if (isTextMode2())
       return `
       <div class="${["tcg-card", "text-only", locked ? "locked" : "", zeroCopy ? "zero-copy" : "", clickable ? "clickable" : ""].filter(Boolean).join(" ")}" style="--rc:${card.color}" data-card-id="${card.id}">
@@ -6859,6 +7682,7 @@
           <div class="text-card-name">
             <span class="badge rarity">${card.rarity}</span>
             <span>${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</span>
+            ${starBadgeText ? `<span class="star-pill-inline">${starBadgeText}</span>` : ""}
           </div>
           <div class="text-card-badges">
             ${isNew ? '<span class="badge new">NEW</span>' : ""}
@@ -6884,6 +7708,7 @@
             <div>${leftBadge}</div>
             <div style="display:flex;gap:4px">${rightBadges.join("")}</div>
           </div>
+          ${starBadgeText ? `<span class="card-star-badge" title="${star}\u2605">${starBadgeText}</span>` : ""}
           ${showQty && !locked ? `<span class="badge qty">\xD7${totalCopies}</span>` : ""}
         </div>
         <div class="tcg-meta">
@@ -6957,6 +7782,44 @@
       let shinyCnt = bred.filter((x) => x.variant === "shiny").length;
       toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86 ${bred.length} \u5F20\u7269\u79CD\u5361${shinyCnt ? `\uFF08\u542B ${shinyCnt} \u5F20\u95EA\u5149\uFF01\uFF09` : ""}`, "good");
     }
+    let doneRes = engine.drainResearchEvents();
+    for (let ev of doneRes)
+      toast(`\u{1F52C} \u57FA\u56E0\u79D1\u6280\u300C${ev.name}\u300D\u5DF2\u5347\u7EA7\u81F3 Lv.${ev.level}\uFF01`, "good");
+    if (doneRes.length && ui.tab === "stats" && ui.statsSub === "research") {
+      renderStatsView();
+      return;
+    }
+    if (ui.tab === "evolve") {
+      let incSpeed = engine.getIncubationSpeedMult();
+      for (let job of engine.state.incubations || []) {
+        let el = document.querySelector(`.inc-slot-card[data-inc-uid="${job.uid}"]`);
+        if (el) {
+          if (job.status === "completed" && !el.classList.contains("ready")) {
+            renderEvolveView();
+            return;
+          }
+          if (job.status === "running") {
+            let remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-inc-bar]");
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
+            setTextIfChanged(el.querySelector("[data-inc-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+          }
+        }
+      }
+    }
+    if (ui.tab === "stats" && ui.statsSub === "research")
+      for (let job of engine.state.research?.active || []) {
+        let el = document.querySelector(`.research-active-card[data-res-id="${job.id}"]`);
+        if (!el) continue;
+        let remSec = Math.max(0, job.durationSec - job.elapsedSec), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-res-bar]");
+        if (bar) {
+          let w = `${pct.toFixed(1)}%`;
+          bar.style.width !== w && (bar.style.width = w);
+        }
+        setTextIfChanged(el.querySelector("[data-res-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+      }
     if (ui.tab === "eco") {
       let breedEl = document.getElementById("ecoBreedTimer");
       if (breedEl) {
@@ -6996,14 +7859,22 @@
       let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
       setTextIfChanged(badgeTrials, cnt), badgeTrials.classList.toggle("hidden", !cnt);
     }
-    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
+    let claimableMilestones = engine.getClaimableMilestoneCount() + engine.getCodexMasteryStatus().claimableCount, badgeMilestone = document.getElementById("badgeMilestone");
     badgeMilestone && (setTextIfChanged(badgeMilestone, String(claimableMilestones)), badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
     let summary = engine.getCollectionSummary();
     setTextIfChanged(document.getElementById("badgeCodex"), `${summary.discovered}/${summary.total}`), syncAccountButton();
     let btnCat = document.getElementById("btnCatalyze");
     if (btnCat && setTextIfChanged(btnCat, locText(`\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`)), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
-      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", pack = engine.packById[pid], dis;
-      isTicket ? dis = engine.getTicketCount(pid) < 1 : isFree ? dis = engine.getFreePackCooldownMs(pid) !== 0 : dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times), btn.disabled !== dis && (btn.disabled = dis);
+      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", dis;
+      if (isTicket)
+        dis = engine.getTicketCount(pid) < 1;
+      else if (isFree)
+        dis = engine.getFreePackCooldownMs(pid) !== 0;
+      else {
+        let effCost = engine.getPackEffectiveCost(pid, times);
+        dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(effCost, 1);
+      }
+      btn.disabled !== dis && (btn.disabled = dis);
     }), syncTutorialBadgeAndDock(), ui.tab === "evolve") {
       let craftableNow = 0;
       document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
@@ -7071,7 +7942,7 @@
       </div>
     </div>
   ` : "", packHtml = engine.data.packs.map((p) => {
-      let meta = PACK_META[p.id] || { icon: "\u{1F3B4}", color: "#38bdf8", desc: "" }, costEntry = Object.entries(p.cost)[0], costText = `${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}`, unlockSt = engine.getPackUnlockStatus(p.id), oddsHtml = Object.entries(p.odds).map(([r, prob]) => `<span class="odds-pill" style="--rc:${engine.tierByRarity[r].color}">${r} ${(prob * 100).toFixed(prob < 0.01 ? 1 : 0)}%</span>`).join(""), pityCount = engine.state.pity[p.id] || 0, pityHtml = p.pity ? `
+      let meta = PACK_META[p.id] || { icon: "\u{1F3B4}", color: "#38bdf8", desc: "" }, dailyInfo = engine.getPackDailyInfo(p.id), eff1 = engine.getPackEffectiveCost(p.id, 1), eff10 = engine.getPackEffectiveCost(p.id, 10), costEntry = Object.entries(eff1)[0], cost10Entry = Object.entries(eff10)[0], costText = `${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}`, cost10Text = `${fmtNum(cost10Entry[1])} ${engine.resById[cost10Entry[0]].zh}`, unlockSt = engine.getPackUnlockStatus(p.id), oddsHtml = Object.entries(p.odds).map(([r, prob]) => `<span class="odds-pill" style="--rc:${engine.tierByRarity[r].color}">${r} ${(prob * 100).toFixed(prob < 0.01 ? 1 : 0)}%</span>`).join(""), pityCount = engine.state.pity[p.id] || 0, pityHtml = p.pity ? `
       <div style="margin-top:4px">
         <div style="display:flex;justify-content:space-between;font-size:11px">
           <span>${p.pity.packs} \u5305\u5FC5\u51FA ${p.pity.min}</span>
@@ -7083,7 +7954,7 @@
       <div data-free-timer="${p.id}" style="color:${freeRem === 0 ? "var(--good)" : "var(--text-dim)"};font-weight:${freeRem === 0 ? 700 : 400}">
         ${freeRem === 0 ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`}
       </div>
-    ` : "", can1 = unlockSt.unlocked && engine.canAffordCost(p.cost, 1), can10 = unlockSt.unlocked && engine.canAffordCost(p.cost, 10), tickets = engine.getTicketCount(p.id);
+    ` : "", dailyPriceTag = dailyInfo.escalated ? `<div class="pack-quota-warn">\u4ECA\u65E5\u5DF2\u8D2D ${dailyInfo.count} \u5305 \xB7 \u9636\u68AF\u4EF7 \xD7${dailyInfo.mult.toFixed(2)}\uFF08\u6B21\u65E5\u91CD\u7F6E\uFF0C\u5238\u4E0D\u6DA8\u4EF7\uFF09</div>` : `<div class="pack-quota-ok">\u4ECA\u65E5\u539F\u4EF7\u989D\u5EA6\uFF1A${dailyInfo.remainingQuota} / ${dailyInfo.quota}\uFF08\u5238\u4E0D\u6DA8\u4EF7\uFF09</div>`, can1 = unlockSt.unlocked && engine.canAffordCost(eff1, 1), can10 = unlockSt.unlocked && engine.canAffordCost(eff10, 1), tickets = engine.getTicketCount(p.id);
       return `
       <div class="pack-card ${unlockSt.unlocked ? "" : "locked-pack"}" style="--pc:${meta.color}">
         ${isTextMode2() ? `
@@ -7106,6 +7977,7 @@
         ${unlockSt.unlocked || tickets > 0 ? `
           <div class="pack-meta">
             ${freeHtml}
+            ${dailyPriceTag}
             ${guaranteeHtml}
             ${pityHtml}
           </div>
@@ -7117,7 +7989,7 @@
             ` : `
               <button class="primary" data-buy-pack="${p.id}" data-times="1" ${can1 ? "" : "disabled"}>\u5F00 1 \u5305 (${costText})</button>
             `}
-            ${unlockSt.unlocked ? `<button class="btn-x10" data-buy-pack="${p.id}" data-times="10" ${can10 ? "" : "disabled"}>\xD710 \u901F\u5F00</button>` : ""}
+            ${unlockSt.unlocked ? `<button class="btn-x10" data-buy-pack="${p.id}" data-times="10" ${can10 ? "" : "disabled"} title="\u9010\u5305\u8BA1\u5165\u5F53\u65E5\u9636\u68AF\u4EF7\uFF1A${cost10Text}">\xD710 \u901F\u5F00 (${cost10Text})</button>` : ""}
           </div>
         ` : `
           <div class="pack-lock-box">
@@ -7963,7 +8835,7 @@
       (a, b) => (b.canCraft ? 1 : 0) - (a.canCraft ? 1 : 0) || b.progress - a.progress || a.card.stage - b.card.stage
     );
     let cardsHtml = recipes.length ? recipes.map((st) => {
-      let c = st.card, locked = !engine.isDiscovered(c.id), haveTarget = engine.getTotalCopies(c.id), cost = st.costs[0], [p1, p2] = st.parents, pct = Math.round(st.progress * 100), ingHtml = (p) => {
+      let c = st.card, locked = !engine.isDiscovered(c.id), haveTarget = engine.getTotalCopies(c.id), cost = st.costs[0], [p1, p2] = st.parents, pct = Math.round(st.progress * 100), gateBlocked = st.gate && !st.gate.ok, ingHtml = (p) => {
         let pLocked = !engine.isDiscovered(p.id);
         return `
         <div class="ing-slot ${p.ok ? "ok" : "lack"}" data-inspect="${p.id}" title="\u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F">
@@ -7975,9 +8847,9 @@
           </div>
         </div>
       `;
-      };
+      }, btnLabel = gateBlocked ? `\u{1F512} \u9700\u7A81\u7834 S${c.stage}` : st.queueFull ? "\u5B75\u5316\u69FD\u5DF2\u6EE1" : st.incubateSec > 0 ? `\u{1F95A} \u5B75\u5316 (${fmtDuration(st.incubateSec * 1e3)})` : "\u5408\u6210\u8FDB\u5316";
       return `
-      <div class="evo-card ${st.canCraft ? "ready" : ""}" data-evo-id="${c.id}">
+      <div class="evo-card ${st.canCraft ? "ready" : ""} ${gateBlocked ? "gate-locked" : ""}" data-evo-id="${c.id}">
         <div class="evo-top">
           <div class="evo-thumb ${locked ? "locked" : ""}" style="--rc:${c.color}" data-inspect="${c.id}">
             ${locked ? renderLockedMiniBackHtml(c) : imgTag(c)}
@@ -7987,6 +8859,7 @@
               <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span>
               <b>${locked ? `\u672A\u53D1\u73B0 \xB7 \u7B2C ${c.stage} \u9636` : c.zh}</b>
               <span class="muted" style="font-size:12px">\u5DF2\u6301\u6709 \xD7${haveTarget}</span>
+              ${st.incubateSec > 0 ? `<span class="badge" style="font-size:11px">\u23F1 ${fmtDuration(st.incubateSec * 1e3)}</span>` : ""}
             </div>
             <div class="muted" style="font-size:12px;margin-top:3px">
               ${c.eraZh} \xB7 ${c.affZh.join("/")} \xB7 \u57FA\u7840\u4EA7\u51FA <span class="mono" style="color:var(--good)">${fmtNum(c.rate)} ${c.resZh}/s</span>
@@ -8003,15 +8876,21 @@
           ${ingHtml(p2)}
         </div>
 
+        ${gateBlocked ? `
+          <div class="era-gate-inline">
+            ${st.gate.requirements.map((r) => `<span class="gate-chip ${r.ok ? "ok" : ""}">${r.ok ? "\u2713" : "\u{1F512}"} ${escapeHtml(r.label)} (${r.progress})</span>`).join("")}
+          </div>
+        ` : ""}
+
         <div class="evo-foot">
           <div class="evo-cost ${cost.ok ? "ok" : "lack"}" data-evo-cost>
             \u6D88\u8017\uFF1A${fmtNum(cost.need)} ${cost.zh} <span class="muted" data-evo-have>\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09</span>
           </div>
           <div style="display:flex;gap:6px">
             <button class="${st.canCraft ? "good" : ""}" data-craft="${c.id}" data-times="1" ${st.canCraft ? "" : "disabled"}>
-              \u5408\u6210\u8FDB\u5316
+              ${btnLabel}
             </button>
-            ${st.maxTimes > 1 ? `
+            ${st.maxTimes > 1 && st.incubateSec === 0 ? `
               <button class="primary" data-craft="${c.id}" data-times="${Math.min(st.maxTimes, 5)}" style="padding:8px 10px;font-size:12px">
                 \xD7${Math.min(st.maxTimes, 5)}
               </button>
@@ -8021,7 +8900,47 @@
       </div>
     `;
     }).join("") : '<div class="box muted" style="text-align:center;padding:36px">\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u4E0B\u6CA1\u6709\u53EF\u5408\u6210\u7684\u914D\u65B9\u3002\u5148\u53BB\u5F00\u5361\u5305\u6216\u6302\u673A\u79EF\u6512\u8D44\u6E90\u5427\uFF01</div>', evoEval = engine.getBoardEvaluation(), bonusTags = [];
-    evoEval.synthCostDiscount > 0 && bonusTags.push(`\u{1F525}\u7194\u706B\u7701\u6750 -${Math.round(evoEval.synthCostDiscount * 100)}%`), evoEval.astralDoubleChance > 0 && bonusTags.push(`\u2726\u661F\u8F89\u53CC\u4EA7 ${Math.round(evoEval.astralDoubleChance * 100)}%`), main.innerHTML = `
+    evoEval.synthCostDiscount > 0 && bonusTags.push(`\u{1F525}\u7194\u706B\u7701\u6750 -${Math.round(evoEval.synthCostDiscount * 100)}%`), evoEval.astralDoubleChance > 0 && bonusTags.push(`\u2726\u661F\u8F89\u53CC\u4EA7 ${Math.round(evoEval.astralDoubleChance * 100)}%`);
+    let incCap = engine.getIncubationCapacity(), incSpeed = engine.getIncubationSpeedMult(), incJobs = engine.state.incubations || [], incPanelHtml = `
+    <div class="inc-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="font-weight:800;font-size:14px">\u{1F95A} \u6F14\u5316\u5B75\u5316\u69FD\uFF08${incJobs.length} / ${incCap} \xB7 \u901F\u5EA6 ${incSpeed.toFixed(2)}\xD7\uFF09</div>
+        <span class="muted" style="font-size:12px">\u7B2C 1\u20134 \u9636\u77AC\u65F6\u5408\u6210\uFF1B\u7B2C 5\u201310 \u9636\u8FDB\u5165\u6052\u6E29\u5B75\u5316\uFF0C\u79BB\u7EBF\u7167\u5E38\u5012\u8BA1\u65F6\uFF01</span>
+      </div>
+      ${incJobs.length ? `
+        <div class="inc-grid">
+          ${incJobs.map((job) => {
+      let jc = engine.cardById[job.cardId];
+      if (!jc) return "";
+      let done = job.status === "completed", remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100);
+      return `
+              <div class="inc-slot-card ${done ? "ready" : ""}" data-inc-uid="${job.uid}" style="--rc:${jc.color}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><b>${escapeHtml(jc.zh)}</b> <span class="badge rarity" style="--rc:${jc.color}">${jc.rarity}</span></div>
+                  <span class="mono" data-inc-timer style="font-size:12px;color:${done ? "var(--good)" : "var(--text-dim)"}">${done ? "\u5DF2\u5C31\u7EEA\uFF01" : `\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`}</span>
+                </div>
+                <div class="evo-progress" style="margin:6px 0"><i data-inc-bar style="width:${pct.toFixed(1)}%"></i></div>
+                ${done ? `<button class="gold" data-claim-inc="${job.uid}" style="width:100%">\u2728 \u7834\u58F3\u9886\u5361</button>` : '<div class="muted" style="font-size:11.5px">\u53EF\u5728\u300C\u9762\u677F \u2192 \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u300D\u5347\u7EA7\u6052\u6E29\u5B75\u5316\u8231\u6269\u5BB9\u4E0E\u52A0\u901F</div>'}
+              </div>
+            `;
+    }).join("")}
+        </div>
+      ` : '<div class="muted" style="font-size:12px">\u5F53\u524D\u6CA1\u6709\u5B75\u5316\u4E2D\u7684\u9AD8\u9636\u7269\u79CD\u3002\u5347\u7EA7\u300C\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662 \u2192 \u6052\u6E29\u5B75\u5316\u8231\u300D\u6700\u9AD8\u53EF\u6269\u81F3 4 \u69FD\u3002</div>'}
+    </div>
+  `, highStage = engine.getHighestUnlockedStage(), nextGateStage = [6, 7, 8, 9, 10].find((s) => s > highStage), nextGate = nextGateStage ? engine.getEraGateStatus(nextGateStage) : null, gateBannerHtml = nextGate && !nextGate.ok ? `
+    <div class="era-gate-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">\u{1F512} \u4E0B\u4E00\u7EAA\u5143\u58C1\u5792\uFF1A\u7B2C ${nextGateStage} \u9636\u300C${engine.tierByStage[nextGateStage].eraZh}\u300D</div>
+          <div class="era-gate-chips">
+            ${nextGate.requirements.map((r) => `<span class="gate-chip ${r.ok ? "ok" : ""}">${r.ok ? "\u2713" : "\u25CB"} ${escapeHtml(r.label)} \xB7 <b>${r.progress}</b></span>`).join("")}
+          </div>
+        </div>
+        <button class="primary" id="btnGateGoTrials">\u524D\u5F80\u8BD5\u70BC\u7A81\u7834</button>
+      </div>
+    </div>
+  ` : "";
+    main.innerHTML = `
     <div class="panel-header">
       <div>
         <h2>\u57FA\u56E0\u5408\u6210\u4E0E\u6F14\u5316</h2>
@@ -8032,12 +8951,28 @@
       </button>
     </div>
 
+    ${incPanelHtml}
+    ${gateBannerHtml}
+
     <div class="filters">
       <div class="pill-group">${stageBtns}</div>
     </div>
 
     <div class="evo-list">${cardsHtml}</div>
-  `, document.getElementById("btnOnlyReady").onclick = () => {
+  `;
+    let btnGateTrials = document.getElementById("btnGateGoTrials");
+    btnGateTrials && (btnGateTrials.onclick = () => {
+      ui.trialsSub = "boss", switchTab("trials");
+    }), main.querySelectorAll("[data-claim-inc]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let results = engine.claimIncubation(btn.dataset.claimInc);
+          ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), document.getElementById("btnOnlyReady").onclick = () => {
       ui.evolveOnlyReady = !ui.evolveOnlyReady, renderEvolveView();
     }, main.querySelectorAll("[data-evo-stage]").forEach((btn) => {
       btn.onclick = () => {
@@ -8051,12 +8986,16 @@
         let id = btn.dataset.craft, times = Number(btn.dataset.times || 1), st = engine.getRecipeStatus(id);
         if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
           try {
-            let parentCards = st.parents.slice(0, 2).map((p) => p.card), results = engine.evolveCard(id, times);
+            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
+            if (res && res.incubated) {
+              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+              return;
+            }
             ui.stageSession = {
               type: "evolve",
               phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
               parents: parentCards,
-              results
+              results: res
             }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
           } catch (err) {
             toast(err.message, "warn");
@@ -8068,6 +9007,7 @@
     let main = document.getElementById("mainView");
     main.innerHTML = `
     <div class="codex-stats" id="codexStats"></div>
+    <div id="codexMasteryPanel"></div>
     <div class="filters" style="justify-content:space-between">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <input class="search-input" id="codexSearch" placeholder="\u641C\u7D22\u4E2D\u6587/\u82F1\u6587/\u7A00\u6709\u5EA6\u2026" value="${escapeHtml(ui.codexSearch)}">
@@ -8107,13 +9047,46 @@
   function renderCodexGrid() {
     let statsEl = document.getElementById("codexStats");
     if (!statsEl) return;
-    let summary = engine.getCollectionSummary(), affCounts = engine.getAffinityCounts(), preview = engine.getBatchRecyclePreview();
+    let summary = engine.getCollectionSummary(), affCounts = engine.getAffinityCounts(), preview = engine.getBatchRecyclePreview(), starB = engine.getStarGlobalBonuses();
     statsEl.innerHTML = `
     <div class="stat-mini"><div class="k">\u56FE\u9274\u5B8C\u6210\u5EA6</div><div class="v">${summary.discovered} / ${summary.total} <span class="muted" style="font-size:12px">(${(summary.discovered / summary.total * 100).toFixed(1)}%)</span></div></div>
-    <div class="stat-mini"><div class="k">\u5F53\u524D\u6301\u6709\u5361\u724C\u603B\u6570</div><div class="v">${summary.totalCopies}</div></div>
+    <div class="stat-mini"><div class="k">\u6C38\u4E45 488 \u56DB\u91CD\u53D8\u4F53</div><div class="v" style="color:var(--gold)">${engine.getPermanentCodexSummary().total} / ${CODEX_MASTERY_TOTAL}</div></div>
     <div class="stat-mini"><div class="k">\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D</div><div class="v" style="font-size:15px">${summary.variantHits.shiny} / ${summary.variantHits.mutant} / ${summary.variantHits.primal}</div></div>
-    <div class="stat-mini"><div class="k">\u8C31\u7CFB\u6700\u9AD8\u52A0\u6210</div><div class="v" style="color:var(--good)">+${Math.max(...Object.values(affCounts)) * 3}%</div></div>
+    <div class="stat-mini"><div class="k">\u603B\u89C9\u9192\u661F\u7EA7 / \u6EE1\u661F</div><div class="v" style="color:var(--good)">+${starB.totalStarsAdded}\u2605 / ${starB.fiveStarCount}\u6EE1</div></div>
   `;
+    let masteryEl = document.getElementById("codexMasteryPanel");
+    if (masteryEl) {
+      let ms = engine.getCodexMasteryStatus(), nextTier = ms.tiers.find((t) => !t.claimed);
+      masteryEl.innerHTML = `
+      <div class="codex-mastery-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <b>\u{1F3C6} 488 \u56DB\u91CD\u53D8\u4F53\u56FE\u9274\u5927\u5E08</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">\u666E\u901A ${ms.normal}/122 \xB7 \u95EA\u5149 ${ms.shiny}/122 \xB7 \u53D8\u5F02 ${ms.mutant}/122 \xB7 \u539F\u521D ${ms.primal}/122</span>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--good);font-weight:700">\u8DE8\u8F6E\u56DE\u6C38\u4E45 +${Math.round(ms.globalBonus * 100)}% \u4EA7\u51FA</span>
+        </div>
+        <div class="mastery-tiers-row">
+          ${ms.tiers.map((t) => `
+            <div class="mastery-chip ${t.claimed ? "claimed" : t.claimable ? "claimable" : ""}" title="${escapeHtml(t.label)}">
+              <span>${t.count}</span>
+              ${t.claimable ? `<button class="gold" data-claim-mastery="${t.count}" style="padding:2px 7px;font-size:11px">\u9886</button>` : `<span>${t.claimed ? "\u2713" : "\u{1F512}"}</span>`}
+            </div>
+          `).join("")}
+        </div>
+        ${nextTier ? `<div class="muted" style="font-size:11.5px">\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A<b>${nextTier.count} / ${CODEX_MASTERY_TOTAL}</b>\uFF08\u5956\u52B1\uFF1A${escapeHtml(nextTier.label)}\uFF09</div>` : ""}
+      </div>
+    `, masteryEl.querySelectorAll("[data-claim-mastery]").forEach((btn) => {
+        btn.onclick = () => {
+          try {
+            let def = engine.claimCodexMastery(Number(btn.dataset.claimMastery));
+            sfx.milestone?.(), toast(`\u{1F3C6} \u5DF2\u9886\u53D6 ${def.count} \u53D8\u4F53\u56FE\u9274\u5927\u5E08\u5956\u52B1\uFF1A${def.label}`, "good"), updateLiveMetrics(), renderCodexGrid();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+        };
+      });
+    }
     let btnBatch = document.getElementById("btnBatchRecycle");
     btnBatch && (preview.totalCards > 0 ? (btnBatch.disabled = !1, btnBatch.className = "good", btnBatch.textContent = `\u267B \u4E00\u952E\u63D0\u7EAF ${preview.totalCards} \u5F20 (${formatRewardText(preview.gained)})`) : (btnBatch.disabled = !0, btnBatch.className = "", btnBatch.textContent = "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361"));
     let ownGroup = document.getElementById("codexOwnGroup");
@@ -8121,7 +9094,8 @@
       ["all", "\u5168\u90E8"],
       ["discovered", "\u5DF2\u53D1\u73B0"],
       ["locked", "\u672A\u53D1\u73B0"],
-      ["variant", "\u542B\u7A00\u6709\u53D8\u4F53"]
+      ["variant", "\u542B\u7A00\u6709\u53D8\u4F53"],
+      ["star", "\u2B50\u53EF\u5347\u661F"]
     ].map(([k, lbl]) => `<button class="pill ${ui.codexOwn === k ? "active" : ""}" data-cx-own="${k}">${lbl}</button>`).join(""), ownGroup.querySelectorAll("[data-cx-own]").forEach((b) => {
       b.onclick = () => {
         ui.codexOwn = b.dataset.cxOwn, sfx.click(), renderCodexGrid();
@@ -8155,6 +9129,10 @@
         let e = engine.getEntry(c.id);
         if (!e || (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) === 0) return !1;
       }
+      if (ui.codexOwn === "star") {
+        let up = engine.getCardStarUpgradeInfo(c.id);
+        if (!up || up.maxed || !up.canUpgrade) return !1;
+      }
       return !(q && !`${c.zh} ${c.name} ${c.eraZh} ${c.rarity}`.toLowerCase().includes(q));
     });
     ui.codexSort === "rate" ? list.sort((a, b) => engine.getCardRate(b.id, affCounts) - engine.getCardRate(a.id, affCounts) || b.rate - a.rate) : ui.codexSort === "qty" ? list.sort((a, b) => engine.getTotalCopies(b.id) - engine.getTotalCopies(a.id) || a.stage - b.stage) : ui.codexSort === "rarity" ? list.sort((a, b) => b.stage - a.stage || b.rate - a.rate) : list.sort((a, b) => a.stage - b.stage || a.id.localeCompare(b.id));
@@ -8177,7 +9155,27 @@
     }, parentsHtml = card.recipe ? card.recipe.parents.map((p) => {
       let pc = engine.cardById[p.id];
       return nodeHtml(pc, ` (${engine.getTotalCopies(p.id)}/${p.copies})`);
-    }).join("") : '<span class="muted" style="font-size:12px">\u539F\u59CB\u5206\u5B50</span>', usedByHtml = card.usedBy.length ? card.usedBy.map((uid) => nodeHtml(engine.cardById[uid])).join("") : '<span class="muted" style="font-size:12px">\u7EC8\u6781\u5F62\u6001</span>', variantsText = entry ? VARIANT_ORDER.map((v) => `${engine.variantById[v].zh} \xD7${entry[v] || 0}`).join(" \xB7 ") : "\u5C1A\u672A\u6301\u6709", recycleVal = engine.getRecycleValue(cardId), canRecycleOne = (entry?.normal || 0) > 1, safeKeep = engine.getSafeKeepCount(cardId);
+    }).join("") : '<span class="muted" style="font-size:12px">\u539F\u59CB\u5206\u5B50</span>', usedByHtml = card.usedBy.length ? card.usedBy.map((uid) => nodeHtml(engine.cardById[uid])).join("") : '<span class="muted" style="font-size:12px">\u7EC8\u6781\u5F62\u6001</span>', variantsText = entry ? VARIANT_ORDER.map((v) => `${engine.variantById[v].zh} \xD7${entry[v] || 0}`).join(" \xB7 ") : "\u5C1A\u672A\u6301\u6709", recycleVal = engine.getRecycleValue(cardId), canRecycleOne = (entry?.normal || 0) > 1, safeKeep = engine.getSafeKeepCount(cardId), starInfo = !locked && engine.getTotalCopies(cardId) > 0 ? engine.getCardStarUpgradeInfo(cardId) : null, starHtml = starInfo ? `
+    <div class="star-upgrade-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <span style="font-weight:800">\u2B50 \u89C9\u9192\u661F\u7EA7\uFF1A</span>
+          <span style="color:var(--gold);letter-spacing:1px">${"\u2605".repeat(starInfo.star)}${"\u2606".repeat(5 - starInfo.star)}</span>
+          <span class="muted" style="font-size:12px;margin-left:4px">\u4EA7\u51FA \xD7${starInfo.curProdMult.toFixed(2)} \xB7 \u6218\u529B \xD7${starInfo.curCombatMult.toFixed(2)}</span>
+        </div>
+        ${starInfo.maxed ? '<span class="badge new" style="background:var(--gold);color:#0b0e14">\u6EE1\u661F\u5149\u73AF +1%</span>' : ""}
+      </div>
+      ${starInfo.maxed ? `<div class="muted" style="font-size:12px;margin-top:4px">\u5DF2\u8FBE\u6700\u9AD8 5\u2605\uFF01\u6C38\u4E45\u4E3A\u300C${card.affZh.join("/")}\u300D\u8C31\u7CFB\u63D0\u4F9B +1% \u5168\u5C40\u4EA7\u51FA\u5149\u73AF\u3002</div>` : `
+          <div class="muted" style="font-size:12px;margin-top:4px">
+            \u5347\u81F3 ${starInfo.nextStar}\u2605\uFF08\u4EA7\u51FA \xD7${starInfo.nextProdMult.toFixed(2)} \xB7 \u6218\u529B \xD7${starInfo.nextCombatMult.toFixed(2)}\uFF09\uFF1A
+            \u9700\u591A\u4F59\u526F\u672C <b>${starInfo.copyAvail}/${starInfo.copyNeed}</b> + <b>${fmtNum(starInfo.resAmt)} ${starInfo.resZh}</b>\uFF08\u4FDD\u7559\u5E95\u5361\u4E0E\u53D8\u4F53\uFF09
+          </div>
+          <div style="margin-top:8px">
+            <button class="${starInfo.canUpgrade ? "gold" : ""}" id="btnUpgradeStar" ${starInfo.canUpgrade ? "" : "disabled"}>\u2B50 \u89C9\u9192\u5347\u661F (${starInfo.star}\u2605 \u2192 ${starInfo.nextStar}\u2605)</button>
+          </div>
+        `}
+    </div>
+  ` : "";
     box.className = "detail-modal", box.innerHTML = `
     ${isTextMode2() ? "" : `
       <div class="detail-card-wrap">
@@ -8200,6 +9198,8 @@
         <dt>\u6301\u6709\u53D8\u4F53</dt><dd class="mono" style="font-size:12px">${variantsText}${engine.getBusyCount(cardId) > 0 ? `\uFF08\u6D3E\u9063\u9501\u5B9A \xD7${engine.getBusyCount(cardId)}\uFF09` : ""}</dd>
         <dt>\u5F00\u5305\u6765\u6E90</dt><dd style="font-size:12px">${dropPacks.length ? dropPacks.join("\u3001") : "\u4EC5\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u83B7\u5F97\uFF08\u4E0D\u53EF\u5F00\u5305\uFF09"}</dd>
       </dl>
+
+      ${starHtml}
 
       ${locked ? `
         <div class="detail-unlock-box" data-no-i18n="1">
@@ -8259,6 +9259,15 @@
       try {
         let res = engine.recycleCard(cardId, 1, "normal");
         sfx.recycle(), toast(`\u5DF2\u63D0\u7EAF 1 \u5F20\u300C${card.zh}\u300D\u666E\u901A\u5361\uFF1A+${fmtNum(res.total)} ${res.zh}`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnStar = document.getElementById("btnUpgradeStar");
+    btnStar && (btnStar.onclick = () => {
+      try {
+        let res = engine.upgradeCardStar(cardId);
+        sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -8644,76 +9653,238 @@
     let main = document.getElementById("mainView"), affCounts = engine.getAffinityCounts(), affTotals = Object.fromEntries(engine.data.affinities.map((a) => [a.id, 0]));
     for (let c of engine.data.cards)
       for (let a of c.aff) affTotals[a]++;
-    let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8), milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser(), rankProf = engine.getGlobalRankProfile();
+    let milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser(), rankProf = engine.getGlobalRankProfile(), researchB = engine.getResearchBonuses(), prestigePreview = engine.getPrestigePreview(), permCodex = engine.getPermanentCodexSummary(), starB = engine.getStarGlobalBonuses(), subTabsHtml = `
+    <div class="pill-group" style="margin-bottom:14px">
+      <button class="pill ${ui.statsSub === "overview" ? "active" : ""}" data-stats-sub="overview">\u{1F4CA} \u603B\u89C8\u4E0E\u91CC\u7A0B\u7891 (${claimedCount}/${milestones.length})</button>
+      <button class="pill ${ui.statsSub === "research" ? "active" : ""}" data-stats-sub="research">\u{1F52C} \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662 (Lv.${researchB.totalLevel})</button>
+      <button class="pill ${ui.statsSub === "prestige" ? "active" : ""}" data-stats-sub="prestige">\u{1F30C} \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE${prestigePreview.count > 0 ? ` (\u03A9${prestigePreview.count})` : ""}</button>
+    </div>
+  `, bodyHtml = "";
+    if (ui.statsSub === "research") {
+      let cap = engine.getResearchSlotCapacity(), activeJobs = engine.state.research?.active || [], list = engine.getResearchList(), filtered = ui.researchBranch === "all" ? list : list.filter((x) => x.branch === ui.researchBranch);
+      bodyHtml = `
+      <div class="research-active-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <b>\u{1F52C} \u5E76\u884C\u7814\u7A76\u69FD\uFF08${activeJobs.length} / ${cap}\uFF09</b>
+          <span class="muted" style="font-size:12px">\u603B\u79D1\u6280\u7B49\u7EA7 <b>Lv.${researchB.totalLevel}</b> \xB7 \u79BB\u7EBF\u81EA\u52A8\u5B8C\u6210\u5E76\u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559\uFF01</span>
+        </div>
+        ${activeJobs.length ? `
+          <div class="inc-grid">
+            ${activeJobs.map((j) => {
+        let def = list.find((x) => x.id === j.id), remSec = Math.max(0, j.durationSec - j.elapsedSec), pct = Math.min(100, j.elapsedSec / j.durationSec * 100);
+        return `
+                <div class="research-active-card" data-res-id="${j.id}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <span><b>${def?.icon || "\u{1F52C}"} ${escapeHtml(def?.name || j.id)}</b> \u2192 Lv.${(def?.level || 0) + 1}</span>
+                    <span class="mono muted" data-res-timer style="font-size:12px">\u5269\u4F59 ${fmtDuration(remSec * 1e3)}</span>
+                  </div>
+                  <div class="evo-progress" style="margin-top:6px"><i data-res-bar style="width:${pct.toFixed(1)}%"></i></div>
+                </div>
+              `;
+      }).join("")}
+          </div>
+        ` : '<div class="muted" style="font-size:12px">\u5F53\u524D\u7814\u7A76\u69FD\u7A7A\u95F2\uFF0C\u9009\u62E9\u4E0B\u65B9\u4EFB\u610F\u79D1\u6280\u5F00\u59CB\u7814\u53D1\uFF08\u6D88\u8017 S1\u2013S9 \u591A\u9636\u8D44\u6E90\uFF09\u3002</div>'}
+      </div>
+
+      <div class="filters">
+        <div class="pill-group">
+          <button class="pill ${ui.researchBranch === "all" ? "active" : ""}" data-res-branch="all">\u5168\u90E8\u5206\u652F (16)</button>
+          ${RESEARCH_BRANCHES.map((b) => `<button class="pill ${ui.researchBranch === b.id ? "active" : ""}" data-res-branch="${b.id}">${b.icon} ${b.name}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="research-grid">
+        ${filtered.map((item) => {
+        let br = RESEARCH_BRANCHES.find((x) => x.id === item.branch), costHtml = Object.entries(item.costs || {}).map(([rk, amt]) => `<span class="mono" style="color:${(engine.state.res[rk] || 0) >= amt ? "var(--good)" : "var(--danger)"}">${fmtNum(amt)} ${engine.resById[rk]?.zh || rk}</span>`).join(" + ");
+        return `
+            <div class="research-card ${item.maxed ? "maxed" : item.activeJob ? "running" : ""}" style="--rc:${br?.color || "#38bdf8"}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <div style="font-weight:800;font-size:14px">${item.icon} ${escapeHtml(item.name)}</div>
+                <span class="badge">Lv.${item.level} / ${item.maxLevel}</span>
+              </div>
+              <div class="muted" style="font-size:12px;line-height:1.45">${escapeHtml(item.desc)}</div>
+              ${item.maxed ? '<div style="margin-top:auto;color:var(--good);font-weight:700;font-size:12px">\u2713 \u5DF2\u8FBE\u6EE1\u7EA7</div>' : item.activeJob ? '<div style="margin-top:auto;color:var(--gold);font-weight:700;font-size:12px">\u23F3 \u7814\u53D1\u4E2D\u2026</div>' : `
+                    <div class="muted" style="font-size:11.5px;margin-top:auto">\u8017\u65F6 ${fmtDuration(item.durationSec * 1e3)} \xB7 ${costHtml}</div>
+                    <button class="${item.canAfford && activeJobs.length < cap ? "primary" : ""}" data-start-research="${item.id}" ${item.canAfford && activeJobs.length < cap ? "" : "disabled"}>\u5F00\u59CB\u7814\u7A76 (\u2192 Lv.${item.nextLevel})</button>
+                  `}
+            </div>
+          `;
+      }).join("")}
+      </div>
+    `;
+    } else if (ui.statsSub === "prestige") {
+      let pv = prestigePreview;
+      bodyHtml = `
+      <div class="prestige-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0;font-size:18px">\u{1F30C} \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE\uFF08\u5F53\u524D \u03A9${pv.count} \u7EAA\u5143\uFF09</h3>
+            <div class="muted" style="font-size:12.5px;margin-top:4px">
+              \u8FBE\u5230\u7B2C ${pv.minStage} \u9636\u300C\u6587\u660E\u300D\u540E\u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6<b>\u6697\u7269\u8D28\uFF08DM\uFF09</b>\uFF0C\u6BCF\u9897\u672A\u82B1\u8D39\u6697\u7269\u8D28\u4E5F\u63D0\u4F9B\u88AB\u52A8\u4EA7\u51FA\u589E\u76CA\uFF08\u5F53\u524D <b>+${Math.round(pv.unspentDmBonus * 100)}%</b>\uFF09\u3002
+            </div>
+          </div>
+          <div class="daily-score-boxes">
+            <div class="daily-score-mini"><span>\u53EF\u7528\u6697\u7269\u8D28</span><b class="mono" style="color:var(--accent-2)">${fmtNum(pv.darkMatter)} DM</b></div>
+            <div class="daily-score-mini"><span>\u7D2F\u8BA1\u6697\u7269\u8D28</span><b class="mono">${fmtNum(pv.totalDarkMatter)} DM</b></div>
+            <div class="daily-score-mini total"><span>\u672C\u8F6E\u9884\u8BA1\u53EF\u83B7</span><b class="mono" style="color:var(--gold)">+${pv.total} DM</b></div>
+          </div>
+        </div>
+
+        <div class="prestige-split">
+          <div class="prestige-col reset">
+            <b>\u267B \u574D\u7F29\u5C06\u91CD\u7F6E\uFF08\u5F53\u8F6E\u8FDB\u5EA6\uFF09</b>
+            <ul>
+              <li>1\u20139 \u9636\u8D44\u6E90\uFF08\u5F00\u5C40\u4EAB\u300C\u521B\u4E16\u4F59\u706B\u300D\u542F\u52A8\u91D1\uFF09</li>
+              <li>\u666E\u901A\u5361\u724C\u6301\u6709\u6570\u91CF\u3001\u751F\u6001\u76D8\u4E0E\u5C0F\u961F\u90E8\u7F72</li>
+              <li>\u8FDB\u884C\u4E2D\u7684\u5B75\u5316/\u6D3E\u9063\u3001\u91CC\u7A0B\u7891\u4E0E\u5F53\u65E5\u8D2D\u5305\u6B21\u6570</li>
+            </ul>
+          </div>
+          <div class="prestige-col keep">
+            <b>\u{1F48E} \u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559</b>
+            <ul>
+              <li>\u5168\u90E8 16 \u9879\u57FA\u56E0\u79D1\u6280\u7B49\u7EA7 & 10 \u9879\u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B</li>
+              <li>\u5168\u90E8\u5361\u724C\u89C9\u9192\u661F\u7EA7\uFF081\u2605\u20135\u2605\uFF09\u4E0E 488 \u6C38\u4E45\u53D8\u4F53\u56FE\u9274</li>
+              <li>8 \u5927\u706D\u7EDD Boss \u9996\u901A\u9057\u7269\u3001\u6210\u5C31\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="muted" style="font-size:12px">
+            ${pv.eligible ? `\u6536\u76CA\u6784\u6210\uFF1A\u9636\u6BB5\u57FA\u7840 ${pv.stageDM} + \u56FE\u9274 ${pv.codexDM} + \u5347\u661F ${pv.starDM} + \u6DF1\u6E0A ${pv.abyssDM}${pv.mult > 1 ? ` \xD7 ${pv.mult.toFixed(2)}` : ""}` : `\u{1F512} \u5F53\u524D\u6700\u9AD8\u7B2C ${pv.highestStage} \u9636\uFF0C\u9700\u8FBE\u5230\u7B2C ${pv.minStage} \u9636\u300C\u6587\u660E\u300D\u624D\u53EF\u89E6\u53D1\u8F6E\u56DE\u3002`}
+          </span>
+          <button class="${pv.eligible ? "gold" : ""}" id="btnTriggerPrestige" ${pv.eligible ? "" : "disabled"}>
+            ${pv.eligible ? `\u{1F30C} \u89E6\u53D1\u5927\u574D\u7F29 (+${pv.total} DM)` : `\u9700\u8FBE\u7B2C ${pv.minStage} \u9636\u89E3\u9501`}
+          </button>
+        </div>
+      </div>
+
+      <h3 style="margin:16px 0 10px;font-size:15px">\u2726 \u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B\uFF0810 \u9879\u6C38\u4E45\u5F3A\u5316\uFF09</h3>
+      <div class="research-grid">
+        ${pv.talents.map((t) => `
+          <div class="research-card ${t.maxed ? "maxed" : ""}" style="--rc:#a78bfa">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <div style="font-weight:800;font-size:14px">${t.icon} ${escapeHtml(t.name)}</div>
+              <span class="badge">Lv.${t.level} / ${t.maxLevel}</span>
+            </div>
+            <div class="muted" style="font-size:12px;line-height:1.45">${escapeHtml(t.desc)}</div>
+            ${t.maxed ? '<div style="margin-top:auto;color:var(--good);font-weight:700;font-size:12px">\u2713 \u5DF2\u6EE1\u7EA7</div>' : `<button class="${t.canBuy ? "gold" : ""}" data-buy-talent="${t.id}" ${t.canBuy ? "" : "disabled"} style="margin-top:auto">\u5347\u7EA7 (${t.cost} DM)</button>`}
+          </div>
+        `).join("")}
+      </div>
+    `;
+    } else {
+      let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8);
+      bodyHtml = `
+      <div class="stats-grid">
+        <div class="box" style="grid-column: 1 / -1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0;font-size:15px">\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6 ${claimedCount} / ${milestones.length}\uFF09</h3>
+          </div>
+          <div>
+            ${milestones.map((m) => `
+              <div class="mile-row ${m.claimed ? "claimed" : ""}">
+                <div style="min-width:0">
+                  <div><b>${escapeHtml(m.title)}</b> <span class="muted" style="font-size:12px">${escapeHtml(m.desc)}</span></div>
+                  <div class="muted" style="font-size:12px">\u8FDB\u5EA6\uFF1A<span class="mono">${m.progressText}</span> \xB7 \u5956\u52B1\uFF1A<span class="mono" style="color:var(--gold)">${formatRewardText(m.reward)}</span></div>
+                </div>
+                <div style="flex-shrink:0">
+                  ${m.claimable ? `<button class="gold" data-claim-mile="${m.id}">\u9886\u53D6\u5956\u52B1</button>` : m.claimed ? '<span class="badge" style="background:var(--good);color:#0b0e14">\u5DF2\u9886\u53D6</span>' : '<span class="badge">\u8FDB\u884C\u4E2D</span>'}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="box">
+          <h3 style="margin:0 0 10px;font-size:15px">6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +${((engine.data.rules.affinity_bonus_per_species + researchB.codexSpeciesBonus) * 100).toFixed(1)}%\uFF09</h3>
+          ${engine.data.affinities.map((a) => `
+            <div class="aff-row">
+              <span><b style="color:${AFF_COLORS[a.id]}">\u25CF ${a.zh}</b> <span class="muted">(${affCounts[a.id]} / ${affTotals[a.id]} \u7269\u79CD)</span></span>
+              <span class="mono" style="color:var(--good);font-weight:700">+${(affCounts[a.id] * (engine.data.rules.affinity_bonus_per_species + researchB.codexSpeciesBonus) * 100).toFixed(1)}%</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="box">
+          <h3 style="margin:0 0 10px;font-size:15px">\u5F53\u524D\u4E3B\u529B\u4EA7\u51FA\u5361\u724C\uFF08Top 8\uFF09</h3>
+          ${topCards.length ? topCards.map((x) => `
+            <div class="aff-row" style="cursor:pointer" data-inspect="${x.card.id}">
+              <span><span class="badge rarity" style="--rc:${x.card.color}">${x.card.rarity}</span> ${x.card.zh}</span>
+              <span class="mono" style="color:var(--good)">+${fmtNum(x.rate)} ${x.card.resZh}/s</span>
+            </div>
+          `).join("") : '<div class="muted">\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01</div>'}
+        </div>
+
+        <div class="box" style="grid-column: 1 / -1">
+          <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
+          <div class="muted" style="font-size:12px;margin-bottom:10px">
+            \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 ${12 + (engine.getBoardEvaluation().offlineExtraHours || 0) + (engine.getPrestigeBonuses().offlineExtraHours || 0)} \u5C0F\u65F6
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:10px">
+            \u{1F3C6} \u7EFC\u5408\u6F14\u5316\u79EF\u5206 <b style="color:var(--gold)">${fmtNum(rankProf.evoScore)}</b> \xB7 \u{1F30C} \u8F6E\u56DE <b>\u03A9${prestigePreview.count}</b> \xB7 \u{1F52C} \u79D1\u6280 <b>Lv.${researchB.totalLevel}</b> \xB7 \u2B50 \u5347\u661F <b>+${starB.totalStarsAdded}\u2605</b> \xB7 \u{1F4DA} \u6C38\u4E45\u56FE\u9274 <b>${permCodex.total}/${CODEX_MASTERY_TOTAL}</b> \xB7 \u2694\uFE0F \u6700\u5F3A\u6218\u529B <b style="color:var(--accent)">${fmtNum(rankProf.power)}</b> \xB7 \u{1F5FC} \u6700\u9AD8\u5C42 <b>F${rankProf.towerFloor}</b>
+          </div>
+          <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
+            <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
+            <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
+          </div>
+        </div>
+      </div>
+    `;
+    }
     main.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2>\u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891</h2>
-        <div class="panel-sub">\u5B9E\u65F6\u67E5\u770B\u8C31\u7CFB\u52A0\u6210\u3001\u4E3B\u529B\u4EA7\u51FA\u6392\u884C\u300110 \u9879\u6F14\u5316\u91CC\u7A0B\u7891\u4E0E\u5B58\u6863\u7EDF\u8BA1</div>
+        <h2>\u6F14\u5316\u6210\u957F\u4E2D\u67A2</h2>
+        <div class="panel-sub">\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="gold" id="btnOpenGlobalRanks">\u{1F3C5} \u67E5\u770B\u5168\u670D\u603B\u699C</button>
         <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
       </div>
     </div>
-
-    <div class="stats-grid">
-      <div class="box" style="grid-column: 1 / -1">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap">
-          <h3 style="margin:0;font-size:15px">\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6 ${claimedCount} / ${milestones.length}\uFF09</h3>
-        </div>
-        <div>
-          ${milestones.map((m) => `
-            <div class="mile-row ${m.claimed ? "claimed" : ""}">
-              <div style="min-width:0">
-                <div><b>${escapeHtml(m.title)}</b> <span class="muted" style="font-size:12px">${escapeHtml(m.desc)}</span></div>
-                <div class="muted" style="font-size:12px">\u8FDB\u5EA6\uFF1A<span class="mono">${m.progressText}</span> \xB7 \u5956\u52B1\uFF1A<span class="mono" style="color:var(--gold)">${formatRewardText(m.reward)}</span></div>
-              </div>
-              <div style="flex-shrink:0">
-                ${m.claimable ? `<button class="gold" data-claim-mile="${m.id}">\u9886\u53D6\u5956\u52B1</button>` : m.claimed ? '<span class="badge" style="background:var(--good);color:#0b0e14">\u5DF2\u9886\u53D6</span>' : '<span class="badge">\u8FDB\u884C\u4E2D</span>'}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 10px;font-size:15px">6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +3%\uFF09</h3>
-        ${engine.data.affinities.map((a) => `
-          <div class="aff-row">
-            <span><b style="color:${AFF_COLORS[a.id]}">\u25CF ${a.zh}</b> <span class="muted">(${affCounts[a.id]} / ${affTotals[a.id]} \u7269\u79CD)</span></span>
-            <span class="mono" style="color:var(--good);font-weight:700">+${affCounts[a.id] * 3}%</span>
-          </div>
-        `).join("")}
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 10px;font-size:15px">\u5F53\u524D\u4E3B\u529B\u4EA7\u51FA\u5361\u724C\uFF08Top 8\uFF09</h3>
-        ${topCards.length ? topCards.map((x) => `
-          <div class="aff-row" style="cursor:pointer" data-inspect="${x.card.id}">
-            <span><span class="badge rarity" style="--rc:${x.card.color}">${x.card.rarity}</span> ${x.card.zh}</span>
-            <span class="mono" style="color:var(--good)">+${fmtNum(x.rate)} ${x.card.resZh}/s</span>
-          </div>
-        `).join("") : '<div class="muted">\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01</div>'}
-      </div>
-
-      <div class="box" style="grid-column: 1 / -1">
-        <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
-        <div class="muted" style="font-size:12px;margin-bottom:10px">
-          \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6
-        </div>
-        <div class="muted" style="font-size:12px;margin-bottom:10px">
-          \u{1F3C6} \u7EFC\u5408\u6F14\u5316\u79EF\u5206 <b style="color:var(--gold)">${fmtNum(rankProf.evoScore)}</b> \xB7 \u2694\uFE0F \u6700\u5F3A 5 \u5361\u6218\u529B <b style="color:var(--accent)">${fmtNum(rankProf.power)}</b> \xB7 \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
-        </div>
-        <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
-          <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
-          <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
-        </div>
-      </div>
-    </div>
-  `, bindBattleSpeedControls(main);
+    ${subTabsHtml}
+    ${bodyHtml}
+  `, main.querySelectorAll("[data-stats-sub]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.statsSub = btn.dataset.statsSub, renderStatsView();
+      };
+    }), main.querySelectorAll("[data-res-branch]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.researchBranch = btn.dataset.resBranch, renderStatsView();
+      };
+    }), main.querySelectorAll("[data-start-research]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let job = engine.startResearch(btn.dataset.startResearch);
+          sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    });
+    let btnTrigPrestige = document.getElementById("btnTriggerPrestige");
+    btnTrigPrestige && (btnTrigPrestige.onclick = () => {
+      if (confirm(`\u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F
+\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)\uFF0C\u5E76\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488\u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238\uFF01`))
+        try {
+          let res = engine.triggerPrestige();
+          sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+    }), main.querySelectorAll("[data-buy-talent]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let res = engine.buyPrestigeTalent(btn.dataset.buyTalent);
+          sfx.milestone?.(), toast(`\u2726\u300C${res.talent.name}\u300D\u5DF2\u5347\u81F3 Lv.${res.level}\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), bindBattleSpeedControls(main);
     let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
     btnOpenRanks && (btnOpenRanks.onclick = () => {
       sfx.click(), ui.trialsSub = "ranks", switchTab("trials");
@@ -8721,13 +9892,17 @@
       btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
-    }), document.getElementById("btnExport").onclick = async () => {
+    });
+    let btnExp = document.getElementById("btnExport");
+    btnExp && (btnExp.onclick = async () => {
       try {
         await navigator.clipboard.writeText(engine.exportSave()), toast("\u5B58\u6863 JSON \u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F", "good");
       } catch {
         prompt("\u590D\u5236\u4EE5\u4E0B\u5B58\u6863 JSON\uFF1A", engine.exportSave());
       }
-    }, document.getElementById("btnImport").onclick = () => {
+    });
+    let btnImp = document.getElementById("btnImport");
+    btnImp && (btnImp.onclick = () => {
       let raw = prompt("\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u5B58\u6863 JSON\uFF1A");
       if (raw)
         try {
@@ -8735,9 +9910,11 @@
         } catch (err) {
           toast("\u5BFC\u5165\u5931\u8D25\uFF1A" + err.message, "warn");
         }
-    }, document.getElementById("btnResetSave").onclick = () => {
+    });
+    let btnRst = document.getElementById("btnResetSave");
+    btnRst && (btnRst.onclick = () => {
       confirm("\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F") && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
-    };
+    });
   }
   function showOfflineModal(rep) {
     if (!rep) return;
@@ -8748,13 +9925,15 @@
       <span>${engine.resById[k].zh}</span>
       <span class="mono" style="color:var(--good);font-weight:700">+${fmtNum(v)}</span>
     </div>
-  `).join(""), offExpHtml = rep.completedOffline > 0 ? `<div class="aff-row" style="color:var(--gold);font-weight:700"><span>\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063</span><span>${rep.completedOffline} \u4E2A\u53EF\u9886</span></div>` : "";
+  `).join(""), offExpHtml = rep.completedOffline > 0 ? `<div class="aff-row" style="color:var(--gold);font-weight:700"><span>\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063</span><span>${rep.completedOffline} \u4E2A\u53EF\u9886</span></div>` : "", offIncHtml = rep.completedIncubations > 0 ? `<div class="aff-row" style="color:var(--gold);font-weight:700"><span>\u{1F95A} \u79BB\u7EBF\u5B8C\u6210\u5B75\u5316</span><span>${rep.completedIncubations} \u4E2A\u53EF\u7834\u58F3</span></div>` : "", offResHtml = rep.completedResearches > 0 ? `<div class="aff-row" style="color:var(--good);font-weight:700"><span>\u{1F52C} \u79BB\u7EBF\u5B8C\u6210\u57FA\u56E0\u79D1\u6280</span><span>${rep.completedResearches} \u9879\u5DF2\u5347\u7EA7</span></div>` : "";
     box.innerHTML = `
     <h3 style="margin:0 0 6px">\u23F3 \u6B22\u8FCE\u56DE\u6765\uFF01\u79BB\u7EBF\u6302\u673A\u6536\u76CA</h3>
     <div class="muted" style="font-size:12px;margin-bottom:12px">
       \u79BB\u7EBF\u7ED3\u7B97\u65F6\u957F\uFF1A${fmtDuration(rep.seconds * 1e3)}${rep.capped ? `\uFF08\u5DF2\u8FBE ${rep.capHours || 12} \u5C0F\u65F6\u4E0A\u9650\uFF09` : ""}
     </div>
     ${offExpHtml}
+    ${offIncHtml}
+    ${offResHtml}
     ${items}
     <div style="margin-top:16px;text-align:right">
       <button class="primary" id="btnOkOffline">\u5168\u90E8\u6536\u4E0B</button>
@@ -8786,7 +9965,7 @@
     }).join("")}
     </div>
   `, squadSlotsHtml = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < MAX_SQUAD_SIZE; i++) {
       let u = squadStats[i];
       if (u) {
         let card = engine.cardById[u.id], vObj = engine.variantById[u.variant], hpRatio = tw && tw.hpRatios?.[u.id] !== void 0 ? tw.hpRatios[u.id] : 1;
@@ -8819,7 +9998,7 @@
     <div class="squad-panel">
       <div class="eco-section-bar" style="margin-bottom:4px">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <b style="font-size:15px">\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08${squadStats.length}/${5}\uFF09</b>
+          <b style="font-size:15px">\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08${squadStats.length}/${MAX_SQUAD_SIZE}\uFF09</b>
           <span class="mono" style="color:var(--gold);font-weight:800">\u6218\u529B ${fmtNum(squadPower)}</span>
           ${squadSynergies.map((s) => `<span class="rogue-buff-pill" style="--rc:${s.color}" title="${escapeHtml(s.summary)}">${s.icon} ${s.name}(${s.count})</span>`).join("")}
         </div>
@@ -8882,23 +10061,26 @@
       </div>
     `;
     } else if (ui.trialsSub === "tower") {
-      let claimedFloorsToday = engine.getTowerDailyClaimedFloors(), dailyTowerNote = `<div class="daily-info-strip"><span>\u{1F6E1}\uFE0F \u53CD\u538B\u9636\u4FDD\u62A4\u5DF2\u5F00\u542F\uFF08\u6309\u6307\u6570\u6218\u529B\u4E0E\u961F\u5185\u6700\u9AD8\u9636\u52A8\u6001\u5B9A\u9636\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886 ${claimedFloorsToday.length}/10 \u5C42\uFF1A${claimedFloorsToday.length ? claimedFloorsToday.sort((a, b) => a - b).join(", ") : "\u65E0"}\uFF09\uFF0C\u91CD\u590D\u6311\u6218\u4ECD\u53EF\u51B2\u5C42\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span></div>`;
+      let claimedFloorsToday = engine.getTowerDailyClaimedFloors(), abyssUnlocked = (engine.state.bestTowerFloor || 0) >= 10, dailyTowerNote = `<div class="daily-info-strip"><span>\u{1F6E1}\uFE0F \u5E38\u89C4\u5854\u5DF2\u542F\u7528\u56FA\u5B9A\u5B9E\u529B\u95E8\u69DB\uFF08\u7981\u6B62 S1 \u538B\u9636\u767D\u6253 F10\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886 ${claimedFloorsToday.length}/10 \u5C42\uFF1A${claimedFloorsToday.length ? claimedFloorsToday.sort((a, b) => a - b).join(", ") : "\u65E0"}\uFF09\uFF0C\u901A\u5173 F10 \u540E\u89E3\u9501\u300C\u{1F30C} \u65E0\u5C3D\u6DF1\u6E0A (F11\u2013F100+)\u300D\u4EA7\u51FA\u6697\u7269\u8D28\uFF01</span></div>`;
       if (!tw)
         bodyHtml = `
         ${dailyTowerNote}
         <div class="tower-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <div>
-              <h3 style="margin:0;font-size:18px">\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08\u5171 10 \u5C42\uFF09</h3>
+              <h3 style="margin:0;font-size:18px">\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08F1\u2013F10\uFF09 & \u{1F30C} \u65E0\u5C3D\u6DF1\u6E0A\uFF08F11\u2013F${ABYSS_MAX_FLOOR}\uFF09</h3>
               <div class="muted" style="font-size:12.5px;margin-top:4px">
-                \u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE <b>3 \u9879\u57FA\u56E0\u7A81\u53D8</b> \u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u7B2C 5 / 10 \u5C42\u989D\u5916\u6389\u843D\u514D\u8D39\u5361\u5305\u5238\u3002
+                \u5E38\u89C4\u5854\u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE <b>3 \u9879\u57FA\u56E0\u7A81\u53D8</b> \u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u901A\u5173 F10 \u89E3\u9501\u65E0\u5C3D\u6DF1\u6E0A\u6301\u7EED\u6389\u843D\u6697\u7269\u8D28 (DM)\u3002
               </div>
             </div>
-            <span class="badge" style="font-size:12px;padding:4px 10px">\u5386\u53F2\u6700\u9AD8\uFF1A\u7B2C ${engine.state.bestTowerFloor || 0} / 10 \u5C42</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="badge" style="font-size:12px;padding:4px 10px">\u5E38\u89C4\u6700\u9AD8\uFF1AF${engine.state.bestTowerFloor || 0}/10</span>
+              <span class="badge" style="font-size:12px;padding:4px 10px;border-color:rgba(167,139,250,0.45);color:#c4b5fd">\u6DF1\u6E0A\u6700\u9AD8\uFF1AF${engine.state.bestAbyssFloor || 0}</span>
+            </div>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="gold" id="btnStartTower">\u{1F5FC} \u4F7F\u7528\u5F53\u524D\u5C0F\u961F\u5F00\u59CB\u722C\u5854</button>
-            <span class="muted" style="font-size:12px">\u654C\u4EBA\u5F3A\u5EA6\u5C06\u6309\u961F\u5185\u6218\u529B\u8FDE\u7EED\u6307\u6570\u5339\u914D\uFF08\u53EF\u968F\u65F6\u64A4\u79BB\u4FDD\u7559\u5168\u90E8\u5DF2\u83B7\u5956\u52B1\uFF09\u3002</span>
+            <button class="gold" id="btnStartTower">\u{1F5FC} \u5F00\u59CB\u5E38\u89C4\u722C\u5854 (F1\u2013F10)</button>
+            <button class="${abyssUnlocked ? "primary" : ""}" id="btnStartAbyss" ${abyssUnlocked ? "" : "disabled"}>${abyssUnlocked ? `\u{1F30C} \u8FDB\u5165\u65E0\u5C3D\u6DF1\u6E0A (\u4ECE F${Math.max(ABYSS_START_FLOOR, Math.floor((Math.max(ABYSS_START_FLOOR, engine.state.bestAbyssFloor || ABYSS_START_FLOOR) - 1) / 5) * 5 + 1)} \u8D77)` : "\u{1F512} \u65E0\u5C3D\u6DF1\u6E0A\uFF08\u9700\u901A\u5173 F10\uFF09"}</button>
           </div>
         </div>
       `;
@@ -8937,7 +10119,8 @@
         </div>
       `, rewardPreview = enemy ? [
           `<span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span>`,
-          formatMutagenSummary(enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 }),
+          enemy.rewardDarkMatter > 0 ? `<span class="mono" style="color:#c4b5fd">\u{1F311} +${enemy.rewardDarkMatter} DM</span>` : "",
+          formatMutagenSummary(enemy.rewardMutagens || (enemy.rewardMutagen ? { [enemy.rewardMutagen]: 1 } : {})),
           enemy.rewardCardDrop ? "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71" : "",
           enemy.rewardTicketPackId ? `\u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""
         ].filter(Boolean).join(" \xB7 ") : "", rerollsLeft = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
@@ -9009,9 +10192,9 @@
       if (ui.dailySquadDate !== ch.dateKey) {
         ui.dailySquadDate = ch.dateKey;
         let poolIds = new Set(ch.pool.map((c) => c.id));
-        if (ui.dailySquad = (dc.bossSquad || []).filter((id) => poolIds.has(id)).slice(0, 5), !ui.dailySquad.length) {
+        if (ui.dailySquad = (dc.bossSquad || []).filter((id) => poolIds.has(id)).slice(0, MAX_SQUAD_SIZE), !ui.dailySquad.length) {
           let counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
-          ui.dailySquad = [...counters, ...rest].slice(0, 5).map((c) => c.id);
+          ui.dailySquad = [...counters, ...rest].slice(0, MAX_SQUAD_SIZE).map((c) => c.id);
         }
       }
       let pMeta = getPlayerMeta(), lb = engine.getDailyLeaderboard(pMeta.playerId), totalGrade = getScoreGrade(dc.bestTotal || 0), selectedSet = new Set(ui.dailySquad), gb = ui.globalBoardDate === ch.dateKey ? ui.globalBoard : null;
@@ -9253,7 +10436,15 @@
     let btnStartTower = document.getElementById("btnStartTower");
     btnStartTower && (btnStartTower.onclick = () => {
       try {
-        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnStartAbyss = document.getElementById("btnStartAbyss");
+    btnStartAbyss && (btnStartAbyss.onclick = () => {
+      try {
+        engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -9311,13 +10502,13 @@
     }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
       btn.onclick = () => {
         let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
-        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < 5 ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
+        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < MAX_SQUAD_SIZE ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
       };
     });
     let btnDailyAuto = document.getElementById("btnDailyAutoPick");
     btnDailyAuto && (btnDailyAuto.onclick = () => {
       let { challenge: ch } = engine.getDailyChallengeStatus(), counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
-      ui.dailySquad = [...counters, ...rest].slice(0, 5).map((c) => c.id), sfx.click(), renderTrialsView();
+      ui.dailySquad = [...counters, ...rest].slice(0, MAX_SQUAD_SIZE).map((c) => c.id), sfx.click(), renderTrialsView();
     });
     let btnRefGb = document.getElementById("btnRefreshGlobalBoard");
     btnRefGb && (btnRefGb.onclick = () => {
@@ -9430,7 +10621,7 @@
       box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <div>
-          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${5}\uFF09</h3>
+          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${MAX_SQUAD_SIZE}\uFF09</h3>
           <div class="muted" style="font-size:12px">\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09</div>
         </div>
         <button class="ghost" id="btnClosePicker">\u2715</button>
@@ -9464,7 +10655,7 @@
       }, box.querySelectorAll("[data-pick-sq]").forEach((btn) => {
         btn.onclick = () => {
           let id = btn.dataset.pickSq, idx = picked.indexOf(id);
-          idx >= 0 ? picked.splice(idx, 1) : picked.length < 5 ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderBody();
+          idx >= 0 ? picked.splice(idx, 1) : picked.length < MAX_SQUAD_SIZE ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderBody();
         };
       });
     };

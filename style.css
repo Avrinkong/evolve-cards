@@ -4739,6 +4739,230 @@ button.ghost:hover:not(:disabled) {
   }
 }
 
+/* ---- v12 长周期系统样式（孵化槽 / 纪元壁垒 / 阶梯购包 / 488 图鉴大师 / 升星 / 科技院 / 宇宙轮回） ---- */
+@media (min-width: 1180px) and (max-width: 1380px) {
+  .brand-row { gap: 6px; }
+  .nav-tab { padding: 5px 7px; font-size: 12px; gap: 3px; }
+  .top-actions { gap: 4px; }
+  .top-actions button { padding: 5px 8px; font-size: 12px; }
+  .brand h1 { font-size: 15px; }
+}
+
+.pack-quota-ok {
+  font-size: 12px;
+  color: var(--good);
+}
+.pack-quota-warn {
+  font-size: 12px;
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.inc-panel,
+.era-gate-banner,
+.codex-mastery-box,
+.research-active-panel,
+.prestige-hero,
+.star-upgrade-box {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.era-gate-banner {
+  border-color: rgba(251, 146, 60, 0.4);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.08), rgba(15, 23, 42, 0.6));
+}
+.era-gate-chips,
+.era-gate-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.gate-chip {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.10);
+  color: #fca5a5;
+}
+.gate-chip.ok {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--good);
+}
+.evo-card.gate-locked {
+  opacity: 0.9;
+  border-style: dashed;
+}
+
+.inc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.inc-slot-card,
+.research-active-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.inc-slot-card.ready {
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+}
+
+.mastery-tiers-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.mastery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--text-dim);
+}
+.mastery-chip.claimed {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--good);
+}
+.mastery-chip.claimable {
+  border-color: rgba(251, 191, 36, 0.7);
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--gold);
+}
+
+.card-star-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(7, 10, 16, 0.78);
+  color: #fbbf24;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  font-weight: 800;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  z-index: 4;
+}
+.star-pill-inline {
+  color: #fbbf24;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  font-weight: 800;
+}
+.star-upgrade-box {
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding: 10px 12px;
+  background: rgba(251, 191, 36, 0.06);
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 12px;
+}
+.research-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--rc, var(--accent));
+  border-radius: var(--radius);
+  padding: 13px 14px;
+}
+.research-card.maxed {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+.research-card.running {
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.prestige-hero {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(15, 23, 42, 0.85));
+  border-color: rgba(167, 139, 250, 0.35);
+}
+.prestige-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.prestige-col {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.prestige-col ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+.prestige-col.reset b { color: #fca5a5; }
+.prestige-col.keep b { color: var(--good); }
+
+:root[data-theme="light"] .inc-panel,
+:root[data-theme="light"] .codex-mastery-box,
+:root[data-theme="light"] .research-active-panel,
+:root[data-theme="light"] .research-card {
+  background: #ffffff;
+}
+:root[data-theme="light"] .era-gate-banner {
+  background: #fff7ed;
+  border-color: rgba(234, 88, 12, 0.35);
+}
+:root[data-theme="light"] .gate-chip {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+:root[data-theme="light"] .gate-chip.ok {
+  color: #047857;
+  background: #ecfdf5;
+}
+:root[data-theme="light"] .prestige-hero {
+  background: linear-gradient(135deg, #f3e8ff, #ffffff);
+  border-color: rgba(124, 58, 237, 0.3);
+}
+:root[data-theme="light"] .prestige-col {
+  background: rgba(255, 255, 255, 0.8);
+}
+:root[data-theme="light"] .prestige-col.reset b { color: #dc2626; }
+:root[data-theme="light"] .prestige-col.keep b { color: #059669; }
+:root[data-theme="light"] .star-upgrade-box {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+:root[data-theme="light"] .star-pill-inline { color: #d97706; }
+
+@media (max-width: 640px) {
+  .prestige-split {
+    grid-template-columns: 1fr;
+  }
+  .research-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 /* 外层站点夜游主题样式（仅作用于 body.is-site-body，避免影响嵌入游戏页） */
 :root {

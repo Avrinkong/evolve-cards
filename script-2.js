@@ -1,3 +1,451 @@
+            ${sum.allClaimed ? isEn ? "\u{1F389} All onboarding rewards claimed! You can still review the Quickstart or Mechanics Handbook anytime." : "\u{1F389} \u5168\u90E8\u65B0\u624B\u5956\u52B1\u5DF2\u9886\u53D6\uFF01\u968F\u65F6\u53EF\u5728\u53E6\u5916\u4E24\u4E2A\u9875\u7B7E\u91CD\u6E29\u73A9\u6CD5\u89C4\u5219\u3002" : isEn ? "Complete quests in any order and claim bonus RNA, free Pack Tickets, and a High-Energy Mutagen." : "\u53EF\u6309\u4EFB\u610F\u987A\u5E8F\u5B8C\u6210\u4EFB\u52A1\uFF0C\u9010\u6B65\u9886\u53D6 RNA\u3001\u514D\u8D39\u5361\u5305\u5238\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\u5956\u52B1\u3002"}
+          </div>
+        </div>
+        ${sum.allClaimed ? "" : `
+          <div class="tut-foot-btns">
+            ${sum.dismissed ? `<button type="button" class="primary" data-tut-restore="1">${isEn ? "Show Quest Bar" : "\u6062\u590D\u9876\u90E8\u5F15\u5BFC\u680F"}</button>` : `<button type="button" data-tut-toggle-hide="1">${sum.minimized ? isEn ? "Expand Bar" : "\u5C55\u5F00\u5F15\u5BFC\u680F" : isEn ? "Minimize Bar" : "\u6298\u53E0\u5F15\u5BFC\u680F"}</button>`}
+          </div>
+        `}
+      </div>
+      <div class="tut-quest-list">
+        ${sum.steps.map((s) => `
+          <div class="tut-quest-row ${s.claimed ? "claimed" : s.claimable ? "claimable" : ""}">
+            <div class="tut-quest-num">${s.claimed ? "\u2713" : s.stepNum}</div>
+            <div class="tut-quest-info">
+              <div class="tut-quest-head">
+                <b>${escapeTutHtml(pick(s.title, lang))}</b>
+                <span class="tut-progress-chip">${escapeTutHtml(s.progressText)}</span>
+              </div>
+              <div class="tut-quest-desc">${escapeTutHtml(pick(s.actionHint, lang))}</div>
+              <div class="tut-quest-why">${isEn ? "Reward:" : "\u5956\u52B1\uFF1A"}<b>${escapeTutHtml(s.rewardText)}</b> \xB7 ${escapeTutHtml(pick(s.why, lang))}</div>
+            </div>
+            <div class="tut-quest-act">
+              ${s.claimed ? `<span class="tut-done-tag">${isEn ? "Claimed" : "\u5DF2\u9886\u53D6"}</span>` : s.claimable ? `<button type="button" class="gold" data-tut-claim="${s.id}">${isEn ? "Claim" : "\u9886\u5956"}</button>` : `<button type="button" class="primary" data-tut-go="${s.id}">${isEn ? "Go" : "\u524D\u5F80"}</button>`}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    ` : bodyHtml = `
+      <div class="tut-cheat-grid">
+        ${CHEAT_SHEET_SECTIONS.map((sec) => `
+          <div class="tut-cheat-card">
+            <div class="tut-cheat-title">${escapeTutHtml(pick(sec.title, lang))}</div>
+            <div class="tut-cheat-rows">
+              ${pick(sec.rows, lang).map(([k, v]) => `
+                <div class="tut-cheat-row">
+                  <span class="tut-cheat-k">${escapeTutHtml(k)}</span>
+                  <span class="tut-cheat-v">${escapeTutHtml(v)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="tut-modal-foot">
+        <a href="${escapeTutHtml(guideHref)}" target="_blank" rel="noopener" class="tut-ext-link">${isEn ? "\u{1F4C4} Open Full Strategy Guide \u2197" : "\u{1F4C4} \u6253\u5F00\u5B8C\u6574\u56FE\u6587\u653B\u7565 \u2197"}</a>
+        <div class="tut-foot-btns">
+          <button type="button" class="primary" data-tut-close="1">${isEn ? "Got It" : "\u6211\u77E5\u9053\u4E86"}</button>
+        </div>
+      </div>
+    `;
+    return `
+    <div class="detail-modal tut-modal" data-no-i18n="1" role="dialog" aria-modal="true" aria-label="${isEn ? "Interactive Tutorial & Handbook" : "\u4E92\u52A8\u65B0\u624B\u6559\u7A0B\u4E0E\u73A9\u6CD5\u624B\u518C"}">
+      <div class="tut-modal-head">
+        <div>
+          <h2 class="tut-modal-title">${isEn ? "\u{1F4D6} Guide & Onboarding" : "\u{1F4D6} \u65B0\u624B\u6559\u7A0B\u4E0E\u73A9\u6CD5\u624B\u518C"}</h2>
+          <div class="tut-modal-sub">${isEn ? "Everything you need to evolve from Primordial Soup to Singularity." : "\u5FEB\u901F\u638C\u63E1\u4ECE\u539F\u59CB\u6C64\u5206\u5B50\u5230\u5B87\u5B99\u5947\u70B9\u7684\u5168\u90E8\u6838\u5FC3\u73A9\u6CD5\u3002"}</div>
+        </div>
+        <button type="button" class="ghost" data-tut-close="1" aria-label="${isEn ? "Close" : "\u5173\u95ED"}">\u2715</button>
+      </div>
+
+      <div class="tut-modal-tabs">
+        <button type="button" class="pill ${tab === "quickstart" ? "active" : ""}" data-tut-tab="quickstart">${isEn ? "1. Quickstart" : "1. \u5FEB\u901F\u4E0A\u624B"}</button>
+        <button type="button" class="pill ${tab === "quests" ? "active" : ""}" data-tut-tab="quests">${isEn ? `2. 8-Step Quests (${sum.claimedCount}/${sum.totalCount})` : `2. \u65B0\u624B\u4EFB\u52A1 (${sum.claimedCount}/${sum.totalCount})`}${sum.claimableCount > 0 ? ` <span class="tab-badge gold">${sum.claimableCount}</span>` : ""}</button>
+        <button type="button" class="pill ${tab === "cheatsheet" ? "active" : ""}" data-tut-tab="cheatsheet">${isEn ? "3. Mechanics" : "3. \u673A\u5236\u901F\u67E5"}</button>
+      </div>
+
+      <div class="tut-modal-body">
+        ${bodyHtml}
+      </div>
+    </div>
+  `;
+  }
+  var activeSpotlightTimer = null, activeSpotlightEl = null;
+  function spotlightElement(selector) {
+    if (!selector || typeof document > "u") return null;
+    activeSpotlightTimer && (clearTimeout(activeSpotlightTimer), activeSpotlightTimer = null), activeSpotlightEl && (activeSpotlightEl.classList.remove("tut-spotlight"), activeSpotlightEl = null);
+    let root = document.getElementById("mainView") || document, parts = String(selector).split(",").map((s) => s.trim()).filter(Boolean), target = null;
+    for (let part of parts) {
+      let el = root.querySelector(part);
+      if (el && el.offsetParent !== null) {
+        target = el;
+        break;
+      }
+    }
+    if (!target)
+      for (let part of parts) {
+        let el = root.querySelector(part);
+        if (el) {
+          target = el;
+          break;
+        }
+      }
+    if (!target) return null;
+    activeSpotlightEl = target, target.classList.add("tut-spotlight");
+    try {
+      target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    } catch {
+      try {
+        target.scrollIntoView();
+      } catch {
+      }
+    }
+    return activeSpotlightTimer = setTimeout(() => {
+      target.classList.remove("tut-spotlight"), activeSpotlightEl === target && (activeSpotlightEl = null), activeSpotlightTimer = null;
+    }, 3600), target;
+  }
+
+  // engine.js
+  function normalizeTutorialState(rawTut, stats) {
+    let base = createEmptyTutorialState(), hasLegacyProgress = rawTut == null && (stats?.packsOpened || 0) > 0;
+    if (!rawTut || typeof rawTut != "object")
+      return hasLegacyProgress && (base.welcomeSeen = !0, base.ecoVisited = !0), base;
+    let claimedSet = new Set(TUTORIAL_STEPS.map((s) => s.id)), claimedSteps = Array.isArray(rawTut.claimedSteps) ? [...new Set(rawTut.claimedSteps.filter((id) => typeof id == "string" && claimedSet.has(id)))] : [], collapsedTips = {};
+    if (rawTut.collapsedTips && typeof rawTut.collapsedTips == "object")
+      for (let [k, v] of Object.entries(rawTut.collapsedTips))
+        (v === "open" || v === "closed") && (collapsedTips[k] = v);
+    return {
+      welcomeSeen: !!rawTut.welcomeSeen,
+      minimized: !!rawTut.minimized,
+      dismissed: !!rawTut.dismissed,
+      roadmapVisited: !!rawTut.roadmapVisited,
+      ecoVisited: !!rawTut.ecoVisited,
+      claimedSteps,
+      collapsedTips
+    };
+  }
+  function createEmptyReferralState() {
+    return {
+      myCode: "",
+      lastDailyShareDate: "",
+      claimedInviterCode: "",
+      myAckCode: "",
+      verifiedFriends: [],
+      claimedMilestones: [],
+      totalShares: 0
+    };
+  }
+  function createEmptyMutagens() {
+    return { verdant: 0, spark: 0, tide: 0, ember: 0, stone: 0, astral: 0, shiny: 0 };
+  }
+  function createEmptyDailyBossClears() {
+    return { date: "", bosses: {}, mutagenDrops: 0 };
+  }
+  function createEmptyDailyTowerClaimed() {
+    return { date: "", floors: [] };
+  }
+  function createEmptyDailyChallengeState() {
+    return {
+      date: "",
+      bossBest: 0,
+      towerBest: 0,
+      bestTotal: 0,
+      bossSquad: [],
+      towerSquad: [],
+      bossRewarded: !1,
+      towerRewarded: !1,
+      completedDates: []
+    };
+  }
+  function createEmptyPrestigeState() {
+    return {
+      count: 0,
+      darkMatter: 0,
+      totalDarkMatter: 0,
+      talents: {},
+      bestEverStage: 0,
+      bestEverAbyss: 0,
+      permanentCodex: ""
+    };
+  }
+  function createEmptyResearchState() {
+    return {
+      levels: {},
+      active: []
+    };
+  }
+  function createEmptyDailyPackBuys() {
+    return { date: "", counts: {} };
+  }
+  function createEmptyDailyAbyssClaimed() {
+    return { date: "", floors: [] };
+  }
+  var SAVE_KEY = "evolve_cards_save_v2", VARIANT_ORDER = ["normal", "shiny", "mutant", "primal"], MILESTONES = [
+    {
+      id: "first_pack",
+      title: "\u521D\u6B21\u63A2\u7D22",
+      desc: "\u5F00\u542F\u7B2C 1 \u4E2A\u6F14\u5316\u5361\u5305",
+      check: (eng) => eng.state.stats.packsOpened >= 1,
+      progress: (eng) => `${Math.min(1, eng.state.stats.packsOpened)} / 1 \u5305`,
+      reward: { rna: 35 }
+    },
+    {
+      id: "soup_10",
+      title: "\u539F\u59CB\u6C64\u6536\u85CF\u5BB6",
+      desc: "\u6536\u96C6 10 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\uFF08\u7B2C 1 \u9636\uFF09",
+      check: (eng) => eng.getCollectionSummary().byStage[1].discovered >= 10,
+      progress: (eng) => `${Math.min(10, eng.getCollectionSummary().byStage[1].discovered)} / 10 \u79CD`,
+      reward: { rna: 180 }
+    },
+    {
+      id: "first_evo",
+      title: "\u57FA\u56E0\u8DC3\u8FC1",
+      desc: "\u5B8C\u6210\u9996\u6B21\u57FA\u56E0\u5408\u6210\u8FDB\u5316",
+      check: (eng) => eng.state.stats.evolutions >= 1,
+      progress: (eng) => `${Math.min(1, eng.state.stats.evolutions)} / 1 \u6B21`,
+      reward: { rna: 350, dna: 120 }
+    },
+    {
+      id: "reach_s3",
+      title: "\u771F\u6838\u9769\u547D",
+      desc: "\u89E3\u9501\u7B2C 3 \u9636\u771F\u6838\u7EC6\u80DE\u7269\u79CD",
+      check: (eng) => eng.getCollectionSummary().byStage[3].discovered >= 1,
+      progress: (eng) => `${Math.min(1, eng.getCollectionSummary().byStage[3].discovered)} / 1 \u79CD`,
+      reward: { dna: 600 }
+    },
+    {
+      id: "reach_s4",
+      title: "\u591A\u7EC6\u80DE\u66D9\u5149",
+      desc: "\u89E3\u9501\u7B2C 4 \u9636\u591A\u7EC6\u80DE\u751F\u547D",
+      check: (eng) => eng.getCollectionSummary().byStage[4].discovered >= 1,
+      progress: (eng) => `${Math.min(1, eng.getCollectionSummary().byStage[4].discovered)} / 1 \u79CD`,
+      reward: { atp: 1200 }
+    },
+    {
+      id: "first_variant",
+      title: "\u7A00\u6709\u7A81\u53D8",
+      desc: "\u83B7\u5F97\u9996\u4E2A\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53",
+      check: (eng) => {
+        let h = eng.getCollectionSummary().variantHits;
+        return h.shiny + h.mutant + h.primal >= 1;
+      },
+      progress: (eng) => {
+        let h = eng.getCollectionSummary().variantHits;
+        return `${Math.min(1, h.shiny + h.mutant + h.primal)} / 1 \u5F20`;
+      },
+      reward: { rna: 400, dna: 400 }
+    },
+    {
+      id: "codex_35",
+      title: "\u535A\u7269\u5B66\u8005",
+      desc: "\u7269\u79CD\u56FE\u9274\u6536\u96C6\u8FBE\u5230 35 \u79CD",
+      check: (eng) => eng.getCollectionSummary().discovered >= 35,
+      progress: (eng) => `${Math.min(35, eng.getCollectionSummary().discovered)} / 35 \u79CD`,
+      reward: { biomass: 3e3 }
+    },
+    {
+      id: "reach_s5",
+      title: "\u5BD2\u6B66\u7EAA\u9738\u4E3B",
+      desc: "\u89E3\u9501\u7B2C 5 \u9636\u8FDC\u53E4\u6D77\u6D0B\u751F\u7269",
+      check: (eng) => eng.getCollectionSummary().byStage[5].discovered >= 1,
+      progress: (eng) => `${Math.min(1, eng.getCollectionSummary().byStage[5].discovered)} / 1 \u79CD`,
+      reward: { biomass: 5e3 }
+    },
+    {
+      id: "reach_s7",
+      title: "\u667A\u6167\u4E4B\u706B",
+      desc: "\u901A\u8FC7\u5408\u6210\u89E3\u9501\u7B2C 7 \u9636\u667A\u6167\u90E8\u843D",
+      check: (eng) => eng.getCollectionSummary().byStage[7].discovered >= 1,
+      progress: (eng) => `${Math.min(1, eng.getCollectionSummary().byStage[7].discovered)} / 1 \u79CD`,
+      reward: { food: 12e4 }
+    },
+    {
+      id: "singularity",
+      title: "\u6700\u521D\u7684\u706B\u82B1",
+      desc: "\u5408\u6210\u7B2C 10 \u9636\u5B87\u5B99\u5947\u70B9\u300C\u6700\u521D\u7684\u706B\u82B1\u300D",
+      check: (eng) => eng.isDiscovered("the-first-spark"),
+      progress: (eng) => `${eng.isDiscovered("the-first-spark") ? 1 : 0} / 1 \u79CD`,
+      reward: { stardust: 5e6 }
+    }
+  ];
+  function createInitialState(data) {
+    let res = {};
+    for (let t of data.tiers) res[t.res] = 0;
+    return res.rna = 0, {
+      v: 2,
+      res,
+      cards: {},
+      // { [id]: { normal, shiny, mutant, primal, discovered } }
+      pity: {},
+      // { [packId]: countSinceHit }
+      freePackAt: {},
+      // { [packId]: timestampMs }
+      claimedMilestones: [],
+      board: [],
+      presets: [[], [], []],
+      activePreset: 0,
+      expeditions: [],
+      expeditionSeq: 1,
+      lastExpRefreshAt: 0,
+      expRefreshCount: 0,
+      tickets: {},
+      breedTimer: 0,
+      squad: [],
+      clearedBosses: [],
+      relics: [],
+      mutagens: createEmptyMutagens(),
+      activeMutagen: null,
+      tower: null,
+      bestTowerFloor: 0,
+      dailyBossClears: createEmptyDailyBossClears(),
+      dailyTowerClaimed: createEmptyDailyTowerClaimed(),
+      dailyChallenge: createEmptyDailyChallengeState(),
+      dailyPackBuys: createEmptyDailyPackBuys(),
+      dailyAbyssClaimed: createEmptyDailyAbyssClaimed(),
+      bestAbyssFloor: 0,
+      cardStars: {},
+      incubations: [],
+      research: createEmptyResearchState(),
+      prestige: createEmptyPrestigeState(),
+      codexMasteryClaimed: [],
+      achievements: [],
+      claimedBadgeTiers: [],
+      equippedBadge: null,
+      referral: createEmptyReferralState(),
+      tutorial: createEmptyTutorialState(),
+      stats: {
+        packsOpened: 0,
+        cardsPulled: 0,
+        evolutions: 0,
+        recycled: 0,
+        expeditionsDone: 0,
+        bredCards: 0,
+        manualClicks: 0,
+        trialsWon: 0,
+        dailyClearedCount: 0,
+        createdAt: Date.now()
+      },
+      lastTick: Date.now(),
+      sound: !0
+    };
+  }
+  var GameEngine = class {
+    constructor(data, storageKey = SAVE_KEY) {
+      var _a, _b;
+      this.data = data, this.storageKey = storageKey || SAVE_KEY, this._lastCatalyzeAt = 0, this.cardById = Object.fromEntries(data.cards.map((c) => [c.id, c])), this.tierByStage = Object.fromEntries(data.tiers.map((t) => [t.stage, t])), this.tierByRarity = Object.fromEntries(data.tiers.map((t) => [t.rarity, t])), this.variantById = Object.fromEntries(data.variants.map((v) => [v.id, v])), this.affById = Object.fromEntries(data.affinities.map((a) => [a.id, a])), this.packById = Object.fromEntries(data.packs.map((p) => [p.id, p])), this.cardsByRarity = {};
+      for (let c of data.cards)
+        ((_a = this.cardsByRarity)[_b = c.rarity] || (_a[_b] = [])).push(c);
+      this.resList = [];
+      let seenRes = /* @__PURE__ */ new Set();
+      for (let t of data.tiers)
+        seenRes.has(t.res) || (seenRes.add(t.res), this.resList.push({ id: t.res, zh: t.resZh, color: t.color, stage: t.stage }));
+      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._researchEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+    }
+    _touch() {
+      this._rev++;
+    }
+    _sanitizeAndInitGameplay() {
+      Array.isArray(this.state.board) || (this.state.board = []), (!Array.isArray(this.state.presets) || this.state.presets.length !== 3) && (this.state.presets = [[], [], []]), Array.isArray(this.state.expeditions) || (this.state.expeditions = []), (!this.state.tickets || typeof this.state.tickets != "object") && (this.state.tickets = {}), Number.isFinite(this.state.expeditionSeq) || (this.state.expeditionSeq = 1), Number.isFinite(this.state.breedTimer) || (this.state.breedTimer = 0), Array.isArray(this.state.squad) || (this.state.squad = []), Array.isArray(this.state.clearedBosses) || (this.state.clearedBosses = []), Array.isArray(this.state.relics) || (this.state.relics = []);
+      let baseMut = createEmptyMutagens(), rawMut = this.state.mutagens && typeof this.state.mutagens == "object" ? this.state.mutagens : {};
+      for (let k of Object.keys(baseMut)) {
+        let v = rawMut[k];
+        baseMut[k] = Number.isInteger(v) && v >= 0 && v <= 99999 ? v : 0;
+      }
+      this.state.mutagens = baseMut, (!this.state.activeMutagen || !MUTAGEN_DEFS[this.state.activeMutagen] || this.state.mutagens[this.state.activeMutagen] <= 0) && (this.state.activeMutagen = null), this.state.clearedBosses = [...new Set(this.state.clearedBosses.filter((id) => !!BOSS_BY_ID[id]))], this.state.relics = [...new Set(this.state.relics.filter((id) => !!RELIC_DEFS[id]))], (!Number.isInteger(this.state.bestTowerFloor) || this.state.bestTowerFloor < 0) && (this.state.bestTowerFloor = 0), (!Number.isInteger(this.state.bestAbyssFloor) || this.state.bestAbyssFloor < 0) && (this.state.bestAbyssFloor = 0), (!this.state.dailyPackBuys || typeof this.state.dailyPackBuys != "object") && (this.state.dailyPackBuys = createEmptyDailyPackBuys()), (!this.state.dailyPackBuys.counts || typeof this.state.dailyPackBuys.counts != "object") && (this.state.dailyPackBuys.counts = {}), (!this.state.dailyAbyssClaimed || typeof this.state.dailyAbyssClaimed != "object") && (this.state.dailyAbyssClaimed = createEmptyDailyAbyssClaimed()), Array.isArray(this.state.dailyAbyssClaimed.floors) || (this.state.dailyAbyssClaimed.floors = []);
+      let cleanStars = {};
+      if (this.state.cardStars && typeof this.state.cardStars == "object")
+        for (let [cid, st] of Object.entries(this.state.cardStars)) {
+          let iv = Math.floor(Number(st) || 1);
+          this.cardById[cid] && iv >= 2 && iv <= MAX_CARD_STAR && (cleanStars[cid] = iv);
+        }
+      this.state.cardStars = cleanStars, Array.isArray(this.state.incubations) || (this.state.incubations = []), this.state.incubations = this.state.incubations.filter((j) => j && j.uid && this.cardById[j.cardId] && Number.isFinite(j.durationSec) && j.durationSec > 0).slice(0, MAX_INCUBATION_SLOTS + 2), (!this.state.research || typeof this.state.research != "object") && (this.state.research = createEmptyResearchState());
+      let cleanLevels = {};
+      if (this.state.research.levels && typeof this.state.research.levels == "object")
+        for (let def of RESEARCH_DEFS) {
+          let lv = Math.floor(Number(this.state.research.levels[def.id]) || 0);
+          lv > 0 && (cleanLevels[def.id] = Math.min(def.maxLevel, lv));
+        }
+      this.state.research.levels = cleanLevels, this.state.research.active = Array.isArray(this.state.research.active) ? this.state.research.active.filter((j) => j && RESEARCH_BY_ID[j.id] && Number.isFinite(j.durationSec) && j.durationSec > 0).slice(0, 2) : [], (!this.state.prestige || typeof this.state.prestige != "object") && (this.state.prestige = createEmptyPrestigeState());
+      let pr = this.state.prestige;
+      pr.count = Number.isInteger(pr.count) && pr.count >= 0 ? Math.min(999, pr.count) : 0, pr.darkMatter = Number.isFinite(pr.darkMatter) && pr.darkMatter >= 0 ? Math.floor(pr.darkMatter) : 0, pr.totalDarkMatter = Number.isFinite(pr.totalDarkMatter) && pr.totalDarkMatter >= 0 ? Math.floor(pr.totalDarkMatter) : pr.darkMatter;
+      let cleanTalents = {};
+      if (pr.talents && typeof pr.talents == "object")
+        for (let def of PRESTIGE_TALENTS) {
+          let lv = Math.floor(Number(pr.talents[def.id]) || 0);
+          lv > 0 && (cleanTalents[def.id] = Math.min(def.maxLevel, lv));
+        }
+      pr.talents = cleanTalents, pr.bestEverStage = Number.isInteger(pr.bestEverStage) ? Math.max(0, Math.min(10, pr.bestEverStage)) : 0, pr.bestEverAbyss = Number.isInteger(pr.bestEverAbyss) ? Math.max(0, Math.min(ABYSS_MAX_FLOOR, pr.bestEverAbyss)) : 0, pr.permanentCodex = encodeCodexBitmask(this.state.cards, this.data.cards, pr.permanentCodex), this.state.codexMasteryClaimed = Array.isArray(this.state.codexMasteryClaimed) ? [...new Set(this.state.codexMasteryClaimed.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.dailyBossClears || typeof this.state.dailyBossClears != "object") && (this.state.dailyBossClears = createEmptyDailyBossClears()), (!this.state.dailyBossClears.bosses || typeof this.state.dailyBossClears.bosses != "object") && (this.state.dailyBossClears.bosses = {}), (!Number.isInteger(this.state.dailyBossClears.mutagenDrops) || this.state.dailyBossClears.mutagenDrops < 0) && (this.state.dailyBossClears.mutagenDrops = 0), (!this.state.dailyTowerClaimed || typeof this.state.dailyTowerClaimed != "object") && (this.state.dailyTowerClaimed = createEmptyDailyTowerClaimed()), Array.isArray(this.state.dailyTowerClaimed.floors) || (this.state.dailyTowerClaimed.floors = []), (!this.state.dailyChallenge || typeof this.state.dailyChallenge != "object") && (this.state.dailyChallenge = createEmptyDailyChallengeState()), this.state.tutorial = normalizeTutorialState(this.state.tutorial, this.state.stats), Array.isArray(this.state.dailyChallenge.completedDates) || (this.state.dailyChallenge.completedDates = []), this.state.achievements = Array.isArray(this.state.achievements) ? [...new Set(this.state.achievements.filter((id) => !!ACHIEVEMENT_BY_ID[id]))] : [], this.state.claimedBadgeTiers = Array.isArray(this.state.claimedBadgeTiers) ? [...new Set(this.state.claimedBadgeTiers.filter((n) => Number.isInteger(n) && n > 0))] : [], (!this.state.equippedBadge || !this.state.achievements.includes(this.state.equippedBadge)) && (this.state.equippedBadge = null), (!this.state.referral || typeof this.state.referral != "object") && (this.state.referral = createEmptyReferralState());
+      let ref = this.state.referral;
+      if (ref.myCode = normalizeInviteCode(ref.myCode) || generateInviteCode(this.storageKey), ref.lastDailyShareDate = typeof ref.lastDailyShareDate == "string" ? ref.lastDailyShareDate : "", ref.claimedInviterCode = normalizeInviteCode(ref.claimedInviterCode) || "", ref.myAckCode = typeof ref.myAckCode == "string" ? ref.myAckCode : "", ref.verifiedFriends = Array.isArray(ref.verifiedFriends) ? ref.verifiedFriends.filter((f) => f && normalizeInviteCode(f.friendCode)).slice(0, MAX_VERIFIED_REFERRALS) : [], ref.claimedMilestones = Array.isArray(ref.claimedMilestones) ? [...new Set(ref.claimedMilestones.filter((n) => Number.isInteger(n) && n > 0))] : [], ref.totalShares = Number.isInteger(ref.totalShares) && ref.totalShares >= 0 ? ref.totalShares : 0, this._syncDailyRollover(), this.state.tower && typeof this.state.tower == "object") {
+        let tw = this.state.tower, maxAllowed = tw.isAbyss ? ABYSS_MAX_FLOOR : TOWER_MAX_FLOOR;
+        (!Number.isInteger(tw.floor) || tw.floor < 1 || tw.floor > maxAllowed || !Array.isArray(tw.squad) || !tw.squad.length) && (this.state.tower = null);
+      } else
+        this.state.tower = null;
+      let sqSeen = /* @__PURE__ */ new Set();
+      this.state.squad = this.state.squad.filter((id) => sqSeen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (sqSeen.add(id), !0)).slice(0, MAX_SQUAD_SIZE);
+      let cap = this.getBoardCapacity(), seen = /* @__PURE__ */ new Set();
+      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
+      let high = Math.max(1, this.getHighestUnlockedStage());
+      for (let i = 0; i < this.state.expeditions.length; i++) {
+        let exp = this.state.expeditions[i];
+        if (exp && exp.status === "open" && !exp.tierStage) {
+          let defaultKind = i === 0 ? "short" : i === 1 ? "medium" : "long";
+          this.state.expeditions[i] = generateExpedition(high, this.data, this.state.expeditionSeq++, exp.kind || defaultKind);
+        }
+      }
+      this._ensureExpeditions();
+    }
+    getExpeditionSlotsLimit() {
+      return 3 + (this.getPrestigeBonuses().extraExpeditionSlots || 0);
+    }
+    _ensureExpeditions() {
+      let high = Math.max(1, this.getHighestUnlockedStage()), limit = this.getExpeditionSlotsLimit();
+      for (; this.state.expeditions.length < limit; ) {
+        let idx = this.state.expeditions.length, force = idx === 0 ? "short" : idx === 1 ? "medium" : idx === 2 ? "long" : "medium";
+        this.state.expeditions.push(generateExpedition(high, this.data, this.state.expeditionSeq++, force));
+      }
+    }
+    load() {
+      let base = createInitialState(this.data);
+      try {
+        let raw = localStorage.getItem(this.storageKey);
+        if (!raw) return base;
+        let parsed = JSON.parse(raw), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, ...safeParsed } = parsed;
+        return {
+          ...base,
+          ...safeParsed,
+          res: { ...base.res, ...parsed.res || {} },
+          cards: parsed.cards || {},
+          pity: parsed.pity || {},
+          freePackAt: parsed.freePackAt || {},
+          claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
+          board: Array.isArray(parsed.board) ? parsed.board : [],
+          presets: Array.isArray(parsed.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
+          activePreset: Number.isInteger(parsed.activePreset) ? parsed.activePreset : 0,
+          expeditions: Array.isArray(parsed.expeditions) ? parsed.expeditions : [],
+          expeditionSeq: Number.isFinite(parsed.expeditionSeq) ? parsed.expeditionSeq : 1,
+          lastExpRefreshAt: Number.isFinite(parsed.lastExpRefreshAt) ? parsed.lastExpRefreshAt : 0,
+          expRefreshCount: Number.isInteger(parsed.expRefreshCount) && parsed.expRefreshCount >= 0 ? parsed.expRefreshCount : 0,
+          tickets: parsed.tickets && typeof parsed.tickets == "object" ? parsed.tickets : {},
+          breedTimer: Number.isFinite(parsed.breedTimer) ? parsed.breedTimer : 0,
+          squad: Array.isArray(parsed.squad) ? parsed.squad : [],
+          clearedBosses: Array.isArray(parsed.clearedBosses) ? parsed.clearedBosses : [],
+          relics: Array.isArray(parsed.relics) ? parsed.relics : [],
+          mutagens: { ...createEmptyMutagens(), ...parsed.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
+          activeMutagen: typeof parsed.activeMutagen == "string" ? parsed.activeMutagen : null,
+          tower: parsed.tower && typeof parsed.tower == "object" ? parsed.tower : null,
+          bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? parsed.bestTowerFloor : 0,
+          dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
+          dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
+          dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
+          achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+          claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
+          equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
+          referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
+          tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
+          stats: { ...base.stats, ...parsed.stats || {} }
+        };
+      } catch {
         return base;
       }
     }
@@ -54,7 +502,7 @@
         mutagens: { ...createEmptyMutagens(), ...parsed.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
         activeMutagen: typeof parsed.activeMutagen == "string" ? parsed.activeMutagen : null,
         tower: parsed.tower && typeof parsed.tower == "object" ? parsed.tower : null,
-        bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? Math.min(10, parsed.bestTowerFloor) : 0,
+        bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? Math.min(TOWER_MAX_FLOOR, parsed.bestTowerFloor) : 0,
         dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
         dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
         dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
@@ -89,7 +537,53 @@
     }
     addCard(id, variant = "normal", count = 1) {
       let e = this.state.cards[id], isNew = !e || !e.discovered;
-      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, this._touch(), isNew;
+      e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0;
+      let c = this.cardById[id];
+      return c && this.state.prestige && (c.stage > (this.state.prestige.bestEverStage || 0) && (this.state.prestige.bestEverStage = c.stage), this.state.prestige.permanentCodex = encodeCodexBitmask(this.state.cards, this.data.cards, this.state.prestige.permanentCodex)), this._touch(), isNew;
+    }
+    // ---- v12 长周期：基因科技、宇宙轮回、升星光环与永久 488 图鉴大师缓存 ----
+    getResearchBonuses() {
+      if (this._cache.researchBonuses?.rev === this._rev)
+        return this._cache.researchBonuses.val;
+      let val = computeResearchBonuses(this.state.research?.levels || {});
+      return this._cache.researchBonuses = { rev: this._rev, val }, val;
+    }
+    getPrestigeBonuses() {
+      if (this._cache.prestigeBonuses?.rev === this._rev)
+        return this._cache.prestigeBonuses.val;
+      let pr = this.state.prestige || {}, val = computePrestigeBonuses(pr.talents || {}, pr.darkMatter || 0);
+      return this._cache.prestigeBonuses = { rev: this._rev, val }, val;
+    }
+    getCardStar(cardId) {
+      let raw = this.state.cardStars?.[cardId];
+      return Number.isInteger(raw) && raw >= 2 && raw <= MAX_CARD_STAR ? raw : 1;
+    }
+    getStarGlobalBonuses() {
+      if (this._cache.starGlobal?.rev === this._rev)
+        return this._cache.starGlobal.val;
+      let byAff = Object.fromEntries(this.data.affinities.map((a) => [a.id, 0])), totalStarsAdded = 0, fiveStarCount = 0;
+      for (let [cid, raw] of Object.entries(this.state.cardStars || {})) {
+        let st = Math.max(1, Math.min(MAX_CARD_STAR, Math.floor(Number(raw) || 1)));
+        if (!(st <= 1) && (totalStarsAdded += st - 1, st >= MAX_CARD_STAR)) {
+          fiveStarCount++;
+          let card = this.cardById[cid];
+          if (card)
+            for (let a of card.aff || [])
+              byAff[a] !== void 0 && (byAff[a] = Math.min(MAX_STAR_AFF_AURA, byAff[a] + 0.01));
+        }
+      }
+      let val = { byAff, totalStarsAdded, fiveStarCount };
+      return this._cache.starGlobal = { rev: this._rev, val }, val;
+    }
+    getPermanentCodexSummary() {
+      if (this._cache.permCodex?.rev === this._rev)
+        return this._cache.permCodex.val;
+      let hex = this.state.prestige?.permanentCodex || "", decoded = decodeCodexBitmask(hex, this.data.cards), unlockedTiers = CODEX_MASTERY_TIERS.filter((t) => decoded.total >= t.count).length, perTierBonus = 0.03 + (this.getResearchBonuses().masteryTierExtra || 0), globalBonus = unlockedTiers * perTierBonus, val = { ...decoded, unlockedTiers, perTierBonus, globalBonus };
+      return this._cache.permCodex = { rev: this._rev, val }, val;
+    }
+    getGlobalOutputMultiplier() {
+      let rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), pc = this.getPermanentCodexSummary();
+      return (1 + rb.boardRateBonus) * (1 + pb.boardRateBonus) * (1 + pb.unspentDmBonus) * (1 + pc.globalBonus);
     }
     // ---- 同谱系收集加成 ----
     getAffinityCounts() {
@@ -102,9 +596,11 @@
       return this._cache.affCounts = { rev: this._rev, val: counts }, counts;
     }
     getCardAffinityMultiplier(card, affCounts = null) {
-      let counts = affCounts || this.getAffinityCounts(), bonusPer = this.data.rules.affinity_bonus_per_species || 0.03, totalSpecies = 0;
-      for (let a of card.aff) totalSpecies += counts[a] || 0;
-      return 1 + totalSpecies * bonusPer;
+      let counts = affCounts || this.getAffinityCounts(), bonusPer = (this.data.rules.affinity_bonus_per_species || 0.03) + (this.getResearchBonuses().codexSpeciesBonus || 0), starAura = this.getStarGlobalBonuses().byAff, totalSpecies = 0, auraBonus = 0;
+      for (let a of card.aff)
+        totalSpecies += counts[a] || 0, auraBonus += starAura[a] || 0;
+      let starProd = getStarProdMult(this.getCardStar(card.id), this.getResearchBonuses().starProdBonus || 0);
+      return (1 + totalSpecies * bonusPer) * (1 + auraBonus) * starProd;
     }
     // ---- 永久基因遗物加成 ----
     getRelicBonuses() {
@@ -115,7 +611,10 @@
     }
     // ---- 生态盘与派遣可用份数管理 ----
     getBoardCapacity() {
-      return Math.min(14, 6 + Math.max(0, this.getHighestUnlockedStage() - 1) + this.getRelicBonuses().extraBoardSlots);
+      return Math.min(
+        18,
+        6 + Math.max(0, this.getHighestUnlockedStage() - 1) + this.getRelicBonuses().extraBoardSlots + (this.getResearchBonuses().extraBoardSlots || 0) + (this.getPrestigeBonuses().extraBoardSlots || 0)
+      );
     }
     isOnBoard(id) {
       return this.state.board.includes(id);
@@ -160,9 +659,9 @@
       if (!best || this.getAvailableCopiesForAction(id) <= 0) return 0;
       let ev = boardEval || this.getBoardEvaluation();
       if (ev.rateById[id] !== void 0)
-        return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus);
-      let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchFactor = high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15;
-      return card.rate * vMult * affMult * benchFactor;
+        return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus) * this.getGlobalOutputMultiplier();
+      let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchExtra = this.getResearchBonuses().benchExtra || 0, benchFactor = (high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15) + benchExtra;
+      return card.rate * vMult * affMult * benchFactor * this.getGlobalOutputMultiplier();
     }
     getProductionRates() {
       if (this._cache.prodRates?.rev === this._rev)
@@ -175,14 +674,17 @@
       if (ev.astralOverflowRatio > 0) {
         let high = this.getHighestUnlockedStage();
         if (high >= 2) {
-          let highRes = this.tierByStage[high]?.res;
-          highRes && rates[highRes] !== void 0 && (rates[highRes] += ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * ev.astralOverflowRatio);
+          let highTier = this.tierByStage[high], highRes = highTier?.res;
+          if (highRes && rates[highRes] !== void 0) {
+            let overflowRaw = ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * this.getGlobalOutputMultiplier() * ev.astralOverflowRatio, overflowCap = (highTier.base || 1) * 4 * this.getGlobalOutputMultiplier();
+            rates[highRes] += Math.min(overflowCap, overflowRaw);
+          }
         }
       }
       return this._cache.prodRates = { rev: this._rev, val: rates }, rates;
     }
     getBoardRateSummary() {
-      let ev = this.getBoardEvaluation(), relicBoardMult = 1 + this.getRelicBonuses().boardRateBonus, affCounts = this.getAffinityCounts(), benchTotal = 0;
+      let ev = this.getBoardEvaluation(), relicBoardMult = (1 + this.getRelicBonuses().boardRateBonus) * this.getGlobalOutputMultiplier(), affCounts = this.getAffinityCounts(), benchTotal = 0;
       for (let c of this.data.cards)
         ev.rateById[c.id] === void 0 && this.getAvailableCopiesForAction(c.id) > 0 && (benchTotal += this.getCardRate(c.id, affCounts, ev));
       return {
@@ -257,7 +759,7 @@
       return (this.state.expeditions || []).filter((e) => e.status === "completed").length;
     }
     getExpeditionRelicSpeedMult() {
-      return 1 + this.getRelicBonuses().expeditionSpeedBonus;
+      return 1 + this.getRelicBonuses().expeditionSpeedBonus + (this.getResearchBonuses().expeditionSpeedBonus || 0) + (this.getPrestigeBonuses().expeditionSpeedBonus || 0);
     }
     startExpedition(uid, cardIds) {
       let exp = this.state.expeditions.find((e) => e.uid === uid);
@@ -283,16 +785,18 @@
       }
       return candidates.sort((a, b) => b.score - a.score), candidates.slice(0, exp.slotsNeed).map((x) => x.id);
     }
-    _pickMissingParentCardForReward() {
-      let high = Math.max(1, this.getHighestUnlockedStage()), targets = this.data.cards.filter((c) => c.recipe && c.stage <= high + 1 && c.stage >= 2), missing = [];
+    _pickMissingParentCardForReward({ maxStage = 5 } = {}) {
+      let hardCap = Math.min(5, Math.max(1, Number(maxStage) || 5)), high = Math.min(hardCap, Math.max(1, this.getHighestUnlockedStage())), targets = this.data.cards.filter((c) => c.recipe && c.stage <= high + 1 && c.stage >= 2), missing = [];
       for (let tc of targets)
         for (let p of tc.recipe.parents) {
+          let pCard = this.cardById[p.id];
+          if (!pCard || pCard.stage > hardCap) continue;
           let have = this.getTotalCopies(p.id);
-          have < p.copies && missing.push({ id: p.id, gap: p.copies - have, stage: this.cardById[p.id].stage });
+          have < p.copies && missing.push({ id: p.id, gap: p.copies - have, stage: pCard.stage });
         }
       if (missing.length)
         return missing.sort((a, b) => a.stage - b.stage || b.gap - a.gap), this.cardById[missing[0].id];
-      let pool = this.data.cards.filter((c) => c.stage <= Math.max(1, high));
+      let pool = this.data.cards.filter((c) => c.stage <= high);
       return pool[Math.floor(Math.random() * pool.length)];
     }
     claimExpedition(uid) {
@@ -390,6 +894,24 @@
         v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v * eff);
       for (let exp of this.state.expeditions || [])
         exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", this._touch()));
+      let incSpeed = this.getIncubationSpeedMult();
+      for (let job of this.state.incubations || [])
+        job.status === "running" && (job.elapsedSec = (job.elapsedSec || 0) + eff * incSpeed, job.elapsedSec >= job.durationSec && (job.elapsedSec = job.durationSec, job.status = "completed", this._touch()));
+      let activeRes = this.state.research?.active || [];
+      if (activeRes.length > 0) {
+        let stillRunning = [], completedAny = !1;
+        for (let rj of activeRes)
+          if (rj.elapsedSec = (rj.elapsedSec || 0) + eff, rj.elapsedSec >= rj.durationSec) {
+            let def = RESEARCH_BY_ID[rj.id];
+            if (def) {
+              let nextLv = Math.min(def.maxLevel, (this.state.research.levels[rj.id] || 0) + 1);
+              this.state.research.levels[rj.id] = nextLv, this._researchEvents.push({ id: rj.id, name: def.name, icon: def.icon, level: nextLv });
+            }
+            completedAny = !0;
+          } else
+            stillRunning.push(rj);
+        completedAny && (this.state.research.active = stillRunning, this._touch());
+      }
       let ev = this.getBoardEvaluation();
       if (ev.verdantBreedInterval > 0 && ev.slots.length > 0) {
         this.state.breedTimer = (this.state.breedTimer || 0) + eff;
@@ -413,16 +935,34 @@
     applyOfflineEarnings() {
       let now = Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
       if (rawSec < 15) return null;
-      let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
+      let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0) + (this.getPrestigeBonuses().offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
       for (let exp of this.state.expeditions || [])
         exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + sec * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", completedOffline++));
+      let completedIncubations = 0, incSpeed = this.getIncubationSpeedMult();
+      for (let job of this.state.incubations || [])
+        job.status === "running" && (job.elapsedSec = (job.elapsedSec || 0) + sec * incSpeed, job.elapsedSec >= job.durationSec && (job.elapsedSec = job.durationSec, job.status = "completed", completedIncubations++));
+      let completedResearches = 0, activeRes = this.state.research?.active || [];
+      if (activeRes.length > 0) {
+        let stillRunning = [];
+        for (let rj of activeRes)
+          if (rj.elapsedSec = (rj.elapsedSec || 0) + sec, rj.elapsedSec >= rj.durationSec) {
+            let def = RESEARCH_BY_ID[rj.id];
+            if (def) {
+              let nextLv = Math.min(def.maxLevel, (this.state.research.levels[rj.id] || 0) + 1);
+              this.state.research.levels[rj.id] = nextLv, this._researchEvents.push({ id: rj.id, name: def.name, icon: def.icon, level: nextLv });
+            }
+            completedResearches++;
+          } else
+            stillRunning.push(rj);
+        this.state.research.active = stillRunning, completedResearches > 0 && this._touch();
+      }
       let rates = this.getProductionRates(), gained = {}, any = !1;
       for (let [k, v] of Object.entries(rates))
         if (v > 0) {
           let amt = v * sec;
           this.state.res[k] = (this.state.res[k] || 0) + amt, gained[k] = amt, any = !0;
         }
-      return this.state.lastTick = now, !any && completedOffline === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, gained });
+      return this.state.lastTick = now, !any && completedOffline === 0 && completedIncubations === 0 && completedResearches === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, completedIncubations, completedResearches, gained });
     }
     getHighestUnlockedStage() {
       if (this._cache.highestStage?.rev === this._rev)
@@ -432,31 +972,32 @@
         this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
       return this._cache.highestStage = { rev: this._rev, val: maxStage }, maxStage;
     }
-    // ---- 全服四大排行榜指标计算（O(1) _rev 缓存） ----
+    // ---- 全服四大排行榜指标计算（O(1) _rev 缓存，纳入轮回/升星/科技/488永久图鉴/无尽深渊） ----
     getGlobalRankProfile() {
       if (this._cache.rankProfile?.rev === this._rev)
         return this._cache.rankProfile.val;
-      let summary = this.getCollectionSummary(), discovered = Math.max(0, Math.min(122, summary.discovered || 0)), copies = Math.max(0, Math.min(1e7, summary.totalCopies || 0)), stage = Math.max(0, Math.min(10, this.getHighestUnlockedStage() || 0)), relics = Math.max(0, Math.min(8, (this.state.relics || []).length)), bosses = Math.max(0, Math.min(8, (this.state.clearedBosses || []).length)), towerFloor = Math.max(0, Math.min(10, this.state.bestTowerFloor || 0)), badges = Math.max(0, Math.min(12, (this.state.achievements || []).length)), evolutions = Math.max(0, this.state.stats?.evolutions || 0), shinyUnique = 0, mutantUnique = 0, primalUnique = 0, powers = [], leadCard = null, leadPower = -1;
+      let summary = this.getCollectionSummary(), permCodex = this.getPermanentCodexSummary(), researchB = this.getResearchBonuses(), starB = this.getStarGlobalBonuses(), prestigeCount = Math.max(0, Math.min(999, this.state.prestige?.count || 0)), discovered = Math.max(0, Math.min(122, summary.discovered || 0)), copies = Math.max(0, Math.min(1e7, summary.totalCopies || 0)), stage = Math.max(0, Math.min(10, Math.max(this.getHighestUnlockedStage() || 0, this.state.prestige?.bestEverStage || 0))), relics = Math.max(0, Math.min(8, (this.state.relics || []).length)), bosses = Math.max(0, Math.min(8, (this.state.clearedBosses || []).length)), towerFloor = Math.max(0, Math.min(999, Math.max(this.state.bestTowerFloor || 0, this.state.bestAbyssFloor || 0, this.state.prestige?.bestEverAbyss || 0))), bestAbyss = Math.max(0, Math.min(ABYSS_MAX_FLOOR, Math.max(this.state.bestAbyssFloor || 0, this.state.prestige?.bestEverAbyss || 0))), badges = Math.max(0, Math.min(12, (this.state.achievements || []).length)), evolutions = Math.max(0, this.state.stats?.evolutions || 0), shinyUnique = 0, mutantUnique = 0, primalUnique = 0, powers = [], leadCard = null, leadPower = -1;
       for (let c of this.data.cards) {
         let e = this.state.cards[c.id];
-        if (e && ((e.shiny || 0) > 0 && shinyUnique++, (e.mutant || 0) > 0 && mutantUnique++, (e.primal || 0) > 0 && primalUnique++, this.getTotalCopies(c.id) > 0)) {
+        if (e && ((e.shiny || 0) > 0 && shinyUnique++, (e.mutant || 0) > 0 && mutantUnique++, (e.primal || 0) > 0 && primalUnique++), this.getTotalCopies(c.id) > 0) {
           let st = computeCardCombatStats(c, this);
           powers.push(st.power), st.power > leadPower && (leadPower = st.power, leadCard = c);
         }
       }
       powers.sort((a, b) => b - a);
-      let top5Power = powers.slice(0, 5).reduce((s, p) => s + p, 0), power = Math.max(0, Math.min(5e7, Math.round(top5Power))), shiny = Math.min(122, shinyUnique), mutant = Math.min(122, mutantUnique), primal = Math.min(122, primalUnique), codexScore = Math.min(
-        1e6,
-        discovered * 100 + shiny * 15 + mutant * 60 + primal * 250
+      let top5Power = powers.slice(0, MAX_SQUAD_SIZE).reduce((s, p) => s + p, 0), power = Math.max(0, Math.min(5e8, Math.round(top5Power))), shiny = Math.min(122, Math.max(shinyUnique, permCodex.shiny || 0)), mutant = Math.min(122, Math.max(mutantUnique, permCodex.mutant || 0)), primal = Math.min(122, Math.max(primalUnique, permCodex.primal || 0)), codexScore = Math.min(
+        5e6,
+        permCodex.total * 120 + discovered * 100 + shiny * 30 + mutant * 90 + primal * 300
       ), evoScore = Math.min(
-        1e7,
-        discovered * 100 + stage * 500 + relics * 800 + bosses * 400 + towerFloor * 300 + badges * 250 + shiny * 40 + mutant * 180 + primal * 800 + Math.min(15e3, evolutions * 15) + Math.floor(Math.log10(Math.max(1, power)) * 600)
-      ), towerScore = towerFloor > 0 ? Math.min(1e6, towerFloor * 1e3 + stage * 50 + Math.min(49, bosses * 6)) : 0, lead = leadCard ? String(leadCard.zh || leadCard.name || "").slice(0, 24) : "", leadEn = leadCard ? String(leadCard.name || leadCard.zh || "").slice(0, 24) : "", val = {
+        1e8,
+        discovered * 100 + permCodex.total * 45 + stage * 500 + relics * 800 + bosses * 400 + towerFloor * 300 + bestAbyss * 500 + prestigeCount * 6e3 + researchB.totalLevel * 120 + starB.totalStarsAdded * 90 + badges * 250 + shiny * 40 + mutant * 180 + primal * 800 + Math.min(15e3, evolutions * 15) + Math.floor(Math.log10(Math.max(1, power)) * 600)
+      ), towerScore = towerFloor > 0 ? Math.min(1e7, towerFloor * 1e3 + stage * 50 + Math.min(49, bosses * 6) + prestigeCount * 200) : 0, lead = leadCard ? String(leadCard.zh || leadCard.name || "").slice(0, 24) : "", leadEn = leadCard ? String(leadCard.name || leadCard.zh || "").slice(0, 24) : "", val = {
         power,
         codexScore,
         evoScore,
         towerScore,
         discovered,
+        permCodexTotal: permCodex.total,
         copies,
         shiny,
         mutant,
@@ -465,6 +1006,10 @@
         relics,
         bosses,
         towerFloor,
+        bestAbyss,
+        prestigeCount,
+        researchLevel: researchB.totalLevel,
+        totalStarsAdded: starB.totalStarsAdded,
         badges,
         lead,
         leadEn
@@ -634,6 +1179,16 @@
           hint: u.hint || ""
         };
       }
+      if (u.type === "cambrian_gate") {
+        let high = this.getHighestUnlockedStage();
+        if (high >= 6) return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
+        let okStage = high >= (u.stage || 4), okBoss = (this.state.clearedBosses || []).includes(u.bossId), okSpecies = summary.discovered >= (u.species || 36), unlocked = okStage && okBoss && okSpecies, parts = [];
+        return okStage || parts.push(`S${u.stage || 4}`), okBoss || parts.push("\u51FB\u8D25\u6CE5\u76C6\u7EAABoss"), okSpecies || parts.push(`\u56FE\u9274${summary.discovered}/${u.species || 36}`), {
+          unlocked,
+          progressText: unlocked ? "\u5DF2\u89E3\u9501" : `\u5F85\u8FBE\u6210\uFF1A${parts.join(" \xB7 ")}`,
+          hint: u.hint || ""
+        };
+      }
       return { unlocked: !0, progressText: "\u5DF2\u89E3\u9501", hint: "" };
     }
     isPackUnlocked(packId) {
@@ -740,6 +1295,22 @@
     getTicketCount(packId) {
       return this.state.tickets?.[packId] || 0;
     }
+    // ---- 每日购包阶梯涨价 API ----
+    getDailyPackQuota() {
+      return 4 + (this.getResearchBonuses().extraPackQuota || 0);
+    }
+    getPackDailyInfo(packId) {
+      this._syncDailyRollover();
+      let count = Math.max(0, Math.floor(Number(this.state.dailyPackBuys?.counts?.[packId]) || 0)), quota = this.getDailyPackQuota(), mult = getDailyPackMultiplier(count, quota), remainingQuota = Math.max(0, quota - count);
+      return { count, quota, mult, remainingQuota, escalated: mult > 1.001 };
+    }
+    getPackEffectiveCost(packId, batchCount = 1) {
+      let pack = this.packById[packId];
+      if (!pack) return {};
+      this._syncDailyRollover();
+      let count = Math.max(0, Math.floor(Number(this.state.dailyPackBuys?.counts?.[packId]) || 0));
+      return computeBatchPackCost(pack.cost, count, batchCount, this.getDailyPackQuota());
+    }
     canAffordCost(cost, times = 1) {
       for (let [k, v] of Object.entries(cost))
         if ((this.state.res[k] || 0) < v * times) return !1;
@@ -750,7 +1321,7 @@
         this.state.res[k] = Math.max(0, (this.state.res[k] || 0) - v * times);
     }
     rollVariant(boost = 1) {
-      let effBoost = Math.min(8, Math.max(0.1, boost)), r = Math.random(), primal = Math.min(8e-3, (this.variantById.primal.odds || 1 / 4e3) * effBoost), mutant = Math.min(0.05, (this.variantById.mutant.odds || 1 / 400) * effBoost), shiny = Math.min(0.22, (this.variantById.shiny.odds || 1 / 40) * effBoost);
+      let effBoost = Math.min(MAX_VARIANT_BOOST, Math.max(0.1, boost)), r = Math.random(), primal = Math.min(8e-3, (this.variantById.primal.odds || 1 / 4e3) * effBoost), mutant = Math.min(0.05, (this.variantById.mutant.odds || 1 / 400) * effBoost), shiny = Math.min(0.22, (this.variantById.shiny.odds || 1 / 40) * effBoost);
       return r < primal ? "primal" : r < primal + mutant ? "mutant" : r < primal + mutant + shiny ? "shiny" : "normal";
     }
     rollRarity(odds, minRarity = null) {
@@ -772,16 +1343,17 @@
         let unlockSt = this.getPackUnlockStatus(packId);
         if (!unlockSt.unlocked)
           throw new Error(`\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A${unlockSt.hint}`);
-        if (!this.canAffordCost(pack.cost, count)) throw new Error("\u8D44\u6E90\u4E0D\u8DB3");
-        this.spendCost(pack.cost, count);
+        let effCost = this.getPackEffectiveCost(packId, count);
+        if (!this.canAffordCost(effCost, 1)) throw new Error("\u8D44\u6E90\u4E0D\u8DB3");
+        this.spendCost(effCost, 1), this._syncDailyRollover(), this.state.dailyPackBuys.counts[packId] = (this.state.dailyPackBuys.counts[packId] || 0) + count;
       }
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), baseVariantBoost = (ev.variantOddsMult || 1) * relicB.variantOddsMult, pulls = [];
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), baseVariantBoost = (ev.variantOddsMult || 1) * relicB.variantOddsMult * (1 + rb.variantBonus) * (1 + pb.variantBonus), pulls = [];
       this._lastMutagensConsumed = {};
       for (let pIdx = 0; pIdx < count; pIdx++) {
         this.state.stats.packsOpened++;
         let pityRule = pack.pity, hitPityTarget = !1, pityBefore = this.state.pity[packId] || 0, forcePity = pityRule && pityBefore + 1 >= pityRule.packs, packMut = null;
         this.state.activeMutagen && this.getMutagenCount(this.state.activeMutagen) > 0 && (packMut = this.state.activeMutagen, this.state.mutagens[packMut] -= 1, this._lastMutagensConsumed[packMut] = (this._lastMutagensConsumed[packMut] || 0) + 1, this.state.mutagens[packMut] <= 0 && (this.state.activeMutagen = null));
-        let variantBoost = Math.min(8, baseVariantBoost * (packMut === "shiny" ? 3 : 1)), targetAff = packMut && packMut !== "shiny" ? packMut : null;
+        let variantBoost = Math.min(MAX_VARIANT_BOOST, baseVariantBoost * (packMut === "shiny" ? 3 : 1)), targetAff = packMut && packMut !== "shiny" ? packMut : null;
         for (let i = 0; i < pack.cards; i++) {
           let isLast = i === pack.cards - 1, minRarity = null;
           isLast && pack.guarantee?.slot === "last" && (minRarity = pack.guarantee.min);
@@ -805,11 +1377,55 @@
       }
       return count === 1 && pulls.sort((a, b) => a.card.stage !== b.card.stage ? a.card.stage - b.card.stage : VARIANT_ORDER.indexOf(a.variant) - VARIANT_ORDER.indexOf(b.variant)), this._syncBoardPreset(), this.save(), pulls;
     }
-    // ---- 进化合成（集成熔火省材、遗物加成、派遣锁卡保护与星辉双产） ----
+    // ---- 纪元突破壁垒 & 孵化槽辅助 ----
+    getEraGateStatus(stage) {
+      if (this.getHighestUnlockedStage() >= stage)
+        return { ok: !0, bypassed: !0, requirements: [] };
+      let summary = this.getCollectionSummary();
+      return {
+        ...evaluateEraGate(stage, {
+          clearedBosses: this.state.clearedBosses || [],
+          discovered: summary.discovered,
+          byStage: summary.byStage
+        }),
+        bypassed: !1
+      };
+    }
+    getIncubationCapacity() {
+      return Math.min(
+        MAX_INCUBATION_SLOTS,
+        BASE_INCUBATION_SLOTS + (this.getResearchBonuses().extraIncubationSlots || 0) + (this.getPrestigeBonuses().extraIncubationSlots || 0)
+      );
+    }
+    getIncubationSpeedMult() {
+      return Math.min(
+        MAX_INCUBATION_SPEED_MULT,
+        1 + (this.getResearchBonuses().incubationSpeedBonus || 0) + (this.getPrestigeBonuses().incubationSpeedBonus || 0)
+      );
+    }
+    getEffectiveIncubationSec(stage) {
+      let base = getIncubationBaseSec(stage);
+      return base <= 0 ? 0 : Math.max(60, Math.round(base / this.getIncubationSpeedMult()));
+    }
+    getCompletedIncubationCount() {
+      return (this.state.incubations || []).filter((j) => j.status === "completed").length;
+    }
+    claimIncubation(uid) {
+      let idx = (this.state.incubations || []).findIndex((j) => j.uid === uid);
+      if (idx === -1) throw new Error("\u672A\u627E\u5230\u5BF9\u5E94\u7684\u5B75\u5316\u4EFB\u52A1");
+      let job = this.state.incubations[idx];
+      if (job.status !== "completed") throw new Error("\u8BE5\u7269\u79CD\u4ECD\u5728\u5B75\u5316\u4E2D");
+      let card = this.cardById[job.cardId];
+      if (!card) throw new Error("\u672A\u77E5\u7269\u79CD\u5361\u724C");
+      this.state.incubations.splice(idx, 1);
+      let variant = this.rollVariant(job.variantBoost || 1), isNew = this.addCard(card.id, variant, 1);
+      return job.doubled && this.addCard(card.id, "normal", 1), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(card.id) && this.state.board.push(card.id), this.state.stats.evolutions++, this._syncBoardPreset(), this.save(), [{ card, variant, isNew, doubled: !!job.doubled, preserved: !!job.preserved }];
+    }
+    // ---- 进化合成（集成纪元突破壁垒、S5+ 孵化队列、熔火省材、遗物加成、派遣锁卡保护与星辉双产） ----
     getRecipeStatus(cardId) {
       let card = this.cardById[cardId];
       if (!card?.recipe) return null;
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), parents = card.recipe.parents.map((p) => {
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), pb = this.getPrestigeBonuses(), discount = Math.min(MAX_SYNTH_DISCOUNT, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus + (pb.synthDiscountBonus || 0)), doubleChance = Math.min(MAX_DOUBLE_CHANCE, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), gate = this.getEraGateStatus(card.stage), incubateSec = this.getEffectiveIncubationSec(card.stage), queueFull = incubateSec > 0 && (this.state.incubations || []).length >= this.getIncubationCapacity(), parents = card.recipe.parents.map((p) => {
         let have = this.getAvailableCopiesForAction(p.id), totalHave = this.getTotalCopies(p.id);
         return {
           id: p.id,
@@ -822,7 +1438,7 @@
       }), costs = Object.entries(card.recipe.cost).map(([res, rawNeed]) => {
         let need = Math.max(1, Math.round(rawNeed * (1 - discount))), have = this.state.res[res] || 0;
         return { res, zh: this.resById[res].zh, need, rawNeed, discounted: discount > 0, have, ok: have >= need };
-      }), canCraft = parents.every((p) => p.ok) && costs.every((c) => c.ok), willConsumeRareVariant = !1;
+      }), canCraft = gate.ok && !queueFull && parents.every((p) => p.ok) && costs.every((c) => c.ok), willConsumeRareVariant = !1;
       for (let p of parents) {
         let e = this.getEntry(p.id);
         e && (e.normal || 0) < p.need && p.have >= p.need && (willConsumeRareVariant = !0);
@@ -840,8 +1456,11 @@
         parents,
         costs,
         canCraft,
+        gate,
+        incubateSec,
+        queueFull,
         willConsumeRareVariant,
-        maxTimes,
+        maxTimes: incubateSec > 0 ? Math.min(1, maxTimes) : maxTimes,
         progress,
         discount,
         astralDoubleChance: doubleChance,
@@ -850,9 +1469,11 @@
       };
     }
     getCraftableCount() {
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), busyMap = this._getBusyMap(), res = this.state.res, n = 0;
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), pb = this.getPrestigeBonuses(), discount = Math.min(MAX_SYNTH_DISCOUNT, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus + (pb.synthDiscountBonus || 0)), busyMap = this._getBusyMap(), res = this.state.res, high = this.getHighestUnlockedStage(), incQueueFull = (this.state.incubations || []).length >= this.getIncubationCapacity(), n = 0;
       for (let i = 0; i < this._recipeCards.length; i++) {
-        let rec = this._recipeCards[i].recipe, ok = !0;
+        let c = this._recipeCards[i];
+        if (c.stage > high && !this.getEraGateStatus(c.stage).ok || c.stage >= 5 && incQueueFull) continue;
+        let rec = c.recipe, ok = !0;
         for (let j = 0; j < rec.parents.length; j++) {
           let p = rec.parents[j], e = this.state.cards[p.id];
           if ((e ? (e.normal || 0) + (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) : 0) - (busyMap[p.id] || 0) < p.copies) {
@@ -871,7 +1492,7 @@
           ok && n++;
         }
       }
-      return n;
+      return n + this.getCompletedIncubationCount();
     }
     consumeCopiesLowestFirst(id, need) {
       let e = this.state.cards[id], left = need, highestConsumed = 0;
@@ -883,10 +1504,35 @@
     }
     evolveCard(cardId, times = 1) {
       let st = this.getRecipeStatus(cardId);
-      if (!st || !st.canCraft || times < 1 || times > st.maxTimes)
+      if (!st) throw new Error("\u672A\u77E5\u5408\u6210\u914D\u65B9");
+      if (!st.gate.ok)
+        throw new Error(`\u5C1A\u672A\u7A81\u7834\u7B2C ${st.card.stage} \u9636\u7EAA\u5143\u58C1\u5792`);
+      if (st.queueFull)
+        throw new Error(`\u6F14\u5316\u5B75\u5316\u69FD\u5DF2\u6EE1\uFF08${this.state.incubations.length}/${this.getIncubationCapacity()}\uFF09\uFF0C\u8BF7\u7B49\u5F85\u5B8C\u6210\u6216\u5347\u7EA7\u300C\u6052\u6E29\u5B75\u5316\u8231\u300D`);
+      if (!st.canCraft || times < 1 || times > st.maxTimes)
         throw new Error("\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210");
-      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), doubleChance = Math.min(0.7, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), doubleChance = Math.min(MAX_DOUBLE_CHANCE, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
       for (let c of st.costs) discountedCost[c.res] = c.need;
+      if (st.incubateSec > 0) {
+        let preserved = (ev.preserveParentChance || 0) > 0 && Math.random() < ev.preserveParentChance, maxParentTier = 0;
+        if (!preserved)
+          for (let p of st.parents) {
+            let consumedTier = this.consumeCopiesLowestFirst(p.id, p.need);
+            maxParentTier = Math.max(maxParentTier, consumedTier), this.getTotalCopies(p.id) <= 0 && (this.unequipCard(p.id), this._pruneSquadIfZero(p.id));
+          }
+        this.spendCost(discountedCost, 1);
+        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult * (1 + rb.variantBonus) * (1 + pb.variantBonus), doubled = doubleChance > 0 && Math.random() < doubleChance, baseSec = getIncubationBaseSec(st.card.stage), job = {
+          uid: `inc_${Date.now()}_${Math.floor(Math.random() * 1e4)}`,
+          cardId: st.card.id,
+          durationSec: baseSec,
+          elapsedSec: 0,
+          status: "running",
+          variantBoost: Number(boost.toFixed(3)),
+          doubled,
+          preserved
+        };
+        return this.state.incubations.push(job), this._syncBoardPreset(), this.save(), { incubated: !0, job, effectiveSec: st.incubateSec };
+      }
       let results = [];
       for (let t = 0; t < times; t++) {
         let preserved = (ev.preserveParentChance || 0) > 0 && Math.random() < ev.preserveParentChance, maxParentTier = 0;
@@ -896,10 +1542,162 @@
             maxParentTier = Math.max(maxParentTier, consumedTier), this.getTotalCopies(p.id) <= 0 && (this.unequipCard(p.id), this._pruneSquadIfZero(p.id));
           }
         this.spendCost(discountedCost, 1);
-        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult, variant = this.rollVariant(boost), isNew = this.addCard(cardId, variant, 1), doubled = doubleChance > 0 && Math.random() < doubleChance;
+        let boost = (maxParentTier === 0 ? 1 : maxParentTier === 1 ? 6 : maxParentTier === 2 ? 25 : 80) * (ev.variantOddsMult || 1) * relicB.variantOddsMult * (1 + rb.variantBonus) * (1 + pb.variantBonus), variant = this.rollVariant(boost), isNew = this.addCard(cardId, variant, 1), doubled = doubleChance > 0 && Math.random() < doubleChance;
         doubled && this.addCard(cardId, "normal", 1), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(cardId) && this.state.board.push(cardId), this.state.stats.evolutions++, results.push({ card: st.card, variant, isNew, doubled, preserved });
       }
       return this._syncBoardPreset(), this.save(), results;
+    }
+    // ---- v12 长周期：卡牌觉醒升星 (1★→5★) ----
+    getCardStarUpgradeInfo(cardId) {
+      let card = this.cardById[cardId];
+      if (!card) return null;
+      let star = this.getCardStar(cardId), tier = this.tierByStage[card.stage], prodBonusExtra = this.getResearchBonuses().starProdBonus || 0, curProdMult = getStarProdMult(star, prodBonusExtra), curCombatMult = getStarCombatMult(star);
+      if (star >= MAX_CARD_STAR)
+        return { card, star, maxed: !0, curProdMult, curCombatMult, nextProdMult: curProdMult, nextCombatMult: curCombatMult };
+      let copyNeed = getStarCopyCost(card.stage, star), resAmt = getStarResCost(tier?.base || 0.4, star, this.getResearchBonuses().starDiscount || 0), availForSac = Math.max(0, this.getAvailableCopiesForAction(cardId) - 1), resId = card.res, resHave = this.state.res[resId] || 0, canUpgrade = availForSac >= copyNeed && resHave >= resAmt;
+      return {
+        card,
+        star,
+        nextStar: star + 1,
+        maxed: !1,
+        copyNeed,
+        copyAvail: availForSac,
+        res: resId,
+        resZh: this.resById[resId]?.zh || resId,
+        resAmt,
+        resHave,
+        canUpgrade,
+        curProdMult,
+        nextProdMult: getStarProdMult(star + 1, prodBonusExtra),
+        curCombatMult,
+        nextCombatMult: getStarCombatMult(star + 1)
+      };
+    }
+    upgradeCardStar(cardId) {
+      let info = this.getCardStarUpgradeInfo(cardId);
+      if (!info) throw new Error("\u672A\u77E5\u7269\u79CD\u5361\u724C");
+      if (info.maxed) throw new Error("\u8BE5\u7269\u79CD\u5DF2\u8FBE 5\u2605 \u6EE1\u661F\u89C9\u9192");
+      if (this.getTotalCopies(cardId) <= 0) throw new Error("\u5C1A\u672A\u6301\u6709\u8BE5\u7269\u79CD\u5361\u724C");
+      if (info.copyAvail < info.copyNeed)
+        throw new Error(`\u53EF\u7528\u91CD\u590D\u526F\u672C\u4E0D\u8DB3\uFF08\u9700\u989D\u5916 ${info.copyNeed} \u5F20\uFF0C\u4FDD\u7559\u6700\u540E 1 \u5F20\u4E0E\u6D3E\u9063\u9501\u5361\uFF0C\u5F53\u524D\u53EF\u7528 ${info.copyAvail}\uFF09`);
+      if (info.resHave < info.resAmt)
+        throw new Error(`${info.resZh} \u4E0D\u8DB3\uFF08\u9700\u8981 ${fmtNum(info.resAmt)}\uFF09`);
+      return this.consumeCopiesLowestFirst(cardId, info.copyNeed), this.state.res[info.res] = Math.max(0, (this.state.res[info.res] || 0) - info.resAmt), this.state.cardStars[cardId] = info.nextStar, this.save(), { card: info.card, star: info.nextStar };
+    }
+    // ---- v12 长周期：488 永久四重变体图鉴大师 ----
+    getCodexMasteryStatus() {
+      let pc = this.getPermanentCodexSummary(), claimed = new Set(this.state.codexMasteryClaimed || []), tiers = CODEX_MASTERY_TIERS.map((t) => ({
+        ...t,
+        done: pc.total >= t.count,
+        claimed: claimed.has(t.count),
+        claimable: pc.total >= t.count && !claimed.has(t.count)
+      }));
+      return {
+        ...pc,
+        totalMax: CODEX_MASTERY_TOTAL,
+        tiers,
+        claimableCount: tiers.filter((t) => t.claimable).length
+      };
+    }
+    claimCodexMastery(tierCount) {
+      let count = Number(tierCount), def = CODEX_MASTERY_TIERS.find((t) => t.count === count);
+      if (!def) throw new Error("\u672A\u77E5\u56FE\u9274\u5927\u5E08\u6863\u4F4D");
+      if (this.state.codexMasteryClaimed.includes(def.count)) throw new Error("\u8BE5\u6863\u4F4D\u5956\u52B1\u5DF2\u9886\u53D6");
+      if (this.getPermanentCodexSummary().total < def.count) throw new Error(`\u6C38\u4E45\u53D8\u4F53\u56FE\u9274\u5C1A\u672A\u8FBE\u5230 ${def.count}/${CODEX_MASTERY_TOTAL}`);
+      if (this.state.codexMasteryClaimed.push(def.count), def.dm > 0 && (this.state.prestige.darkMatter += def.dm, this.state.prestige.totalDarkMatter += def.dm), def.mutagen && this.addMutagen(def.mutagen, def.count >= 400 ? 4 : def.count >= 200 ? 2 : 1), def.ticket) {
+        let qty = def.count >= 488 ? 5 : def.count >= 430 ? 3 : def.count >= 320 ? 2 : 1;
+        this.state.tickets[def.ticket] = (this.state.tickets[def.ticket] || 0) + qty;
+      }
+      return this.save(), def;
+    }
+    // ---- v12 长周期：16 项基因科技研究院 ----
+    getResearchSlotCapacity() {
+      return 1 + (this.getResearchBonuses().extraResearchSlots || 0);
+    }
+    getResearchList() {
+      let activeMap = Object.fromEntries((this.state.research?.active || []).map((j) => [j.id, j]));
+      return RESEARCH_DEFS.map((def) => {
+        let lv = this.state.research?.levels?.[def.id] || 0, spec = getResearchUpgradeSpec(def.id, lv), activeJob = activeMap[def.id] || null, canAfford = !spec.maxed && !activeJob && Object.entries(spec.costs).every(([rk, amt]) => (this.state.res[rk] || 0) >= amt);
+        return {
+          ...def,
+          level: lv,
+          maxed: spec.maxed,
+          nextLevel: spec.nextLevel || lv,
+          durationSec: spec.durationSec,
+          costs: spec.costs,
+          activeJob,
+          canAfford
+        };
+      });
+    }
+    startResearch(techId) {
+      if (!RESEARCH_BY_ID[techId]) throw new Error("\u672A\u77E5\u79D1\u6280\u9879\u76EE");
+      let lv = this.state.research?.levels?.[techId] || 0, spec = getResearchUpgradeSpec(techId, lv);
+      if (spec.maxed) throw new Error("\u8BE5\u79D1\u6280\u5DF2\u6EE1\u7EA7");
+      if (this.state.research.active.some((j) => j.id === techId)) throw new Error("\u8BE5\u79D1\u6280\u6B63\u5728\u7814\u7A76\u4E2D");
+      let cap = this.getResearchSlotCapacity();
+      if (this.state.research.active.length >= cap)
+        throw new Error(`\u7814\u7A76\u69FD\u5DF2\u6EE1\uFF08${this.state.research.active.length}/${cap}\uFF09\uFF0C\u53EF\u89E3\u9501\u300C\u5E76\u884C\u57FA\u56E0\u5B9E\u9A8C\u5BA4\u300D\u6269\u81F3 2 \u69FD`);
+      for (let [rk, amt] of Object.entries(spec.costs))
+        if ((this.state.res[rk] || 0) < amt)
+          throw new Error(`${this.resById[rk]?.zh || rk} \u4E0D\u8DB3\uFF08\u9700 ${fmtNum(amt)}\uFF09`);
+      for (let [rk, amt] of Object.entries(spec.costs))
+        this.state.res[rk] = Math.max(0, (this.state.res[rk] || 0) - amt);
+      let job = { id: techId, startAt: Date.now(), elapsedSec: 0, durationSec: spec.durationSec };
+      return this.state.research.active.push(job), this.save(), job;
+    }
+    drainResearchEvents() {
+      if (!this._researchEvents.length) return [];
+      let out = [...this._researchEvents];
+      return this._researchEvents = [], out;
+    }
+    // ---- v12 长周期：宇宙大坍缩轮回 (Ω Prestige) ----
+    getPrestigePreview() {
+      let high = this.getHighestUnlockedStage(), summary = this.getCollectionSummary(), starB = this.getStarGlobalBonuses(), pb = this.getPrestigeBonuses();
+      return {
+        ...computePrestigeGain({
+          highestStage: high,
+          discovered: summary.discovered,
+          totalStarsAdded: starB.totalStarsAdded,
+          bestAbyssThisRun: Math.max(0, (this.state.bestAbyssFloor || 0) - 10),
+          darkMatterBonus: pb.darkMatterBonus
+        }),
+        minStage: PRESTIGE_MIN_STAGE,
+        highestStage: high,
+        count: this.state.prestige?.count || 0,
+        darkMatter: this.state.prestige?.darkMatter || 0,
+        totalDarkMatter: this.state.prestige?.totalDarkMatter || 0,
+        unspentDmBonus: pb.unspentDmBonus,
+        talents: PRESTIGE_TALENTS.map((t) => {
+          let lv = this.state.prestige?.talents?.[t.id] || 0, cost = getPrestigeTalentCost(t.id, lv);
+          return {
+            ...t,
+            level: lv,
+            maxed: lv >= t.maxLevel,
+            cost,
+            canBuy: lv < t.maxLevel && (this.state.prestige?.darkMatter || 0) >= cost
+          };
+        })
+      };
+    }
+    triggerPrestige() {
+      let preview = this.getPrestigePreview();
+      if (!preview.eligible)
+        throw new Error(`\u9700\u8FBE\u5230\u7B2C ${PRESTIGE_MIN_STAGE} \u9636\u300C\u6587\u660E\u300D\u540E\u624D\u53EF\u89E6\u53D1\u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE`);
+      let pr = this.state.prestige;
+      pr.permanentCodex = encodeCodexBitmask(this.state.cards, this.data.cards, pr.permanentCodex), pr.bestEverStage = Math.max(pr.bestEverStage || 0, preview.highestStage), pr.bestEverAbyss = Math.max(pr.bestEverAbyss || 0, this.state.bestAbyssFloor || 0), pr.count = (pr.count || 0) + 1, pr.darkMatter = (pr.darkMatter || 0) + preview.total, pr.totalDarkMatter = (pr.totalDarkMatter || 0) + preview.total;
+      for (let t of this.data.tiers) this.state.res[t.res] = 0;
+      let pb = computePrestigeBonuses(pr.talents, pr.darkMatter);
+      return this.state.res.rna = pb.starterRna || 0, pb.starterSoupTickets > 0 && (this.state.tickets.soup = (this.state.tickets.soup || 0) + pb.starterSoupTickets), this.state.cards = {}, this.state.board = [], this.state.presets = [[], [], []], this.state.activePreset = 0, this.state.squad = [], this.state.incubations = [], this.state.expeditions = [], this.state.claimedMilestones = [], this.state.tower = null, this.state.bestAbyssFloor = 0, this.state.pity = {}, this.state.freePackAt = {}, this.state.breedTimer = 0, this._syncDailyRollover(), this.state.dailyPackBuys.counts = {}, this._ensureExpeditions(), this.save(), { count: pr.count, gainedDM: preview.total, totalDM: pr.darkMatter, starterRna: this.state.res.rna, starterSoupTickets: pb.starterSoupTickets || 0 };
+    }
+    buyPrestigeTalent(talentId) {
+      let def = PRESTIGE_TALENT_BY_ID[talentId];
+      if (!def) throw new Error("\u672A\u77E5\u661F\u56FE\u5929\u8D4B");
+      let pr = this.state.prestige, lv = pr.talents?.[talentId] || 0;
+      if (lv >= def.maxLevel) throw new Error("\u8BE5\u5929\u8D4B\u5DF2\u8FBE\u6EE1\u7EA7");
+      let cost = getPrestigeTalentCost(talentId, lv);
+      if ((pr.darkMatter || 0) < cost) throw new Error(`\u6697\u7269\u8D28\u4E0D\u8DB3\uFF08\u9700\u8981 ${cost} DM\uFF09`);
+      return pr.darkMatter -= cost, pr.talents[talentId] = lv + 1, this._ensureExpeditions(), this.save(), { talent: def, level: lv + 1, remainingDM: pr.darkMatter };
     }
     // ---- 定向诱变剂 ----
     getMutagenCount(id) {
@@ -932,7 +1730,7 @@
       if (!Array.isArray(cardIds)) throw new Error("\u5C0F\u961F\u6570\u636E\u65E0\u6548");
       let seen = /* @__PURE__ */ new Set(), cleaned = [];
       for (let id of cardIds)
-        if (!seen.has(id) && !(!this.cardById[id] || this.getTotalCopies(id) <= 0) && (seen.add(id), cleaned.push(id), cleaned.length >= 5))
+        if (!seen.has(id) && !(!this.cardById[id] || this.getTotalCopies(id) <= 0) && (seen.add(id), cleaned.push(id), cleaned.length >= MAX_SQUAD_SIZE))
           break;
       return this.state.squad = cleaned, this.save(), [...cleaned];
     }
@@ -941,7 +1739,7 @@
         let st = computeCardCombatStats(c, this), counterMatch = counterSet.size > 0 && c.aff.some((a) => counterSet.has(a)), score = st.power * (counterMatch ? 1.28 : 1);
         return { id: c.id, score, aff: c.aff };
       }).sort((a, b) => b.score - a.score), picked = [], affCnt = {}, pool = [...candidates];
-      for (; picked.length < 5 && pool.length > 0; ) {
+      for (; picked.length < MAX_SQUAD_SIZE && pool.length > 0; ) {
         let bestIdx = 0, bestVal = -1;
         for (let i = 0; i < Math.min(pool.length, 18); i++) {
           let it = pool[i], bonus = 1;
@@ -964,7 +1762,7 @@
     }
     _syncDailyRollover(nowMs = Date.now()) {
       let today = getChinaDateKey(nowMs);
-      if (this.state.dailyBossClears.date !== today && (this.state.dailyBossClears = { date: today, bosses: {}, mutagenDrops: 0 }), this.state.dailyTowerClaimed.date !== today && (this.state.dailyTowerClaimed = { date: today, floors: [] }), this.state.dailyChallenge.date !== today) {
+      if (this.state.dailyBossClears.date !== today && (this.state.dailyBossClears = { date: today, bosses: {}, mutagenDrops: 0 }), this.state.dailyTowerClaimed.date !== today && (this.state.dailyTowerClaimed = { date: today, floors: [] }), this.state.dailyPackBuys.date !== today && (this.state.dailyPackBuys = { date: today, counts: {} }), this.state.dailyAbyssClaimed.date !== today && (this.state.dailyAbyssClaimed = { date: today, floors: [] }), this.state.dailyChallenge.date !== today) {
         let prevDates = Array.isArray(this.state.dailyChallenge.completedDates) ? this.state.dailyChallenge.completedDates : [];
         this.state.dailyChallenge = {
           ...createEmptyDailyChallengeState(),
@@ -983,8 +1781,8 @@
         nextMult: mult,
         nextLabel,
         mutagenDropsToday: mutDrops,
-        mutagenCap: 3,
-        canDropMutagen: clearsToday === 0 && mutDrops < 3
+        mutagenCap: DAILY_BOSS_MUTAGEN_CAP,
+        canDropMutagen: clearsToday === 0 && mutDrops < DAILY_BOSS_MUTAGEN_CAP
       };
     }
     getTowerDailyClaimedFloors() {
@@ -1015,7 +1813,7 @@
           if (this.state.dailyBossClears.bosses[bossId] = sweepCnt + 1, sweepCnt === 0) {
             for (let [k, v] of Object.entries(boss.repeatRewards.res || {}))
               this.state.res[k] = (this.state.res[k] || 0) + v, rewards.res[k] = v;
-            boss.repeatRewards.mutagen && this.state.dailyBossClears.mutagenDrops < 3 && (this.addMutagen(boss.repeatRewards.mutagen, 1), rewards.mutagens[boss.repeatRewards.mutagen] = 1, this.state.dailyBossClears.mutagenDrops += 1);
+            boss.repeatRewards.mutagen && this.state.dailyBossClears.mutagenDrops < DAILY_BOSS_MUTAGEN_CAP && (this.addMutagen(boss.repeatRewards.mutagen, 1), rewards.mutagens[boss.repeatRewards.mutagen] = 1, this.state.dailyBossClears.mutagenDrops += 1);
           } else if (sweepCnt < 3) {
             rewards.reducedSweep = !0;
             for (let [k, v] of Object.entries(boss.repeatRewards.res || {})) {
@@ -1029,16 +1827,20 @@
       }
       return this.save(), { boss, battle, rewards, newBadges };
     }
-    // ---- 食物链肉鸽爬塔（10 层，多模型审计后：反压阶连续指数 + 每日每层首通领奖 + 存活优于阵亡） ----
-    startTowerRun(squadIds = null) {
+    // ---- 食物链肉鸽爬塔（10 层固定实力门槛）& 无尽深渊（F11-F100+ 产出暗物质） ----
+    startTowerRun(squadIds = null, { abyss = !1 } = {}) {
+      if (abyss && (this.state.bestTowerFloor || 0) < TOWER_MAX_FLOOR)
+        throw new Error("\u8BF7\u5148\u901A\u5173\u5E38\u89C4\u5854\u7B2C 10 \u5C42\uFF0C\u518D\u89E3\u9501\u65E0\u5C3D\u6DF1\u6E0A\uFF08F11\u2013F100+\uFF09");
       let team = Array.isArray(squadIds) && squadIds.length ? squadIds : this.state.squad;
-      if ((!team || !team.length) && (team = this.autoBuildSquad()), team = [...new Set(team.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0))].slice(0, 5), !team.length)
+      if ((!team || !team.length) && (team = this.autoBuildSquad()), team = [...new Set(team.filter((id) => this.cardById[id] && this.getTotalCopies(id) > 0))].slice(0, MAX_SQUAD_SIZE), !team.length)
         throw new Error("\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218");
-      let avgScale = team.reduce((s, id) => s + Math.pow(2.15, (this.cardById[id].stage || 1) - 1), 0) / team.length, equivStage = Math.log(avgScale) / Math.log(2.15) + 1, maxStage = Math.max(...team.map((id) => this.cardById[id].stage)), useRef = Math.max(1, Math.min(9, Number(Math.max(equivStage, maxStage - 0.6).toFixed(2)))), hpRatios = {};
+      let startFloor = abyss ? Math.max(ABYSS_START_FLOOR, Math.floor((Math.max(ABYSS_START_FLOOR, this.state.bestAbyssFloor || ABYSS_START_FLOOR) - 1) / 5) * 5 + 1) : 1, avgScale = team.reduce((s, id) => s + Math.pow(2.15, (this.cardById[id].stage || 1) - 1), 0) / team.length, equivStage = Math.log(avgScale) / Math.log(2.15) + 1, maxStage = Math.max(...team.map((id) => this.cardById[id].stage)), useRef = Math.max(1, Math.min(9, Number(Math.max(equivStage, maxStage - 0.6).toFixed(2)))), hpRatios = {};
       for (let id of team) hpRatios[id] = 1;
       return this.state.tower = {
-        floor: 1,
-        clearedFloors: 0,
+        isAbyss: !!abyss,
+        floor: startFloor,
+        startFloor,
+        clearedFloors: abyss ? Math.max(TOWER_MAX_FLOOR, startFloor - 1) : 0,
         refStage: useRef,
         squad: team,
         hpRatios,
@@ -1046,6 +1848,7 @@
         pendingChoices: null,
         rerollsLeft: 2,
         bankedRes: {},
+        bankedDarkMatter: 0,
         bankedMutagens: {},
         bankedTickets: {},
         bankedCards: [],
@@ -1056,10 +1859,10 @@
     getTowerSnapshot() {
       let tw = this.state.tower;
       if (!tw) return null;
-      let enemy = tw.floor <= 10 ? generateTowerFloorEnemy(tw.floor, tw.refStage, this.data) : null;
+      let maxFloor = tw.isAbyss ? ABYSS_MAX_FLOOR : TOWER_MAX_FLOOR, enemy = tw.floor <= maxFloor ? generateTowerFloorEnemy(tw.floor, tw.refStage, this.data, { abyss: tw.isAbyss }) : null;
       return {
         ...tw,
-        maxFloor: 10,
+        maxFloor,
         enemy
       };
     }
@@ -1067,30 +1870,37 @@
       this._syncDailyRollover();
       let tw = this.state.tower;
       if (!tw || tw.status !== "active") throw new Error("\u5F53\u524D\u4E0D\u5728\u53EF\u6218\u6597\u7684\u722C\u5854\u5C42\u6570");
-      let enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data), battle = simulateBattle(tw.squad, enemy, {
+      let isAbyss = !!tw.isAbyss, maxFloor = isAbyss ? ABYSS_MAX_FLOOR : TOWER_MAX_FLOOR, enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data, { abyss: isAbyss }), battle = simulateBattle(tw.squad, enemy, {
         engine: this,
         rogueBuffs: tw.buffs,
         affixes: enemy.affixes || [],
-        initialHpRatioMap: tw.hpRatios
+        initialHpRatioMap: tw.hpRatios,
+        abyssDmgBonus: isAbyss && this.getResearchBonuses().abyssDmgBonus || 0
       });
       if (battle.won) {
-        this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
-        let alreadyClaimed = this.state.dailyTowerClaimed.floors.includes(tw.floor), rewards;
+        this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, isAbyss ? (tw.floor > (this.state.bestAbyssFloor || 0) && (this.state.bestAbyssFloor = tw.floor), tw.floor > (this.state.prestige?.bestEverAbyss || 0) && (this.state.prestige.bestEverAbyss = tw.floor)) : tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
+        let claimedArr = isAbyss ? this.state.dailyAbyssClaimed.floors : this.state.dailyTowerClaimed.floors, alreadyClaimed = claimedArr.includes(tw.floor), rewards;
         if (alreadyClaimed)
-          rewards = { res: {}, mutagens: {}, ticketPackId: null, bonusCards: [], alreadyClaimedToday: !0 };
+          rewards = { res: {}, darkMatter: 0, mutagens: {}, ticketPackId: null, bonusCards: [], alreadyClaimedToday: !0 };
         else {
-          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt;
-          let grantedMutagens = {}, mutMap = enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 };
+          claimedArr.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt;
+          let darkMatterGain = 0;
+          if (isAbyss && enemy.rewardDarkMatter > 0) {
+            let dmMult = 1 + (this.getPrestigeBonuses().darkMatterBonus || 0);
+            darkMatterGain = Math.max(1, Math.round(enemy.rewardDarkMatter * dmMult)), this.state.prestige.darkMatter += darkMatterGain, this.state.prestige.totalDarkMatter += darkMatterGain, tw.bankedDarkMatter = (tw.bankedDarkMatter || 0) + darkMatterGain;
+          }
+          let grantedMutagens = {}, mutMap = enemy.rewardMutagens || (enemy.rewardMutagen ? { [enemy.rewardMutagen]: 1 } : {});
           for (let [mid, qty] of Object.entries(mutMap))
             qty > 0 && (this.addMutagen(mid, qty), tw.bankedMutagens[mid] = (tw.bankedMutagens[mid] || 0) + qty, grantedMutagens[mid] = (grantedMutagens[mid] || 0) + qty);
           let bonusCards = [];
           if (enemy.rewardCardDrop) {
-            let dropCard = this._pickMissingParentCardForReward(), variant = tw.floor === 10 && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(dropCard.id, variant, 1);
+            let dropCard = this._pickMissingParentCardForReward({ maxStage: 5 }), variant = tw.floor === TOWER_MAX_FLOOR && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(dropCard.id, variant, 1);
             bonusCards.push({ card: dropCard, variant, isNew }), Array.isArray(tw.bankedCards) || (tw.bankedCards = []), tw.bankedCards.push({ id: dropCard.id, zh: dropCard.zh, variant }), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(dropCard.id) && (this.state.board.push(dropCard.id), this._syncBoardPreset());
           }
           let ticketPackId = null;
           enemy.rewardTicketPackId && (ticketPackId = enemy.rewardTicketPackId, this.state.tickets[ticketPackId] = (this.state.tickets[ticketPackId] || 0) + 1, tw.bankedTickets[ticketPackId] = (tw.bankedTickets[ticketPackId] || 0) + 1), rewards = {
             res: { [enemy.rewardRes]: enemy.rewardResAmt },
+            darkMatter: darkMatterGain,
             mutagens: grantedMutagens,
             ticketPackId,
             bonusCards,
@@ -1100,8 +1910,8 @@
         let nextRatios = {};
         for (let id of tw.squad)
           nextRatios[id] = battle.remainingHpRatioMap[id] !== void 0 ? Math.max(0.25, battle.remainingHpRatioMap[id]) : 0.15;
-        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), tw.status = "choose_buff");
-        let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: tw.clearedFloors });
+        tw.hpRatios = nextRatios, tw.floor >= maxFloor ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), tw.status = "choose_buff");
+        let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: isAbyss ? TOWER_MAX_FLOOR : tw.clearedFloors });
         return this.save(), {
           enemy,
           battle,
@@ -2300,14 +3110,14 @@
       {
         key: "score",
         game: GLOBAL_RANK_BOARDS.score,
-        score: clampInt(profile.evoScore, 0, 1e7),
+        score: clampInt(profile.evoScore, 0, 1e8),
         meta: {
           discovered: clampInt(profile.discovered, 0, 122),
           stage: clampInt(profile.stage, 0, 10),
           relics: clampInt(profile.relics, 0, 8),
-          tower: clampInt(profile.towerFloor, 0, 10),
+          tower: clampInt(profile.towerFloor, 0, 999),
           badges: clampInt(profile.badges, 0, 12),
-          power: clampInt(profile.power, 0, 5e7),
+          power: clampInt(profile.power, 0, 5e8),
           avatar: safeAvatar,
           badge: safeBadge
         }
@@ -2315,7 +3125,7 @@
       {
         key: "power",
         game: GLOBAL_RANK_BOARDS.power,
-        score: clampInt(profile.power, 0, 5e7),
+        score: clampInt(profile.power, 0, 5e8),
         meta: {
           stage: clampInt(profile.stage, 0, 10),
           discovered: clampInt(profile.discovered, 0, 122),
@@ -2327,7 +3137,7 @@
       {
         key: "codex",
         game: GLOBAL_RANK_BOARDS.codex,
-        score: clampInt(profile.codexScore, 0, 1e6),
+        score: clampInt(profile.codexScore, 0, 5e6),
         meta: {
           discovered: clampInt(profile.discovered, 0, 122),
           copies: clampInt(profile.copies, 0, 1e7),
@@ -2342,12 +3152,13 @@
       {
         key: "tower",
         game: GLOBAL_RANK_BOARDS.tower,
-        score: clampInt(profile.towerScore, 0, 1e6),
+        score: clampInt(profile.towerScore, 0, 1e7),
         meta: {
-          floor: clampInt(profile.towerFloor, 0, 10),
+          floor: clampInt(profile.towerFloor, 0, 999),
           stage: clampInt(profile.stage, 0, 10),
           bosses: clampInt(profile.bosses, 0, 8),
           relics: clampInt(profile.relics, 0, 8),
+          prestige: clampInt(profile.prestigeCount, 0, 999),
           avatar: safeAvatar,
           badge: safeBadge
         }
@@ -2403,9 +3214,18 @@
   function compactSaveForCloud(saveObj) {
     if (!saveObj || typeof saveObj != "object") return null;
     let slim = { ...saveObj };
-    delete slim.battleLog;
+    if (delete slim.battleLog, slim.cards && typeof slim.cards == "object") {
+      let cMin = {};
+      for (let [id, e] of Object.entries(slim.cards)) {
+        if (!e || typeof e != "object") continue;
+        let o = {};
+        e.normal && (o.normal = e.normal), e.shiny && (o.shiny = e.shiny), e.mutant && (o.mutant = e.mutant), e.primal && (o.primal = e.primal), e.discovered && (o.discovered = !0), cMin[id] = o;
+      }
+      slim.cards = cMin;
+    }
+    Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.map((e) => e && typeof e == "object" ? { ...e, desc: "" } : e)), slim.prestige && typeof slim.prestige == "object" && (slim.prestige = { ...slim.prestige });
     let json = JSON.stringify(slim);
-    return json.length <= 15e3 || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= 15e3) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 6)), JSON.stringify(slim).length <= 15e3 ? slim : null);
+    return json.length <= 15e3 || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= 15e3) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 4).map(({ title, ...rest }) => rest)), JSON.stringify(slim).length <= 15e3 ? slim : null);
   }
   async function cloudSave(saveObj) {
     if (!hasGfs() || typeof GFS.save != "function") return { ok: !1, skipped: !0 };
@@ -2791,635 +3611,3 @@
     "\u5F53\u524D\u4E3B\u529B\u4EA7\u51FA\u5361\u724C\uFF08Top 8\uFF09": "Top 8 Producing Cards",
     \u5F53\u524D\u5B9E\u9645\u4EA7\u51FA: "Current Output",
     \u5F53\u524D\u6301\u6709\u5361\u724C\u603B\u6570: "Total Cards Owned",
-    "\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F": "Not enough Common copies \u2014 evolving will consume rare variants (Shiny/Mutant/Primal), greatly boosting output variant odds. Continue?",
-    \u5F53\u524D\u6CA1\u6709\u53EF\u5B89\u5168\u63D0\u7EAF\u7684\u591A\u4F59\u666E\u901A\u5361: "No safe surplus Common cards to recycle",
-    "\u5F53\u524D\u6CA1\u6709\u53EF\u7528\u7684\u300C": 'No available "',
-    \u5F53\u524D\u6CA1\u6709\u5F85\u9009\u62E9\u7684\u7A81\u53D8\u8BCD\u6761: "No mutation choices pending",
-    "\u5F53\u524D\u6CA1\u6709\u6EE1\u8DB3\u6761\u4EF6\u7684\u7A7A\u95F2\u5361\u724C\uFF08\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\u5DF2\u53D7\u4FDD\u62A4\uFF09\u3002": "No eligible idle cards (1 core copy on board is protected).",
-    "\u5F53\u524D\u76EE\u6807\uFF1A\u7A81\u7834\u7B2C": "Goal: Reach Stage ",
-    "\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u4E0B\u6CA1\u6709\u53EF\u5408\u6210\u7684\u914D\u65B9\u3002\u5148\u53BB\u5F00\u5361\u5305\u6216\u6302\u673A\u79EF\u6512\u8D44\u6E90\u5427\uFF01": "No craftable recipes match this filter. Open packs or idle to gather materials!",
-    \u5F53\u524D\u8BC4\u7EA7: "Current Grade",
-    "\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A": "Today\u2019s Fair Pool (pick 5 cards: ",
-    \u5FAE\u91CF\u6210\u5206\u5206\u6790: "Trace Compound Analysis",
-    \u5FEB\u6377\u6495\u5F00: "Quick Tear",
-    "\u606D\u559C\u8FBE\u6210\u5B87\u5B99\u5947\u70B9\uFF01": "Cosmic Singularity Achieved!",
-    \u6210\u529F\u63D0\u7EAF: "Recycled ",
-    \u6211\u521A\u5F00\u59CB\u73A9\u8FD9\u6B3E\u8D85\u4E0A\u5934\u7684\u5361\u724C\u6F14\u5316\u6E38\u620F: "I just started this cosmic card evolution game",
-    \u6211\u5DF2\u6536\u96C6: "I have collected ",
-    \u6211\u65B9\u8BD5\u70BC\u5C0F\u961F: "Your Trial Squad",
-    \u6211\u65B9\u9F50\u5C04\u9020\u6210: "Squad volley dealt ",
-    "\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A": "My Invite Code: ",
-    "\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A": "Or paste a sync code to restore over this account:",
-    \u6240\u5C5E\u8C31\u7CFB: "Affinity",
-    \u624B\u52A8\u9009\u5361: "Pick Cards",
-    "\u62BD\u53D6\uFF0C\u6216\u524D\u5F80\u5408\u6210\u9875\u7528\u7B2C": " pulls, or evolve using Stage ",
-    \u6301\u6709\u53D8\u4F53: "Variants Owned",
-    "\u6302\u673A\u79EF\u7D2F 120 RNA \u7EE7\u7EED\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u6536\u96C6\u4E0D\u540C\u5206\u5B50": "Gather 120 RNA to open more Primordial Soup Packs.",
-    \u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891: "Evolution Dashboard & Milestones",
-    "\u6309\u300C\u53EF\u5408\u6210 \u2192 \u5B8C\u6210\u5EA6\u964D\u5E8F\u300D\u667A\u80FD\u6392\u5E8F\uFF1B\u7CFB\u7EDF\u81EA\u52A8\u4F18\u5148\u6D88\u8017\u666E\u901A\u5361\uFF0C\u6D3E\u9063\u4E2D\u7684\u5361\u5DF2\u9501\u5B9A\u4FDD\u62A4": "Sorted by Craftable \u2192 Completion; uses Commons first and protects dispatched cards.",
-    \u6309\u4F4F\u5361\u5305\u5C01\u53E3\u6A2A\u5411\u5212\u5F00: "Swipe across the seal to tear open",
-    "\u6309\u4F4F\u6A2A\u5411\u5212\u5F00\u5C01\u53E3\uFF0C\u6216\u8F7B\u70B9\u81EA\u52A8\u6495\u5F00": "Drag across seal or click to tear open",
-    "\u6392\u5E8F\uFF1A\u6309\u4EA7\u51FA \u2193": "Sort: Output \u2193",
-    "\u6392\u5E8F\uFF1A\u6309\u5F20\u6570 \u2193": "Sort: Copies \u2193",
-    "\u6392\u5E8F\uFF1A\u6309\u7A00\u6709\u5EA6 \u2193": "Sort: Rarity \u2193",
-    "\u6392\u5E8F\uFF1A\u6309\u9636\u6BB5": "Sort: Stage",
-    \u63D0\u7EAF\u6570\u91CF\u65E0\u6548: "Invalid recycle amount",
-    "\u641C\u7D22\u4E2D\u6587/\u82F1\u6587/\u7A00\u6709\u5EA6\u2026": "Search name / rarity\u2026",
-    "\u6495\u5F00\u300C": 'Open "',
-    \u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E: "Extract & End Run",
-    \u6536\u8FDB\u56FE\u9274: "Store in Codex",
-    "\u654C\u4EBA\u5F3A\u5EA6\u5C06\u6309\u961F\u5185\u6218\u529B\u8FDE\u7EED\u6307\u6570\u5339\u914D\uFF08\u53EF\u968F\u65F6\u64A4\u79BB\u4FDD\u7559\u5168\u90E8\u5DF2\u83B7\u5956\u52B1\uFF09\u3002": "Enemies scale smoothly with squad power (extract anytime keeping all rewards).",
-    "\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01": "Welcome gift received: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA!",
-    \u65B0\u7269\u79CD: "New Species",
-    \u65E0\u6548\u7684\u7A81\u53D8\u8BCD\u6761\u9009\u9879: "Invalid mutation choice",
-    \u65E0\u6548\u7684\u9080\u8BF7\u7801: "Invalid invite code",
-    \u65E0\u6CD5\u4E3A\u81EA\u5DF1\u7684\u9080\u8BF7\u7801\u751F\u6210\u56DE\u6267: "Cannot generate receipt for own code",
-    \u65E0\u76F8\u90BB\u589E\u76CA: "No adjacency buff",
-    \u661F\u5C18\u4FE1\u53F7\u8FFD\u730E: "Stardust Signal Hunt",
-    \u6635\u79F0\u5DF2\u66F4\u65B0: "Nickname updated",
-    "\u6635\u79F0\u9700\u4E3A 1\u201320 \u4E2A\u5B57\u7B26": "Nickname must be 1\u201320 characters",
-    "\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09": "Display name (optional)",
-    \u666E\u653B: "Attack",
-    \u667A\u6167\u4E4B\u706B: "Spark of Wisdom",
-    \u667A\u80FD\u63A8\u8350: "Auto-Pick",
-    "\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01": "No producing cards yet \u2014 open a pack!",
-    "\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01": "Idle expeditions refreshed!",
-    "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5": "Invite code not found \u2014 double-check it",
-    \u672A\u77E5\u5361\u5305: "Unknown Pack",
-    \u672A\u77E5\u5361\u724C: "Unknown Card",
-    \u672A\u77E5\u53D8\u4F53\u7C7B\u578B: "Unknown Variant",
-    \u672A\u77E5\u59D4\u6258: "Unknown Expedition",
-    \u672A\u77E5\u5FBD\u7AE0\u91CC\u7A0B\u7891: "Unknown Badge Milestone",
-    "\u672A\u77E5\u706D\u7EDD\u707E\u5384 Boss": "Unknown Extinction Boss",
-    \u672A\u77E5\u7684\u7A81\u53D8\u8BCD\u6761: "Unknown Mutation",
-    "\u672A\u77E5\u8BF1\u53D8\u5242:": "Unknown Mutagen:",
-    \u672A\u77E5\u8BF1\u53D8\u5242: "Unknown Mutagen",
-    \u672A\u77E5\u9080\u8BF7\u91CC\u7A0B\u7891: "Unknown Invite Milestone",
-    \u672A\u77E5\u91CC\u7A0B\u7891: "Unknown Milestone",
-    "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB": "Local encrypted save \xB7 Sync code transfer",
-    \u672C\u5730\u9080\u8BF7\u7801\u65E0\u6548: "Invalid local invite code",
-    "\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A": "Mutations gained: ",
-    "\u672C\u8F6E\u5DF2\u83B7\u8BF1\u53D8\u5242\uFF1A": "Mutagens gained: ",
-    "\u672C\u8F6E\u5DF2\u843D\u888B\u8D44\u6E90\uFF1A": "Resources banked: ",
-    "\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210": "Insufficient materials or resources",
-    \u679A\u8BD5\u70BC\u5FBD\u7AE0: " trial badges",
-    "\u67E5\u770B 10 \u9636\u8DEF\u7EBF": "View Roadmap",
-    \u67E5\u770B\u5B8C\u6574\u56FE\u9274: "View Codex",
-    \u67E5\u770B\u8BBE\u8BA1\u6570\u503C\u8868: "View Guide",
-    "\u6838\u9500\u6210\u529F\uFF01\u6765\u81EA\u300C": 'Redeemed! From "',
-    \u6838\u9500\u9886\u5361\u5305: "Redeem",
-    \u69FD\u4F4D: "Slot",
-    "\u6B21 \xB7 \u63D0\u7EAF": "\xD7 \xB7 Recycled ",
-    "\u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361": "\xD7 \xB7 Total pulls ",
-    "\u6B22\u8FCE\u56DE\u6765\uFF0C": "Welcome back, ",
-    "\u6B63\u5728\u878D\u5408\u4EB2\u4EE3\u57FA\u56E0\u5E8F\u5217\u4E0E\u6F14\u5316\u80FD\u91CF\u2026": "Fusing parent genomes and evolutionary energy\u2026",
-    "\u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE": "Each win banks resources & mutagens, plus pick 1 of ",
-    "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956": "Daily share gives 1 Pack Ticket \xB7 Friends get 2 Tickets + Primal Mutagen \xB7 Redeem receipts for 1/3/5/10 tiers",
-    \u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165: "Daily squad max size: ",
-    \u6BCF\u65E5\u901F\u901A\u5854: "Daily Gauntlet",
-    "\u6BCF\u6761\u6210\u7EE9\u5747\u5728\u670D\u52A1\u5668\u91CD\u653E\u786E\u5B9A\u6027\u79CD\u5B50\u6218\u6597\u6838\u9A8C\uFF0C\u675C\u7EDD\u7BE1\u6539\u5206\u6570\u3002": "Every score is deterministically replayed on the server to prevent tampering.",
-    "\u6CA1\u6709\u5176\u4ED6\u53EF\u4E0A\u9635\u7684\u5361\u724C\u4E86\uFF0C\u5148\u53BB\u5F00\u5361\u5305\u5427\uFF01": "No other cards available to deploy \u2014 open more packs!",
-    "\u6CA1\u6709\u5339\u914D\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u7684\u7269\u79CD\u3002": "No species match this filter.",
-    \u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238: "No Free Pack Tickets available",
-    "\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A": "Registered! Signed in as ",
-    \u6CE8\u518C\u65B0\u8D26\u53F7: "Create Account",
-    "\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Send idle molecules or spare copies to gather era resources.",
-    "\u6D3E\u9063\u9009\u5361\uFF1A": "Pick Team: ",
-    \u6DF1\u6D77\u7FA4\u843D\u8C03\u67E5: "Abyssal Colony Survey",
-    \u6E05\u7A7A\u5F53\u524D\u5B58\u6863: "Reset Save",
-    \u6E05\u7A7A\u751F\u6001\u76D8: "Clear Board",
-    \u6E05\u7A7A\u91CD\u9009: "Clear Selection",
-    \u6E38\u5BA2\u73A9\u5BB6: "Guest Player",
-    \u6F14\u5316\u5206\u652F\u6D4B\u7ED8: "Evolution Branch Mapping",
-    \u6F14\u5316\u65B0\u670B\u53CB: "New Evolution Friend",
-    \u6F6E\u95F4\u5E26\u91C7\u6837: "Intertidal Sampling",
-    \u70B9\u5F00\u573A\u51B2\u51FB\u4F24\u5BB3: " opening shock DMG",
-    \u70B9\u51B2\u51FB\u4F24\u5BB3: " shock DMG",
-    "\u70B9\u51FB\u5373\u53EF\u653E\u5165\u751F\u6001\u76D8\uFF0C\u4EAB\u6709 100% \u4EA7\u51FA\u5E76\u89E6\u53D1\u8C31\u7CFB\u7F81\u7ECA\u4E0E\u7AD9\u4F4D\u52A0\u6210": "Click to deploy onto Ecosystem Board for 100% output, synergies & adjacency buffs.",
-    \u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F: "Click to see how to get parents",
-    \u70B9\u51FB\u67E5\u770B\u7B2C: "Click to view Stage ",
-    \u70B9\u51FB\u79FB\u51FA\u5C0F\u961F: "Click to remove",
-    "\u70B9\u51FB\u7F16\u5165 (": "Click to add (",
-    "\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09": "Click to toggle; 2+ same affinity triggers combat synergy (independent of Ecosystem Board).",
-    \u70B9\u51FB\u9009\u62E9\u5361\u724C\u4E0A\u9635: "Click to deploy a card",
-    "\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192": "Pick this mutation \u2192",
-    "\u70B9\u9009\u6FC0\u6D3B\u540E\u5F00\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F": "Click to activate (uses 1 per pack)",
-    \u70ED\u6CC9\u8FB9\u7F18\u91C7\u96C6: "Hydrothermal Vent Harvest",
-    "\u7269\u79CD\u56FE\u9274\u6536\u96C6\u8FBE\u5230 35 \u79CD": "Discover 35 species in the Codex",
-    \u7279\u6027\u5B9A\u4F4D: "Trait Role",
-    "\u72C2\u66B4\u589E\u4F24\uFF08\u5F53\u524D\u653B": "Enrage (ATK ",
-    \u73A9\u5BB6: "Player",
-    "\u751F\u547D\uFF09\uFF0C\u53EF\u5F3A\u5316\u5361\u724C\u6216\u8C03\u6574\u514B\u5236\u8C31\u7CFB\u540E\u518D\u6218": " HP left) \u2014 upgrade cards or counter affinity",
-    "\u751F\u6001\u76D8\u5DF2\u6EE1\uFF08": "Board full (",
-    \u7528\u4E8E\u5408\u6210\u7B2C: "Used to craft Stage ",
-    "\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587": "Username: 3\u201316 letters, numbers, or underscores",
-    "\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09": "Username (3\u201316 chars)",
-    \u75BE\u98CE: "Swift Storm",
-    \u76D8\u9762: "Board",
-    "\u76F4\u8FBE\u94FE\u63A5\uFF1A": "Play link: ",
-    "\u770B\u56FE\u9274 (": "Codex (",
-    "\u771F\u6838\u5361\u5305\u5238 \xD71": "Eukaryote Pack Ticket \xD71",
-    \u771F\u6838\u9769\u547D: "Eukaryotic Revolution",
-    \u77AC\u95F4\u7ED3\u7B97: "Instant",
-    "\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F": "Reset all cards, resources, and progress for this save?",
-    \u786E\u8BA4\u51FA\u53D1: "Confirm Dispatch",
-    "\u786E\u8BA4\u53EC\u56DE\uFF1F\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002": "Recall expedition? You forfeit this run\u2019s progress/rewards and unlock all cards.",
-    "\u79BB\u7EBF\u7ED3\u7B97\u65F6\u957F\uFF1A": "Offline duration: ",
-    \u79CD\u539F\u59CB\u6C64: " Soup species",
-    "\u79CD\u7269\u79CD\uFF0C\u53EF\u7EE7\u7EED\u8865\u9F50\u5168\u90E8\u5168\u606F\u56FE\u9274\u4E0E\u7A00\u6709\u53D8\u4F53\u3002": " species \u2014 keep collecting variants!",
-    "\u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00": " species \xB7 Opened ",
-    "\u79FB\u52A8\u9F20\u6807\u8F6C\u52A8\u5361\u5305\u5149\u5F71 \xB7 \u5212\u5F00\u5C01\u53E3\u6216\u8F7B\u70B9\u76F4\u63A5\u6495\u5F00 \xB7 \u6309": "Move cursor to tilt foil \xB7 Swipe seal or click to tear \xB7 Press ",
-    \u7A00\u6709\u7A81\u53D8: "Rare Mutation",
-    "\u7A7A\u95F2\u53EF\u6D3E\u9063\u5361\u724C\u4E0D\u8DB3\uFF08\u9700\u8981": "Not enough idle cards (need ",
-    \u7ACB\u5373\u653E\u5F03\u672C\u8F6E\u5956\u52B1\u5E76\u91CA\u653E\u9501\u5B9A\u5361\u724C: "Forfeit run rewards and unlock cards",
-    \u7ACB\u5373\u9886\u53D6\u65B0\u4EBA\u793C\u5305: "Claim Welcome Gift",
-    "\u7ACB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF1A": "Claim Welcome Bundle: ",
-    \u7ACB\u9886\u65B0\u4EBA\u793C\u5305: "Claim Gift",
-    "\u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002": "Stages 1\u20136 drop from packs; Stages 7\u201310 (Tribe \u2192 Singularity) are craft-only.",
-    "\u7B2C 2 \u6B65\uFF1A\u89E3\u9501\u300C\u539F\u6838\u5361\u5305\u300D\uFF08": "Step 2: Unlock Prokaryote Pack (",
-    "\u7B2C 3 \u6B65\uFF1A\u83B7\u53D6\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7 DNA": "Step 3: Get any Stage 2 Prokaryote to produce DNA",
-    "\u7B2C 7\u201310 \u9636\u65E0\u6CD5\u901A\u8FC7\u5F00\u5305\u83B7\u5F97\uFF0C\u5FC5\u987B\u7528\u4E0A\u4E00\u9636\u7269\u79CD\u914D\u5408\u8D44\u6E90\u9010\u7EA7\u5408\u6210\uFF0C\u76F4\u81F3\u8BDE\u751F\u300C\u6700\u521D\u7684\u706B\u82B1\u300D\u3002": "Stages 7\u201310 cannot drop from packs \u2014 craft tier by tier until The First Spark.",
-    \u7B49\u5305: " packs",
-    "\u7BA1\u7406\u8D26\u53F7 (": "Account (",
-    "\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026": "Paste EVO2- sync code\u2026",
-    "\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u5B58\u6863 JSON\uFF1A": "Paste exported save JSON:",
-    \u7C98\u8D34\u4ECE\u5176\u4ED6\u8BBE\u5907\u5BFC\u51FA\u7684: "Paste exported ",
-    "\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242": "Paste friend\u2019s EVO2-ACK- receipt for 1 Pack Ticket + Mutagen each",
-    "\u7EC8\u5C40\u51B2\u523A\uFF1A\u5408\u6210\u7B2C": "Final Push: Craft Stage ",
-    "\u7EC8\u5C40\u5408\u6210\uFF1A\u9700\u96C6\u9F50\u5168\u90E8 2 \u5F20\u7B2C 9 \u9636\u661F\u8FB0\u5361 +": "Final Craft: both Stage 9 Stellar cards + ",
-    \u7EC8\u6781\u5F62\u6001: "Final Form",
-    \u7EC8\u6781\u661F\u8FB0\u6536\u85CF\u8D44\u6E90: "Endgame stellar resource",
-    "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Binding failed \u2014 please try again later",
-    "\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08": "Edit Trial Squad (",
-    "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u5408\u6210\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 molecules to generate RNA/s and unlock higher packs and crafting.",
-    "\u83B7\u5F97\u9996\u4E2A\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53": "Pull your first Shiny / Mutant / Primal variant",
-    "\u89E3\u9501\u7B2C 3 \u9636\u771F\u6838\u7EC6\u80DE\u7269\u79CD": "Unlock a Stage 3 Eukaryote species",
-    "\u89E3\u9501\u7B2C 4 \u9636\u591A\u7EC6\u80DE\u751F\u547D": "Unlock a Stage 4 Multicellular species",
-    "\u89E3\u9501\u7B2C 5 \u9636\u8FDC\u53E4\u6D77\u6D0B\u751F\u7269": "Unlock a Stage 5 Ancient Ocean species",
-    \u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801: "Set password",
-    \u8BD5\u70BC\u5C0F\u961F\u4E2D\u6CA1\u6709\u6709\u6548\u6301\u6709\u7684\u5361\u724C: "No owned cards in trial squad",
-    "\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A": "Pack locked: ",
-    \u8BE5\u56DE\u6267\u7801\u5C5E\u4E8E\u9080\u8BF7\u7801: "That is an invite code, not a receipt",
-    \u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u51FA\u53D1: "Expedition cannot start right now",
-    \u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u53EC\u56DE: "Expedition cannot be recalled right now",
-    \u8BE5\u5FBD\u7AE0\u5956\u52B1\u5DF2\u9886\u53D6: "Badge reward already claimed",
-    "\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D": "Username already taken \u2014 sign in or pick another",
-    \u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6: "Invite reward already claimed",
-    \u8BE5\u91CC\u7A0B\u7891\u5956\u52B1\u5DF2\u9886\u53D6: "Milestone reward already claimed",
-    \u8BE5\u91CC\u7A0B\u7891\u5C1A\u672A\u8FBE\u6210: "Milestone not reached yet",
-    "\u8BF7\u5148\u5B8C\u6210\u4ECA\u65E5\u81F3\u5C11 1 \u573A\u6BCF\u65E5\u6311\u6218\u540E\u518D\u5BFC\u51FA\u6218\u7EE9\u7801": "Finish at least 1 Daily Challenge today before copying code",
-    "\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218": "Open a pack to get cards before starting the Tower",
-    "\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u7EC4\u5EFA\u8BD5\u70BC\u5C0F\u961F": "Open a pack to get cards before building a squad",
-    "\u8BF7\u5148\u81F3\u5C11\u4E0A\u9635 1 \u5F20\u7269\u79CD\u5361\u724C\u5230\u8BD5\u70BC\u5C0F\u961F": "Deploy at least 1 card to your trial squad",
-    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4": "Press Ctrl+C to copy sync code",
-    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801": "Press Ctrl+C to copy receipt code",
-    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5": "Press Ctrl+C to copy link",
-    \u8C31\u7CFB\u6700\u9AD8\u52A0\u6210: "Top Affinity Bonus",
-    "\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C": "Account not found \u2014 please register first",
-    "\u8D26\u53F7\u4E2D\u5FC3\uFF1A": "Account: ",
-    \u8D44\u6E90\u4E0D\u8DB3: "Insufficient resources",
-    \u8DE8\u7EAA\u5143\u8FDC\u5F81: "Cross-Era Expedition",
-    \u8DF3\u8FC7\u5E76\u6536\u4E0B: "Skip & Collect",
-    "\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P": "Enter friend code, e.g. EVO-7K4M9P",
-    \u8FD4\u56DE\u722C\u5854\u9996\u9875: "Back to Tower",
-    "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards \u539F\u578B": "Card Evolution Game",
-    \u8FDB\u5316\u5408\u6210\u6210\u529F: "Evolution Successful",
-    "\u8FDB\u5316\u8C31\u7CFB\u94FE\uFF08\u70B9\u51FB\u8282\u70B9\u8DF3\u8F6C\uFF09\uFF1A": "Evolution Chain (click node):",
-    \u8FDC\u5F81: "Expedition",
-    "\u8FDF\u7F13\u52A0\u901F+40%": "Sluggish +40% SPD",
-    \u9000\u51FA\u5230\u6E38\u5BA2: "Switch to Guest",
-    \u9009\u62E9\u4E0A\u9635\u5361\u724C: "Select Card to Deploy",
-    \u9009\u62E9\u5934\u50CF: "Choose Avatar",
-    "\u901A\u8FC7\u5408\u6210\u89E3\u9501\u7B2C 7 \u9636\u667A\u6167\u90E8\u843D": "Craft a Stage 7 Tribe species",
-    \u901A\u8FC7\u5408\u6210\u8FDB\u5316\u5373\u53EF\u89E3\u9501\u7B2C: "Evolve to unlock Stage ",
-    "\u901F\u901A\u5854(3\u5C42)": "Gauntlet (3F)",
-    "\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A": "Gauntlet Score: ",
-    "\u9057\u7269\u5DF2\u83B7\uFF1A": "Relics earned: ",
-    "\u906D\u9047\u300C": 'Encountered "',
-    \u9080\u8BF7\u7801\u6216\u597D\u53CB\u7801\u683C\u5F0F\u975E\u6CD5: "Invalid invite or friend code format",
-    "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09": "Invalid code format (EVO- + 6 chars, no 0/O/1/I)",
-    \u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E: "Invalid invite code format",
-    "\u9080\u8BF7\u7801\uFF1A": "Invite Code: ",
-    \u91C7\u6837: "Sample",
-    "\u91CA\u653E\u707E\u5384\u6A2A\u626B\uFF01\u5168\u961F\u627F\u53D7": "unleashed AoE calamity! Squad took ",
-    "\u91CC\u7A0B\u7891\u300C": 'Milestone "',
-    "\u9636 \xB7": " \xB7",
-    "\u9636\u300C": ' "',
-    "\u9636\u4EE5\u4E0A\uFF09": "+)",
-    \u9636\u5408\u6210\u9875\u9762: " crafting tab",
-    \u9636\u5408\u6210: " crafting",
-    "\u9636\u7269\u79CD\u8FDB\u5316\u3002": " species.",
-    "\u9636\uFF01\u53EF\u901A\u8FC7": "! Obtain via ",
-    "\u964D\u4E34 \xB7": " \xB7",
-    \u9668\u77F3: "Meteor",
-    \u9700\u5148\u6838\u9500: "Redeem ",
-    \u9700\u5148\u83B7\u5F97\u7B2C: "Unlock Stage ",
-    \u9700\u5148\u89E3\u9501: "Unlock ",
-    \u9700\u5148\u9080\u8BF7: "Invite ",
-    \u9700\u8981\u6070\u597D\u6D3E\u51FA: "Requires exactly ",
-    "\u9884\u8BA1\u5927\u6210\u529F\uFF1A": "Est. Great Success: ",
-    \u9884\u8BA1\u7EA6: "Est. ",
-    "\u9886\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Claim failed \u2014 please try again later",
-    "\u9996\u901A\u7269\u8D44\uFF1A": "First-Clear Loot: ",
-    "\u9996\u901A\u9057\u7269\uFF1A": "First-Clear Relic: ",
-    "\u9A8C\u5206\u901A\u8FC7\uFF01\u5DF2\u5BFC\u5165\u300C": 'Verified! Imported "',
-    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238\uFF08\u53EF 0 \u6D88\u8017\u76F4\u63A5\u5F00\u5305\uFF09+ \u5927\u91CF\u8D44\u6E90\uFF0C\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF01": "High-yield trip: 1 Free Pack Ticket + rich resources; bonus card on great success!",
-    \u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4: "Defaults to username",
-    "\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \u964D\u4E16 \xB7": "\u{1F308} Primal \xD730 \xB7",
-    "\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #": "\u{1F310} Server-verified! Global Rank #",
-    "\u{1F32A}\uFE0F \u6BCF\u65E5\u8BCD\u7F00\u300C\u75BE\u98CE\u7A81\u88AD\u300D\uFF01\u5F00\u573A\u5168\u961F\u989D\u5916\u627F\u53D7": '\u{1F32A}\uFE0F Daily affix "Swift Storm"! Extra opening shock DMG: ',
-    "\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A": "\u{1F331} Next breed: ",
-    "\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C": '\u{1F331} Verdant synergy bred "',
-    "\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86": "\u{1F331} Verdant synergy bred ",
-    "\u{1F33F}\u76F8\u90BB\u65FA\u76DB+18%": "\u{1F33F} Adjacent +18%",
-    "\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB": "\u{1F381} Auto-bound friend ",
-    "\u{1F381} \u6536\u5230\u597D\u53CB\u9080\u8BF7\u7801": "\u{1F381} Invite code detected: ",
-    "\u{1F381} \u6709": "\u{1F381} ",
-    "\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001": "\u{1F381} Daily share bonus! Granted ",
-    "\u{1F381} \u7528\u6211\u7684\u4E13\u5C5E\u94FE\u63A5\u6253\u5F00\u5373\u9886\uFF1A\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "\u{1F381} Open via my link for: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
-    "\u{1F381} \u9886\u53D6\u5956\u52B1\uFF08\u542B\u5927\u6210\u529F\u5224\u5B9A\uFF09": "\u{1F381} Claim Reward",
-    "\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A": "\u{1F396}\uFE0F Badge Unlocked: ",
-    "\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09": "\u{1F39F}\uFE0F Invited Friend Gift (Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA)",
-    "\u{1F39F}\uFE0F \u7528\u5238\u514D\u8D39\u5F00 (": "\u{1F39F}\uFE0F Use Ticket (",
-    "\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6": "\u{1F3AF} Milestones (Claimed ",
-    "\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A": "\u{1F3C6} Battle Result: ",
-    "\u{1F3C6} \u6BCF\u65E5\u516C\u5E73\u8BD5\u70BC \xB7": "\u{1F3C6} Daily Fair Trial \xB7",
-    "\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A": "\u{1F3C6} Relic Unlocked: ",
-    "\u{1F3FA} \u57FA\u56E0\u9057\u7269": "\u{1F3FA} Relics",
-    "\u{1F464} \u8D26\u53F7\u4E0E\u5B58\u6863\u540C\u6B65": "\u{1F464} Account & Sync",
-    "\u{1F480} \u6311\u6218\u5931\u5229\uFF08\u654C\u65B9\u5269\u4F59": "\u{1F480} Defeat (Enemy left ",
-    "\u{1F4A1} \u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002": "\u{1F4A1} Win Extinction Trials for permanent relics & targeted mutagens that boost pack odds.",
-    "\u{1F4A5} \u5E0C\u514B\u82CF\u9C81\u4F2F\u649E\u51FB\uFF01\u5168\u961F\u5171\u627F\u53D7": "\u{1F4A5} Chicxulub impact! Total opening AoE DMG: ",
-    "\u{1F4CA} \u4ECA\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u6392\u884C\u699C\uFF08": "\u{1F4CA} Today\u2019s Verified Seed Board (",
-    "\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB": "\u{1F4CB} Copy Receipt Code",
-    "\u{1F4CB} \u590D\u5236\u94FE\u63A5": "\u{1F4CB} Copy Link",
-    "\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09": "\u{1F501} Cross-Device Sync Code (EVO2)",
-    "\u{1F525}\u4E3BC\u653E\u5927\xD71.25": "\u{1F525} Carry \xD71.25",
-    "\u{1F525}\u7194\u706B\u7701\u6750 -": "\u{1F525} Ember Cost -",
-    "\u{1F52E} \u53D8\u5F02\u53D8\u4F53 \xD78 \u964D\u4E34 \xB7": "\u{1F52E} Mutant \xD78 \xB7",
-    "\u{1F5FC} \u4F7F\u7528\u5F53\u524D\u5C0F\u961F\u5F00\u59CB\u722C\u5854": "\u{1F5FC} Start Tower with Squad",
-    "\u{1F5FC} \u6BCF\u65E5\u901F\u901A\u5854\uFF08": "\u{1F5FC} Daily Gauntlet (",
-    "\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C": "\u{1F5FC} Rogue Tower \xB7 Floor ",
-    "\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08\u5171 10 \u5C42\uFF09": "\u{1F5FC} Food-Chain Rogue Tower (10 Floors)",
-    "\u{1F6E1}\uFE0F \u53CD\u538B\u9636\u4FDD\u62A4\u5DF2\u5F00\u542F\uFF08\u6309\u6307\u6570\u6218\u529B\u4E0E\u961F\u5185\u6700\u9AD8\u9636\u52A8\u6001\u5B9A\u9636\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886": "\u{1F6E1}\uFE0F Anti-scaling protection ON (matches power & max stage). First clear rewards daily (claimed ",
-    "\u{1F6E1}\uFE0F \u6BCF\u65E5\u626B\u8361\u9650\u5236\uFF1A\u6BCF\u53EA Boss \u6BCF\u65E5\u7B2C 1 \u6B21\u5168\u989D\u5956\u52B1\uFF0C\u7B2C 2\u20133 \u6B21 20% \u8D44\u6E90\uFF08\u65E0\u8BF1\u53D8\u5242\uFF09\uFF0C\u7B2C 4 \u6B21\u8D77\u4E3A\u514D\u8D39\u7EC3\u4E60\u3002": "\u{1F6E1}\uFE0F Sweep limits: 1st run 100%, 2nd\u20133rd 20% (no mutagen), 4th+ free practice.",
-    "\u{1F6E1}\uFE0F\u5168\u76D8+5%\u5149\u73AF": "\u{1F6E1}\uFE0F +5% Board Aura",
-    "\u{1F916} \u667A\u80FD\u6311\u95F2\u7F6E\u5361\u51FA\u53D1": "\u{1F916} Auto-Pick & Dispatch",
-    "\u{1F9EA} \u5B9A\u5411\u8BF1\u53D8\u5242\u6CE8\u5165\uFF1A": "\u{1F9EA} Infuse Mutagen: ",
-    "\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A": "\u{1F9EA} Infused & spent: ",
-    "\u{1F9EA}\u300A\u8FDB\u5316\u5361\u5305 Evolve Cards\u300B\u2014 \u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u4E00\u8DEF\u5408\u6210\u5230\u5B87\u5B99\u5947\u70B9\uFF01": "\u{1F9EA} Card Evolution Game \u2014 evolve from primordial molecules to cosmic singularity!",
-    "\u{1F9EC} \u57FA\u56E0\u878D\u5408\u4E2D\u2026": "\u{1F9EC} Fusing genomes\u2026",
-    "\u{1F9EC} \u6D3B\u8DC3\u751F\u6001\u76D8\u4E0E 6 \u8C31\u7CFB\u7F81\u7ECA": "\u{1F9EC} Ecosystem Board & 6 Synergies",
-    "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71 +": "\u{1F9EC} Missing Parent \xD71 +",
-    "\u{1F9ED} 10 \u9636\u6F14\u5316\u83B7\u53D6\u6D41\u7A0B": "\u{1F9ED} 10-Stage Evolution Roadmap",
-    "\u{1F9ED} \u67E5\u770B\u5B8C\u6574 10 \u9636\u83B7\u53D6\u6D41\u7A0B": "\u{1F9ED} Full 10-Stage Roadmap",
-    "\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063": "\u{1F9ED} Expeditions finished offline",
-    "\u{1F9ED} \u95F2\u7F6E\u5361\u6F14\u5316\u6D3E\u9063\u59D4\u6258": "\u{1F9ED} Idle Card Expeditions",
-    "\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "! Welcome gift received: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
-    "\uFF08\u4EC5\u5217\u672A\u4E0A\u9635\u6216\u591A\u4F59\u7A7A\u95F2\u526F\u672C\uFF09": "(benched & spare copies only)",
-    "\uFF08\u5C42\u5206": "(Floor pts ",
-    "\uFF08\u5DF2\u6309\u7A00\u6709\u5EA6\u6392\u5E8F\uFF09": "(sorted by rarity)",
-    "\uFF08\u5F53\u524D\u8C31\u7CFB\u52A0\u6210 \xD7": "(Affinity bonus \xD7",
-    "\uFF08\u654C\u5B9A\u9636": "(Enemy S",
-    "\uFF08\u6BCF\u4E2A\u5B58\u6863\u7EC8\u8EAB\u9650\u9886 1 \u6B21\u65B0\u4EBA\u793C\uFF09": "(1 welcome gift per save)",
-    "\uFF08\u73B0\u6709": "(Owned ",
-    "\uFF09\u5DF2\u6838\u9500\u8FC7\uFF0C\u4E0D\u80FD\u91CD\u590D\u9886\u53D6": ") already redeemed",
-    "\uFF09\uFF0C\u8BF7\u5148\u4E0B\u9635\u4E00\u5F20\u5361\u724C\u6216\u63D0\u5347\u6F14\u5316\u9636\u6BB5\u6269\u5BB9": ") \u2014 remove a card or advance era to expand",
-    "\uFF09\uFF0C\u91CD\u590D\u6311\u6218\u4ECD\u53EF\u51B2\u5C42\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002": "); replays still count for best floor & badges.",
-    "\uFF0C\u4E0E\u4F60\u7684": ", paired with your ",
-    "\uFF0C\u5E76\u81EA\u52A8\u751F\u6210\u56DE\u6267\u7801\u53D1\u56DE\u7ED9\u597D\u53CB\u9886\u5956\u3002": " and auto-generate a receipt code for your friend.",
-    "\uFF0C\u6765\u4E00\u8D77\u6495\u5361\u5305\u3001\u6253\u5927\u706D\u7EDD Boss \u722C\u5854\uFF01": " \u2014 come open packs and fight Extinction Bosses!",
-    "\uFF0C\u7EAF\u62FC\u914D\u961F\u514B\u5236\u4E0E\u8BCD\u7F00\u5E94\u5BF9\uFF01": " \u2014 pure squad synergy & counter play!",
-    "\uFF0C\u96C6\u9F50 6 \u79CD\u5373\u89E3\u9501\u539F\u6838\u5361\u5305\u3002": " \u2014 collect 6 species to unlock Prokaryote Pack.",
-    // === v3 实测补漏 ===
-    "\u52A0\u5206\u7279\u6027\uFF1A": "Bonus Trait: ",
-    \u672A\u89E3\u9501\u9057\u7269: "Locked Relic",
-    \u53D1\u8D77\u6311\u6218: "Challenge",
-    \u4E0B\u4E00\u76EE\u6807: "Next Goal",
-    \u672A\u5230\u8FBE: "Not Reached",
-    \u53BB\u5F00\u5361\u5305: "Open Packs",
-    \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210: "Craftable Only",
-    "\u539F\u59CB\u6C64/\u539F\u6838\u5305": "Soup / Prokaryote Packs",
-    "\u539F\u6838/\u771F\u6838\u5305": "Prokaryote / Eukaryote Packs",
-    "\u771F\u6838/\u591A\u7EC6\u80DE\u5305": "Eukaryote / Multicell Packs",
-    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u5305": "Multicell / Cambrian Packs",
-    \u5BD2\u6B66\u7EAA\u5305: "Cambrian Pack",
-    \u591A\u7EC6\u80DE\u5305: "Multicell Pack",
-    \u771F\u6838\u5305: "Eukaryote Pack",
-    \u539F\u6838\u5305: "Prokaryote Pack",
-    \u539F\u59CB\u6C64\u5305: "Soup Pack",
-    // === v4 清除最后 9 处英文残词 ===
-    "\u514D\u8D39\u51B7\u5374\uFF1A": "Free CD: ",
-    "\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss\uFF08\u9996\u80DC\u5956\uFF09": "\u2694\uFE0F Fight Daily Boss (1st Win)",
-    "\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss\uFF08\u51B2\u5206\uFF09": "\u2694\uFE0F Fight Daily Boss (Score)",
-    "\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854\uFF08\u9996\u901A\u5238\uFF09": "\u{1F5FC} Run 3-Floor Gauntlet (1st Ticket)",
-    "\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854\uFF08\u51B2\u5206\uFF09": "\u{1F5FC} Run 3-Floor Gauntlet (Score)",
-    "\u672C\u673A\u591A\u8D26\u53F7\u4E0E 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u5BF9\u7167\u699C\uFF0C\u540C\u65F6\u652F\u6301\u5BFC\u5165\u597D\u53CB EVO2-SCORE- \u6218\u7EE9\u7801 PK\u3002": "Local saves & 6 seeded NPC benchmark squads \u2014 also supports verified friend EVO2-SCORE- imports.",
-    "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\u3002": "Includes 6 seeded NPC benchmark squads, local saves, and replay-verified friend score codes.",
-    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u5927\u7206\u53D1\u5305": "Multicell / Cambrian Packs",
-    "\u539F\u59CB\u6C64/\u539F\u6838\u7B49\u5305": "Soup / Prokaryote Packs",
-    "\u539F\u6838/\u771F\u6838\u7B49\u5305": "Prokaryote / Eukaryote Packs",
-    "\u771F\u6838/\u591A\u7EC6\u80DE\u7B49\u5305": "Eukaryote / Multicell Packs",
-    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u7B49\u5305": "Multicell / Cambrian Packs",
-    \u5BD2\u6B66\u7EAA\u5361\u5305\u5238: "Cambrian Pack Ticket",
-    \u591A\u7EC6\u80DE\u5361\u5305\u5238: "Multicell Pack Ticket",
-    \u539F\u6838\u5361\u5305\u5238: "Prokaryote Pack Ticket",
-    \u539F\u59CB\u6C64\u5361\u5305\u5238: "Soup Pack Ticket",
-    \u5BD2\u6B66\u7EAA\u5361\u5305: "Cambrian Pack",
-    \u539F\u6838: "Prokaryote",
-    \u771F\u6838: "Eukaryote",
-    \u5BD2\u6B66\u7EAA: "Cambrian",
-    // === v6 稀有卡 5 档横幅/悬念词条 + 账号按钮修复 ===
-    "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7": "\u{1F464} Register / Sign In",
-    \u9AD8\u80FD\u6CE2\u52A8: "High Energy",
-    \u795E\u8BDD\u5171\u9E23: "Mythic Aura",
-    \u5947\u70B9\u964D\u4E34: "Cosmic Surge",
-    \u70B9\u51FB\u7FFB\u5F00: "Tap to Flip",
-    "\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \xB7 \u5B87\u5B99\u89C9\u9192 \xB7": "\u{1F308} PRIMAL \xD730 \xB7 COSMIC AWAKENING \xB7",
-    "\u964D\u4E16 \xB7": "DESCENDS \xB7",
-    "\u5B87\u5B99\u89C9\u9192 \xB7": "COSMIC AWAKENING \xB7",
-    \u67E5\u770B\u83B7\u53D6\u8DEF\u7EBF: "Unlock Guide",
-    // === 单字精确标签（Layer 0 精确匹配，不参与子串替换） ===
-    "\uFF0C\u4F59": ", left ",
-    \u83B7\u5F97\u6700\u521D: "Pull your first ",
-    "\u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA": " molecule cards to start producing RNA/s",
-    \u5F53\u524D\u5DF2\u6536\u96C6: "Collected so far ",
-    \u9700: "Need",
-    \u5206: "pts",
-    \u5C42: "F",
-    \u4F59: "left",
-    // === v10 派遣分档、外置战斗速度与阶梯肉鸽爬塔 ===
-    "\u6218\u6597\u901F\u5EA6\uFF1A": "Battle Speed: ",
-    \u77AC\u95F4: "Instant",
-    "\u77ED\u9014\u52D8\u63A2\uFF1A\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Short Survey: Send idle low-tier cards to gather era resources.",
-    "\u4E2D\u7A0B\u91C7\u6837\uFF1A\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u4E30\u539A\u8D44\u6E90\u3002": "Sampling Run: Brings back 1 missing parent card plus rich resources.",
-    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u8017\u65F6\u968F\u5361\u5305\u5C42\u7EA7\u9012\u589E\uFF0C\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238 + \u5927\u91CF\u8D44\u6E90\uFF08\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF09\u3002": "Deep Expedition: Duration scales with pack tier; awards a free Pack Ticket + huge resources.",
-    \u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E: "Save & Preferences",
-    "\u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58": "Autosaves every 8s",
-    "\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361": "Escalating risk & rewards: Elites at F3/F8/F9 \xB7 Boss Tickets at F5/F10 \xB7 Parent cards at F8\u2013F10",
-    \u6D45\u5C42: "Shallow",
-    \u7CBE\u82F1: "Elite",
-    \u6DF1\u6E0A: "Abyss",
-    "\u534A\u7A0B Boss": "Mid-Boss",
-    \u4E2D\u6DF1\u5C42: "Deep",
-    \u9AD8\u5371: "Hazard",
-    \u5B88\u95E8\u9738\u4E3B: "Gatekeeper",
-    \u7EC8\u7109\u9876\u70B9: "Apex Boss",
-    "\u6D45\u5C42\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u673A\u5236\uFF0C\u9002\u5408\u70ED\u8EAB\u53E0\u7A81\u53D8\u3002": "Shallow predator with no special mechanic \u2014 great for warming up.",
-    "\u653B\u51FB\u7565\u589E\u7684\u7FA4\u5C45\u730E\u624B\uFF0C\u7A33\u6B65\u63A8\u8FDB\u5373\u53EF\u3002": "Slightly stronger pack hunter \u2014 push forward steadily.",
-    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\uFF08\u9700\u7206\u53D1\u538B\u5236\uFF09\u3002": "Elite: Heals 5% HP every 2 rounds (burst it down).",
-    "\u6DF1\u6E0A\u5BD2\u6D41\uFF1A\u6BCF 2 \u56DE\u5408\u51BB\u7ED3\u964D\u4F4E\u5168\u961F\u653B\u51FB -25%\u3002": "Abyss Chill: Freezes squad (-25% ATK) every 2 rounds.",
-    "\u534A\u7A0B\u9996\u9886\uFF1A\u6BCF 2 \u56DE\u5408\u6C38\u4E45\u653B\u51FB +10%\uFF0C\u901A\u5173\u6389\u5361\u5305\u5238\uFF01": "Mid-Boss: Gains +10% ATK every 2 rounds \u2014 drops a Pack Ticket!",
-    "\u5C04\u7EBF\u6E17\u900F\uFF1A\u5B9A\u671F\u65E0\u89C6\u90E8\u5206\u62A4\u76FE\u7A7F\u900F\u6253\u51FB\u5355\u4F53\u3002": "Gamma Pierce: Periodically bypasses shield on one target.",
-    "\u7194\u5CA9\u55B7\u53D1\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u9020\u6210\u707C\u70E7\u4F24\u5BB3\u3002": "Magma Surge: Scorches the entire squad every 2 rounds.",
-    "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01": "Thorns Elite: Enrages + reflects 8% DMG \u2014 drops a parent card!",
-    "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01": "Gatekeeper: AoE collapse + enrage \u2014 drops parent card & High-Energy Mutagen!",
-    "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01": "Apex Boss: Drops top Pack Ticket, 3 High-Energy Mutagens & shiny-chance card!",
-    \u591A\u8C31\u5171\u9E23: "Prism Swarm",
-    "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002": "+7% team DMG per unique Affinity in squad.",
-    \u9876\u70B9\u72C2\u5316: "Apex Frenzy",
-    "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002": "Squad ATK ramps +8% each round (up to 8 stacks).",
-    \u57FA\u56E0\u8D85\u9891: "Gene Overdrive",
-    "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002": "Active skills cast every 2 rounds instead of 3.",
-    \u6D85\u69C3\u80DE\u819C: "Phoenix Membrane",
-    "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002": "Start each floor healing 35% HP with a 15% shield.",
-    \u666E\u901A: "Common",
-    \u7A00\u6709: "Rare",
-    \u53F2\u8BD7: "Epic",
-    \u5237\u65B0\u7A81\u53D8: "Reroll Buffs",
-    "\u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A": "Parent Card Drop: ",
-    "\u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71": "Missing Parent \xD71",
-    "\u901A\u5C42\u5956\u52B1\uFF1A": "Floor Reward: ",
-    \u8FCE\u6218\u7B2C: "Fight F",
-    \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
-    \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
-    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now",
-    \u5168\u670D\u603B\u699C: "Global Ranks",
-    \u67E5\u770B\u5168\u670D\u603B\u699C: "Global Ranks",
-    \u7EFC\u5408\u6F14\u5316\u79EF\u5206: "Evolution Score",
-    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power"
-  };
-
-  // i18n.js
-  var LANG_STORAGE_KEY = "evolve_cards_lang_v1";
-  function detectLang() {
-    try {
-      let ql = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
-      if (ql === "en" || ql === "zh" || ql === "zh-cn") return ql.startsWith("zh") ? "zh" : "en";
-      let dl = (document.getElementById("evolveGameRoot")?.dataset?.lang || "").toLowerCase();
-      if (dl === "en" || dl === "zh" || dl === "zh-cn") return dl.startsWith("zh") ? "zh" : "en";
-      let htmlLang = (document.documentElement.lang || "").toLowerCase();
-      if (htmlLang.startsWith("zh")) return "zh";
-      if (htmlLang.startsWith("en")) return "en";
-      let saved = (localStorage.getItem(LANG_STORAGE_KEY) || "").toLowerCase();
-      if (saved === "en" || saved === "zh") return saved;
-    } catch {
-    }
-    return "en";
-  }
-  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), trCache = /* @__PURE__ */ new Map(), PHRASES = {
-    // === 开卡包页完整句式（防拆节点与短词误伤） ===
-    "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D": "Step 1: Tear open your free Primordial Soup Pack",
-    "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u8FDB\u5316\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 prebiotic molecules to start generating RNA/s and unlock higher packs and evolution tiers.",
-    \u7ACB\u5373\u53BB\u5F00\u9996\u5305: "Open First Pack",
-    \u91CC\u7A0B\u7891\u5956\u52B1: "Milestone Reward",
-    \u521D\u6B21\u63A2\u7D22: "First Discovery",
-    "\u5F00\u542F\u7B2C 1 \u4E2A\u6F14\u5316\u5361\u5305": "Open your 1st evolution pack",
-    \u5168\u90E8\u91CC\u7A0B\u7891: "All Milestones",
-    "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427": "Welcome to the primordial ocean! Tear open your free Primordial Soup Pack to collect your first molecules.",
-    "1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002": "Stages 1\u20136 drop from progressively unlocked packs; Stages 7\u201310 (Tribe \u2192 Singularity) are craft-only.",
-    "\u50AC\u5316\u539F\u59CB\u6C64 +1 RNA": "Catalyze Soup +1 RNA",
-    \u6F14\u5316\u5361\u5305\u5546\u5E97: "Evolution Pack Shop",
-    "\u5361\u5305\u9700\u6309\u6F14\u5316\u9636\u6BB5\u9010\u4E00\u89E3\u9501\uFF1B\u4EF7\u683C\u4E0E\u4EA7\u51FA\u66F2\u7EBF\u5DF2\u8C03\u4F18\uFF0C\u5F62\u6210\u7A33\u5B9A\u7684\u6302\u673A \u2192 \u5F00\u5305 \u2192 \u8FDB\u5316\u95ED\u73AF": "Packs unlock stage by stage with tuned production and crafting loops.",
-    "\u67E5\u770B\u5B8C\u6574 S10 \u83B7\u53D6\u6D41\u7A0B": "View Full S10 Roadmap",
-    "\u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5361\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002": "Conquer Extinction Trials for permanent relics and targeted mutagens that boost pack affinity or variant odds.",
-    "\u524D\u5F80\u6F14\u5316\u8BD5\u70BC \u2192": "Go to Trials \u2192",
-    "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305": "Prebiotic chemical soup \u2014 1 free pack every 4 hours.",
-    "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD": "Prokaryote era boom with higher R / SR drop rates.",
-    "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7": "Organelle revolution \u2014 last card guaranteed R or higher.",
-    "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD": "Multicellular synergy \u2014 last card guaranteed SR+, rare LR drops.",
-    "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01": "Cambrian explosion \u2014 last card SSR+, guaranteed LR within 30 packs!",
-    "\u6536\u96C6 6 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\uFF08\u6216\u89E3\u9501\u4EFB\u610F\u7B2C 2 \u9636\u5361\uFF09\u540E\u5F00\u653E": "Collect 6 Soup molecules (or any Stage 2 card) to unlock",
-    "\u5148\u901A\u8FC7\u539F\u6838\u5361\u5305\u6216\u5408\u6210\u83B7\u5F97\u4EFB\u610F\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u4EA7\u51FA DNA": "Obtain any Stage 2 Prokaryote card to produce DNA",
-    "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 3 \u9636\u300C\u771F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA ATP": "Obtain any Stage 3 Eukaryote card to produce ATP",
-    "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 4 \u9636\u300C\u591A\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA\u751F\u7269\u8D28": "Obtain any Stage 4 Multicell card to produce Biomass",
-    \u83B7\u53D6\u8DEF\u7EBF: "How to Unlock",
-    "\u5C55\u5F00\u5168\u90E8 9 \u79CD\u8D44\u6E90": "Show all 9 resources",
-    \u6536\u8D77\u8D44\u6E90: "Hide resources",
-    \u5C55\u5F00\u5168\u90E8: "Show all",
-    \u79CD\u8D44\u6E90: " resources",
-    "\u5F20/\u5305": " cards/pack",
-    \u5DF2\u5C31\u7EEA: "Ready",
-    \u7ACB\u5373\u901F\u5F00: "Quick Open",
-    \u7EAF\u6587\u5B57\u901F\u5F00: "Text Quick Open",
-    \u514D\u8D39\u9886\u53D6: "Claim Free",
-    \u514D\u8D39\u5F00\u5305: "Open Free",
-    \u518D\u5F00\u4E00\u5305: "Open Another",
-    \u751F\u547D\u8BDE\u751F\u524D: "Prebiotic",
-    \u5C55\u5F00: "Expand",
-    \u6F14\u5316\u5361\u5305: "Evolution Pack",
-    \u5361\u5305\u5546\u5E97: "Pack Shop",
-    \u5206\u5B50\u5361: "molecules",
-    \u8FDB\u5316\u9636\u6BB5: "evolution tiers",
-    \u8FDB\u5316\u95ED\u73AF: "evolution loop",
-    \u5B8C\u6574\u6D41\u7A0B: "full roadmap",
-    "\u8FDB\u5EA6\uFF1A": "Progress: ",
-    "\u8FDB\u5EA6:": "Progress:",
-    \u5F00\u5305: "open packs",
-    \u9996\u5305: "first pack",
-    \u7ACB\u5373: "Now ",
-    \u70B9\u51FB\u6495\u5F00: "Click to Tear",
-    \u6ED1\u52A8\u6495\u5F00: "Swipe to Tear",
-    // === 品牌与顶栏 ===
-    \u6F14\u5316: "Evolution",
-    \u8FDB\u5316\u5361\u5305: "Card Evolution",
-    \u53EF\u73A9\u539F\u578B: "Online Game",
-    "\u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u8FDB\u5316\u81F3\u5B87\u5B99\u5947\u70B9 \xB7 122 \u79CD\u5168\u606F\u5361\u724C": "From primordial chemistry to cosmic singularity \xB7 122 holographic cards",
-    \u5F00\u5361\u5305: "Packs",
-    \u514D\u8D39: "Free",
-    \u751F\u6001\u6D3E\u9063: "Ecosystem",
-    \u6F14\u5316\u8BD5\u70BC: "Trials",
-    \u6F14\u5316\u8DEF\u7EBF: "Roadmap",
-    \u5408\u6210\u8FDB\u5316: "Evolve",
-    \u7269\u79CD\u56FE\u9274: "Codex",
-    \u9762\u677F: "Dashboard",
-    \u6E38\u5BA2: "Guest",
-    "\u767B\u5F55/\u6CE8\u518C": "Sign In",
-    \u660E\u4EAE: "Light",
-    \u6DF1\u8272: "Dark",
-    \u7EAF\u6587\u5B57: "Text Only",
-    \u5B8C\u6574\u7248: "Visual",
-    \u97F3\u6548: "Sound",
-    \u9759\u97F3: "Muted",
-    \u6570\u503C\u8868: "Guide",
-    "\u6B63\u5728\u52A0\u8F7D 122 \u5F20\u5361\u724C\u6570\u636E\u4E0E\u6F14\u5316\u56FE\u8C31\u2026": "Loading 122 species cards and evolution tree\u2026",
-    "\u5207\u6362\u660E\u4EAE / \u6DF1\u8272\u6A21\u5F0F": "Toggle Light / Dark theme",
-    "\u5207\u6362\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\uFF0C\u5173\u95ED\u5168\u90E8\u7C92\u5B50\u4E0E\u52A8\u753B\u7279\u6548\uFF09": "Toggle zero-image text-only mode (no particles or animations)",
-    \u5207\u6362\u97F3\u6548: "Toggle sound effects",
-    "\u8D26\u53F7\u6CE8\u518C\u3001\u767B\u5F55\u4E0E\u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4": "Account, cloud sync and transfer codes",
-    // === 资源与时代 ===
-    \u539F\u59CB\u6C64: "Primordial Soup",
-    \u539F\u6838\u7EC6\u80DE: "Prokaryote",
-    \u771F\u6838\u7EC6\u80DE: "Eukaryote",
-    \u591A\u7EC6\u80DE: "Multicellular",
-    \u8FDC\u53E4\u6D77\u6D0B: "Ancient Ocean",
-    \u767B\u9646: "Landfall",
-    \u667A\u6167\u90E8\u843D: "Tribe",
-    \u6587\u660E: "Civilization",
-    \u661F\u9645: "Interstellar",
-    \u5947\u70B9: "Singularity",
-    \u751F\u7269\u8D28: "Biomass",
-    \u517B\u5206: "Nutrients",
-    \u98DF\u7269: "Food",
-    \u77E5\u8BC6: "Knowledge",
-    \u80FD\u91CF: "Energy",
-    \u661F\u5C18: "Stardust",
-    \u672A\u542F\u7A0B: "Starting",
-    // === 稀有度 ===
-    \u666E\u901A: "Common",
-    \u4F18\u79C0: "Uncommon",
-    \u7A00\u6709: "Rare",
-    \u53F2\u8BD7: "Epic",
-    \u4F20\u8BF4: "Legendary",
-    \u795E\u8BDD: "Mythic",
-    \u8FDC\u53E4: "Ancient",
-    \u521B\u4E16: "Genesis",
-    \u661F\u8FB0: "Stellar",
-    // === 6 大谱系 ===
-    \u751F\u673A: "Verdant",
-    \u96F7\u7535: "Spark",
-    \u6F6E\u6C50: "Tide",
-    \u7194\u706B: "Ember",
-    \u6676\u5CA9: "Stone",
-    \u661F\u8F89: "Astral",
-    // === 5 种特性与定位 ===
-    \u8FDF\u7F13: "Sluggish",
-    \u7A33\u5B9A: "Steady",
-    \u5747\u8861: "Balanced",
-    \u65FA\u76DB: "Vigorous",
-    \u591A\u4EA7: "Prolific",
-    \u63A2\u9669\u738B: "Explorer",
-    \u5168\u76D8\u5149\u73AF: "Board Aura",
-    \u5168\u80FD\u8865\u4F4D: "All-Rounder",
-    \u76F8\u90BB\u62D0: "Buffer",
-    \u4E3B\u529B\u4E3BC: "Main Carry",
-    \u539A\u7532: "Tank",
-    \u7EED\u822A: "Sustain",
-    \u7A81\u51FB: "Striker",
-    \u5148\u624B: "Vanguard",
-    \u4E3BC: "Carry",
-    "\u6D3E\u9063+40%\u901F / \u5927\u6210\u529F+18%": "Expedition +40% SPD / Great +18%",
-    "\u5168\u76D8\u4EA7\u51FA+5%\u5149\u73AF": "Board output +5% aura",
-    "\u6D3E\u9063\u5927\u6210\u529F+12%": "Expedition Great +12%",
-    "\u5DE6\u53F3\u76F8\u90BB\u683C+18%": "Adjacent slots +18%",
-    "\u76F8\u90BB\u589E\u76CA\u653E\u5927\xD71.25": "Adjacent buffs \xD71.25",
-    "\u4E0D\u9002\u5408\u4E0A\u9635\u62A2\u4EA7\u51FA\uFF0C\u4F46\u6D3E\u53BB\u6F14\u5316\u6D3E\u9063\u65F6\u901F\u5EA6 +40%\u3001\u5927\u6210\u529F\u7387 +18%\uFF0C\u662F\u6700\u4F73\u6253\u5DE5\u5361\u3002": "Weak on board output, but +40% speed and +18% great-success rate on expeditions.",
-    "\u4E0A\u9635\u65F6\u4E3A\u6574\u4E2A\u751F\u6001\u76D8\u63D0\u4F9B +5% \u4EA7\u51FA\u5149\u73AF\uFF08\u591A\u5F20\u53EF\u53E0\u52A0\uFF09\u3002": "Grants +5% output aura to the entire ecosystem board (stacks).",
-    "\u5C5E\u6027\u5747\u8861\uFF0C\u4EFB\u610F\u6D3E\u9063\u59D4\u6258\u5747\u989D\u5916\u63D0\u4F9B +12% \u5927\u6210\u529F\u7387\u3002": "Balanced stats, grants +12% great-success rate on any expedition.",
-    "\u4E0A\u9635\u65F6\u4E3A\u7D27\u90BB\u5DE6\u4FA7\u4E0E\u53F3\u4FA7\u7684 2 \u4E2A\u69FD\u4F4D\u5404\u63D0\u4F9B +18% \u4EA7\u51FA\u52A0\u6210\u3002": "Boosts the 2 immediately adjacent slots by +18% each.",
-    "\u57FA\u7840\u4EA7\u51FA\u6700\u9AD8\uFF08\xD71.35\uFF09\uFF0C\u4E14\u5403\u5DE6\u53F3\u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA\u65F6\u6548\u679C\u989D\u5916\u653E\u5927 \xD71.25\u3002": "Highest base output (\xD71.35) and amplifies adjacent slot buffs by \xD71.25.",
-    // === 变体 ===
-    \u95EA\u5149: "Shiny",
-    \u53D8\u5F02: "Mutant",
-    \u539F\u521D: "Primal",
-    // === 5 种卡包 ===
-    \u539F\u59CB\u6C64\u5361\u5305: "Primordial Soup Pack",
-    \u539F\u6838\u5361\u5305: "Prokaryote Pack",
-    \u771F\u6838\u5361\u5305: "Eukaryote Pack",
-    \u591A\u7EC6\u80DE\u5361\u5305: "Multicell Pack",
-    \u5BD2\u6B66\u7EAA\u5927\u7206\u53D1: "Cambrian Explosion Pack",
-    \u5DF2\u9501\u5B9A: "Locked",
-    \u672A\u89E3\u9501: "Locked",
-    \u5DF2\u89E3\u9501: "Unlocked",
-    \u4FDD\u5E95: "Pity",
-    \u514D\u8D39\u6495\u5F00: "Open Free",
-    \u7528\u5238\u5F00\u5305: "Use Ticket",
-    \u7ACB\u5373\u5F00\u542F: "Open Pack",
-    "\u5F00\u542F 1 \u5305": "Open \xD71",
-    \u5341\u8FDE\u901F\u5F00: "Open \xD710",
-    \u624B\u52A8\u50AC\u5316: "Catalyze",
-    \u50AC\u5316: "Catalyze",
-    "\u70B9\u51FB\u6216\u6309\u7A7A\u683C\u624B\u52A8\u5408\u6210 RNA": "Click or press Space to synthesize RNA",
-    \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305: "Share for Free Packs",
-    \u5206\u4EAB\u9886\u5361\u5305: "Share for Packs",
-    \u9080\u8BF7\u597D\u53CB: "Invite Friends",
-    \u514D\u8D39\u5361\u5305\u5238: "Free Pack Tickets",
-    \u5361\u5305\u5238: "Pack Ticket",
-    \u5B9A\u5411\u8BF1\u53D8\u5242: "Targeted Mutagens",
-    "\u70B9\u51FB\u6FC0\u6D3B\u540E\u6BCF\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F": "Click to infuse; consumes 1 per pack",
-    \u5DF2\u6FC0\u6D3B: "Active",
-    \u5DF2\u5378\u4E0B: "Removed",
-    \u65E0\u6CE8\u5165: "None",
-    \u6CE8\u5165\u4E2D: "Infused",
-    "\u5F53\u524D\u65E0\u53EF\u7528\u8BF1\u53D8\u5242\uFF08\u51FB\u8D25\u5927\u706D\u7EDD Boss \u6216\u722C\u5854\u83B7\u53D6\uFF09": "No mutagens owned yet (earn from Extinction Bosses & Tower).",
-    \u5F00\u5361\u5305\u4E0E\u63A2\u7D22: "Card Packs & Discovery",
-    "\u7EAF\u6587\u5B57\u6781\u7B80\u5F00\u5305\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7C92\u5B50\u52A8\u753B\uFF09": "Text-only instant pack opener (zero images & animations)",
-    // === 生态盘 & 派遣 ===
-    \u6D3B\u8DC3\u751F\u6001\u76D8: "Ecosystem Board",
-    \u95F2\u7F6E\u5361\u6D3E\u9063: "Expeditions",
-    \u6F14\u5316\u6D3E\u9063\u59D4\u6258: "Evolution Expeditions",
-    \u751F\u6001\u76D8\u7F81\u7ECA: "Board Synergies",
-    \u4E00\u952E\u6700\u4F18\u4E0A\u9635: "Auto-Optimal",
-    \u6E05\u7A7A\u69FD\u4F4D: "Clear Board",
-    \u9884\u8BBE: "Preset",
-    \u4FDD\u5B58\u5F53\u524D\u4E3A\u9884\u8BBE: "Save Preset",
-    \u7A7A\u69FD\u4F4D: "Empty Slot",
-    \u70B9\u51FB\u4E0A\u9635: "Click to Deploy",
-    \u4E0B\u9635: "Remove",
-    \u5DE6\u79FB: "Move Left",
-    \u53F3\u79FB: "Move Right",
-    \u5207\u6362: "Swap",
-    \u6D3E\u9063\u4E2D: "On Expedition",
-    \u5DF2\u5B8C\u6210: "Complete",
-    \u9886\u53D6\u5956\u52B1: "Claim Reward",
-    \u7ACB\u5373\u53EC\u56DE: "Recall",
-    \u653E\u5F03\u53EC\u56DE: "Recall",
-    \u667A\u80FD\u6311\u5361: "Auto-Pick",
-    \u51FA\u53D1\u6D3E\u9063: "Dispatch",
-    \u5237\u65B0\u59D4\u6258: "Refresh Board",
-    \u5DF2\u9886\u5956: "Claimed",
-    \u8FDB\u884C\u4E2D: "In Progress",
-    \u7A7A\u95F2: "Idle",
-    \u9884\u8BA1\u5927\u6210\u529F\u7387: "Est. Great Success",
-    \u6D3E\u9063\u961F\u4F0D: "Expedition Team",
-    \u95F2\u7F6E\u5361\u57FA\u7840\u4EA7\u51FA: "Bench output",
