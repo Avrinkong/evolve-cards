@@ -1,3 +1,39 @@
+    "\u2728 \u8FDB\u5316\u5408\u6210\u6210\u529F\uFF01": "\u2728 Evolution Complete!",
+    "\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A": ". Send this receipt code to your inviter so they can claim their pack:",
+    "\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01": '" deployed to Ecosystem Board!',
+    "\u300D\u53EF\u7528\u95F2\u7F6E\u526F\u672C\u4E0D\u8DB3\uFF08\u9700": '" lacks spare idle copies (need ',
+    "\u300D\u5404 \xD7": '" each \xD7',
+    "\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A": '" reward claimed: ',
+    "\u300D\u5DF2\u51FA\u53D1\uFF01": '" dispatched!',
+    "\u300D\u6218\u7EE9\uFF08\u603B\u5206": '" result (Total ',
+    "\u300D\u666E\u901A\u5361\uFF1A+": '" Common card: +',
+    "\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09": '" moved to Bench (15% output, dispatchable)',
+    "\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F": '" auto-built counter-affinity squad',
+    "\u300D\u83B7\u53D6\u6D41\u7A0B": '" unlock guide',
+    "\u300D\u83B7\u5F97": '" received ',
+    "\u300D\u9020\u6210": '" dealt ',
+    "\u300D\u9636\u6BB5\u4F4E\u4E8E\u8981\u6C42\uFF08\u9700\u7B2C": '" stage is too low (need S',
+    "\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09": '" (equip in Badges tab)',
+    "\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01": '", active on next pack!',
+    "\u300D\uFF0C\u5E78\u5B58": '", survived ',
+    "\u300D\uFF0C\u9020\u6210": '", dealing ',
+    "\u300D\uFF1A\u83B7": '": got ',
+    // === 开包 / 生态盘 / 派遣 ===
+    "\u4E0A\u9635\u5361\u4EAB\u6709 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + \u7F81\u7ECA\u52A0\u6210\uFF1B\u672A\u4E0A\u9635\u95F2\u7F6E\u5361\u4EC5 15% \u4EA7\u51FA\uFF08\u4F46\u53EF\u6D3E\u53BB\u4E0B\u65B9\u59D4\u6258\u6253\u5DE5\uFF01\uFF09": "Deployed cards give 100% output + adjacency & synergy buffs; benched cards give 15% (and can run expeditions below!).",
+    "\u4E0B\u4E00\u6863(": "Next (",
+    \u4E0D\u5339\u914D: "Mismatch",
+    \u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801: "You cannot use your own invite code",
+    \u4E0D\u80FD\u6838\u9500\u81EA\u5DF1\u751F\u6210\u7684\u9080\u8BF7\u56DE\u6267: "You cannot redeem your own receipt",
+    "\u4E13\u5C5E\u5206\u4EAB\u94FE\u63A5\u5DF2\u590D\u5236\uFF01": "Personal invite link copied!",
+    "\u4E25\u683C\u4FDD\u7559\u6BCF\u5F20\u5361\u7684\u6302\u673A\u4EFD\u6570\u4E0E\u4E0B\u6E38\u914D\u65B9\u6700\u5927\u5355\u6B21\u9700\u6C42 + 1\uFF0C\u7EDD\u4E0D\u8BEF\u62C6\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53": "Keeps active & max recipe demand +1 copies; never consumes Shiny/Mutant/Primal.",
+    \u4E2A\u53EF\u9886: " ready",
+    "\u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u7B2C 5 / 10 \u5C42\u989D\u5916\u6389\u843D\u514D\u8D39\u5361\u5305\u5238\u3002": " to boost this run! Floors 5 & 10 also drop Free Pack Tickets.",
+    \u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528: "Cloud account sync enabled",
+    "\u4EBA\uFF09\u3002": " players).",
+    "\u4EC5\u9650\u5408\u6210\u8FDB\u5316\uFF08\u5361\u5305\u65E0\u6CD5\u5F00\u51FA\uFF09": "Craft Only (not in packs)",
+    "\u4ECA\u65E5\u5168\u670D\u699C\u6682\u65E0\u8BB0\u5F55\uFF0C\u5B8C\u6210\u4E00\u6B21\u6BCF\u65E5\u6311\u6218\u5373\u53EF\u62A2\u5360\u699C\u9996\uFF01": "No global scores yet today \u2014 finish a Daily Challenge to claim #1!",
+    "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09": "Daily share reward already claimed (resets UTC+8)",
+    "\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002": "Daily reward already claimed; this run still counts for best score, board & badges.",
     "\u4ECA\u65E5\u5DF2\u9886\u5B8C \xB7 \u7EC3\u4E60\u6A21\u5F0F": "Daily limit hit \xB7 Practice",
     "\u4ECA\u65E5\u626B\u8361\u8BF1\u53D8\u5242\uFF1A": "Daily sweep mutagen: ",
     "\u4ECA\u65E5\u707E\u5384\uFF1A": "Today\u2019s Boss: ",
@@ -1995,10 +2031,10 @@
     return getLang() === "en" ? tr(zh) : zh;
   }
   function renderLockedMiniBackHtml(card) {
-    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span>\u2726</span></div>`;
+    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span class="card-back-sigil"></span></div>`;
   }
   function renderLockedCardBackHtml(card, { clickable = !0 } = {}) {
-    let eraText = getLang() === "en" ? tr(card.eraZh) : card.eraZh;
+    let isEn = getLang() === "en", eraText = isEn ? tr(card.eraZh) : card.eraZh;
     return `
     <div class="tcg-card locked tcg-card-back ${clickable ? "clickable" : ""}" style="--rc:${card.color}" data-card-id="${card.id}">
       <div class="card-back-inner">
@@ -2008,10 +2044,10 @@
             <span class="card-back-stage">S${card.stage}</span>
           </div>
           <div class="card-back-crest" aria-hidden="true">
-            <span class="card-back-star">\u2726</span>
+            <span class="card-back-sigil"></span>
           </div>
           <div class="card-back-foot">
-            <div class="card-back-q">\uFF1F\uFF1F\uFF1F</div>
+            <div class="card-back-q">${isEn ? "Undiscovered" : "\u672A\u53D1\u73B0"}</div>
             <div class="card-back-era">${escapeHtml(eraText)}</div>
           </div>
         </div>
@@ -3003,72 +3039,3 @@
         modal.innerHTML = `
         <div class="stage-head">
           <h3>\u6495\u5F00\u300C${s.pack.zh}\u300D</h3>
-          <button class="ghost" id="btnCloseStage">\u8DF3\u8FC7\u5E76\u6536\u4E0B</button>
-        </div>
-        <div id="tearMount" style="width:100%"></div>
-      `;
-        let mountEl = document.getElementById("tearMount");
-        tearHandle = mountPackTear(mountEl, {
-          pack: s.pack,
-          icon: meta.icon,
-          accentColor: meta.color,
-          peekColor: getPackPeekColor(s.pulls),
-          maxTier: Math.max(0, ...s.pulls.map((p) => getPullTier(p.card.stage, p.variant))),
-          onCrinkle: (p) => sfx.crinkle(p),
-          onComplete: () => {
-            ui.stageSession === s && (sfx.tear(), s.torn = !0, s.justTorn = !0, renderStageModal());
-          }
-        }), document.getElementById("btnCloseStage").onclick = closeStage;
-        return;
-      }
-      let allFlipped = s.flipped.every(Boolean), again = getOpenAgainSpec(s.pack.id), shouldDeal = !!s.justTorn;
-      s.justTorn = !1, modal.innerHTML = `
-      <div class="stage-head">
-        <h3 id="stageHeadTitle">${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09</h3>
-        <div id="stageHeadActions" style="display:flex;gap:8px;flex-wrap:wrap">
-          ${allFlipped ? "" : '<button class="primary" id="btnFlipAll">\u5168\u90E8\u7FFB\u5F00</button>'}
-          ${allFlipped && again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
-          <button id="btnCloseStage">${allFlipped ? "\u6536\u8FDB\u56FE\u9274" : "\u5168\u90E8\u6536\u4E0B"}</button>
-        </div>
-      </div>
-      <div class="reveal-grid">
-        ${s.pulls.map((p, idx) => {
-        let tier = getPullTier(p.card.stage, p.variant), isHigh = tier >= 2, isFlipped = s.flipped[idx], backHint = tier >= 5 ? "\u5947\u70B9\u964D\u4E34" : tier >= 4 ? "\u795E\u8BDD\u5171\u9E23" : isHigh ? "\u9AD8\u80FD\u6CE2\u52A8" : "\u70B9\u51FB\u7FFB\u5F00";
-        return `
-            <div class="flip-slot ${isFlipped ? "flipped" : ""} ${isHigh ? "high-rarity" : ""} ${tier >= 2 ? `tier-${tier}` : ""} ${isFlipped && tier >= 2 ? `pulled-t${tier}` : ""} ${shouldDeal ? "deal-in" : ""}" data-flip-idx="${idx}" style="--rc:${p.card.color};${shouldDeal ? `animation-delay:${idx * 75}ms` : ""}">
-              <div class="flip-inner">
-                <div class="flip-face flip-back">
-                  <div class="flip-back-emblem">\u2726</div>
-                  <div style="font-size:12px;letter-spacing:0.8px;color:var(--text-dim)">${backHint}</div>
-                </div>
-                <div class="flip-face flip-front">
-                  ${renderTcgCardHtml(p.card, { variant: p.variant, isNew: p.isNew, clickable: !1, eager: !0, tiltable: isFlipped })}
-                </div>
-              </div>
-            </div>
-          `;
-      }).join("")}
-      </div>
-    `, modal.querySelectorAll("[data-flip-idx]").forEach((slot) => {
-        slot.onclick = () => {
-          let idx = Number(slot.dataset.flipIdx);
-          if (s.flipped[idx])
-            openCardDetail(s.pulls[idx].card.id);
-          else {
-            s.flipped[idx] = !0;
-            let p = s.pulls[idx];
-            sfx.flip(p.card.stage, p.variant), slot.classList.add("flipped");
-            let frontCard = slot.querySelector(".flip-front .tcg-card");
-            frontCard && frontCard.classList.add("tiltable"), celebrateFlip(slot, p), syncPackRevealHeader(modal, s);
-          }
-        };
-      });
-      let btnAll = document.getElementById("btnFlipAll");
-      btnAll && (btnAll.onclick = triggerFlipAll);
-      let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
-      return;
-    }
-    if (s.type === "x10") {
-      let sorted = [...s.pulls].sort((a, b) => {
-        let vb = VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant);

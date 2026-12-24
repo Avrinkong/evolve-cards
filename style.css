@@ -751,39 +751,62 @@ button.ghost:hover:not(:disabled) {
   display: block;
 }
 .tcg-card.locked {
-  background: linear-gradient(155deg, #2b3854, #141c2e 52%, #0e1424);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--rc) 62%, #39445e), #151c2f 46%, color-mix(in srgb, var(--rc) 38%, #0d1322));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .tcg-card.tcg-card-back {
-  padding: 5px;
+  padding: 4px;
   cursor: pointer;
 }
 .tcg-card.tcg-card-back:not(.clickable) {
   cursor: default;
 }
+.tcg-card.tcg-card-back.clickable:hover .card-back-frame {
+  border-color: color-mix(in srgb, var(--rc) 80%, #fff);
+}
 .card-back-inner {
   position: relative;
   flex: 1;
   border-radius: 10px;
-  padding: 6px;
+  padding: 5px;
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px),
-    linear-gradient(155deg, #1a2338, #0c1220 55%, #161d33);
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--rc) 34%, transparent), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(162deg, #1a2440, #0b1020 58%, #151b33);
   display: flex;
   overflow: hidden;
 }
 .card-back-frame {
+  position: relative;
   flex: 1;
   border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--rc) 38%, rgba(255, 255, 255, 0.16));
-  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--rc) 52%, rgba(255, 255, 255, 0.18));
+  padding: 7px 6px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--rc) 18%, transparent), transparent 68%);
+  transition: border-color 0.2s ease;
+}
+.card-back-frame::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  opacity: 0.8;
+  --cb: color-mix(in srgb, var(--rc) 78%, #fff);
+  background:
+    linear-gradient(var(--cb), var(--cb)) left top / 12px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) left top / 1.5px 12px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) right top / 12px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) right top / 1.5px 12px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) left bottom / 12px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) left bottom / 1.5px 12px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) right bottom / 12px 1.5px no-repeat,
+    linear-gradient(var(--cb), var(--cb)) right bottom / 1.5px 12px no-repeat;
 }
 .card-back-top {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
@@ -792,39 +815,52 @@ button.ghost:hover:not(:disabled) {
 }
 .card-back-stage {
   font-size: 12px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.65);
+  font-weight: 800;
+  color: color-mix(in srgb, var(--rc) 55%, #fff);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.5px;
 }
 .card-back-crest {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--rc) 55%, rgba(255, 255, 255, 0.25));
-  background: radial-gradient(circle, color-mix(in srgb, var(--rc) 24%, rgba(255, 255, 255, 0.08)), rgba(8, 12, 22, 0.85));
+  position: relative;
+  width: 62%;
+  max-width: 96px;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--rc) 28%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--rc) 42%, transparent) 0%, transparent 66%),
+    repeating-radial-gradient(circle, transparent 0 9px, color-mix(in srgb, var(--rc) 22%, transparent) 9px 10px);
 }
+.card-back-sigil,
 .card-back-star {
-  font-size: 20px;
-  color: color-mix(in srgb, var(--rc) 80%, #fff);
-  line-height: 1;
+  display: block;
+  width: 70%;
+  height: 70%;
+  font-size: 0;
+  color: transparent;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='50,4 90,27 90,73 50,96 10,73 10,27' stroke-width='2.4' stroke-opacity='.9'/%3E%3Cpolygon points='50,14 81,32 81,68 50,86 19,68 19,32' stroke-width='1' stroke-opacity='.38'/%3E%3Cpath d='M38 24 C64 38 64 62 38 76' stroke-width='3.2'/%3E%3Cpath d='M62 24 C36 38 36 62 62 76' stroke-width='3.2' stroke-opacity='.7'/%3E%3Cpath d='M43 33 H57 M41 50 H59 M43 67 H57' stroke-width='2' stroke-opacity='.55'/%3E%3Ccircle cx='50' cy='50' r='3.6' fill='white' stroke='none'/%3E%3Ccircle cx='50' cy='4' r='2.2' fill='white' stroke='none'/%3E%3Ccircle cx='50' cy='96' r='2.2' fill='white' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.92;
 }
 .card-back-foot {
+  position: relative;
   text-align: center;
-  width: 100%;
+  width: calc(100% + 12px);
+  margin: 0 -6px -2px;
+  padding: 5px 6px 3px;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.42) 18%, rgba(0, 0, 0, 0.42) 82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--rc) 34%, transparent);
 }
 .card-back-q {
   font-size: 13px;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.85);
-  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 2px;
 }
 .card-back-era {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.56);
-  margin-top: 2px;
+  color: color-mix(in srgb, var(--rc) 40%, rgba(255, 255, 255, 0.62));
+  margin-top: 1px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -835,13 +871,16 @@ button.ghost:hover:not(:disabled) {
   display: grid;
   place-items: center;
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 7px),
-    linear-gradient(155deg, #1a2338, #0c1220 60%, #161d33);
-  border: 1px solid color-mix(in srgb, var(--rc) 42%, rgba(255, 255, 255, 0.16));
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--rc) 38%, transparent), transparent 66%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    linear-gradient(162deg, #1a2440, #0b1020 60%, #151b33);
+  border: 1px solid color-mix(in srgb, var(--rc) 48%, rgba(255, 255, 255, 0.16));
   border-radius: inherit;
-  color: color-mix(in srgb, var(--rc) 82%, #fff);
-  font-size: 14px;
-  font-weight: 800;
+}
+.card-back-mini .card-back-sigil,
+.card-back-mini > span {
+  width: 62%;
+  height: 62%;
 }
 .detail-unlock-box {
   margin-top: 10px;
@@ -5039,6 +5078,180 @@ button.ghost:hover:not(:disabled) {
 }
 :root[data-text-mode="1"] .confirm-dialog {
   box-shadow: none;
+}
+
+/* =====================================================================
+   v18 渲染性能重构：光环/蓄力/闪光改为只动 opacity 的伪元素（合成器线程完成，
+   不再逐帧重绘 box-shadow）；全息层改为 transform 动画；低性能设备自动精简
+   ===================================================================== */
+.flip-slot {
+  position: relative;
+}
+.flip-slot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 17px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--rc) 85%, #fff);
+}
+.flip-slot.high-rarity:not(.flipped)::before {
+  will-change: opacity;
+  animation: auraPulse 1.4s ease-in-out infinite;
+}
+.flip-slot.tier-4:not(.flipped)::before {
+  box-shadow: 0 0 38px rgba(251, 191, 36, 0.95), 0 0 70px rgba(244, 63, 94, 0.6);
+  animation-duration: 0.95s;
+}
+.flip-slot.tier-5:not(.flipped)::before {
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.95), 0 0 76px rgba(192, 132, 252, 0.7), 0 0 104px rgba(56, 189, 248, 0.42);
+  animation-duration: 0.8s;
+}
+.flip-slot.pulled-t4::before,
+.flip-slot.pulled-t5::before {
+  will-change: opacity;
+  animation: auraPulse 2.2s ease-in-out infinite;
+}
+.flip-slot.pulled-t4::before {
+  box-shadow: 0 0 44px rgba(251, 191, 36, 0.95), 0 0 84px rgba(244, 63, 94, 0.6);
+}
+.flip-slot.pulled-t5::before {
+  box-shadow: 0 0 46px rgba(251, 191, 36, 0.95), 0 0 88px rgba(192, 132, 252, 0.72), 0 0 120px rgba(56, 189, 248, 0.5);
+  animation-duration: 1.9s;
+}
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 1; }
+}
+/* 卡背本体只保留 transform 颤动（合成器友好），去掉逐帧 box-shadow */
+.flip-slot.high-rarity:not(.flipped) .flip-back {
+  animation: none;
+}
+.flip-slot.tier-3:not(.flipped) .flip-back {
+  animation: cardTremble 0.42s ease-in-out infinite;
+}
+.flip-slot.tier-4:not(.flipped) .flip-back {
+  animation: cardTrembleStrong 0.3s ease-in-out infinite;
+}
+.flip-slot.tier-5:not(.flipped) .flip-back {
+  animation: cardTrembleStrong 0.22s ease-in-out infinite;
+}
+.flip-slot.pulled-t4 .tcg-card,
+.flip-slot.pulled-t5 .tcg-card,
+.evo-result-card.pulled-t4 .tcg-card,
+.evo-result-card.pulled-t5 .tcg-card {
+  animation: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 26px rgba(251, 191, 36, 0.55);
+}
+.evo-result-card {
+  position: relative;
+}
+.evo-result-card.pulled-t4::before,
+.evo-result-card.pulled-t5::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 17px;
+  pointer-events: none;
+  will-change: opacity;
+  animation: auraPulse 2.1s ease-in-out infinite;
+  box-shadow: 0 0 44px rgba(251, 191, 36, 0.95), 0 0 84px rgba(244, 63, 94, 0.6);
+}
+.evo-result-card.pulled-t5::before {
+  box-shadow: 0 0 46px rgba(251, 191, 36, 0.95), 0 0 88px rgba(192, 132, 252, 0.72), 0 0 120px rgba(56, 189, 248, 0.5);
+}
+
+/* 舞台弹窗：去掉整块弹窗的 box-shadow 闪光动画（改由 fx.js 全屏 opacity 闪光承担），只保留 transform 震屏 */
+.stage-modal.epic-flash,
+.stage-modal.mythic-flash,
+.stage-modal.cosmic-flash {
+  animation: none;
+}
+.stage-modal.shake-soft,
+.stage-modal.shake-soft.epic-flash { animation: shakeSoft 0.38s ease-out; will-change: transform; }
+.stage-modal.shake-heavy,
+.stage-modal.shake-heavy.epic-flash { animation: shakeHeavy 0.58s ease-out; will-change: transform; }
+.stage-modal.shake-quake,
+.stage-modal.shake-quake.mythic-flash { animation: shakeQuake 0.82s ease-out; will-change: transform; }
+.stage-modal.shake-cosmic,
+.stage-modal.shake-cosmic.cosmic-flash { animation: shakeCosmic 1.15s ease-out; will-change: transform; }
+.fx-screen-flash {
+  will-change: opacity;
+}
+.fx-screen-flash.epic {
+  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.4), rgba(251, 191, 36, 0.24) 40%, transparent 72%);
+  animation: flashMythic 0.6s ease-out forwards;
+}
+
+/* 全息层：hue-rotate 滤镜 / background-position 重绘动画 → transform 动画 */
+.tcg-card.v-shiny::after,
+.tcg-card.v-mutant::after {
+  inset: -60%;
+  background-size: 100% 100%;
+}
+.tcg-card.v-primal::after {
+  inset: -50%;
+}
+.stage-modal .tcg-card.v-shiny::after,
+.tcg-card.v-shiny:hover::after {
+  animation: holoSweepT 3.2s linear infinite;
+}
+.stage-modal .tcg-card.v-mutant::after,
+.tcg-card.v-mutant:hover::after {
+  animation: holoSweepT 2.2s linear infinite;
+}
+.stage-modal .tcg-card.v-primal::after,
+.tcg-card.v-primal:hover::after {
+  animation: holoSpinT 6s linear infinite;
+}
+@keyframes holoSweepT {
+  0% { transform: translate3d(-28%, -28%, 0); }
+  100% { transform: translate3d(28%, 28%, 0); }
+}
+@keyframes holoSpinT {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 开包舞台卡背与图鉴卡背统一徽记 */
+.flip-back {
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--rc) 34%, transparent), transparent 64%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 10px 10px,
+    linear-gradient(162deg, #1a2440, #0b1020 58%, #151b33);
+}
+.flip-back-emblem {
+  font-size: 0;
+  color: transparent;
+  border-width: 1.5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='50,4 90,27 90,73 50,96 10,73 10,27' stroke-width='2.4' stroke-opacity='.9'/%3E%3Cpath d='M38 24 C64 38 64 62 38 76' stroke-width='3.2'/%3E%3Cpath d='M62 24 C36 38 36 62 62 76' stroke-width='3.2' stroke-opacity='.7'/%3E%3Cpath d='M43 33 H57 M41 50 H59 M43 67 H57' stroke-width='2' stroke-opacity='.55'/%3E%3Ccircle cx='50' cy='50' r='3.6' fill='white' stroke='none'/%3E%3C/svg%3E") center / 64% no-repeat, rgba(255, 255, 255, 0.04);
+}
+
+/* 低性能 / 软件渲染设备（虚拟机、无独显）自动精简：停掉循环动画与全屏闪光 */
+html.fx-lite .flip-slot::before,
+html.fx-lite .evo-result-card::before {
+  animation: none !important;
+  opacity: 0.85;
+}
+html.fx-lite .flip-slot .flip-back,
+html.fx-lite .tcg-card.v-shiny::after,
+html.fx-lite .tcg-card.v-mutant::after,
+html.fx-lite .tcg-card.v-primal::after,
+html.fx-lite .rare-banner {
+  animation-iteration-count: 1 !important;
+}
+html.fx-lite .flip-slot .flip-back,
+html.fx-lite .tcg-card.v-shiny::after,
+html.fx-lite .tcg-card.v-mutant::after,
+html.fx-lite .tcg-card.v-primal::after {
+  animation: none !important;
+}
+html.fx-lite .fx-screen-flash {
+  display: none !important;
+}
+html.fx-lite .tcg-card {
+  transition: none;
 }
 
 

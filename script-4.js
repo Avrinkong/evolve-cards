@@ -1,3 +1,72 @@
+          <button class="ghost" id="btnCloseStage">\u8DF3\u8FC7\u5E76\u6536\u4E0B</button>
+        </div>
+        <div id="tearMount" style="width:100%"></div>
+      `;
+        let mountEl = document.getElementById("tearMount");
+        tearHandle = mountPackTear(mountEl, {
+          pack: s.pack,
+          icon: meta.icon,
+          accentColor: meta.color,
+          peekColor: getPackPeekColor(s.pulls),
+          maxTier: Math.max(0, ...s.pulls.map((p) => getPullTier(p.card.stage, p.variant))),
+          onCrinkle: (p) => sfx.crinkle(p),
+          onComplete: () => {
+            ui.stageSession === s && (sfx.tear(), s.torn = !0, s.justTorn = !0, renderStageModal());
+          }
+        }), document.getElementById("btnCloseStage").onclick = closeStage;
+        return;
+      }
+      let allFlipped = s.flipped.every(Boolean), again = getOpenAgainSpec(s.pack.id), shouldDeal = !!s.justTorn;
+      s.justTorn = !1, modal.innerHTML = `
+      <div class="stage-head">
+        <h3 id="stageHeadTitle">${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09</h3>
+        <div id="stageHeadActions" style="display:flex;gap:8px;flex-wrap:wrap">
+          ${allFlipped ? "" : '<button class="primary" id="btnFlipAll">\u5168\u90E8\u7FFB\u5F00</button>'}
+          ${allFlipped && again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
+          <button id="btnCloseStage">${allFlipped ? "\u6536\u8FDB\u56FE\u9274" : "\u5168\u90E8\u6536\u4E0B"}</button>
+        </div>
+      </div>
+      <div class="reveal-grid">
+        ${s.pulls.map((p, idx) => {
+        let tier = getPullTier(p.card.stage, p.variant), isHigh = tier >= 2, isFlipped = s.flipped[idx], backHint = tier >= 5 ? "\u5947\u70B9\u964D\u4E34" : tier >= 4 ? "\u795E\u8BDD\u5171\u9E23" : isHigh ? "\u9AD8\u80FD\u6CE2\u52A8" : "\u70B9\u51FB\u7FFB\u5F00";
+        return `
+            <div class="flip-slot ${isFlipped ? "flipped" : ""} ${isHigh ? "high-rarity" : ""} ${tier >= 2 ? `tier-${tier}` : ""} ${isFlipped && tier >= 2 ? `pulled-t${tier}` : ""} ${shouldDeal ? "deal-in" : ""}" data-flip-idx="${idx}" style="--rc:${p.card.color};${shouldDeal ? `animation-delay:${idx * 75}ms` : ""}">
+              <div class="flip-inner">
+                <div class="flip-face flip-back">
+                  <div class="flip-back-emblem">\u2726</div>
+                  <div style="font-size:12px;letter-spacing:0.8px;color:var(--text-dim)">${backHint}</div>
+                </div>
+                <div class="flip-face flip-front">
+                  ${renderTcgCardHtml(p.card, { variant: p.variant, isNew: p.isNew, clickable: !1, eager: !0, tiltable: isFlipped })}
+                </div>
+              </div>
+            </div>
+          `;
+      }).join("")}
+      </div>
+    `, modal.querySelectorAll("[data-flip-idx]").forEach((slot) => {
+        slot.onclick = () => {
+          let idx = Number(slot.dataset.flipIdx);
+          if (s.flipped[idx])
+            openCardDetail(s.pulls[idx].card.id);
+          else {
+            s.flipped[idx] = !0;
+            let p = s.pulls[idx];
+            sfx.flip(p.card.stage, p.variant), slot.classList.add("flipped");
+            let frontCard = slot.querySelector(".flip-front .tcg-card");
+            frontCard && frontCard.classList.add("tiltable"), celebrateFlip(slot, p), syncPackRevealHeader(modal, s);
+          }
+        };
+      });
+      let btnAll = document.getElementById("btnFlipAll");
+      btnAll && (btnAll.onclick = triggerFlipAll);
+      let btnAgain = document.getElementById("btnOpenAgain");
+      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      return;
+    }
+    if (s.type === "x10") {
+      let sorted = [...s.pulls].sort((a, b) => {
+        let vb = VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant);
         return vb !== 0 ? vb : b.card.stage !== a.card.stage ? b.card.stage - a.card.stage : (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
       }), newCnt = sorted.filter((x) => x.isNew).length, varCnt = sorted.filter((x) => x.variant !== "normal").length, highCnt = sorted.filter((x) => x.card.stage >= 4).length;
       if (modal.innerHTML = `

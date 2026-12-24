@@ -4797,7 +4797,55 @@
   }, sfx = new SoundFX();
 
   // fx.js
-  var canvas = null, ctx = null, rafId = null, particles = [], shockwaves = [], rockets = [], confetti = [], beams = [], bolts = [], timers = /* @__PURE__ */ new Set(), MAX_PARTICLES = 560, MAX_ROCKETS = 14, MAX_CONFETTI = 130, MAX_BEAMS = 3, MAX_BOLTS = 16, SHAKE_CLASSES = ["shake-soft", "shake-heavy", "shake-quake", "shake-cosmic", "epic-flash", "mythic-flash", "cosmic-flash", "epic-shake"];
+  var canvas = null, ctx = null, rafId = null, particles = [], shockwaves = [], rockets = [], confetti = [], beams = [], bolts = [], timers = /* @__PURE__ */ new Set(), MAX_PARTICLES = 360, MAX_ROCKETS = 12, MAX_CONFETTI = 110, MAX_BEAMS = 3, MAX_BOLTS = 16, softwareRenderer = null;
+  function isSoftwareRenderer() {
+    if (softwareRenderer !== null) return softwareRenderer;
+    softwareRenderer = !1;
+    try {
+      let c = document.createElement("canvas"), gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+      if (!gl)
+        softwareRenderer = !0;
+      else {
+        let ext = gl.getExtension("WEBGL_debug_renderer_info"), name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+        softwareRenderer = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(name);
+        let lose = gl.getExtension("WEBGL_lose_context");
+        lose && lose.loseContext();
+      }
+    } catch {
+      softwareRenderer = !1;
+    }
+    return softwareRenderer;
+  }
+  function detectBaseQuality() {
+    if (typeof window > "u") return 1;
+    let q = 1, cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
+    return (cores <= 4 || mem <= 4) && (q = 0.75), window.innerWidth <= 560 && (q = Math.min(q, 0.7)), isSoftwareRenderer() && (q = 0.45), prefersReducedMotion() && (q = Math.min(q, 0.5)), q;
+  }
+  var baseQuality = null, quality = 1, frameEma = 16.7, frameCount = 0, lastTs = 0;
+  function initQuality() {
+    baseQuality === null && (baseQuality = detectBaseQuality(), quality = baseQuality, syncLiteClass());
+  }
+  function syncLiteClass() {
+    typeof document > "u" || document.documentElement.classList.toggle("fx-lite", quality <= 0.55);
+  }
+  function qn(n) {
+    return Math.max(1, Math.round(n * quality));
+  }
+  var spriteCache = /* @__PURE__ */ new Map();
+  function hexToRgba(hex, a) {
+    let h = String(hex || "").replace("#", "");
+    if (h.length === 3 && (h = h.split("").map((ch) => ch + ch).join("")), !/^[0-9a-f]{6}$/i.test(h)) return `rgba(255,255,255,${a})`;
+    let n = parseInt(h, 16);
+    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  function getGlowSprite(color) {
+    let s = spriteCache.get(color);
+    if (s) return s;
+    s = document.createElement("canvas"), s.width = 64, s.height = 64;
+    let g = s.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    return gr.addColorStop(0, "rgba(255,255,255,1)"), gr.addColorStop(0.16, hexToRgba(color, 1)), gr.addColorStop(0.4, hexToRgba(color, 0.42)), gr.addColorStop(1, hexToRgba(color, 0)), g.fillStyle = gr, g.fillRect(0, 0, 64, 64), spriteCache.set(color, s), s;
+  }
+  var SHAKE_CLASSES = ["shake-soft", "shake-heavy", "shake-quake", "shake-cosmic", "epic-flash", "mythic-flash", "cosmic-flash", "epic-shake"];
   function getPullTier(stage = 1, variant = "normal") {
     return variant === "primal" || stage >= 9 ? 5 : stage >= 6 ? 4 : stage >= 5 || variant === "mutant" ? 3 : stage >= 4 || variant === "shiny" ? 2 : stage >= 3 ? 1 : 0;
   }
@@ -4837,16 +4885,16 @@
     particles.length >= MAX_PARTICLES && particles.shift(), particles.push(p);
   }
   function ensureCanvas() {
-    if (canvas && ctx) return !0;
+    if (initQuality(), canvas && ctx) return !0;
     if (typeof document > "u" || (canvas = document.getElementById("fxCanvas"), !canvas) || (ctx = canvas.getContext("2d"), !ctx)) return !1;
     let resize = () => {
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = window.innerWidth, h = window.innerHeight;
-      canvas.width = Math.max(1, Math.floor(w * dpr)), canvas.height = Math.max(1, Math.floor(h * dpr)), canvas.style.width = w + "px", canvas.style.height = h + "px", ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      let w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, baseQuality < 0.7 ? 1 : 1.5);
+      w * h * dpr * dpr > 24e5 && (dpr = 1), canvas.width = Math.max(1, Math.floor(w * dpr)), canvas.height = Math.max(1, Math.floor(h * dpr)), canvas.style.width = w + "px", canvas.style.height = h + "px", ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     return resize(), window.addEventListener("resize", resize), !0;
   }
   function ensureLoop() {
-    rafId || (rafId = requestAnimationFrame(tickAll));
+    rafId || (lastTs = 0, rafId = requestAnimationFrame(tickAll));
   }
   function scheduleFx(fn, ms) {
     let id = setTimeout(() => {
@@ -4858,20 +4906,21 @@
     if (isTextMode() || typeof document > "u") return;
     removeFlashOverlays();
     let el = document.createElement("div");
-    el.className = `fx-screen-flash ${kind}`, document.body.appendChild(el), scheduleFx(() => el.remove(), kind === "cosmic" ? 1150 : 780);
+    el.className = `fx-screen-flash ${kind}`, document.body.appendChild(el), scheduleFx(() => el.remove(), kind === "cosmic" ? 1150 : kind === "epic" ? 620 : 780);
   }
   function triggerScreenShake(tier = 1) {
     if (isTextMode() || typeof document > "u" || tier < 2) return;
     let reduced = prefersReducedMotion(), stageOverlay = document.getElementById("stageOverlay"), detailOverlay = document.getElementById("detailOverlay"), stageVisible = stageOverlay && !stageOverlay.classList.contains("hidden"), detailVisible = detailOverlay && !detailOverlay.classList.contains("hidden"), target = stageVisible ? document.getElementById("stageModal") : detailVisible ? document.querySelector("#detailModal > div") || document.getElementById("detailModal") : document.getElementById("mainView"), applyClass = (el, cls, ms) => {
       !el || !cls.length || (el.classList.remove(...SHAKE_CLASSES), el.offsetWidth, el.classList.add(...cls), scheduleFx(() => el.classList.remove(...cls), ms));
     };
-    tier === 2 ? applyClass(target, reduced ? ["epic-flash"] : ["shake-soft", "epic-flash"], 460) : tier === 3 ? applyClass(target, reduced ? ["epic-flash"] : ["shake-heavy", "epic-flash"], 640) : tier === 4 ? (applyClass(target, reduced ? ["mythic-flash"] : ["shake-quake", "mythic-flash"], 880), spawnScreenFlash("mythic")) : (applyClass(target, reduced ? ["cosmic-flash"] : ["shake-cosmic", "cosmic-flash"], 1200), spawnScreenFlash("cosmic"));
+    tier === 2 ? (applyClass(target, reduced ? ["epic-flash"] : ["shake-soft", "epic-flash"], 460), spawnScreenFlash("epic")) : tier === 3 ? (applyClass(target, reduced ? ["epic-flash"] : ["shake-heavy", "epic-flash"], 640), spawnScreenFlash("epic")) : tier === 4 ? (applyClass(target, reduced ? ["mythic-flash"] : ["shake-quake", "mythic-flash"], 880), spawnScreenFlash("mythic")) : (applyClass(target, reduced ? ["cosmic-flash"] : ["shake-cosmic", "cosmic-flash"], 1200), spawnScreenFlash("cosmic"));
   }
   function spawnGodBeams(x, y, palette, { rayCount = 12, radius = 340, life = 1, decay = 0.015, rotSpeed = 8e-3 } = {}) {
     beams.length >= MAX_BEAMS && beams.shift(), beams.push({
       x,
       y,
-      rayCount,
+      rayCount: Math.max(6, Math.round(rayCount * Math.max(0.6, quality))),
+      grads: null,
       radius,
       angle: Math.random() * Math.PI * 2,
       rotSpeed,
@@ -4881,6 +4930,7 @@
     }), ensureLoop();
   }
   function spawnLightningBolts(cx, cy, palette, count = 8, radius = 260) {
+    count = qn(count);
     for (let i = 0; i < count; i++) {
       bolts.length >= MAX_BOLTS && bolts.shift();
       let baseAngle = Math.PI * 2 * i / count + (Math.random() - 0.5) * 0.35, len = radius * (0.72 + Math.random() * 0.58), segs = 7 + Math.floor(Math.random() * 4), pts = [{ x: cx, y: cy }], nx = -Math.sin(baseAngle), ny = Math.cos(baseAngle);
@@ -4902,6 +4952,7 @@
     ensureLoop();
   }
   function spawnImplosion(cx, cy, palette, count = 42, startRadius = 210) {
+    count = qn(count);
     for (let i = 0; i < count; i++) {
       let a = Math.PI * 2 * i / count + (Math.random() - 0.5) * 0.16, r = startRadius * (0.75 + Math.random() * 0.55);
       pushParticle({
@@ -4927,7 +4978,7 @@
   }
   function spawnFireworkBurst(x, y, palette, size = 1, onBurst = null) {
     onBurst && onBurst();
-    let outerCount = Math.round(34 * size), innerCount = Math.round(16 * size);
+    let outerCount = qn(30 * size), innerCount = qn(12 * size);
     for (let i = 0; i < outerCount; i++) {
       let a = Math.PI * 2 * i / outerCount + (Math.random() - 0.5) * 0.14, sp = (4.8 + Math.random() * 2.4) * size;
       pushParticle({
@@ -4974,92 +5025,117 @@
       width: 3.4
     });
   }
-  function tickAll() {
+  function tickAll(ts) {
     if (!ctx || !canvas) {
       rafId = null;
       return;
     }
+    let now = ts || performance.now(), elapsed = lastTs ? now - lastTs : 16.7;
+    lastTs = now;
+    let k = Math.min(2.5, Math.max(0.5, elapsed / 16.7));
+    if (frameEma = frameEma * 0.9 + Math.min(elapsed, 120) * 0.1, frameCount++, frameCount % 20 === 0) {
+      let prev = quality;
+      if (frameEma > 24 ? quality = Math.max(0.35, quality - 0.12) : frameEma < 18 && quality < baseQuality && (quality = Math.min(baseQuality, quality + 0.05)), prev !== quality) {
+        syncLiteClass();
+        let cap = Math.round(MAX_PARTICLES * Math.max(quality, 0.4));
+        particles.length > cap && particles.splice(0, particles.length - cap);
+      }
+    }
     let w = window.innerWidth, h = window.innerHeight;
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h), ctx.globalAlpha = 1, ctx.globalCompositeOperation = "source-over";
     for (let i = beams.length - 1; i >= 0; i--) {
       let b = beams[i];
-      if (b.life -= b.decay, b.life <= 0) {
+      if (b.life -= b.decay * k, b.life <= 0) {
         beams.splice(i, 1);
         continue;
       }
-      b.angle += b.rotSpeed;
+      b.angle += b.rotSpeed * k, b.grads || (b.grads = b.palette.map((col) => {
+        let g = ctx.createRadialGradient(0, 0, 0.02, 0, 0, 1);
+        return g.addColorStop(0, col), g.addColorStop(0.38, col), g.addColorStop(1, "rgba(255,255,255,0)"), g;
+      }));
       let curRadius = b.radius * (0.72 + (1 - b.life) * 0.38);
-      ctx.save(), ctx.globalCompositeOperation = "lighter", ctx.translate(b.x, b.y), ctx.rotate(b.angle);
+      ctx.save(), ctx.globalCompositeOperation = "lighter", ctx.translate(b.x, b.y), ctx.rotate(b.angle), ctx.scale(curRadius, curRadius);
       let halfSpread = Math.PI / b.rayCount * 0.42;
       for (let r = 0; r < b.rayCount; r++) {
-        let a = Math.PI * 2 * r / b.rayCount, col = b.palette[r % b.palette.length] || "#fde68a", grad = ctx.createRadialGradient(0, 0, 8, 0, 0, curRadius);
-        grad.addColorStop(0, col), grad.addColorStop(0.38, col), grad.addColorStop(1, "rgba(255,255,255,0)"), ctx.globalAlpha = Math.max(0, b.life * (r % 2 === 0 ? 0.32 : 0.2)), ctx.fillStyle = grad, ctx.beginPath(), ctx.moveTo(0, 0), ctx.arc(0, 0, curRadius, a - halfSpread, a + halfSpread), ctx.closePath(), ctx.fill();
+        let a = Math.PI * 2 * r / b.rayCount;
+        ctx.globalAlpha = Math.max(0, b.life * (r % 2 === 0 ? 0.32 : 0.2)), ctx.fillStyle = b.grads[r % b.grads.length], ctx.beginPath(), ctx.moveTo(0, 0), ctx.arc(0, 0, 1, a - halfSpread, a + halfSpread), ctx.closePath(), ctx.fill();
       }
       ctx.restore();
     }
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       let sw = shockwaves[i];
-      if (sw.life -= 0.028, sw.life <= 0) {
+      if (sw.life -= 0.028 * k, sw.life <= 0) {
         shockwaves.splice(i, 1);
         continue;
       }
-      sw.r += (sw.maxR - sw.r) * 0.16, ctx.save(), ctx.globalAlpha = Math.max(0, sw.life * 0.84), ctx.strokeStyle = sw.color, ctx.lineWidth = sw.width * sw.life, ctx.shadowColor = sw.color, ctx.shadowBlur = 18, ctx.beginPath(), ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2), ctx.stroke(), ctx.restore();
+      sw.r += (sw.maxR - sw.r) * Math.min(1, 0.16 * k), ctx.strokeStyle = sw.color, ctx.beginPath(), ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2), ctx.globalAlpha = Math.max(0, sw.life * 0.26), ctx.lineWidth = sw.width * sw.life * 4 + 4, ctx.stroke(), ctx.globalAlpha = Math.max(0, sw.life * 0.86), ctx.lineWidth = Math.max(0.8, sw.width * sw.life), ctx.stroke();
     }
-    for (let i = bolts.length - 1; i >= 0; i--) {
-      let bt = bolts[i];
-      if (bt.life -= bt.decay, bt.life <= 0) {
-        bolts.splice(i, 1);
-        continue;
+    if (bolts.length) {
+      ctx.globalCompositeOperation = "lighter", ctx.lineCap = "round", ctx.lineJoin = "round";
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        let bt = bolts[i];
+        if (bt.life -= bt.decay * k, bt.life <= 0) {
+          bolts.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath(), ctx.moveTo(bt.pts[0].x, bt.pts[0].y);
+        for (let s = 1; s < bt.pts.length; s++) ctx.lineTo(bt.pts[s].x, bt.pts[s].y);
+        ctx.strokeStyle = bt.color, ctx.globalAlpha = Math.max(0, bt.life * 0.28), ctx.lineWidth = bt.width * 5 * bt.life, ctx.stroke(), ctx.globalAlpha = Math.max(0, bt.life), ctx.lineWidth = bt.width * 1.8 * bt.life, ctx.stroke(), ctx.strokeStyle = "#ffffff", ctx.lineWidth = Math.max(0.8, bt.width * 0.6 * bt.life), ctx.stroke();
       }
-      ctx.save(), ctx.globalCompositeOperation = "lighter", ctx.lineCap = "round", ctx.lineJoin = "round", ctx.globalAlpha = Math.max(0, bt.life), ctx.strokeStyle = bt.color, ctx.lineWidth = bt.width * 2.1 * bt.life, ctx.shadowColor = bt.color, ctx.shadowBlur = 20, ctx.beginPath(), ctx.moveTo(bt.pts[0].x, bt.pts[0].y);
-      for (let s = 1; s < bt.pts.length; s++) ctx.lineTo(bt.pts[s].x, bt.pts[s].y);
-      ctx.stroke(), ctx.strokeStyle = "#ffffff", ctx.lineWidth = Math.max(0.8, bt.width * 0.65 * bt.life), ctx.shadowBlur = 6, ctx.stroke(), ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
     }
-    for (let i = rockets.length - 1; i >= 0; i--) {
-      let rk = rockets[i];
-      rk.x += rk.vx, rk.y += rk.vy, rk.life++, rk.life % 2 === 0 && pushParticle({
-        x: rk.x + (Math.random() - 0.5) * 3,
-        y: rk.y + 4,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: 1.2 + Math.random() * 0.8,
-        gravity: 0.04,
-        size: 2.3,
-        color: "#fde68a",
-        life: 0.75,
-        decay: 0.045,
-        glow: 8,
-        shape: "circle"
-      }), ctx.save(), ctx.fillStyle = "#ffffff", ctx.shadowColor = rk.colors[0], ctx.shadowBlur = 14, ctx.beginPath(), ctx.arc(rk.x, rk.y, 3.3, 0, Math.PI * 2), ctx.fill(), ctx.restore(), (rk.y <= rk.targetY || rk.life >= rk.maxLife) && (spawnFireworkBurst(rk.x, rk.y, rk.colors, rk.size, rk.onBurst), rockets.splice(i, 1));
-    }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      let p = particles[i];
-      if (p.life -= p.decay, p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
+    if (rockets.length) {
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        let rk = rockets[i];
+        rk.x += rk.vx * k, rk.y += rk.vy * k, rk.life += k, rk.emit = (rk.emit || 0) + k, rk.emit >= 2 && (rk.emit -= 2, pushParticle({
+          x: rk.x + (Math.random() - 0.5) * 3,
+          y: rk.y + 4,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: 1.2 + Math.random() * 0.8,
+          gravity: 0.04,
+          size: 2.3,
+          color: "#fde68a",
+          life: 0.75,
+          decay: 0.045,
+          shape: "circle"
+        })), ctx.globalAlpha = 1, ctx.drawImage(getGlowSprite(rk.colors[0]), rk.x - 13, rk.y - 13, 26, 26), (rk.y <= rk.targetY || rk.life >= rk.maxLife) && (spawnFireworkBurst(rk.x, rk.y, rk.colors, rk.size, rk.onBurst), rockets.splice(i, 1));
       }
-      p.trail && (p.trail.push({ x: p.x, y: p.y }), p.trail.length > 5 && p.trail.shift()), p.implode ? (p.x += (p.targetX - p.x) * 0.19, p.y += (p.targetY - p.y) * 0.19) : (p.vy += p.gravity, p.vx *= 0.975, p.vy *= 0.975, p.x += p.vx, p.y += p.vy);
-      let flicker = p.twinkle ? 0.55 + Math.random() * 0.5 : 1, alpha = Math.max(0, Math.min(1, p.life * flicker));
-      if (p.trail && p.trail.length >= 2) {
-        ctx.save(), ctx.strokeStyle = p.color, ctx.lineWidth = Math.max(1, p.size * 0.48 * p.life), ctx.globalAlpha = alpha * 0.48, ctx.beginPath(), ctx.moveTo(p.trail[0].x, p.trail[0].y);
-        for (let t = 1; t < p.trail.length; t++) ctx.lineTo(p.trail[t].x, p.trail[t].y);
-        ctx.lineTo(p.x, p.y), ctx.stroke(), ctx.restore();
-      }
-      if (ctx.save(), ctx.globalAlpha = alpha, ctx.fillStyle = p.color, ctx.shadowColor = p.color, ctx.shadowBlur = p.glow, ctx.beginPath(), p.shape === "diamond") {
-        let r = p.size * (0.45 + 0.55 * p.life);
-        ctx.moveTo(p.x, p.y - r), ctx.lineTo(p.x + r * 0.75, p.y), ctx.lineTo(p.x, p.y + r), ctx.lineTo(p.x - r * 0.75, p.y), ctx.closePath();
-      } else
-        ctx.arc(p.x, p.y, p.size * (0.35 + 0.65 * p.life), 0, Math.PI * 2);
-      ctx.fill(), ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
     }
+    if (particles.length) {
+      let drawTrails = quality > 0.6, damp = Math.pow(0.975, k), pull = 1 - Math.pow(0.81, k);
+      ctx.globalCompositeOperation = "lighter", ctx.lineCap = "round";
+      for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i];
+        if (p.life -= p.decay * k, p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.trail && drawTrails && (p.trail.push(p.x, p.y), p.trail.length > 8 && p.trail.splice(0, 2)), p.implode ? (p.x += (p.targetX - p.x) * pull, p.y += (p.targetY - p.y) * pull) : (p.vy += p.gravity * k, p.vx *= damp, p.vy *= damp, p.x += p.vx * k, p.y += p.vy * k);
+        let flicker = p.twinkle ? 0.6 + Math.random() * 0.45 : 1, alpha = Math.max(0, Math.min(1, p.life * flicker));
+        if (drawTrails && p.trail && p.trail.length >= 4) {
+          ctx.strokeStyle = p.color, ctx.lineWidth = Math.max(1, p.size * 0.5 * p.life), ctx.globalAlpha = alpha * 0.4, ctx.beginPath(), ctx.moveTo(p.trail[0], p.trail[1]);
+          for (let t = 2; t < p.trail.length; t += 2) ctx.lineTo(p.trail[t], p.trail[t + 1]);
+          ctx.lineTo(p.x, p.y), ctx.stroke();
+        }
+        let s = p.size * (0.4 + 0.6 * p.life) * 3.6;
+        ctx.globalAlpha = alpha, ctx.drawImage(getGlowSprite(p.color), p.x - s / 2, p.y - s / 2, s, s);
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    let dpr = canvas.width / Math.max(1, w);
     for (let i = confetti.length - 1; i >= 0; i--) {
       let cf = confetti[i];
-      if (cf.life -= cf.decay, cf.life <= 0 || cf.y > h + 30) {
+      if (cf.life -= cf.decay * k, cf.life <= 0 || cf.y > h + 30) {
         confetti.splice(i, 1);
         continue;
       }
-      cf.vx += Math.sin(cf.phase + cf.y * 0.03) * 0.06, cf.vx *= 0.98, cf.x += cf.vx, cf.y += cf.vy, cf.rot += cf.rotSpd, ctx.save(), ctx.translate(cf.x, cf.y), ctx.rotate(cf.rot), ctx.globalAlpha = Math.max(0, Math.min(1, cf.life)), ctx.fillStyle = cf.color, ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h * Math.abs(Math.cos(cf.rot * 1.4))), ctx.restore();
+      cf.vx += Math.sin(cf.phase + cf.y * 0.03) * 0.06 * k, cf.vx *= Math.pow(0.98, k), cf.x += cf.vx * k, cf.y += cf.vy * k, cf.rot += cf.rotSpd * k;
+      let c = Math.cos(cf.rot), sn = Math.sin(cf.rot);
+      ctx.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * cf.x, dpr * cf.y), ctx.globalAlpha = Math.max(0, Math.min(1, cf.life)), ctx.fillStyle = cf.color, ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h * Math.abs(Math.cos(cf.rot * 1.4)));
     }
-    particles.length > 0 || shockwaves.length > 0 || rockets.length > 0 || confetti.length > 0 || beams.length > 0 || bolts.length > 0 ? rafId = requestAnimationFrame(tickAll) : (ctx.clearRect(0, 0, w, h), rafId = null);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0), ctx.globalAlpha = 1, particles.length > 0 || shockwaves.length > 0 || rockets.length > 0 || confetti.length > 0 || beams.length > 0 || bolts.length > 0 ? rafId = requestAnimationFrame(tickAll) : (ctx.clearRect(0, 0, w, h), rafId = null, lastTs = 0);
   }
   function burstParticles(x, y, opts = {}) {
     if (isTextMode() || !ensureCanvas()) return;
@@ -5073,8 +5149,8 @@
       size = 4.2,
       decay = 0.018,
       glow = 10
-    } = opts, palette = Array.isArray(color) ? color : [color];
-    for (let i = 0; i < count; i++) {
+    } = opts, palette = Array.isArray(color) ? color : [color], n = qn(count);
+    for (let i = 0; i < n; i++) {
       let a = spread >= Math.PI * 2 ? Math.random() * Math.PI * 2 : angle + (Math.random() - 0.5) * spread, sp = speed * (0.35 + Math.random() * 0.9);
       pushParticle({
         x,
@@ -5114,6 +5190,7 @@
     }), ensureLoop();
   }
   function spawnConfettiRain(count, palette) {
+    count = qn(count);
     let w = window.innerWidth;
     for (let i = 0; i < count; i++)
       confetti.length >= MAX_CONFETTI && confetti.shift(), confetti.push({
@@ -8172,10 +8249,10 @@
     return getLang() === "en" ? tr(zh) : zh;
   }
   function renderLockedMiniBackHtml(card) {
-    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span>\u2726</span></div>`;
+    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span class="card-back-sigil"></span></div>`;
   }
   function renderLockedCardBackHtml(card, { clickable = !0 } = {}) {
-    let eraText = getLang() === "en" ? tr(card.eraZh) : card.eraZh;
+    let isEn = getLang() === "en", eraText = isEn ? tr(card.eraZh) : card.eraZh;
     return `
     <div class="tcg-card locked tcg-card-back ${clickable ? "clickable" : ""}" style="--rc:${card.color}" data-card-id="${card.id}">
       <div class="card-back-inner">
@@ -8185,10 +8262,10 @@
             <span class="card-back-stage">S${card.stage}</span>
           </div>
           <div class="card-back-crest" aria-hidden="true">
-            <span class="card-back-star">\u2726</span>
+            <span class="card-back-sigil"></span>
           </div>
           <div class="card-back-foot">
-            <div class="card-back-q">\uFF1F\uFF1F\uFF1F</div>
+            <div class="card-back-q">${isEn ? "Undiscovered" : "\u672A\u53D1\u73B0"}</div>
             <div class="card-back-era">${escapeHtml(eraText)}</div>
           </div>
         </div>
