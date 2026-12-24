@@ -5402,6 +5402,28 @@ html[data-theme="light"] .auth-gate {
   }
 }
 
+/* 点击异步等待态反馈 */
+.btn-busy {
+  opacity: 0.72;
+  cursor: wait !important;
+  pointer-events: none;
+}
+.btn-busy::after {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 6px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: btnSpin 0.7s linear infinite;
+}
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+
 
 /* 外层站点夜游主题样式（仅作用于 body.is-site-body，避免影响嵌入游戏页） */
 :root {

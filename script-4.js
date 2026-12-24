@@ -1,3 +1,225 @@
+        let el = document.querySelector(`.inc-slot-card[data-inc-uid="${job.uid}"]`);
+        if (el) {
+          if (job.status === "completed" && !el.classList.contains("ready")) {
+            renderEvolveView();
+            return;
+          }
+          if (job.status === "running") {
+            let remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-inc-bar]");
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
+            setTextIfChanged(el.querySelector("[data-inc-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+          }
+        }
+      }
+    }
+    if (ui.tab === "stats" && ui.statsSub === "research")
+      for (let job of engine.state.research?.active || []) {
+        let el = document.querySelector(`.research-active-card[data-res-id="${job.id}"]`);
+        if (!el) continue;
+        let remSec = Math.max(0, job.durationSec - job.elapsedSec), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-res-bar]");
+        if (bar) {
+          let w = `${pct.toFixed(1)}%`;
+          bar.style.width !== w && (bar.style.width = w);
+        }
+        setTextIfChanged(el.querySelector("[data-res-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+      }
+    if (ui.tab === "eco") {
+      let breedEl = document.getElementById("ecoBreedTimer");
+      if (breedEl) {
+        let ev = engine.getBoardEvaluation();
+        if (ev.verdantBreedInterval > 0) {
+          let rem = Math.max(0, ev.verdantBreedInterval - (engine.state.breedTimer || 0));
+          setTextIfChanged(breedEl, locText(`\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`));
+        } else
+          setTextIfChanged(breedEl, "");
+      }
+      for (let exp of engine.getExpeditions()) {
+        let cardEl = document.querySelector(`.exp-card[data-exp-uid="${exp.uid}"]`);
+        if (cardEl) {
+          if (exp.status === "running") {
+            let remSec = Math.max(0, (exp.durationSec - exp.elapsedSec) / (exp.speedMult || 1)), pct = Math.min(100, exp.elapsedSec / exp.durationSec * 100), bar = cardEl.querySelector("[data-exp-bar]");
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
+            let txt = cardEl.querySelector("[data-exp-timer]");
+            setTextIfChanged(txt, locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`));
+          } else if (exp.status === "completed" && !cardEl.classList.contains("done")) {
+            renderEcoView();
+            return;
+          }
+        }
+      }
+    }
+    let timerEl = document.querySelector('[data-free-timer="soup"]');
+    if (timerEl && setTextIfChanged(timerEl, locText(isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`)), !doHeavy) return;
+    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
+    badgeCraft && (setTextIfChanged(badgeCraft, String(craftable)), badgeCraft.classList.toggle("hidden", craftable === 0));
+    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
+    badgeEco && (setTextIfChanged(badgeEco, String(doneExp)), badgeEco.classList.toggle("hidden", doneExp === 0));
+    let badgeTrials = document.getElementById("badgeTrials");
+    if (badgeTrials) {
+      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
+      setTextIfChanged(badgeTrials, cnt), badgeTrials.classList.toggle("hidden", !cnt);
+    }
+    let claimableMilestones = engine.getClaimableMilestoneCount() + engine.getCodexMasteryStatus().claimableCount, badgeMilestone = document.getElementById("badgeMilestone");
+    badgeMilestone && (setTextIfChanged(badgeMilestone, String(claimableMilestones)), badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
+    let summary = engine.getCollectionSummary();
+    setTextIfChanged(document.getElementById("badgeCodex"), `${summary.discovered}/${summary.total}`), syncAccountButton();
+    let btnCat = document.getElementById("btnCatalyze");
+    if (btnCat && setTextIfChanged(btnCat, locText(`\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`)), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
+      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", dis;
+      if (isTicket)
+        dis = engine.getTicketCount(pid) < 1;
+      else if (isFree)
+        dis = engine.getFreePackCooldownMs(pid) !== 0;
+      else {
+        let effCost = engine.getPackEffectiveCost(pid, times);
+        dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(effCost, 1);
+      }
+      btn.disabled !== dis && (btn.disabled = dis);
+    }), syncTutorialBadgeAndDock(), ui.tab === "evolve" && !ui.stageSession && (revChanged || full || ui.metricsTick % 4 === 0)) {
+      let craftableNow = 0;
+      document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
+        let id = cardEl.dataset.evoId, st = engine.getRecipeStatus(id);
+        if (!st) return;
+        st.canCraft && craftableNow++, cardEl.classList.toggle("ready", st.canCraft);
+        let progBar = cardEl.querySelector("[data-evo-prog]");
+        if (progBar) {
+          let w = `${Math.round(st.progress * 100)}%`;
+          progBar.style.width !== w && (progBar.style.width = w);
+        }
+        let progTxt = cardEl.querySelector("[data-evo-prog-txt]");
+        setTextIfChanged(progTxt, `${Math.round(st.progress * 100)}%`);
+        let cost = st.costs[0], costWrap = cardEl.querySelector("[data-evo-cost]");
+        costWrap && (costWrap.classList.toggle("ok", cost.ok), costWrap.classList.toggle("lack", !cost.ok));
+        let haveEl = cardEl.querySelector("[data-evo-have]");
+        setTextIfChanged(haveEl, locText(`\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09`));
+        let craftBtn = cardEl.querySelector('[data-craft][data-times="1"]');
+        craftBtn && (craftBtn.disabled !== !st.canCraft && (craftBtn.disabled = !st.canCraft), craftBtn.classList.toggle("good", st.canCraft));
+      });
+      let onlyReadyBtn = document.getElementById("btnOnlyReady");
+      onlyReadyBtn && setTextIfChanged(onlyReadyBtn, locText(`${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${craftable})`));
+    }
+  }
+  function renderPacksView() {
+    if (!engine) return;
+    let main = document.getElementById("mainView"), summary = engine.getCollectionSummary(), freeRem = engine.getFreePackCooldownMs("soup");
+    ui.soupFreeReady = freeRem === 0;
+    let highestStage = engine.getHighestUnlockedStage(), guide = engine.getNextStepGuide(), tutSum = getTutorialSummary(engine, getLang()), coachHtml = tutSum.allClaimed || tutSum.dismissed ? `
+    <div class="coach-banner">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:800;font-size:14px">\u{1F9ED} ${escapeHtml(guide.title)}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(guide.detail)}</div>
+      </div>
+      <button class="primary" id="btnCoachAction">${escapeHtml(guide.actionLabel)}</button>
+    </div>
+  ` : "", eraRibbonHtml = `
+    <div class="era-ribbon">
+      ${engine.data.tiers.map((t) => {
+      let st = summary.byStage[t.stage], unlocked = st.discovered > 0, isCurrent = t.stage === highestStage;
+      return `
+          <div class="era-node ${unlocked ? "unlocked" : ""} ${isCurrent ? "current" : ""}" style="--rc:${t.color}" data-jump-roadmap="${t.stage}" title="\u70B9\u51FB\u67E5\u770B\u7B2C ${t.stage} \u9636\u300C${t.eraZh}\u300D\u83B7\u53D6\u6D41\u7A0B">
+            <div class="era-s">S${t.stage} \xB7 ${t.rarity}</div>
+            <div class="era-n">${t.eraZh}</div>
+            <div class="era-c">${st.discovered}/${st.total}</div>
+          </div>
+        `;
+    }).join("")}
+    </div>
+  `, milestones = engine.getMilestonesStatus(), focusMile = milestones.find((m) => m.claimable) || milestones.find((m) => !m.claimed) || milestones[milestones.length - 1], milestoneHtml = focusMile ? `
+    <div class="milestone-bar ${focusMile.claimable ? "claimable" : ""}">
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="badge ${focusMile.claimable ? "new" : ""}" style="${focusMile.claimed ? "background:var(--good);color:#0b0e14" : ""}">
+            ${focusMile.claimable ? "\u{1F381} \u53EF\u9886\u53D6" : focusMile.claimed ? "\u2713 \u5DF2\u5168\u90E8\u8FBE\u6210" : "\u{1F3AF} \u91CC\u7A0B\u7891\u5956\u52B1"}
+          </span>
+          <b>${escapeHtml(focusMile.title)}</b>
+          <span class="muted" style="font-size:12px">${escapeHtml(focusMile.desc)}</span>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:3px">
+          \u8FDB\u5EA6\uFF1A<span class="mono" style="color:var(--text)">${focusMile.progressText}</span> \xB7 \u5956\u52B1\uFF1A<span class="mono" style="color:var(--gold)">${formatRewardText(focusMile.reward)}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        ${focusMile.claimable ? `<button class="gold" id="btnClaimFocusMile" data-claim-mile="${focusMile.id}">\u9886\u53D6\u5956\u52B1</button>` : `<button class="ghost" id="btnViewAllMiles" style="font-size:12px">\u5168\u90E8\u91CC\u7A0B\u7891 (${milestones.filter((m) => m.claimed).length}/${milestones.length})</button>`}
+      </div>
+    </div>
+  ` : "", packHtml = engine.data.packs.map((p) => {
+      let meta = PACK_META[p.id] || { icon: "\u{1F3B4}", color: "#38bdf8", desc: "" }, dailyInfo = engine.getPackDailyInfo(p.id), eff1 = engine.getPackEffectiveCost(p.id, 1), eff10 = engine.getPackEffectiveCost(p.id, 10), costEntry = Object.entries(eff1)[0], cost10Entry = Object.entries(eff10)[0], costText = `${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}`, cost10Text = `${fmtNum(cost10Entry[1])} ${engine.resById[cost10Entry[0]].zh}`, unlockSt = engine.getPackUnlockStatus(p.id), oddsHtml = Object.entries(p.odds).map(([r, prob]) => `<span class="odds-pill" style="--rc:${engine.tierByRarity[r].color}">${r} ${(prob * 100).toFixed(prob < 0.01 ? 1 : 0)}%</span>`).join(""), pityCount = engine.state.pity[p.id] || 0, pityHtml = p.pity ? `
+      <div style="margin-top:4px">
+        <div style="display:flex;justify-content:space-between;font-size:11px">
+          <span>${p.pity.packs} \u5305\u5FC5\u51FA ${p.pity.min}</span>
+          <span class="mono">${pityCount} / ${p.pity.packs}</span>
+        </div>
+        <div class="pity-bar"><i style="width:${Math.min(100, pityCount / p.pity.packs * 100)}%"></i></div>
+      </div>
+    ` : "", guaranteeHtml = p.guarantee ? `<div>\u4FDD\u5E95\uFF1A\u672B\u5F20\u81F3\u5C11 <b>${p.guarantee.min}</b></div>` : "", freeHtml = p.free_every_hours ? `
+      <div data-free-timer="${p.id}" style="color:${freeRem === 0 ? "var(--good)" : "var(--text-dim)"};font-weight:${freeRem === 0 ? 700 : 400}">
+        ${freeRem === 0 ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`}
+      </div>
+    ` : "", dailyPriceTag = dailyInfo.escalated ? `<div class="pack-quota-warn">\u4ECA\u65E5\u5DF2\u8D2D ${dailyInfo.count} \u5305 \xB7 \u9636\u68AF\u4EF7 \xD7${dailyInfo.mult.toFixed(2)}\uFF08\u6B21\u65E5\u91CD\u7F6E\uFF0C\u5238\u4E0D\u6DA8\u4EF7\uFF09</div>` : `<div class="pack-quota-ok">\u4ECA\u65E5\u539F\u4EF7\u989D\u5EA6\uFF1A${dailyInfo.remainingQuota} / ${dailyInfo.quota}\uFF08\u5238\u4E0D\u6DA8\u4EF7\uFF09</div>`, can1 = unlockSt.unlocked && engine.canAffordCost(eff1, 1), can10 = unlockSt.unlocked && engine.canAffordCost(eff10, 1), tickets = engine.getTicketCount(p.id);
+      return `
+      <div class="pack-card ${unlockSt.unlocked ? "" : "locked-pack"}" style="--pc:${meta.color}">
+        ${isTextMode2() ? `
+          <div class="pack-text-head" style="--pc:${meta.color}">
+            <div class="pack-text-title">${unlockSt.unlocked ? "" : "[\u672A\u89E3\u9501] "}${p.zh}</div>
+            <div class="pack-text-sub">${p.cards} \u5F20 / \u5305 \xB7 ${costText}</div>
+          </div>
+        ` : `
+          <div class="pack-foil">
+            <div class="pack-crimp top"></div>
+            <div class="pack-icon">${unlockSt.unlocked ? meta.icon : "\u{1F512}"}</div>
+            <div class="pack-title">${p.zh}</div>
+            <div class="pack-count">${p.cards} \u5F20 / \u5305 \xB7 ${costText}</div>
+            <div class="pack-crimp bot"></div>
+          </div>
+        `}
+        <div style="font-size:12px;color:var(--text-dim)">${meta.desc}</div>
+        <div class="pack-odds">${oddsHtml}</div>
+        ${tickets > 0 ? `<div style="font-size:12px;color:var(--gold);font-weight:700">\u{1F39F}\uFE0F \u6301\u6709\u514D\u8D39\u5361\u5305\u5238 \xD7${tickets}</div>` : ""}
+        ${unlockSt.unlocked || tickets > 0 ? `
+          <div class="pack-meta">
+            ${freeHtml}
+            ${dailyPriceTag}
+            ${guaranteeHtml}
+            ${pityHtml}
+          </div>
+          <div class="pack-actions">
+            ${tickets > 0 ? `
+              <button class="gold" data-buy-pack="${p.id}" data-ticket="1" data-times="1">\u{1F39F}\uFE0F \u7528\u5238\u514D\u8D39\u5F00 (${tickets})</button>
+              ${tickets >= 10 ? `<button class="gold" data-buy-pack="${p.id}" data-ticket="1" data-times="10">\u{1F39F}\uFE0F \u7528\u5238\u5F00 10 \u5305 (${tickets})</button>` : ""}
+            ` : p.free_every_hours && freeRem === 0 ? `
+              <button class="good" data-buy-pack="${p.id}" data-free="1" data-times="1">\u514D\u8D39\u6495\u5F00</button>
+            ` : `
+              <button class="primary" data-buy-pack="${p.id}" data-times="1" ${can1 ? "" : "disabled"}>\u5F00 1 \u5305 (${costText})</button>
+            `}
+            ${unlockSt.unlocked ? `<button class="btn-x10" data-buy-pack="${p.id}" data-times="10" ${can10 ? "" : "disabled"} title="\u9010\u5305\u8BA1\u5165\u5F53\u65E5\u9636\u68AF\u4EF7\uFF1A${cost10Text}">\xD710 \u901F\u5F00 (${cost10Text})</button>` : ""}
+          </div>
+        ` : `
+          <div class="pack-lock-box">
+            <div style="font-weight:700">\u{1F512} \u672A\u89E3\u9501\uFF08${escapeHtml(unlockSt.progressText)}\uFF09</div>
+            <div style="margin-top:2px;opacity:0.9">${escapeHtml(unlockSt.hint)}</div>
+          </div>
+          <div class="pack-actions">
+            <button data-goto-roadmap="1">\u67E5\u770B\u83B7\u53D6\u8DEF\u7EBF</button>
+          </div>
+        `}
+      </div>
+    `;
+    }).join(""), ownedMutagens = MUTAGEN_LIST.filter((m) => engine.getMutagenCount(m.id) > 0), mutagenBarHtml = ownedMutagens.length ? `
+    <div class="mutagen-bar">
+      <span style="font-weight:700">\u{1F9EA} \u5B9A\u5411\u8BF1\u53D8\u5242\u6CE8\u5165\uFF1A</span>
+      ${ownedMutagens.map((m) => {
+      let active = engine.state.activeMutagen === m.id;
+      return `<button class="mutagen-chip ${active ? "active" : ""}" style="--mc:${m.color}" data-toggle-mutagen="${m.id}" title="${escapeHtml(m.short)}">${m.icon} ${m.name} \xD7${engine.getMutagenCount(m.id)}${active ? " \xB7 \u5DF2\u6FC0\u6D3B" : ""}</button>`;
+    }).join("")}
+      <span class="muted" style="font-size:11px;margin-left:auto">${engine.state.activeMutagen ? `\u4E0B\u6B21\u5F00\u5305\u5C06\u6D88\u8017 1 \u652F\u300C${MUTAGEN_DEFS[engine.state.activeMutagen]?.name || ""}\u300D\uFF1A${MUTAGEN_DEFS[engine.state.activeMutagen]?.short || ""}` : "\u70B9\u9009\u6FC0\u6D3B\u540E\u5F00\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F"}</span>
+    </div>
+  ` : `
     <div class="mutagen-bar">
       <span class="muted">\u{1F4A1} \u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002</span>
       <button class="ghost" id="btnMutagenGoTrials" style="margin-left:auto;font-size:12px">\u524D\u5F80\u6F14\u5316\u8BD5\u70BC \u2192</button>
@@ -43,9 +265,15 @@
     <div class="packs-grid">${packHtml}</div>
   `;
     let btnQuickInvite = document.getElementById("btnQuickRedeemInvite");
-    btnQuickInvite && (btnQuickInvite.onclick = () => {
+    btnQuickInvite && (btnQuickInvite.onclick = async () => {
       try {
-        let meta = getPlayerMeta(), res = engine.redeemInviteCode(pendingRef, meta.playerName);
+        if (isServerAuthMode()) {
+          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: pendingRef });
+          ui.serverRef && b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode);
+        } else {
+          let meta = getPlayerMeta();
+          engine.redeemInviteCode(pendingRef, meta.playerName);
+        }
         ui.pendingRefCode = "", sfx.milestone(), isTextMode2() || burstElement(btnQuickInvite, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 40, speed: 6 }), toast("\u5DF2\u9886\u65B0\u4EBA\u793C\u5305\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), renderPacksView(), updateLiveMetrics(), openShareModal();
       } catch (err) {
         toast(err.message, "warn");
@@ -68,7 +296,8 @@
       btn.onclick = () => {
         let mid = btn.dataset.toggleMutagen;
         try {
-          engine.state.activeMutagen === mid ? (engine.setActiveMutagen(null), toast(`\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D`, "")) : (engine.setActiveMutagen(mid), toast(`\u5DF2\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01`, "good")), sfx.click(), renderPacksView();
+          let nextId = engine.state.activeMutagen === mid ? null : mid;
+          engine.setActiveMutagen(nextId), isServerAuthMode() && queueOptimisticMutagen(nextId), nextId === null ? toast(`\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D`, "") : toast(`\u5DF2\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01`, "good"), sfx.click(), renderPacksView();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -90,23 +319,25 @@
     }), document.getElementById("btnCatalyze").onclick = (e) => {
       let gain = engine.manualCatalyze();
       if (gain <= 0) return;
-      sfx.click();
+      isServerAuthMode() && queueServerCatalyze(1), sfx.click();
       let rect = e.currentTarget.getBoundingClientRect(), x = e.clientX || rect.left + rect.width / 2, y = e.clientY || rect.top;
       spawnFloatText(x, y - 10, `+${fmtNum(gain)} RNA`, "#fbbf24"), burstParticles(x, y, { color: ["#fbbf24", "#38bdf8", "#ffffff"], count: 10, speed: 3.1, gravity: 0.09, size: 3, decay: 0.03 }), updateLiveMetrics();
     }, main.querySelectorAll("[data-buy-pack]").forEach((btn) => {
       btn.onclick = () => {
         let pid = btn.dataset.buyPack, isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", times = Number(btn.dataset.times || 1);
-        startPackOpening(pid, { useFree: isFree, useTicket: isTicket, count: times });
+        startPackOpening(pid, { useFree: isFree, useTicket: isTicket, count: times, triggerEl: btn });
       };
     });
   }
-  function handleClaimMilestone(id, sourceEl) {
-    try {
-      let res = engine.claimMilestone(id);
-      sfx.milestone(), sourceEl && burstElement(sourceEl, { color: ["#fbbf24", "#fde68a", "#34d399", "#38bdf8", "#ffffff"], count: 38, speed: 5.8 }), toast(`\u91CC\u7A0B\u7891\u300C${res.title}\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A${formatRewardText(res.reward)}`, "gold"), renderCurrentTab(), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
+  async function handleClaimMilestone(id, sourceEl) {
+    await withBusyButton(sourceEl, async () => {
+      try {
+        let res = isServerAuthMode() ? await sendMetaOp({ op: "claim_reward", kind: "milestone", id }) : engine.claimMilestone(id);
+        sfx.milestone(), sourceEl && burstElement(sourceEl, { color: ["#fbbf24", "#fde68a", "#34d399", "#38bdf8", "#ffffff"], count: 38, speed: 5.8 }), toast(`\u91CC\u7A0B\u7891\u300C${res.title}\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A${formatRewardText(res.reward)}`, "gold"), renderCurrentTab(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
   }
   function renderEcoView() {
     if (!engine) return;
@@ -235,64 +466,107 @@
       el.onclick = () => openCardDetail(el.dataset.cardId);
     }), main.querySelectorAll("[data-preset]").forEach((b) => {
       b.onclick = () => {
-        sfx.click(), engine.switchPreset(Number(b.dataset.preset)), renderEcoView(), updateLiveMetrics();
+        sfx.click();
+        let idx = Number(b.dataset.preset);
+        try {
+          engine.switchPreset(idx), isServerAuthMode() && queueOptimisticBoard(), renderEcoView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), document.getElementById("btnAutoBoard").onclick = () => {
-      engine.autoBuildBoard(), sfx.click(), toast("\u5DF2\u6309\u4EA7\u51FA\u4E0E 2/4 \u8C31\u7CFB\u7F81\u7ECA\u81EA\u52A8\u6392\u5E03\u751F\u6001\u76D8\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+      try {
+        engine.autoBuildBoard(), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), toast("\u5DF2\u6309\u4EA7\u51FA\u4E0E 2/4 \u8C31\u7CFB\u7F81\u7ECA\u81EA\u52A8\u6392\u5E03\u751F\u6001\u76D8\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
     }, document.getElementById("btnClearBoard").onclick = () => {
-      engine.clearBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+      try {
+        engine.clearBoard(), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
     }, main.querySelectorAll("[data-unequip]").forEach((b) => {
       b.onclick = () => {
-        engine.unequipCard(b.dataset.unequip), sfx.click(), renderEcoView(), updateLiveMetrics();
+        try {
+          engine.unequipCard(b.dataset.unequip), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), main.querySelectorAll("[data-move-slot]").forEach((b) => {
       b.onclick = () => {
         let from = Number(b.dataset.moveSlot), dir = Number(b.dataset.moveDir);
-        engine.moveBoardSlot(from, from + dir), sfx.click(), renderEcoView(), updateLiveMetrics();
+        try {
+          engine.moveBoardSlot(from, from + dir), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), main.querySelectorAll("[data-open-eco-picker]").forEach((el) => {
       el.onclick = () => openEcoPickerModal();
-    }), document.getElementById("btnRefreshExp").onclick = () => {
+    }), document.getElementById("btnRefreshExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "refresh", free: refreshCd === 0 }) : engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    }, main.querySelectorAll("[data-quick-exp]").forEach((b) => {
-      b.onclick = () => {
+    }), main.querySelectorAll("[data-quick-exp]").forEach((b) => {
+      b.onclick = () => withBusyButton(b, async () => {
         let uid = b.dataset.quickExp, team = engine.autoPickExpeditionTeam(uid), exp = engine.getExpeditions().find((e) => e.uid === uid);
         if (team.length < exp.slotsNeed) {
           toast(`\u7A7A\u95F2\u53EF\u6D3E\u9063\u5361\u724C\u4E0D\u8DB3\uFF08\u9700\u8981 ${exp.slotsNeed} \u5F20\u672A\u4E0A\u9635\u6216\u591A\u4F59\u526F\u672C\uFF0C\u5F53\u524D\u4EC5 ${team.length} \u5F20\uFF09`, "warn");
           return;
         }
         try {
-          let res = engine.startExpedition(uid, team);
-          trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
+          let gc = 0.15, effSec = exp.durationSec;
+          if (isServerAuthMode()) {
+            let res = await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: team });
+            gc = res.exp?.greatChance ?? gc, effSec = res.exp ? res.exp.durationSec / (res.exp.speedMult || 1) : effSec;
+          } else {
+            let res = engine.startExpedition(uid, team);
+            gc = res.eval.greatChance, effSec = res.eval.effectiveSec;
+          }
+          trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(gc * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(effSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), main.querySelectorAll("[data-recall-exp]").forEach((b) => {
       b.onclick = async () => {
-        if (await openConfirmModal({
+        await openConfirmModal({
           title: "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F",
           message: "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002",
           confirmText: "\u786E\u8BA4\u53EC\u56DE",
           cancelText: "\u53D6\u6D88",
           danger: !0
-        }))
+        }) && await withBusyButton(b, async () => {
           try {
-            engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
+            isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "recall", uid: b.dataset.recallExp }) : engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
           } catch (err) {
             toast(err.message, "warn");
           }
+        });
       };
     }), main.querySelectorAll("[data-pick-exp]").forEach((b) => {
       b.onclick = () => openExpeditionPickerModal(b.dataset.pickExp);
     }), main.querySelectorAll("[data-claim-exp]").forEach((b) => {
-      b.onclick = () => {
+      b.onclick = () => withBusyButton(b, async () => {
         try {
-          let rep = engine.claimExpedition(b.dataset.claimExp);
+          let rep;
+          if (isServerAuthMode()) {
+            let raw = await sendCoreOp({ op: "exp_op", sub: "claim", uid: b.dataset.claimExp });
+            rep = {
+              ...raw,
+              resZh: engine.resById[raw.res]?.zh || raw.res,
+              bonusCards: (raw.bonusCards || []).map((bc) => ({
+                card: engine.cardById[bc.cardId],
+                variant: bc.variant,
+                isNew: bc.isNew
+              })).filter((bc) => bc.card)
+            };
+          } else
+            rep = engine.claimExpedition(b.dataset.claimExp);
           rep.isGreat ? (sfx.milestone(), celebrateRarePull(b, { stage: 4, variant: "shiny", color: "#fbbf24", onBurst: () => sfx.firework(0.8) })) : sfx.recycle();
           let parts = [`+${fmtNum(rep.resGain)} ${rep.resZh}`];
           rep.ticketGained && parts.push(`\u{1F39F}\uFE0F ${rep.ticketGained.zh}\u5238 \xD71`);
@@ -301,7 +575,7 @@
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
   }
   function openEcoPickerModal() {
@@ -336,7 +610,7 @@
   `, overlay.classList.remove("hidden"), document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), box.querySelectorAll("[data-pick-board]").forEach((btn) => {
       btn.onclick = () => {
         try {
-          engine.equipCard(btn.dataset.pickBoard), sfx.click(), overlay.classList.add("hidden"), renderEcoView(), updateLiveMetrics();
+          engine.equipCard(btn.dataset.pickBoard), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), overlay.classList.add("hidden"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -387,13 +661,13 @@
       </div>
     `, document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnClearPick").onclick = () => {
         picked.length = 0, renderBody();
-      }, document.getElementById("btnConfirmExp").onclick = () => {
+      }, document.getElementById("btnConfirmExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
         try {
-          engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
+          isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: [...picked] }) : engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
-      }, box.querySelectorAll("[data-toggle-exp]").forEach((btn) => {
+      }), box.querySelectorAll("[data-toggle-exp]").forEach((btn) => {
         btn.onclick = () => {
           let id = btn.dataset.toggleExp, avail = engine.getAvailableForExpedition(id), curCnt = picked.filter((x) => x === id).length;
           picked.length < exp.slotsNeed && curCnt < avail ? picked.push(id) : curCnt > 0 && picked.splice(picked.indexOf(id), 1), renderBody();
@@ -429,7 +703,7 @@
               <div class="roadmap-samples">
                 ${row.sampleCards.map(
         (sc) => isTextMode2() ? `<button class="text-sample-chip ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}">${sc.discovered ? escapeHtml(sc.zh) : "???"}</button>` : `<div class="roadmap-sample ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}" title="${sc.discovered ? sc.zh : "\u672A\u53D1\u73B0\u7269\u79CD"}">
-                      ${sc.discovered ? `<img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">` : renderLockedMiniBackHtml(sc)}
+                      ${sc.discovered ? '<img src="' + artUrl(sc) + '" alt="' + escapeHtml(getLang() === "en" && sc.name || sc.zh) + '" width="' + (sc.w || 640) + '" height="' + (sc.h || 700) + '" loading="lazy">' : renderLockedMiniBackHtml(sc)}
                     </div>`
       ).join("")}
               </div>
@@ -479,33 +753,104 @@
       ui.roadmapFocusStage = null, target && target.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
-  function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1 }) {
-    try {
-      let pulls = engine.openPack(packId, { useFree, useTicket, count });
-      trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
-      let consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
-      if (mutEntries.length) {
-        let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
-        toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
-      }
-      let pack = engine.packById[packId];
-      preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
-        type: "pack",
-        pack,
-        pulls,
-        torn: !0,
-        justTorn: !1,
-        flipped: pulls.map(() => !0)
-      }) : (sfx.click(), ui.stageSession = {
-        type: "pack",
-        pack,
-        pulls,
-        torn: !1,
-        flipped: pulls.map(() => !1)
-      }), renderStageModal(), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
+  async function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1, triggerEl = null }) {
+    if (ui.packOpeningBusy) return;
+    let pack = engine?.packById?.[packId];
+    if (!pack) {
+      toast("\u672A\u77E5\u5361\u5305", "warn");
+      return;
     }
+    if (count === 1 && !isTextMode2() && isServerAuthMode()) {
+      if (useTicket) {
+        if ((engine.state.tickets?.[packId] || 0) < 1) {
+          toast("\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238", "warn");
+          return;
+        }
+      } else if (useFree) {
+        if (!pack.free_every_hours || (engine.getFreePackCooldownMs(packId) || 0) > 0) {
+          toast("\u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210", "warn");
+          return;
+        }
+      } else {
+        let unlockSt = engine.getPackUnlockStatus(packId);
+        if (!unlockSt.unlocked) {
+          toast(`\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A${unlockSt.hint || ""}`, "warn");
+          return;
+        }
+        if (!engine.canAffordCost(engine.getPackEffectiveCost(packId, 1))) {
+          toast("\u8D44\u6E90\u4E0D\u8DB3", "warn");
+          return;
+        }
+      }
+      ui.packOpeningBusy = !0, sfx.click();
+      let session = {
+        type: "pack",
+        pack,
+        pulls: [],
+        loading: !0,
+        torn: !1,
+        flipped: []
+      };
+      ui.stageSession = session, renderStageModal(), sendCoreOp({ op: "open_pack", packId, useFree: !!useFree, useTicket: !!useTicket, count: 1 }).then((res) => {
+        let pulls = (res.pulls || []).map((p) => ({ card: engine.cardById[p.cardId], variant: p.variant, isNew: p.isNew })).filter((p) => p.card), consumedMut = res.mutagensConsumed || {};
+        trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count: 1 });
+        let mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+        if (mutEntries.length) {
+          let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
+          toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
+        }
+        if (preloadCardArt(pulls.map((p) => p.card)), ui.stageSession !== session) {
+          updateLiveMetrics(), renderCurrentTab();
+          return;
+        }
+        if (session.pulls = pulls, session.flipped = pulls.map(() => !1), session.loading = !1, session.torn)
+          session.justTorn = !0, renderStageModal();
+        else {
+          let boosterEl = document.getElementById("booster3d");
+          boosterEl && boosterEl.style.setProperty("--peek", getPackPeekColor(pulls));
+        }
+        updateLiveMetrics();
+      }).catch((err) => {
+        ui.stageSession === session && closeStage(), toast(err.message, "warn");
+      }).finally(() => {
+        ui.packOpeningBusy = !1;
+      });
+      return;
+    }
+    ui.packOpeningBusy = !0, await withBusyButton(triggerEl, async () => {
+      try {
+        let pulls, consumedMut;
+        if (isServerAuthMode()) {
+          let res = await sendCoreOp({ op: "open_pack", packId, useFree: !!useFree, useTicket: !!useTicket, count });
+          pulls = (res.pulls || []).map((p) => ({ card: engine.cardById[p.cardId], variant: p.variant, isNew: p.isNew })).filter((p) => p.card), consumedMut = res.mutagensConsumed || {};
+        } else
+          pulls = engine.openPack(packId, { useFree, useTicket, count }), consumedMut = engine.drainLastMutagensConsumed();
+        trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
+        let mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+        if (mutEntries.length) {
+          let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
+          toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
+        }
+        preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
+          type: "pack",
+          pack,
+          pulls,
+          torn: !0,
+          justTorn: !1,
+          flipped: pulls.map(() => !0)
+        }) : (sfx.click(), ui.stageSession = {
+          type: "pack",
+          pack,
+          pulls,
+          torn: !1,
+          flipped: pulls.map(() => !1)
+        }), renderStageModal(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      } finally {
+        ui.packOpeningBusy = !1;
+      }
+    });
   }
   function showRareBanner(card, variant) {
     if (isTextMode2()) return;
@@ -539,7 +884,7 @@
       <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
     `;
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = (e) => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1, triggerEl: e.currentTarget })), document.getElementById("btnCloseStage").onclick = closeStage;
     }
   }
   function triggerFlipAll() {
@@ -625,13 +970,25 @@
           pack: s.pack,
           icon: meta.icon,
           accentColor: meta.color,
-          peekColor: getPackPeekColor(s.pulls),
-          maxTier: Math.max(0, ...s.pulls.map((p) => getPullTier(p.card.stage, p.variant))),
+          peekColor: s.pulls.length ? getPackPeekColor(s.pulls) : meta.color,
+          maxTier: s.pulls.length ? Math.max(0, ...s.pulls.map((p) => getPullTier(p.card.stage, p.variant))) : 0,
           onCrinkle: (p) => sfx.crinkle(p),
           onComplete: () => {
             ui.stageSession === s && (sfx.tear(), s.torn = !0, s.justTorn = !0, renderStageModal());
           }
         }), document.getElementById("btnCloseStage").onclick = closeStage;
+        return;
+      }
+      if (s.loading) {
+        modal.innerHTML = `
+        <div class="stage-head">
+          <h3>${s.pack.zh} \xB7 \u6B63\u5728\u7834\u5C01\u6821\u9A8C\u2026</h3>
+          <button class="ghost" id="btnCloseStage">\u5173\u95ED</button>
+        </div>
+        <div style="padding:46px 16px;text-align:center">
+          <div class="btn-busy" style="display:inline-block;padding:8px 16px;font-weight:700;border-radius:10px;border:1px solid var(--border)">\u6B63\u5728\u5F00\u542F\u5C01\u53E3\uFF0C\u8BF7\u7A0D\u5019</div>
+        </div>
+      `, document.getElementById("btnCloseStage").onclick = closeStage;
         return;
       }
       let allFlipped = s.flipped.every(Boolean), again = getOpenAgainSpec(s.pack.id), shouldDeal = !!s.justTorn;
@@ -679,7 +1036,7 @@
       let btnAll = document.getElementById("btnFlipAll");
       btnAll && (btnAll.onclick = triggerFlipAll);
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = (e) => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1, triggerEl: e.currentTarget })), document.getElementById("btnCloseStage").onclick = closeStage;
       return;
     }
     if (s.type === "x10") {
@@ -959,14 +1316,17 @@
     btnGateTrials && (btnGateTrials.onclick = () => {
       ui.trialsSub = "boss", switchTab("trials");
     }), main.querySelectorAll("[data-claim-inc]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let results = engine.claimIncubation(btn.dataset.claimInc);
-          ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+          let results;
+          isServerAuthMode() ? results = ((await sendCoreOp({ op: "claim_incubation", uid: btn.dataset.claimInc })).results || []).map((r) => ({
+            ...r,
+            card: engine.cardById[r.cardId]
+          })).filter((r) => r.card) : results = engine.claimIncubation(btn.dataset.claimInc), ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), document.getElementById("btnOnlyReady").onclick = () => {
       ui.evolveOnlyReady = !ui.evolveOnlyReady, renderEvolveView();
     }, main.querySelectorAll("[data-evo-stage]").forEach((btn) => {
@@ -995,21 +1355,31 @@
           })) return;
           allowRare = !0;
         }
-        try {
-          let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times, { allowRareVariant: allowRare });
-          if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
-            sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
-            return;
+        await withBusyButton(btn, async () => {
+          try {
+            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res;
+            if (isServerAuthMode()) {
+              let raw = await sendCoreOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
+              raw && raw.incubated ? res = raw : res = (raw?.results || []).map((r) => ({
+                ...r,
+                card: engine.cardById[r.cardId]
+              })).filter((r) => r.card);
+            } else
+              res = engine.evolveCard(id, times, { allowRareVariant: allowRare });
+            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
+              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+              return;
+            }
+            ui.stageSession = {
+              type: "evolve",
+              phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
+              parents: parentCards,
+              results: res
+            }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+          } catch (err) {
+            toast(err.message, "warn");
           }
-          ui.stageSession = {
-            type: "evolve",
-            phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
-            parents: parentCards,
-            results: res
-          }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
+        });
       };
     });
   }
@@ -1045,15 +1415,20 @@
         return;
       }
       let gainedStr = formatRewardText(preview.gained);
-      if (!await openConfirmModal({
+      await openConfirmModal({
         title: "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F",
         message: `\u9884\u8BA1\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF0C\u8FD4\u8FD8\uFF1A${gainedStr}`,
         details: ["\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570", "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53"],
         confirmText: "\u786E\u8BA4\u63D0\u7EAF",
         cancelText: "\u53D6\u6D88"
-      })) return;
-      let res = engine.batchRecycleSurplus();
-      sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
+      }) && await withBusyButton(document.getElementById("btnBatchRecycle"), async () => {
+        try {
+          let res = isServerAuthMode() ? await sendCoreOp({ op: "batch_recycle" }) : engine.batchRecycleSurplus();
+          sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      });
     }), renderCodexGrid();
   }
   function renderCodexGrid() {
@@ -1089,14 +1464,19 @@
         ${nextTier ? `<div class="muted" style="font-size:11.5px">\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A<b>${nextTier.count} / ${CODEX_MASTERY_TOTAL}</b>\uFF08\u5956\u52B1\uFF1A${escapeHtml(nextTier.label)}\uFF09</div>` : ""}
       </div>
     `, masteryEl.querySelectorAll("[data-claim-mastery]").forEach((btn) => {
-        btn.onclick = () => {
+        btn.onclick = () => withBusyButton(btn, async () => {
           try {
-            let def = engine.claimCodexMastery(Number(btn.dataset.claimMastery));
+            let tierCount = Number(btn.dataset.claimMastery), def;
+            if (isServerAuthMode()) {
+              let raw = await sendMetaOp({ op: "claim_reward", kind: "codex_mastery", tierCount }), metaDef = CODEX_MASTERY_TIERS.find((t) => t.count === (raw?.count ?? tierCount));
+              def = { count: raw?.count ?? tierCount, label: metaDef?.label || "" };
+            } else
+              def = engine.claimCodexMastery(tierCount);
             sfx.milestone?.(), toast(`\u{1F3C6} \u5DF2\u9886\u53D6 ${def.count} \u53D8\u4F53\u56FE\u9274\u5927\u5E08\u5956\u52B1\uFF1A${def.label}`, "good"), updateLiveMetrics(), renderCodexGrid();
           } catch (err) {
             toast(err.message, "warn");
           }
-        };
+        });
       });
     }
     let btnBatch = document.getElementById("btnBatchRecycle");
@@ -1261,29 +1641,39 @@
     let btnToggleBoard = document.getElementById("btnDetailToggleBoard");
     btnToggleBoard && (btnToggleBoard.onclick = () => {
       try {
-        engine.isOnBoard(cardId) ? (engine.unequipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09`, "")) : (engine.equipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01`, "good")), updateLiveMetrics(), ui.tab === "eco" && renderEcoView(), openCardDetail(cardId);
+        engine.isOnBoard(cardId) ? (engine.unequipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09`, "")) : (engine.equipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01`, "good")), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), updateLiveMetrics(), ui.tab === "eco" && renderEcoView(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
     });
     let btnRec = document.getElementById("btnRecycleOne");
-    btnRec && (btnRec.onclick = () => {
+    btnRec && (btnRec.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.recycleCard(cardId, 1, "normal");
+        let res;
+        if (isServerAuthMode()) {
+          let raw = await sendCoreOp({ op: "recycle", cardId, count: 1, variant: "normal" });
+          res = { ...raw, zh: engine.resById[raw.res]?.zh || raw.res };
+        } else
+          res = engine.recycleCard(cardId, 1, "normal");
         sfx.recycle(), toast(`\u5DF2\u63D0\u7EAF 1 \u5F20\u300C${card.zh}\u300D\u666E\u901A\u5361\uFF1A+${fmtNum(res.total)} ${res.zh}`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnStar = document.getElementById("btnUpgradeStar");
-    btnStar && (btnStar.onclick = () => {
+    btnStar && (btnStar.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.upgradeCardStar(cardId);
+        let res;
+        if (isServerAuthMode()) {
+          let raw = await sendMetaOp({ op: "upgrade_star", cardId });
+          res = { ...raw, card: engine.cardById[raw.cardId] || card };
+        } else
+          res = engine.upgradeCardStar(cardId);
         trackGameEvent("star_upgraded", { stage: card.stage, star: res.star }), sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
   }
   function openShareModal() {
     let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
@@ -1298,6 +1688,23 @@
         progress: `${Math.min(m.count, effectiveVerified)} / ${m.count}`
       };
     }), canClaimDaily = serverActive ? sRef.lastShareDay !== sRef.serverDate && st.canClaimDailyShare : st.canClaimDailyShare, shareUrl = hasGfs() ? buildPublicShareUrl(myCode, isTextMode2(), getLang()) : buildShareLink(`${location.origin}${location.pathname}`, myCode, isTextMode2()), copyText = hasGfs() ? translateShareText(shareUrl, myCode, engine.getCollectionSummary().discovered) : buildShareCopyText(shareUrl, myCode, engine.getCollectionSummary().discovered), canWebShare = typeof navigator < "u" && typeof navigator.share == "function", defaultInvInput = ui.pendingRefCode && !st.claimedInviterCode && ui.pendingRefCode !== myCode ? ui.pendingRefCode : "", handleDailyShareTrigger = async (sourceEl) => {
+      if (isServerAuthMode()) {
+        try {
+          let sr = await sendMetaOp({ op: "referral_op", sub: "daily_share" });
+          if (sr) {
+            if (ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, lastShareDay: sr.day }, !sr.granted) {
+              toast("\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09", "");
+              return;
+            }
+            sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 36, speed: 5.5 });
+            let pZh = engine.packById[sr.packId || "soup"]?.zh || "\u539F\u59CB\u6C64\u5361\u5305";
+            toast(`\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001 ${pZh} \u514D\u8D39\u5238 \xD71`, "gold"), updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
+          }
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+        return;
+      }
       if (serverActive) {
         let sr = await callReferralApi({ action: "daily_share", preferredCode: myCode });
         if (sr && sr.ok && (ui.serverRef = { ...ui.serverRef, lastShareDay: sr.day }, !sr.granted)) {
@@ -1307,12 +1714,12 @@
       }
       let res = engine.claimDailyShareReward();
       res.granted && (sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 36, speed: 5.5 }), toast(`\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001 ${res.packZh} \u514D\u8D39\u5238 \xD71`, "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView());
-    };
+    }, serverAuth = isServerAuthMode();
     box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
       <div>
         <h3 style="margin:0;font-size:19px">\u{1F381} \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305</h3>
-        <div class="muted" style="font-size:12px;margin-top:2px">\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">${serverAuth ? "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u670D\u52A1\u7AEF\u81EA\u52A8\u6838\u9500 1/3/5/10 \u9636\u68AF\u5927\u5956" : "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956"}</div>
       </div>
       <button class="ghost" id="btnCloseShare">\u2715</button>
     </div>
@@ -1321,7 +1728,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <div>
           <span class="muted" style="font-size:12px">\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A</span>
-          <b class="mono" style="font-size:17px;color:var(--gold)">${escapeHtml(st.myCode)}</b>
+          <b class="mono" style="font-size:17px;color:var(--gold)">${escapeHtml(myCode)}</b>
         </div>
         <span class="badge ${canClaimDaily ? "new" : ""}">${canClaimDaily ? "\u4ECA\u65E5\u5206\u4EAB\u53EF\u9886 +1 \u5238" : "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886"}</span>
       </div>
@@ -1337,12 +1744,14 @@
       <h4 style="margin:0 0 6px;font-size:14px">\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09</h4>
       ${st.claimedInviterCode ? `
         <div class="muted" style="font-size:12px;margin-bottom:6px">
-          \u2705 \u5DF2\u7ED1\u5B9A\u9080\u8BF7\u7801 <b class="mono">${escapeHtml(st.claimedInviterCode)}</b>\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A
+          \u2705 \u5DF2\u7ED1\u5B9A\u9080\u8BF7\u7801 <b class="mono">${escapeHtml(st.claimedInviterCode)}</b>${serverAuth ? "\uFF08\u670D\u52A1\u7AEF\u5DF2\u81EA\u52A8\u4E3A\u9080\u8BF7\u4EBA\u8BB0\u8D26\u53D1\u5238\uFF09" : "\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A"}
         </div>
-        <textarea class="share-code-box" id="myAckBox" readonly>${escapeHtml(st.myAckCode)}</textarea>
-        <div style="margin-top:8px">
-          <button class="good" id="btnCopyMyAck">\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB</button>
-        </div>
+        ${serverAuth ? "" : `
+          <textarea class="share-code-box" id="myAckBox" readonly>${escapeHtml(st.myAckCode)}</textarea>
+          <div style="margin-top:8px">
+            <button class="good" id="btnCopyMyAck">\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB</button>
+          </div>
+        `}
       ` : `
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input class="form-input mono" id="inpInviterCode" placeholder="\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P" value="${escapeHtml(defaultInvInput)}" style="flex:1;min-width:180px">
@@ -1353,13 +1762,15 @@
 
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h4 style="margin:0;font-size:14px">\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1</h4>
+        <h4 style="margin:0;font-size:14px">${serverAuth ? "\u2728 \u9080\u8BF7\u9636\u68AF\u5361\u5305\u5956\u52B1" : "\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1"}</h4>
         <span class="mono muted" style="font-size:12px">\u5DF2\u6838\u9500\u597D\u53CB\uFF1A<b>${effectiveVerified}</b> / ${st.maxVerified}</span>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        <input class="form-input mono" id="inpFriendAck" placeholder="\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242" style="flex:1;min-width:200px;font-size:11.5px">
-        <button class="primary" id="btnRedeemAck" style="flex-shrink:0">\u6838\u9500\u9886\u5361\u5305</button>
-      </div>
+      ${serverAuth ? "" : `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <input class="form-input mono" id="inpFriendAck" placeholder="\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242" style="flex:1;min-width:200px;font-size:11.5px">
+          <button class="primary" id="btnRedeemAck" style="flex-shrink:0">\u6838\u9500\u9886\u5361\u5305</button>
+        </div>
+      `}
       <div class="ref-ms-grid">
         ${effectiveMilestones.map((m) => `
           <div class="ref-ms-card ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
@@ -1371,13 +1782,13 @@
           </div>
         `).join("")}
       </div>
-      ${st.verifiedFriends.length ? `
+      ${!serverAuth && st.verifiedFriends.length ? `
         <div class="muted" style="font-size:11.5px;margin-top:10px">
           \u5DF2\u6838\u9500\uFF1A${st.verifiedFriends.map((f) => `${escapeHtml(f.friendName)}(${escapeHtml(f.friendCode)})`).join("\u3001")}
         </div>
       ` : ""}
       <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.45">
-        ${serverActive ? "\u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F\uFF1A\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01" : `\u8BF4\u660E\uFF1A\u5F53\u524D\u4E3A\u7EAF\u9759\u6001\u9632\u5237\u6A21\u5F0F\uFF0C\u6BCF\u65E5\u5206\u4EAB\u7ACB\u5F97 1 \u5238\uFF0C\u9080\u8BF7\u597D\u53CB\u901A\u8FC7 FNV \u6821\u9A8C\u56DE\u6267\u7801\u6838\u9500\uFF08\u4E0A\u9650 ${st.maxVerified} \u4EBA\uFF09\u3002`}
+        ${serverAuth || serverActive ? "\u670D\u52A1\u7AEF\u6743\u5A01\u8BB0\u8D26\u5DF2\u5F00\u542F\uFF1A\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01" : `\u8BF4\u660E\uFF1A\u5F53\u524D\u4E3A\u7EAF\u9759\u6001\u9632\u5237\u6A21\u5F0F\uFF0C\u6BCF\u65E5\u5206\u4EAB\u7ACB\u5F97 1 \u5238\uFF0C\u9080\u8BF7\u597D\u53CB\u901A\u8FC7 FNV \u6821\u9A8C\u56DE\u6267\u7801\u6838\u9500\uFF08\u4E0A\u9650 ${st.maxVerified} \u4EBA\uFF09\u3002`}
       </div>
     </div>
   `, overlay.classList.remove("hidden"), document.getElementById("btnCloseShare").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnCopyShareLink").onclick = async (e) => {
@@ -1386,19 +1797,19 @@
       } catch {
         document.getElementById("shareLinkBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5", "");
       }
-      handleDailyShareTrigger(e.currentTarget), openShareModal();
+      await handleDailyShareTrigger(e.currentTarget), openShareModal();
     }, document.getElementById("btnCopyShareText").onclick = async (e) => {
       try {
         await navigator.clipboard.writeText(copyText), toast("\u5206\u4EAB\u6587\u6848\u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u53D1\u5FAE\u4FE1/QQ/Discord\uFF01", "good");
       } catch {
         prompt("\u590D\u5236\u4EE5\u4E0B\u5206\u4EAB\u6587\u6848\uFF1A", copyText);
       }
-      handleDailyShareTrigger(e.currentTarget), openShareModal();
+      await handleDailyShareTrigger(e.currentTarget), openShareModal();
     };
     let btnNative = document.getElementById("btnNativeShare");
     btnNative && (btnNative.onclick = async (e) => {
       try {
-        await navigator.share({ title: "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards", text: copyText, url: shareUrl }), handleDailyShareTrigger(e.currentTarget), openShareModal();
+        await navigator.share({ title: "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards", text: copyText, url: shareUrl }), await handleDailyShareTrigger(e.currentTarget), openShareModal();
       } catch {
       }
     });
@@ -1406,28 +1817,35 @@
     btnRedeemInv && (btnRedeemInv.onclick = async () => {
       let code = document.getElementById("inpInviterCode")?.value || "";
       try {
-        let meta = getPlayerMeta();
-        if (serverActive) {
-          let clean = normalizeInviteCode(code);
+        let clean = normalizeInviteCode(code);
+        if (isServerAuthMode()) {
           if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
-          let b = await callReferralApi({
-            action: "bind",
-            refCode: clean,
-            preferredCode: myCode,
-            name: meta.playerName
-          });
-          if (!b || !b.ok) {
-            let errMap = {
-              self_referral: "\u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801",
-              already_bound: "\u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801",
-              code_not_found: "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5",
-              invalid_code: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E"
-            };
-            throw new Error(errMap[b?.error] || "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
+          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: clean });
+          ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, referredBy: b?.inviterCode || clean };
+        } else {
+          let meta = getPlayerMeta();
+          if (serverActive) {
+            if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
+            let b = await callReferralApi({
+              action: "bind",
+              refCode: clean,
+              preferredCode: myCode,
+              name: meta.playerName
+            });
+            if (!b || !b.ok) {
+              let errMap = {
+                self_referral: "\u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801",
+                already_bound: "\u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801",
+                code_not_found: "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5",
+                invalid_code: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E"
+              };
+              throw new Error(errMap[b?.error] || "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
+            }
+            ui.serverRef = { ...ui.serverRef, referredBy: b.inviterCode };
           }
-          ui.serverRef = { ...ui.serverRef, referredBy: b.inviterCode };
+          engine.redeemInviteCode(code, meta.playerName), maybeCloudSave(!0);
         }
-        engine.redeemInviteCode(code, meta.playerName), ui.pendingRefCode = "", sfx.milestone(), toast("\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView(), openShareModal();
+        ui.pendingRefCode = "", sfx.milestone(), toast("\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), updateLiveMetrics(), ui.tab === "packs" && renderPacksView(), openShareModal();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -1439,7 +1857,9 @@
       } catch {
         document.getElementById("myAckBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801", "");
       }
-    }), document.getElementById("btnRedeemAck").onclick = () => {
+    });
+    let btnRedeemAck = document.getElementById("btnRedeemAck");
+    btnRedeemAck && (btnRedeemAck.onclick = () => {
       let raw = document.getElementById("inpFriendAck")?.value || "";
       try {
         let res = engine.redeemFriendAck(raw);
@@ -1447,11 +1867,16 @@
       } catch (err) {
         toast(err.message, "warn");
       }
-    }, box.querySelectorAll("[data-claim-ref-ms]").forEach((btn) => {
+    }), box.querySelectorAll("[data-claim-ref-ms]").forEach((btn) => {
       btn.onclick = async () => {
         let tier = Number(btn.dataset.claimRefMs);
         try {
-          if (serverActive) {
+          if (isServerAuthMode()) {
+            let sr = await sendMetaOp({ op: "referral_op", sub: "claim_tier", tier });
+            ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, claimedTiers: sr?.claimedTiers || [] };
+            let def = effectiveMilestones.find((x) => x.count === tier);
+            sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${sr?.def?.label || def?.label || tier}`, "gold");
+          } else if (serverActive) {
             let sr = await callReferralApi({ action: "claim_tier", tier, preferredCode: myCode });
             if (!sr || !sr.ok) {
               let m = { not_enough_invites: `\u9700\u5148\u9080\u8BF7 ${tier} \u4F4D\u6709\u6548\u597D\u53CB`, already_claimed: "\u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6" };
@@ -1519,7 +1944,10 @@
             <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine?.state?.stats?.packsOpened || 0} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine?.state?.stats?.evolutions || 0} \u6B21</div>
             <div class="muted" style="font-size:12px;margin-top:2px">\u2601\uFE0F ${syncMeta?.rev ? `\u5DF2\u540C\u6B65\u81F3 S1 \u4E91\u7AEF \xB7 v${syncMeta.rev}` : "\u4E91\u7AEF\u8FDE\u63A5\u4E2D"}${syncTimeText ? ` \xB7 ${escapeHtml(syncTimeText)}` : ""}</div>
           </div>
-          <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u767B\u5F55</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ghost" id="btnCloudSyncNow">\u{1F504} \u540C\u6B65\u72B6\u6001</button>
+            <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u767B\u5F55</button>
+          </div>
         </div>
         <div style="margin-top:12px">
           <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
@@ -1541,9 +1969,20 @@
       </div>
     `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
         sfx.click(), openShareModal();
-      }, document.getElementById("btnLogoutAcc").onclick = async () => {
+      };
+      let btnSyncNow = document.getElementById("btnCloudSyncNow");
+      btnSyncNow && (btnSyncNow.onclick = async () => {
+        btnSyncNow.disabled = !0, btnSyncNow.textContent = locText("\u540C\u6B65\u4E2D\u2026");
         try {
-          engine && await maybeCloudSave(!0, { immediate: !0 });
+          await sendCoreOp({ op: "sync" }), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u670D\u52A1\u7AEF\u5DF2\u540C\u6B65\u6700\u65B0\u72B6\u6001", "good"), openAccountModal();
+        } catch (err) {
+          toast(err.message, "warn");
+        } finally {
+          btnSyncNow.isConnected && (btnSyncNow.disabled = !1, btnSyncNow.textContent = locText("\u{1F504} \u540C\u6B65\u72B6\u6001"));
+        }
+      }), document.getElementById("btnLogoutAcc").onclick = async () => {
+        try {
+          engine && await flushPendingBatch();
         } catch {
         }
         accountMgr.logout(), overlay.classList.add("hidden"), toast("\u5DF2\u9000\u51FA\u767B\u5F55", ""), exitToAuthGate("\u5DF2\u9000\u51FA\u767B\u5F55");
@@ -2056,18 +2495,18 @@
         sfx.click(), ui.researchBranch = btn.dataset.resBranch, renderStatsView();
       };
     }), main.querySelectorAll("[data-start-research]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let job = engine.startResearch(btn.dataset.startResearch);
-          trackGameEvent("research_started", { tech: btn.dataset.startResearch, level: (engine.state.research?.levels?.[btn.dataset.startResearch] || 0) + 1 }), sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+          let techId = btn.dataset.startResearch, job = isServerAuthMode() ? (await sendMetaOp({ op: "start_research", techId }))?.job : engine.startResearch(techId);
+          trackGameEvent("research_started", { tech: techId, level: (engine.state.research?.levels?.[techId] || 0) + 1 }), sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration((job?.durationSec || 60) * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
     let btnTrigPrestige = document.getElementById("btnTriggerPrestige");
     btnTrigPrestige && (btnTrigPrestige.onclick = async () => {
-      if (await openConfirmModal({
+      await openConfirmModal({
         title: "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F",
         message: `\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)`,
         details: [
@@ -2077,22 +2516,28 @@
         confirmText: "\u786E\u8BA4\u8F6E\u56DE",
         cancelText: "\u53D6\u6D88",
         danger: !0
-      }))
+      }) && await withBusyButton(btnTrigPrestige, async () => {
         try {
-          let res = engine.triggerPrestige();
+          let res = isServerAuthMode() ? await sendMetaOp({ op: "trigger_prestige" }) : engine.triggerPrestige();
           trackGameEvent("cosmic_rebirth", { count: res.count, dm: res.gainedDM }), sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
+      });
     }), main.querySelectorAll("[data-buy-talent]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let res = engine.buyPrestigeTalent(btn.dataset.buyTalent);
+          let talentId = btn.dataset.buyTalent, res;
+          if (isServerAuthMode()) {
+            let raw = await sendMetaOp({ op: "buy_talent", talentId });
+            res = { ...raw, talent: PRESTIGE_TALENT_BY_ID[raw?.talentId || talentId] || { name: talentId } };
+          } else
+            res = engine.buyPrestigeTalent(talentId);
           sfx.milestone?.(), toast(`\u2726\u300C${res.talent.name}\u300D\u5DF2\u5347\u81F3 Lv.${res.level}\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), bindBattleSpeedControls(main);
     let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
     btnOpenRanks && (btnOpenRanks.onclick = () => {
@@ -2528,10 +2973,12 @@
       }).join("")}
         </div>
 
-        <div class="receipt-bar">
-          <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
-          <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
-        </div>
+        ${isServerAuthMode() ? "" : `
+          <div class="receipt-bar">
+            <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
+            <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
+          </div>
+        `}
       </div>
     `;
     } else if (ui.trialsSub === "ranks")
@@ -2618,7 +3065,7 @@
     let btnAutoSq = document.getElementById("btnAutoSquad");
     btnAutoSq && (btnAutoSq.onclick = () => {
       try {
-        engine.autoBuildSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
+        engine.autoBuildSquad(), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -2627,23 +3074,41 @@
     btnEditSq && (btnEditSq.onclick = () => openSquadPickerModal());
     let btnClearSq = document.getElementById("btnClearSquad");
     btnClearSq && (btnClearSq.onclick = () => {
-      engine.setSquad([]), sfx.click(), renderTrialsView();
+      try {
+        engine.setSquad([]), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
     }), main.querySelectorAll("[data-open-squad-picker]").forEach((el) => {
       el.onclick = () => openSquadPickerModal();
     }), main.querySelectorAll("[data-remove-squad]").forEach((el) => {
       el.onclick = () => {
-        let id = el.dataset.removeSquad;
-        engine.setSquad(engine.state.squad.filter((x) => x !== id)), sfx.click(), renderTrialsView();
+        let id = el.dataset.removeSquad, next = engine.state.squad.filter((x) => x !== id);
+        try {
+          engine.setSquad(next), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), renderTrialsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), main.querySelectorAll("[data-counter-boss]").forEach((btn) => {
       btn.onclick = () => {
         let b = BOSS_BY_ID[btn.dataset.counterBoss];
-        b && (engine.autoBuildSquad(b.counterAffs), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView());
+        if (b)
+          try {
+            engine.autoBuildSquad(b.counterAffs), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
       };
     }), main.querySelectorAll("[data-fight-boss]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let res = engine.challengeExtinctionBoss(btn.dataset.fightBoss);
+          let bossId = btn.dataset.fightBoss, res;
+          if (isServerAuthMode()) {
+            let raw = await sendTrialOp({ op: "challenge_boss", bossId }), rewards = raw.rewards ? { ...raw.rewards } : null;
+            rewards?.relic?.id && (rewards.relic = RELIC_DEFS[rewards.relic.id] || rewards.relic), res = { ...raw, boss: BOSS_BY_ID[raw.bossId] || BOSS_BY_ID[bossId], rewards };
+          } else
+            res = engine.challengeExtinctionBoss(bossId);
           trackGameEvent("trial_battle", { mode: "boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
             title: `${res.boss.icon} ${res.boss.name}`,
             enemyName: res.boss.name,
@@ -2654,541 +3119,66 @@
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
     let btnStartTower = document.getElementById("btnStartTower");
-    btnStartTower && (btnStartTower.onclick = () => {
+    btnStartTower && (btnStartTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !1 }) : engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnStartAbyss = document.getElementById("btnStartAbyss");
-    btnStartAbyss && (btnStartAbyss.onclick = () => {
+    btnStartAbyss && (btnStartAbyss.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !0 }) : engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnRestartTower = document.getElementById("btnRestartTower");
-    btnRestartTower && (btnRestartTower.onclick = () => {
+    btnRestartTower && (btnRestartTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !!engine.state.tower?.isAbyss }) : engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnCloseSum = document.getElementById("btnCloseTowerSummary");
-    btnCloseSum && (btnCloseSum.onclick = () => {
-      engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
-    });
-    let btnAbandon = document.getElementById("btnAbandonTower");
-    btnAbandon && (btnAbandon.onclick = () => {
-      let sum = engine.abandonTowerRun();
-      sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
-    });
-    let btnFightFloor = document.getElementById("btnFightTowerFloor");
-    btnFightFloor && (btnFightFloor.onclick = () => {
+    btnCloseSum && (btnCloseSum.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.fightTowerFloor();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_abandon" }) : engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnAbandon = document.getElementById("btnAbandonTower");
+    btnAbandon && (btnAbandon.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        let sum = isServerAuthMode() ? await sendTrialOp({ op: "tower_abandon" }) : engine.abandonTowerRun();
+        sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnFightFloor = document.getElementById("btnFightTowerFloor");
+    btnFightFloor && (btnFightFloor.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        let res;
+        if (isServerAuthMode()) {
+          let raw = await sendTrialOp({ op: "tower_fight" }), rewards = raw.rewards ? {
+            ...raw.rewards,
+            bonusCards: (raw.rewards.bonusCards || []).map((bc) => ({
+              ...bc,
+              card: bc.card || engine.cardById[bc.cardId]
+            })).filter((bc) => bc.card)
+          } : null;
+          res = { ...raw, rewards };
+        } else
+          res = engine.fightTowerFloor();
         trackGameEvent("trial_battle", { mode: res.enemy?.isAbyss ? "abyss" : "tower", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F5FC} ${res.enemy.name}`,
           enemyName: res.enemy.shortName || res.enemy.name,
           battle: res.battle,
           rewards: res.rewards,
-          isTower: !0,
-          towerChoicesPending: !!res.pendingChoices?.length
-        }), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
-    btnRerollBuff && (btnRerollBuff.onclick = () => {
-      try {
-        let res = engine.rerollTowerBuffChoices();
-        sfx.click(), toast(`\u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009\uFF08\u5269\u4F59 ${res.rerollsLeft} \u6B21\uFF09`, ""), renderTrialsView();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    }), main.querySelectorAll("[data-pick-buff]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let res = engine.chooseTowerBuff(btn.dataset.pickBuff);
-          sfx.milestone(), toast(`\u5DF2\u9009\u62E9\u7A81\u53D8\u300C${res.buff.name}\u300D\uFF01`, "good"), renderTrialsView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
-      btn.onclick = () => {
-        let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
-        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < MAX_SQUAD_SIZE ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
-      };
-    });
-    let btnDailyAuto = document.getElementById("btnDailyAutoPick");
-    btnDailyAuto && (btnDailyAuto.onclick = () => {
-      let { challenge: ch } = engine.getDailyChallengeStatus(), counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
-      ui.dailySquad = [...counters, ...rest].slice(0, MAX_SQUAD_SIZE).map((c) => c.id), sfx.click(), renderTrialsView();
-    });
-    let btnRefGb = document.getElementById("btnRefreshGlobalBoard");
-    btnRefGb && (btnRefGb.onclick = () => {
-      sfx.click();
-      let { challenge: ch } = engine.getDailyChallengeStatus();
-      refreshGlobalDailyBoard(ch.dateKey);
-    });
-    let submitCurrentDailyToCloud = async () => {
-      if (!hasGfs()) return;
-      let { challenge: ch, record: rec } = engine.getDailyChallengeStatus();
-      if (!rec || (rec.bestTotal || 0) <= 0) return;
-      let bossSq = rec.bossSquad?.length ? rec.bossSquad : ui.dailySquad || [], towerSq = rec.towerSquad?.length ? rec.towerSquad : ui.dailySquad || [], eqBadge = engine.state.equippedBadge && ACHIEVEMENT_BY_ID[engine.state.equippedBadge]?.icon || "", pMeta = getPlayerMeta();
-      await syncNickname(pMeta.playerName);
-      let out = await submitGlobalDailyScore({
-        dateKey: ch.dateKey,
-        bossSquad: rec.bossBest > 0 ? bossSq : [],
-        towerSquad: rec.towerBest > 0 ? towerSq : [],
-        bossScore: rec.bossBest || 0,
-        towerScore: rec.towerBest || 0,
-        grade: getScoreGrade(rec.bestTotal || 0).grade,
-        badge: eqBadge,
-        avatar: pMeta.avatar || "\u{1F464}"
-      });
-      out.ok && (toast(`\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #${out.rank ?? "-"}\uFF08${out.best} \u5206\uFF09`, "good"), refreshGlobalDailyBoard(ch.dateKey));
-    }, btnDailyBoss = document.getElementById("btnPlayDailyBoss");
-    btnDailyBoss && (btnDailyBoss.onclick = () => {
-      try {
-        let res = engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
-        trackGameEvent("trial_battle", { mode: "daily_boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
-          title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
-          enemyName: res.challenge.boss.shortName,
-          battle: res.battle,
-          rewards: res.rewards,
-          isTower: !1,
-          scoreSummary: `\u6BCF\u65E5 Boss \u5F97\u5206\uFF1A${res.score}\uFF08${getScoreGrade(res.score).grade}\uFF09`
-        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnDailyTower = document.getElementById("btnPlayDailyTower");
-    btnDailyTower && (btnDailyTower.onclick = () => {
-      try {
-        let res = engine.playDailyTower(ui.dailySquad, getPlayerMeta());
-        trackGameEvent("trial_battle", { mode: "daily_tower", won: !!res.wonAll }), toastNewBadges(res.newBadges);
-        let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
-        for (let fr of res.floorResults) {
-          mergedLog.push({ round: `F${fr.enemy.floor}`, text: `=== ${fr.enemy.name}\uFF08\u5C42\u5206 ${fr.floorScore}\uFF09===`, tone: "info", teamHpPct: 100, enemyHpPct: 100 });
-          for (let l of fr.battle.log) mergedLog.push(l);
-        }
-        openBattleModal({
-          title: `\u{1F5FC} \u6BCF\u65E5\u901F\u901A\u5854\uFF08${res.clearedFloors}/3 \u5C42 \xB7 \u5F97\u5206 ${res.score}\uFF09`,
-          enemyName: lastFloor?.enemy?.shortName || "\u6BCF\u65E5\u901F\u901A\u5854",
-          battle: { won: res.wonAll, log: mergedLog },
-          rewards: res.rewards,
-          isTower: !1,
-          scoreSummary: `\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A${res.score}\uFF08\u5DF2\u901A\u5173 ${res.clearedFloors}/3 \u5C42\uFF09`
-        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnCopyRec = document.getElementById("btnCopyReceipt");
-    btnCopyRec && (btnCopyRec.onclick = async () => {
-      try {
-        let code = engine.getMyDailyReceipt(getPlayerMeta());
-        try {
-          await navigator.clipboard.writeText(code), toast("EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK", "good");
-        } catch {
-          prompt("\u590D\u5236\u4F60\u7684\u6BCF\u65E5\u6218\u7EE9\u7801\uFF1A", code);
-        }
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnImpRec = document.getElementById("btnImportReceipt");
-    btnImpRec && (btnImpRec.onclick = () => {
-      let code = document.getElementById("inpFriendReceipt")?.value || "";
-      try {
-        let entry = engine.importFriendScoreReceipt(code);
-        sfx.milestone(), toast(`\u9A8C\u5206\u901A\u8FC7\uFF01\u5DF2\u5BFC\u5165\u300C${entry.playerName}\u300D\u6218\u7EE9\uFF08\u603B\u5206 ${entry.totalScore}\uFF09`, "good"), renderTrialsView();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    }), main.querySelectorAll("[data-equip-badge]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let id = btn.dataset.equipBadge || null, b = engine.equipBadge(id);
-          sfx.click(), syncAccountButton(), toast(b ? `\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C${b.icon} ${b.title}\u300D` : "\u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0", "good"), renderTrialsView();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    }), main.querySelectorAll("[data-claim-badge-ms]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let def = engine.claimBadgeMilestone(btn.dataset.claimBadgeMs);
-          sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u5FBD\u7AE0\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def.label}`, "gold"), renderTrialsView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    });
-  }
-  function openSquadPickerModal() {
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "picker-modal", box.style.maxWidth = "", box.style.width = "";
-    let picked = [...engine.state.squad || []], renderBody = () => {
-      let pool = engine.data.cards.filter((c) => engine.getTotalCopies(c.id) > 0).map((c) => ({ card: c, st: computeCardCombatStats(c, engine) })).sort((a, b) => b.st.power - a.st.power);
-      box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div>
-          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${MAX_SQUAD_SIZE}\uFF09</h3>
-          <div class="muted" style="font-size:12px">\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09</div>
-        </div>
-        <button class="ghost" id="btnClosePicker">\u2715</button>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="good" id="btnSaveSquad">\u4FDD\u5B58\u5C0F\u961F</button>
-        <button id="btnPickerAutoSquad">\u667A\u80FD\u63A8\u8350</button>
-        <button class="ghost" id="btnPickerClearSquad">\u6E05\u7A7A</button>
-      </div>
-      <div class="picker-grid">
-        ${pool.length ? pool.map(({ card: c, st }) => `
-            <button class="picker-item ${picked.includes(c.id) ? "selected" : ""}" style="--rc:${c.color}" data-pick-sq="${c.id}">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                ${isTextMode2() ? "" : `<div class="picker-thumb">${imgTag(c)}</div>`}
-                <div style="min-width:0">
-                  <div style="font-weight:700;font-size:13px">${escapeHtml(c.zh)} <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span></div>
-                  <div class="muted" style="font-size:11px">${c.affZh.join("/")} \xB7 ${st.roleTag} \xB7 \u2764${st.hp} \u2694${st.atk}</div>
-                </div>
-              </div>
-              <span class="mono" style="font-size:11px;color:var(--gold);flex-shrink:0">${st.power}</span>
-            </button>
-          `).join("") : '<div class="muted">\u5C1A\u672A\u6301\u6709\u4EFB\u4F55\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u514D\u8D39\u5361\u5305\u5427\uFF01</div>'}
-      </div>
-    `, document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnPickerClearSquad").onclick = () => {
-        picked.length = 0, renderBody();
-      }, document.getElementById("btnPickerAutoSquad").onclick = () => {
-        let auto = engine.autoBuildSquad();
-        picked.length = 0, picked.push(...auto), renderBody();
-      }, document.getElementById("btnSaveSquad").onclick = () => {
-        engine.setSquad(picked), sfx.click(), overlay.classList.add("hidden"), renderTrialsView();
-      }, box.querySelectorAll("[data-pick-sq]").forEach((btn) => {
-        btn.onclick = () => {
-          let id = btn.dataset.pickSq, idx = picked.indexOf(id);
-          idx >= 0 ? picked.splice(idx, 1) : picked.length < MAX_SQUAD_SIZE ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderBody();
-        };
-      });
-    };
-    renderBody(), overlay.classList.remove("hidden");
-  }
-  function openBattleModal({ title, enemyName, battle, rewards, isTower, towerChoicesPending = !1, scoreSummary = "" }) {
-    stopBattleReplay();
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "battle-modal", box.style.maxWidth = "", box.style.width = "";
-    let textOnly = isTextMode2(), replaySpeed = ui.battleSpeed, instantStart = textOnly || replaySpeed === 0, cursor = instantStart ? battle.log.length : 1, rewardLines = [];
-    if (scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.bonusCards?.length) {
-      let cList = rewards.bonusCards.map((bc) => `${bc.card.zh}${bc.variant === "shiny" ? "(\u2728\u95EA\u5149)" : ""}${bc.isNew ? "[NEW]" : ""}`).join("\u3001");
-      rewardLines.push(`<div><b>\u{1F9EC} \u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A</b><span style="color:var(--accent)">${escapeHtml(cList)}</span></div>`);
-    }
-    rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
-    let renderInner = () => {
-      let visible = battle.log.slice(0, cursor), lastEntry = visible[visible.length - 1] || { teamHpPct: 100, enemyHpPct: 100 }, finished = cursor >= battle.log.length;
-      box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3 style="margin:0">${escapeHtml(title)}</h3>
-          ${finished ? `<span class="badge" style="background:${battle.won ? "var(--good)" : "var(--danger)"};color:#0b0e14">${battle.won ? "\u6218\u6597\u80DC\u5229" : "\u6311\u6218\u5931\u5229"}</span>` : '<span class="badge">\u56DE\u653E\u4E2D\u2026</span>'}
-        </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          ${!textOnly && !finished ? `
-            <button class="pill ${replaySpeed === 1 ? "active" : ""}" id="btnSpd1">1\xD7</button>
-            <button class="pill ${replaySpeed === 2 ? "active" : ""}" id="btnSpd2">2\xD7</button>
-            <button class="pill ${replaySpeed === 4 ? "active" : ""}" id="btnSpd4">4\xD7</button>
-            <button class="pill ${replaySpeed === 0 ? "active" : ""}" id="btnSpdInstant">\u77AC\u95F4</button>
-          ` : ""}
-          <button class="ghost" id="btnCloseBattle">\u2715</button>
-        </div>
-      </div>
-
-      <div class="battle-arena">
-        <div class="battle-side">
-          <div style="display:flex;justify-content:space-between;font-size:12px"><b>\u6211\u65B9\u8BD5\u70BC\u5C0F\u961F</b><span class="mono">${lastEntry.teamHpPct}%</span></div>
-          <div class="hp-bar"><i style="width:${lastEntry.teamHpPct}%"></i></div>
-        </div>
-        <span class="muted mono" style="font-weight:800;font-size:12px">VS</span>
-        <div class="battle-side">
-          <div style="display:flex;justify-content:space-between;font-size:12px"><b>${escapeHtml(enemyName)}</b><span class="mono">${lastEntry.enemyHpPct}%</span></div>
-          <div class="hp-bar enemy"><i style="width:${lastEntry.enemyHpPct}%"></i></div>
-        </div>
-      </div>
-
-      <div class="battle-log" id="battleLogBox">
-        ${visible.map((l) => `<div class="battle-log-line ${l.tone}">[R${l.round}] ${escapeHtml(l.text)}</div>`).join("")}
-      </div>
-
-      ${finished && rewardLines.length ? `
-        <div class="battle-rewards-box ${rewards?.relic ? "relic-drop" : ""}">
-          ${rewardLines.join("")}
-        </div>
-      ` : ""}
-
-      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
-        <button class="${battle.won && isTower && towerChoicesPending ? "gold" : "primary"}" id="btnOkBattle">
-          ${finished ? battle.won && isTower && towerChoicesPending ? "\u53BB\u9009\u62E9 3 \u9009 1 \u7A81\u53D8" : "\u5173\u95ED\u6218\u62A5" : "\u8DF3\u8FC7\u5E76\u7ED3\u7B97"}
-        </button>
-      </div>
-    `;
-      let logBox = document.getElementById("battleLogBox");
-      logBox && (logBox.scrollTop = logBox.scrollHeight), document.getElementById("btnCloseBattle").onclick = () => {
-        stopBattleReplay(), overlay.classList.add("hidden");
-      }, document.getElementById("btnOkBattle").onclick = () => {
-        finished ? (stopBattleReplay(), overlay.classList.add("hidden")) : (stopBattleReplay(), cursor = battle.log.length, renderInner(), battle.won && !textOnly && triggerVictoryFx());
-      };
-      let b1 = document.getElementById("btnSpd1");
-      b1 && (b1.onclick = () => {
-        replaySpeed = 1, setBattleSpeed(1), scheduleNext(), renderInner();
-      });
-      let b2 = document.getElementById("btnSpd2");
-      b2 && (b2.onclick = () => {
-        replaySpeed = 2, setBattleSpeed(2), scheduleNext(), renderInner();
-      });
-      let b4 = document.getElementById("btnSpd4");
-      b4 && (b4.onclick = () => {
-        replaySpeed = 4, setBattleSpeed(4), scheduleNext(), renderInner();
-      });
-      let bi = document.getElementById("btnSpdInstant");
-      bi && (bi.onclick = () => {
-        stopBattleReplay(), replaySpeed = 0, setBattleSpeed(0), cursor = battle.log.length, renderInner(), battle.won && !textOnly && triggerVictoryFx();
-      });
-    }, triggerVictoryFx = () => {
-      sfx.milestone(), (rewards?.relic || isTower && towerChoicesPending) && celebrateRarePull(box, {
-        stage: rewards?.relic ? 7 : 4,
-        variant: rewards?.relic ? "primal" : "shiny",
-        color: "#fbbf24",
-        onBurst: () => sfx.firework(rewards?.relic ? 1.2 : 0.85)
-      });
-    }, scheduleNext = () => {
-      stopBattleReplay(), !(textOnly || replaySpeed === 0 || cursor >= battle.log.length) && (battleReplayTimer = setTimeout(() => {
-        cursor = Math.min(battle.log.length, cursor + 1), renderInner(), cursor >= battle.log.length ? battle.won && triggerVictoryFx() : scheduleNext();
-      }, replaySpeed === 4 ? 45 : replaySpeed === 2 ? 120 : 280));
-    };
-    overlay.classList.remove("hidden"), renderInner(), instantStart ? battle.won && !textOnly ? triggerVictoryFx() : battle.won && sfx.milestone() : scheduleNext();
-  }
-  function getGuidePageHref() {
-    return location.hostname === "127.0.0.1" || location.hostname === "localhost" ? "preview.html" : getLang() === "zh" ? "/zh/guide" : "/guide";
-  }
-  function syncTutorialBadgeAndDock() {
-    if (!engine) return;
-    let lang = getLang(), sum = getTutorialSummary(engine, lang), badge = document.getElementById("badgeTut");
-    badge && (badge.textContent = sum.claimableCount > 0 ? String(sum.claimableCount) : "", badge.classList.toggle("hidden", sum.claimableCount === 0));
-    let key = `${ui.tab}|${lang}|${sum.claimedCount}|${sum.claimableCount}|${sum.activeStep?.id || ""}|${sum.activeStep?.done ? 1 : 0}|${sum.activeStep?.progressText || ""}|${sum.minimized ? 1 : 0}|${sum.dismissed ? 1 : 0}`;
-    key !== ui.lastTutKey && (ui.lastTutKey = key, refreshTutorialDock());
-  }
-  function executeTutorialStepAction(stepId) {
-    let step = TUTORIAL_STEPS.find((s) => s.id === stepId);
-    if (step) {
-      if (sfx.click(), ui.tutorialModal.open && closeTutorialModal(), step.actionType === "free_soup" && engine.getFreePackCooldownMs("soup") === 0) {
-        ui.tab !== "packs" && switchTab("packs"), startPackOpening("soup", { useFree: !0, count: 1 });
-        return;
-      }
-      ui.tab !== step.targetTab && switchTab(step.targetTab), requestAnimationFrame(() => {
-        setTimeout(() => spotlightElement(step.spotlight), 60);
-      });
-    }
-  }
-  function handleClaimTutorialStep(stepId, sourceEl = null) {
-    let lang = getLang(), isEn = lang === "en";
-    try {
-      let res = engine.claimTutorialStep(stepId);
-      sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
-      let rText = formatTutorialReward(res.reward, lang);
-      toast(isEn ? `Guide reward claimed: ${rText}` : `\u5DF2\u9886\u53D6\u5F15\u5BFC\u5956\u52B1\uFF1A${rText}`, "gold"), res.allClaimed && toast(isEn ? "\u{1F389} Tutorial complete! Enjoy evolving toward Singularity!" : "\u{1F389} \u606D\u559C\u5B8C\u6210\u5168\u90E8 8 \u6B65\u65B0\u624B\u5F15\u5BFC\uFF01\u7EE7\u7EED\u5411\u5947\u70B9\u8FDB\u5316\u5427\uFF01", "good"), ui.lastTutKey = "", ui.tutorialModal.open && renderTutorialModal(), ui.tab === "packs" || ui.tab === "eco" ? renderCurrentTab() : (refreshTutorialDock(), refreshTabTip()), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
-  }
-  function bindTutorialActions(container) {
-    container && (container.querySelectorAll("[data-tut-claim]").forEach((btn) => {
-      btn.onclick = () => handleClaimTutorialStep(btn.dataset.tutClaim, btn);
-    }), container.querySelectorAll("[data-tut-go]").forEach((btn) => {
-      btn.onclick = () => executeTutorialStepAction(btn.dataset.tutGo);
-    }), container.querySelectorAll("[data-tut-minimize]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !0 }), ui.lastTutKey = "", refreshTutorialDock();
-      };
-    }), container.querySelectorAll("[data-tut-expand]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", refreshTutorialDock();
-      };
-    }), container.querySelectorAll("[data-tut-open-modal]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), openTutorialModal(btn.dataset.tutOpenModal || "quests", 0);
-      };
-    }), container.querySelectorAll("[data-tut-toggle-tip]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click();
-        let tab = btn.dataset.tutToggleTip, defaultOpen = !getTutorialSummary(engine, getLang()).allClaimed && tab !== "packs";
-        engine.toggleTabTip(tab, defaultOpen), refreshTabTip();
-      };
-    }));
-  }
-  function ensureTutorialHosts() {
-    let main = document.getElementById("mainView");
-    if (!main || !main.parentNode) return { dockHost: null, tipHost: null };
-    let chrome = document.getElementById("tutChrome");
-    chrome ? chrome.nextElementSibling !== main && main.parentNode.insertBefore(chrome, main) : (chrome = document.createElement("div"), chrome.id = "tutChrome", chrome.className = "tut-chrome", main.parentNode.insertBefore(chrome, main));
-    let dockHost = document.getElementById("tutDockHost");
-    dockHost ? dockHost.parentNode !== chrome && chrome.appendChild(dockHost) : (dockHost = document.createElement("div"), dockHost.id = "tutDockHost", chrome.appendChild(dockHost));
-    let tipHost = document.getElementById("tutTipHost");
-    return tipHost ? tipHost.parentNode !== chrome && chrome.appendChild(tipHost) : (tipHost = document.createElement("div"), tipHost.id = "tutTipHost", chrome.appendChild(tipHost)), { dockHost, tipHost };
-  }
-  function refreshTutorialDock() {
-    let { dockHost } = ensureTutorialHosts();
-    !dockHost || !engine || (dockHost.innerHTML = renderTutorialDockHtml(engine, getLang(), ui.tab), bindTutorialActions(dockHost));
-  }
-  function refreshTabTip() {
-    let { tipHost } = ensureTutorialHosts();
-    !tipHost || !engine || (tipHost.innerHTML = renderTabTipHtml(engine, getLang(), ui.tab), bindTutorialActions(tipHost));
-  }
-  function mountTutorialChrome() {
-    ensureTutorialHosts(), ui.lastTutKey = "", refreshTutorialDock(), refreshTabTip(), syncTutorialBadgeAndDock();
-  }
-  function closeTutorialModal() {
-    ui.tutorialModal.open && (ui.tutorialModal.open = !1, engine?.markTutorialWelcomeSeen?.());
-    let overlay = document.getElementById("detailOverlay");
-    overlay && overlay.classList.add("hidden");
-  }
-  function openTutorialModal(tab = "quickstart", slide = 0) {
-    stopBattleReplay(), ui.tutorialModal = { open: !0, tab, slide };
-    let overlay = document.getElementById("detailOverlay");
-    overlay && (overlay.classList.remove("hidden"), renderTutorialModal());
-  }
-  function renderTutorialModal() {
-    let box = document.getElementById("detailModal");
-    !box || !engine || (box.innerHTML = renderTutorialModalHtml(engine, getLang(), {
-      tab: ui.tutorialModal.tab,
-      slide: ui.tutorialModal.slide,
-      guideHref: getGuidePageHref()
-    }), box.querySelectorAll("[data-tut-close]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), closeTutorialModal();
-      };
-    }), box.querySelectorAll("[data-tut-tab]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.tutorialModal.tab = btn.dataset.tutTab, renderTutorialModal();
-      };
-    }), box.querySelectorAll("[data-tut-slide]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.tutorialModal.slide = Number(btn.dataset.tutSlide || 0), renderTutorialModal();
-      };
-    }), box.querySelectorAll("[data-tut-start]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click();
-        let firstOpenFree = engine.getFreePackCooldownMs("soup") === 0 && (engine.state.stats?.packsOpened || 0) === 0;
-        closeTutorialModal(), firstOpenFree ? (ui.tab !== "packs" && switchTab("packs"), startPackOpening("soup", { useFree: !0, count: 1 })) : (ui.tab !== "packs" && switchTab("packs"), requestAnimationFrame(() => setTimeout(() => spotlightElement('[data-buy-pack="soup"]'), 60)));
-      };
-    }), box.querySelectorAll("[data-tut-toggle-hide]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click();
-        let nextMin = !engine.state.tutorial?.minimized;
-        engine.setTutorialPref({ minimized: nextMin, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
-      };
-    }), box.querySelectorAll("[data-tut-restore]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
-      };
-    }), bindTutorialActions(box));
-  }
-  function renderCurrentTab() {
-    if (!engine) {
-      renderAuthGateView();
-      return;
-    }
-    ui.tab === "packs" ? renderPacksView() : ui.tab === "eco" ? renderEcoView() : ui.tab === "trials" ? renderTrialsView() : ui.tab === "roadmap" ? renderRoadmapView() : ui.tab === "evolve" ? renderEvolveView() : ui.tab === "codex" ? renderCodexView() : ui.tab === "stats" && renderStatsView(), mountTutorialChrome();
-  }
-  function switchTab(tab) {
-    engine && (ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
-  }
-  function bindHotkeys() {
-    window.addEventListener("keydown", (e) => {
-      let tag = (e.target?.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
-      let detailOverlay = document.getElementById("detailOverlay"), detailOpen = detailOverlay && !detailOverlay.classList.contains("hidden");
-      if (!ui.confirmOpen) {
-        if (e.key === "Escape") {
-          if (detailOpen) {
-            ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), detailOverlay.classList.add("hidden"));
-            return;
-          }
-          if (ui.stageSession) {
-            let s = ui.stageSession;
-            (s.type === "x10" || s.type === "evolve" && s.phase === "reveal" || s.type === "pack" && s.torn && s.flipped.every(Boolean)) && closeStage();
-          }
-          return;
-        }
-        if (e.key === " " && !detailOpen && ui.stageSession) {
-          let s = ui.stageSession;
-          if (s.type === "pack")
-            if (e.preventDefault(), !s.torn)
-              tearHandle?.triggerAutoTear();
-            else if (!s.flipped.every(Boolean))
-              triggerFlipAll();
-            else {
-              let again = getOpenAgainSpec(s.pack.id);
-              again.canAgain && startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 });
-            }
-        }
-      }
-    });
-  }
-  async function boot(embeddedCardsFallback = null) {
-    if (!document.getElementById("mainView")) return;
-    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), ensureAnnouncementDom(), attachCardTilt(document), bindHotkeys();
-    let btnLang = document.getElementById("btnLang");
-    btnLang && (btnLang.textContent = getLang() === "en" ? "\u{1F310} \u4E2D\u6587" : "\u{1F310} EN", btnLang.onclick = () => {
-      let next = getLang() === "en" ? "zh" : "en";
-      setLang(next);
-      try {
-        engine && engine.save();
-      } catch {
-      }
-      let u = new URL(location.href);
-      u.pathname === "/" || u.pathname === "/zh" ? (u.pathname = next === "zh" ? "/zh" : "/", u.searchParams.delete("lang")) : u.searchParams.set("lang", next), location.href = u.toString();
-    });
-    let btnSound = document.getElementById("btnSound"), syncSoundBtn = () => {
-      btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3");
-    };
-    btnSound && (syncSoundBtn(), btnSound.onclick = () => {
-      sfx.enabled = !sfx.enabled, engine && (engine.state.sound = sfx.enabled, engine.save()), syncSoundBtn(), sfx.enabled && sfx.click();
-    });
-    let btnTheme = document.getElementById("btnTheme");
-    if (btnTheme) {
-      let syncThemeBtn = () => {
-        let isLight = document.documentElement.dataset.theme === "light";
-        btnTheme.textContent = isLight ? "\u{1F319} \u6DF1\u8272" : "\u2600\uFE0F \u660E\u4EAE";
-      };
-      syncThemeBtn(), btnTheme.onclick = () => {
-        let nextLight = document.documentElement.dataset.theme !== "light";
-        nextLight ? document.documentElement.dataset.theme = "light" : delete document.documentElement.dataset.theme;
-        try {
-          localStorage.setItem(THEME_KEY, nextLight ? "light" : "dark");
-        } catch {
-        }
-        syncThemeBtn(), sfx.click();
-      };
-    }
-    let btnTextMode = document.getElementById("btnTextMode");
-    if (btnTextMode) {
-      let syncTextModeBtn = () => {
-        btnTextMode.textContent = isTextMode2() ? "\u{1F3A8} \u5B8C\u6574\u7248" : "\u{1F4DD} \u7EAF\u6587\u5B57";
-      };
-      syncTextModeBtn(), btnTextMode.onclick = () => {
-        let nextText = !isTextMode2();
-        nextText ? document.documentElement.dataset.textMode = "1" : delete document.documentElement.dataset.textMode;
-        try {
-          localStorage.setItem(TEXT_MODE_KEY, nextText ? "1" : "0");
-        } catch {
-        }

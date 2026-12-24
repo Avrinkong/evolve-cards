@@ -6,26 +6,26 @@
     },
     {
       "file": "script-2.js",
-      "bytes": 225280
+      "bytes": 224998
     },
     {
       "file": "script-3.js",
-      "bytes": 225275
+      "bytes": 225269
     },
     {
       "file": "script-4.js",
-      "bytes": 225167
+      "bytes": 225275
     },
     {
       "file": "script-5.js",
-      "bytes": 10848
+      "bytes": 45240
     }
   ],
   "style": [
     {
       "file": "style.css",
-      "bytes": 159814
+      "bytes": 160266
     }
   ],
-  "builtAt": "2026-12-24T08:05:47.880Z"
+  "builtAt": "2026-12-24T10:56:05.186Z"
 }

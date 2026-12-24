@@ -2500,7 +2500,7 @@
         `).join("")}
       </div>
       <div class="tut-modal-foot">
-        <a href="${escapeTutHtml(guideHref)}" target="_blank" rel="noopener" class="tut-ext-link">${isEn ? "\u{1F4C4} Open Full Strategy Guide \u2197" : "\u{1F4C4} \u6253\u5F00\u5B8C\u6574\u56FE\u6587\u653B\u7565 \u2197"}</a>
+        ${'<a href="' + escapeTutHtml(guideHref) + '" target="_blank" rel="noopener" class="tut-ext-link">' + (isEn ? "\u{1F4C4} Open Full Strategy Guide \u2197" : "\u{1F4C4} \u6253\u5F00\u5B8C\u6574\u56FE\u6587\u653B\u7565 \u2197") + "</a>"}
         <div class="tut-foot-btns">
           <button type="button" class="primary" data-tut-close="1">${isEn ? "Got It" : "\u6211\u77E5\u9053\u4E86"}</button>
         </div>
@@ -2804,7 +2804,7 @@
     _touch() {
       this._rev++;
     }
-    _sanitizeAndInitGameplay() {
+    _sanitizeAndInitGameplay({ preserveEmptyBoard = !1, skipAutoExpeditions = !1 } = {}) {
       Array.isArray(this.state.board) || (this.state.board = []), (!Array.isArray(this.state.presets) || this.state.presets.length !== 3) && (this.state.presets = [[], [], []]), Array.isArray(this.state.expeditions) || (this.state.expeditions = []), (!this.state.tickets || typeof this.state.tickets != "object") && (this.state.tickets = {}), Number.isFinite(this.state.expeditionSeq) || (this.state.expeditionSeq = 1), Number.isFinite(this.state.breedTimer) || (this.state.breedTimer = 0), Array.isArray(this.state.squad) || (this.state.squad = []), Array.isArray(this.state.clearedBosses) || (this.state.clearedBosses = []), Array.isArray(this.state.relics) || (this.state.relics = []);
       let baseMut = createEmptyMutagens(), rawMut = this.state.mutagens && typeof this.state.mutagens == "object" ? this.state.mutagens : {};
       for (let k of Object.keys(baseMut)) {
@@ -2844,7 +2844,7 @@
       let sqSeen = /* @__PURE__ */ new Set();
       this.state.squad = this.state.squad.filter((id) => sqSeen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (sqSeen.add(id), !0)).slice(0, MAX_SQUAD_SIZE);
       let cap = this.getBoardCapacity(), seen = /* @__PURE__ */ new Set();
-      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
+      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), preserveEmptyBoard || this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
       let high = Math.max(1, this.getHighestUnlockedStage());
       for (let i = 0; i < this.state.expeditions.length; i++) {
         let exp = this.state.expeditions[i];
@@ -2853,7 +2853,16 @@
           this.state.expeditions[i] = generateExpedition(high, this.data, this.state.expeditionSeq++, exp.kind || defaultKind);
         }
       }
-      this._ensureExpeditions();
+      (!skipAutoExpeditions || this.state.expeditions.length === 0) && this._ensureExpeditions();
+    }
+    hydrateFromServer(rawState, serverNow = Date.now()) {
+      let base = createInitialState(this.data);
+      this.state = this._normalizeParsedState(rawState, base), this._sanitizeAndInitGameplay({
+        preserveEmptyBoard: Array.isArray(rawState?.board),
+        skipAutoExpeditions: Array.isArray(rawState?.expeditions) && rawState.expeditions.length > 0
+      });
+      let now = Date.now();
+      return this.state.lastTick = now, this._serverNowOffset = (Number(serverNow) || now) - now, this._cache = {}, this._touch(), this.state;
     }
     getExpeditionSlotsLimit() {
       return 3 + (this.getPrestigeBonuses().extraExpeditionSlots || 0);
@@ -5544,6 +5553,42 @@
       return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
     }
   }
+  async function callGameCore(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_core_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameMeta(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_meta_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameTrial(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_trial_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameDaily(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_daily_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
   function trackGameEvent(name, props = {}) {
     try {
       typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
@@ -5737,6 +5782,10 @@
         return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
+      case "concurrent_op":
+        return "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u5019\u7247\u523B\u518D\u8BD5";
+      case "disabled_server_authoritative":
+        return "\u65E7\u7248\u5B58\u6863\u540C\u6B65\u5DF2\u505C\u7528\uFF0C\u8BF7\u5237\u65B0\u9875\u9762\u4F7F\u7528\u6700\u65B0\u7248\u672C";
       default:
         return "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5";
     }
@@ -5767,6 +5816,12 @@
     }
     getSessionToken() {
       return this.isCloudLoggedIn() ? String(this._session.token) : "";
+    }
+    handleServerAuthError(res) {
+      return this._handleAuthError(res);
+    }
+    updateCloudRev(rev, savedAt = Date.now()) {
+      this._session?.cloud && (Number.isFinite(Number(rev)) && Number(rev) > 0 && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(rev))), this._session.lastSyncedAt = Number(savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session));
     }
     // 会话失效（过期、被其他设备顶掉、新赛季重置）时清除本机云会话，并通知界面
     _handleAuthError(res) {
@@ -7338,7 +7393,11 @@
     "\u5DF2\u540C\u6B65\u81F3 S1 \u4E91\u7AEF": "Synced to S1 Cloud",
     \u4E91\u7AEF\u8FDE\u63A5\u4E2D: "Connecting to Cloud",
     "\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026": "Redirecting to Google Sign-In\u2026",
-    "Google \u8D26\u53F7\u5DF2\u6388\u6743\uFF01\u6B63\u5728\u81EA\u52A8\u540C\u6B65\u2026": "Google authorized \u2014 signing you in\u2026"
+    "Google \u8D26\u53F7\u5DF2\u6388\u6743\uFF01\u6B63\u5728\u81EA\u52A8\u540C\u6B65\u2026": "Google authorized \u2014 signing you in\u2026",
+    "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u5019\u7247\u523B\u518D\u8BD5": "Too many rapid actions \u2014 please try again in a moment.",
+    "\u65E7\u7248\u5B58\u6863\u540C\u6B65\u5DF2\u505C\u7528\uFF0C\u8BF7\u5237\u65B0\u9875\u9762\u4F7F\u7528\u6700\u65B0\u7248\u672C": "Legacy save sync has been retired \u2014 please refresh to use the latest version.",
+    "\u2601\uFE0F \u670D\u52A1\u7AEF\u5DF2\u540C\u6B65\u6700\u65B0\u72B6\u6001": "\u2601\uFE0F Synced latest state from server",
+    "\u6B63\u5728\u540C\u6B65\u670D\u52A1\u7AEF\u72B6\u6001\u2026": "Syncing with server\u2026"
   };
 
   // i18n.js
@@ -8256,7 +8315,18 @@
     gateAlert: "",
     loopTimer: null,
     dirtyCloudTimer: null,
-    saveTampered: !1
+    saveTampered: !1,
+    serverOpQueue: Promise.resolve(),
+    pendingCatalyze: 0,
+    pendingMutagen: void 0,
+    pendingBoard: null,
+    pendingSquad: null,
+    pendingPrefs: null,
+    flushTimer: null,
+    boardFlushTimer: null,
+    squadFlushTimer: null,
+    clientOptGen: 0,
+    packOpeningBusy: !1
   }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
   function destroyTear() {
     tearHandle && (tearHandle.destroy(), tearHandle = null);
@@ -8329,7 +8399,7 @@
   function imgTag(card, { eager = !1, alt = "" } = {}) {
     if (isTextMode2()) return "";
     let src = artUrl(card), label = getLang() === "en" && card.name || card.zh, safeAlt = escapeHtml(alt || label), isRemote = src.startsWith("/") || src.startsWith("https://"), dims = card.w && card.h ? `width="${card.w}" height="${card.h}"` : 'width="640" height="700"', fallbackAttr = isRemote ? "" : ` onerror="this.onerror=null;this.src='art/${card.id}.png'"`;
-    return `<img src="${src}" alt="${safeAlt}" ${dims} decoding="async" ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
+    return '<img src="' + src + '" alt="' + safeAlt + '" ' + dims + ' decoding="async" ' + (eager ? "" : 'loading="lazy"') + fallbackAttr + ">";
   }
   var artPreloadCache = /* @__PURE__ */ new Map();
   function preloadCardArt(cards) {
@@ -8386,26 +8456,198 @@
     let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.stats?.packsOpened || 0), evolved = Number(st.stats?.evolutions || 0), prestige = Number(st.prestige?.count || 0), resLv = st.research?.levels ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, stars = st.cardStars ? Object.values(st.cardStars).reduce((s, v) => s + (Number(v) || 1), 0) : 0, rnaB = Math.floor((Number(st.res?.rna) || 0) / 50);
     return `${packs}|${evolved}|${disc}|${prestige}|${resLv}|${stars}|${rnaB}`;
   }
+  function isServerAuthMode() {
+    return !!(hasAccountCloud() && accountMgr?.isCloudLoggedIn());
+  }
+  function enqueueServerOp(fn) {
+    let run = ui.serverOpQueue.then(fn, fn);
+    return ui.serverOpQueue = run.then(() => {
+    }, () => {
+    }), run;
+  }
+  function drainPendingOps() {
+    ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), ui.boardFlushTimer && (clearTimeout(ui.boardFlushTimer), ui.boardFlushTimer = null);
+    let ops = [];
+    if (ui.pendingCatalyze > 0) {
+      let n = Math.min(40, ui.pendingCatalyze);
+      ui.pendingCatalyze = Math.max(0, ui.pendingCatalyze - n), ops.push({ op: "catalyze", n });
+    }
+    return ui.pendingMutagen !== void 0 && (ops.push({ op: "set_active_mutagen", id: ui.pendingMutagen }), ui.pendingMutagen = void 0), ui.pendingBoard && (ops.push({ op: "set_board", cardIds: [...ui.pendingBoard.cardIds], activePreset: ui.pendingBoard.activePreset }), ui.pendingBoard = null), ui.pendingPrefs && Object.keys(ui.pendingPrefs).length > 0 && (ops.push({ op: "set_pref", ...ui.pendingPrefs }), ui.pendingPrefs = null), ops;
+  }
+  function scheduleFlushBatch(delayMs = 2500) {
+    ui.flushTimer && clearTimeout(ui.flushTimer), ui.flushTimer = setTimeout(() => {
+      ui.flushTimer = null, flushPendingBatch().catch(() => {
+      });
+    }, delayMs);
+  }
+  function scheduleBoardFlush(delayMs = 450) {
+    ui.boardFlushTimer && clearTimeout(ui.boardFlushTimer), ui.boardFlushTimer = setTimeout(() => {
+      ui.boardFlushTimer = null, flushPendingBatch().catch(() => {
+      });
+    }, delayMs);
+  }
+  function scheduleSquadFlush(delayMs = 450) {
+    ui.squadFlushTimer && clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = setTimeout(() => {
+      ui.squadFlushTimer = null, flushSquadPending().catch(() => {
+      });
+    }, delayMs);
+  }
+  function queueOptimisticBoard() {
+    !isServerAuthMode() || !engine || (ui.clientOptGen += 1, ui.pendingBoard = {
+      cardIds: [...engine.state.board || []],
+      activePreset: Number(engine.state.activePreset) || 0
+    }, scheduleBoardFlush(450));
+  }
+  function queueOptimisticMutagen(nextId) {
+    isServerAuthMode() && (ui.clientOptGen += 1, ui.pendingMutagen = nextId ?? null, scheduleBoardFlush(350));
+  }
+  function queueOptimisticSquad() {
+    !isServerAuthMode() || !engine || (ui.clientOptGen += 1, ui.pendingSquad = {
+      cardIds: [...engine.state.squad || []]
+    }, scheduleSquadFlush(450));
+  }
+  function applyDirtyOverlays(serverState) {
+    if (!serverState || typeof serverState != "object" || !(ui.pendingBoard || ui.pendingMutagen !== void 0 || ui.pendingSquad || ui.pendingPrefs)) return serverState;
+    let merged = { ...serverState }, ownedOk = (id) => {
+      let c = merged.cards?.[id];
+      return !!(c && (c.normal || 0) + (c.shiny || 0) + (c.mutant || 0) + (c.primal || 0) > 0);
+    };
+    if (ui.pendingBoard) {
+      let filtered = ui.pendingBoard.cardIds.filter(ownedOk), pIdx = Math.max(0, Math.min(2, Number(ui.pendingBoard.activePreset) || 0));
+      merged.board = filtered, merged.activePreset = pIdx;
+      let nextPresets = Array.isArray(merged.presets) && merged.presets.length === 3 ? merged.presets.map((p) => Array.isArray(p) ? [...p] : []) : [[], [], []];
+      nextPresets[pIdx] = [...filtered], merged.presets = nextPresets;
+    }
+    if (ui.pendingMutagen !== void 0) {
+      let mid = ui.pendingMutagen;
+      merged.activeMutagen = mid && (merged.mutagens?.[mid] || 0) > 0 ? mid : null;
+    }
+    if (ui.pendingSquad && (merged.squad = ui.pendingSquad.cardIds.filter(ownedOk)), ui.pendingPrefs) {
+      let p = ui.pendingPrefs;
+      typeof p.sound == "boolean" && (merged.sound = p.sound), merged.tutorial = { ...merged.tutorial || {} }, p.welcomeSeen === !0 && (merged.tutorial.welcomeSeen = !0), p.roadmapVisited === !0 && (merged.tutorial.roadmapVisited = !0), p.ecoVisited === !0 && (merged.tutorial.ecoVisited = !0), typeof p.minimized == "boolean" && (merged.tutorial.minimized = p.minimized), typeof p.dismissed == "boolean" && (merged.tutorial.dismissed = p.dismissed), p.tabTip && typeof p.tabTip == "object" && (merged.tutorial.collapsedTips = { ...merged.tutorial.collapsedTips || {}, ...p.tabTip });
+    }
+    return merged;
+  }
+  async function withBusyButton(btn, fn) {
+    if (btn && btn.dataset?.busy === "1") return;
+    let prevDisabled = btn ? !!btn.disabled : !1;
+    btn && (btn.dataset.busy = "1", btn.disabled = !0, btn.classList.add("btn-busy"));
+    try {
+      return await fn();
+    } finally {
+      btn && (delete btn.dataset.busy, btn.classList.remove("btn-busy"), btn.disabled = prevDisabled);
+    }
+  }
+  function queueServerCatalyze(n = 1) {
+    isServerAuthMode() && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + Math.max(1, Math.floor(Number(n) || 1))), scheduleFlushBatch(2500));
+  }
+  function queueServerPref(patch) {
+    if (!isServerAuthMode() || !patch || typeof patch != "object") return;
+    ui.clientOptGen += 1;
+    let cur = ui.pendingPrefs ? { ...ui.pendingPrefs } : {};
+    for (let [k, v] of Object.entries(patch))
+      k === "tabTip" && v && typeof v == "object" ? cur.tabTip = { ...cur.tabTip || {}, ...v } : cur[k] = v;
+    ui.pendingPrefs = cur, scheduleFlushBatch(2500);
+  }
+  async function runServerOp(apiFn, payload, { isSync = !1 } = {}) {
+    let token = accountMgr?.getSessionToken?.() || "";
+    if (!token)
+      throw exitToAuthGate("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55"), new Error("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55");
+    let res = await apiFn({ ...payload, token });
+    res?.error === "concurrent_op" && (await new Promise((r) => setTimeout(r, 260)), res = await apiFn({ ...payload, token }));
+    let authErr = accountMgr?.handleServerAuthError?.(res);
+    if (authErr)
+      throw exitToAuthGate(authErr), new Error(authErr);
+    if (res?.ok && res.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(res.state), res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow)), !res?.ok)
+      throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && callGameCore({ token, ops: [{ op: "sync" }] }).then((syncRes) => {
+        syncRes?.ok && syncRes.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(syncRes.state), syncRes.serverNow), accountMgr?.updateCloudRev?.(syncRes.rev, syncRes.serverNow), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+      }).catch(() => {
+      }), new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
+    return res;
+  }
+  function flushPendingBatch() {
+    return isServerAuthMode() ? enqueueServerOp(async () => {
+      let ops = drainPendingOps();
+      if (!ops.length) return null;
+      try {
+        let res = await runServerOp(callGameCore, { ops }, { isSync: !0 });
+        return engine && updateLiveMetrics({ full: !1 }), res;
+      } catch {
+        return null;
+      }
+    }) : Promise.resolve(null);
+  }
+  function flushSquadPending() {
+    return isServerAuthMode() ? (ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), enqueueServerOp(async () => {
+      if (!ui.pendingSquad) return null;
+      let cardIds = [...ui.pendingSquad.cardIds];
+      ui.pendingSquad = null;
+      try {
+        return await runServerOp(callGameTrial, { op: "set_squad", cardIds }, { isSync: !0 });
+      } catch {
+        return null;
+      }
+    })) : Promise.resolve(null);
+  }
+  function sendCoreOp(opPayload) {
+    return enqueueServerOp(async () => {
+      let pending = drainPendingOps(), ops = [...pending, opPayload], isSync = opPayload?.op === "sync" && pending.length === 0, res = await runServerOp(callGameCore, { ops }, { isSync }), results = Array.isArray(res.results) ? res.results : [], last = results[results.length - 1];
+      if (last && last.ok === !1)
+        throw renderCurrentTab(), updateLiveMetrics({ full: !0 }), new Error(last.error || "\u64CD\u4F5C\u5931\u8D25");
+      return last || { ok: !0 };
+    });
+  }
+  async function flushPendingInsideQueue() {
+    let ops = drainPendingOps();
+    if (ops.length)
+      try {
+        await runServerOp(callGameCore, { ops }, { isSync: !0 });
+      } catch {
+      }
+  }
+  function sendMetaOp(opPayload) {
+    return enqueueServerOp(async () => {
+      let op = opPayload?.op;
+      return (op === "trigger_prestige" || op === "claim_reward" && opPayload?.kind === "tutorial" || (op === "upgrade_star" || op === "start_research") && ui.pendingCatalyze > 0) && await flushPendingInsideQueue(), (await runServerOp(callGameMeta, opPayload)).result;
+    });
+  }
+  function sendTrialOp(opPayload) {
+    return enqueueServerOp(async () => {
+      let payload = opPayload;
+      return (payload?.op === "challenge_boss" || payload?.op === "tower_start") && ui.pendingSquad && (ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), (!Array.isArray(payload.squadIds) || !payload.squadIds.length) && (payload = { ...payload, squadIds: [...ui.pendingSquad.cardIds] }), ui.pendingSquad = null), (await runServerOp(callGameTrial, payload)).result;
+    });
+  }
+  function sendDailyOp(opPayload) {
+    return enqueueServerOp(async () => (await runServerOp(callGameDaily, opPayload)).result);
+  }
   async function syncGlobalRanks(force = !1) {
     if (!hasGfs() || !engine) return null;
+    if (ui.syncingRanks) return { ok: !1, skipped: !0 };
     if (hasAccountCloud()) {
       if (!accountMgr?.isCloudLoggedIn())
         return { ok: !1, needLogin: !0, submitted: 0 };
-      let r = await maybeCloudSave(force, { immediate: !!force });
-      return r?.ok ? (trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), { ok: !0, submitted: 1 }) : r || { ok: !1, submitted: 0 };
+      try {
+        return await sendCoreOp({ op: "sync" }), trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), { ok: !0, submitted: 1 };
+      } catch (err) {
+        return { ok: !1, submitted: 0, error: err?.message || "sync_failed" };
+      }
     }
     let now = Date.now();
     if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
-    ui.lastRankSyncAt = now;
-    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
-    (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
-    let lead = getLang() === "en" && prof.leadEn || prof.lead, out = await submitGlobalRankProfile(prof, {
-      avatar: pMeta.avatar || "\u{1F464}",
-      badge: badgeStr,
-      lead,
-      force
-    });
-    return out?.ok && out.submitted > 0 && trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), out;
+    ui.lastRankSyncAt = now, ui.syncingRanks = !0;
+    try {
+      let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
+      (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
+      let lead = getLang() === "en" && prof.leadEn || prof.lead, out = await submitGlobalRankProfile(prof, {
+        avatar: pMeta.avatar || "\u{1F464}",
+        badge: badgeStr,
+        lead,
+        force
+      });
+      return out?.ok && out.submitted > 0 && trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), out;
+    } finally {
+      ui.syncingRanks = !1;
+    }
   }
   async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
     let key = boardKey || "score";
@@ -8489,7 +8731,7 @@
   `;
   }
   function scheduleCloudSave(reason = "save") {
-    if (!hasAccountCloud() || !accountMgr?.isCloudLoggedIn() || !engine || reason !== "save") return;
+    if (hasAccountCloud() || !accountMgr?.isCloudLoggedIn() || !engine || reason !== "save") return;
     ui.dirtyCloudTimer && clearTimeout(ui.dirtyCloudTimer);
     let elapsed = Date.now() - (ui.lastCloudSaveMs || 0), delay = Math.max(5e3, 1e4 - elapsed);
     ui.dirtyCloudTimer = setTimeout(() => {
@@ -8604,9 +8846,16 @@
     </div>
   `, overlay.classList.remove("hidden");
     let goBtn = box.querySelector("#btnCompGoPacks");
-    goBtn && (goBtn.onclick = () => {
-      sfx.milestone(), engine?.state?.seasonCompBanner && (engine.state.seasonCompBanner.seen = !0, engine.save(), maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
-      })), overlay.classList.add("hidden"), switchTab("packs");
+    goBtn && (goBtn.onclick = async () => {
+      if (sfx.milestone(), isServerAuthMode())
+        try {
+          await sendMetaOp({ op: "claim_reward", kind: "season_comp_seen" });
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      else engine?.state?.seasonCompBanner && (engine.state.seasonCompBanner.seen = !0, engine.save(), maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      }));
+      overlay.classList.add("hidden"), switchTab("packs");
     });
   }
   function renderAuthGateView() {
@@ -8726,12 +8975,15 @@
       memoryOnly: !0,
       initialState: cs?.save || null,
       serverNow: Number(serverNow) || Date.now(),
-      onDirty: scheduleCloudSave
+      onDirty: hasAccountCloud() ? null : scheduleCloudSave
     });
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
     urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
     let btnSound = document.getElementById("btnSound");
-    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), ui.lastCloudPullMs = Date.now(), cs?.save || maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), ui.lastCloudPullMs = Date.now(), ui.pendingCatalyze = 0, ui.pendingPrefs = null, ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), !cs?.save && isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
+      engine && (buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+    }).catch(() => {
+    }) : cs?.save || maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
     }), setGameChromeVisible(!0), renderAnnouncementBar(), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 });
     let u = accountMgr?.getCurrentUser();
     u && syncNickname(u.nickname || u.username).catch(() => {
@@ -8744,7 +8996,10 @@
       if (document.hidden || !engine) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
       last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
-      })), cloudAcc += dt, cloudAcc >= 120 && (cloudAcc = 0, maybeCloudSave(!1).catch(() => {
+      })), cloudAcc += dt, cloudAcc >= 180 && (cloudAcc = 0, isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
+        engine && updateLiveMetrics({ full: !1 });
+      }).catch(() => {
+      }) : maybeCloudSave(!1).catch(() => {
       }));
     }, 500), engine.state.seasonCompBanner && !engine.state.seasonCompBanner.seen ? showSeasonCompModal(engine.state.seasonCompBanner) : engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0);
   }
@@ -8757,6 +9012,8 @@
   }
   async function maybeCloudSave(force = !1, opts = {}) {
     if (!hasGfs() || !engine) return { ok: !1, skipped: !0 };
+    if (ui.syncingRanks) return { ok: !1, skipped: !0 };
+    if (isServerAuthMode()) return { ok: !0, skipped: !0 };
     let now = Date.now(), immediate = !!opts?.immediate, overwrite = !!opts?.overwrite;
     if (accountMgr?.isCloudLoggedIn()) {
       let sig = getCloudSaveSig(engine.state);
@@ -8805,6 +9062,35 @@
   }
   async function syncServerReferralOnBoot(urlRefCode) {
     if (!hasGfs() || !engine) return;
+    if (isServerAuthMode()) {
+      try {
+        let res2 = await sendMetaOp({ op: "referral_op", sub: "init" });
+        if (!res2) return;
+        if (ui.serverRef = {
+          ok: !0,
+          code: res2.code,
+          referredBy: res2.referredBy,
+          inviteCount: res2.inviteCount,
+          pendingRewards: res2.pendingRewards,
+          claimedTiers: res2.claimedTiers,
+          lastShareDay: res2.lastShareDay,
+          serverDate: res2.serverDate
+        }, urlRefCode && !res2.referredBy && urlRefCode !== res2.code)
+          try {
+            let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: urlRefCode });
+            b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode, ui.pendingRefCode = "", toast(`\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB ${b.inviterName || b.inviterCode}\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA`, "gold"));
+          } catch {
+          }
+        if ((res2.pendingRewards || 0) > 0)
+          try {
+            let cl = await sendMetaOp({ op: "referral_op", sub: "claim_pending" });
+            cl?.newlyClaimed > 0 && (ui.serverRef.claimedTiers = cl.claimedTiers || ui.serverRef.claimedTiers, sfx.milestone(), toast(`\u{1F381} \u6709 ${cl.newlyClaimed} \u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7${cl.newlyClaimed} + \u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01`, "gold"));
+          } catch {
+          }
+      } catch {
+      }
+      return;
+    }
     let pMeta = getPlayerMeta(), res = await callReferralApi({
       action: "init",
       preferredCode: engine.state.referral.myCode,
@@ -8839,8 +9125,10 @@
   }
   function toastNewBadges(newBadges) {
     if (!(!Array.isArray(newBadges) || !newBadges.length))
-      for (let b of newBadges)
-        toast(`\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A${b.icon}\u300C${b.name}\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09`, "gold");
+      for (let raw of newBadges) {
+        let b = typeof raw == "string" ? ACHIEVEMENT_BY_ID[raw] : raw;
+        b && toast(`\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A${b.icon}\u300C${b.name || b.title}\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09`, "gold");
+      }
   }
   function setTextIfChanged(el, text) {
     el && el.textContent !== text && (el.textContent = text);
@@ -9290,9 +9578,15 @@
     <div class="packs-grid">${packHtml}</div>
   `;
     let btnQuickInvite = document.getElementById("btnQuickRedeemInvite");
-    btnQuickInvite && (btnQuickInvite.onclick = () => {
+    btnQuickInvite && (btnQuickInvite.onclick = async () => {
       try {
-        let meta = getPlayerMeta(), res = engine.redeemInviteCode(pendingRef, meta.playerName);
+        if (isServerAuthMode()) {
+          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: pendingRef });
+          ui.serverRef && b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode);
+        } else {
+          let meta = getPlayerMeta();
+          engine.redeemInviteCode(pendingRef, meta.playerName);
+        }
         ui.pendingRefCode = "", sfx.milestone(), isTextMode2() || burstElement(btnQuickInvite, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 40, speed: 6 }), toast("\u5DF2\u9886\u65B0\u4EBA\u793C\u5305\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), renderPacksView(), updateLiveMetrics(), openShareModal();
       } catch (err) {
         toast(err.message, "warn");
@@ -9315,7 +9609,8 @@
       btn.onclick = () => {
         let mid = btn.dataset.toggleMutagen;
         try {
-          engine.state.activeMutagen === mid ? (engine.setActiveMutagen(null), toast(`\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D`, "")) : (engine.setActiveMutagen(mid), toast(`\u5DF2\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01`, "good")), sfx.click(), renderPacksView();
+          let nextId = engine.state.activeMutagen === mid ? null : mid;
+          engine.setActiveMutagen(nextId), isServerAuthMode() && queueOptimisticMutagen(nextId), nextId === null ? toast(`\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D`, "") : toast(`\u5DF2\u6FC0\u6D3B\u300C${MUTAGEN_DEFS[mid].name}\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01`, "good"), sfx.click(), renderPacksView();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -9337,23 +9632,25 @@
     }), document.getElementById("btnCatalyze").onclick = (e) => {
       let gain = engine.manualCatalyze();
       if (gain <= 0) return;
-      sfx.click();
+      isServerAuthMode() && queueServerCatalyze(1), sfx.click();
       let rect = e.currentTarget.getBoundingClientRect(), x = e.clientX || rect.left + rect.width / 2, y = e.clientY || rect.top;
       spawnFloatText(x, y - 10, `+${fmtNum(gain)} RNA`, "#fbbf24"), burstParticles(x, y, { color: ["#fbbf24", "#38bdf8", "#ffffff"], count: 10, speed: 3.1, gravity: 0.09, size: 3, decay: 0.03 }), updateLiveMetrics();
     }, main.querySelectorAll("[data-buy-pack]").forEach((btn) => {
       btn.onclick = () => {
         let pid = btn.dataset.buyPack, isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", times = Number(btn.dataset.times || 1);
-        startPackOpening(pid, { useFree: isFree, useTicket: isTicket, count: times });
+        startPackOpening(pid, { useFree: isFree, useTicket: isTicket, count: times, triggerEl: btn });
       };
     });
   }
-  function handleClaimMilestone(id, sourceEl) {
-    try {
-      let res = engine.claimMilestone(id);
-      sfx.milestone(), sourceEl && burstElement(sourceEl, { color: ["#fbbf24", "#fde68a", "#34d399", "#38bdf8", "#ffffff"], count: 38, speed: 5.8 }), toast(`\u91CC\u7A0B\u7891\u300C${res.title}\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A${formatRewardText(res.reward)}`, "gold"), renderCurrentTab(), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
+  async function handleClaimMilestone(id, sourceEl) {
+    await withBusyButton(sourceEl, async () => {
+      try {
+        let res = isServerAuthMode() ? await sendMetaOp({ op: "claim_reward", kind: "milestone", id }) : engine.claimMilestone(id);
+        sfx.milestone(), sourceEl && burstElement(sourceEl, { color: ["#fbbf24", "#fde68a", "#34d399", "#38bdf8", "#ffffff"], count: 38, speed: 5.8 }), toast(`\u91CC\u7A0B\u7891\u300C${res.title}\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A${formatRewardText(res.reward)}`, "gold"), renderCurrentTab(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
   }
   function renderEcoView() {
     if (!engine) return;
@@ -9482,64 +9779,107 @@
       el.onclick = () => openCardDetail(el.dataset.cardId);
     }), main.querySelectorAll("[data-preset]").forEach((b) => {
       b.onclick = () => {
-        sfx.click(), engine.switchPreset(Number(b.dataset.preset)), renderEcoView(), updateLiveMetrics();
+        sfx.click();
+        let idx = Number(b.dataset.preset);
+        try {
+          engine.switchPreset(idx), isServerAuthMode() && queueOptimisticBoard(), renderEcoView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), document.getElementById("btnAutoBoard").onclick = () => {
-      engine.autoBuildBoard(), sfx.click(), toast("\u5DF2\u6309\u4EA7\u51FA\u4E0E 2/4 \u8C31\u7CFB\u7F81\u7ECA\u81EA\u52A8\u6392\u5E03\u751F\u6001\u76D8\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+      try {
+        engine.autoBuildBoard(), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), toast("\u5DF2\u6309\u4EA7\u51FA\u4E0E 2/4 \u8C31\u7CFB\u7F81\u7ECA\u81EA\u52A8\u6392\u5E03\u751F\u6001\u76D8\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
     }, document.getElementById("btnClearBoard").onclick = () => {
-      engine.clearBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+      try {
+        engine.clearBoard(), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
     }, main.querySelectorAll("[data-unequip]").forEach((b) => {
       b.onclick = () => {
-        engine.unequipCard(b.dataset.unequip), sfx.click(), renderEcoView(), updateLiveMetrics();
+        try {
+          engine.unequipCard(b.dataset.unequip), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), main.querySelectorAll("[data-move-slot]").forEach((b) => {
       b.onclick = () => {
         let from = Number(b.dataset.moveSlot), dir = Number(b.dataset.moveDir);
-        engine.moveBoardSlot(from, from + dir), sfx.click(), renderEcoView(), updateLiveMetrics();
+        try {
+          engine.moveBoardSlot(from, from + dir), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), renderEcoView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), main.querySelectorAll("[data-open-eco-picker]").forEach((el) => {
       el.onclick = () => openEcoPickerModal();
-    }), document.getElementById("btnRefreshExp").onclick = () => {
+    }), document.getElementById("btnRefreshExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "refresh", free: refreshCd === 0 }) : engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    }, main.querySelectorAll("[data-quick-exp]").forEach((b) => {
-      b.onclick = () => {
+    }), main.querySelectorAll("[data-quick-exp]").forEach((b) => {
+      b.onclick = () => withBusyButton(b, async () => {
         let uid = b.dataset.quickExp, team = engine.autoPickExpeditionTeam(uid), exp = engine.getExpeditions().find((e) => e.uid === uid);
         if (team.length < exp.slotsNeed) {
           toast(`\u7A7A\u95F2\u53EF\u6D3E\u9063\u5361\u724C\u4E0D\u8DB3\uFF08\u9700\u8981 ${exp.slotsNeed} \u5F20\u672A\u4E0A\u9635\u6216\u591A\u4F59\u526F\u672C\uFF0C\u5F53\u524D\u4EC5 ${team.length} \u5F20\uFF09`, "warn");
           return;
         }
         try {
-          let res = engine.startExpedition(uid, team);
-          trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(res.eval.greatChance * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(res.eval.effectiveSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
+          let gc = 0.15, effSec = exp.durationSec;
+          if (isServerAuthMode()) {
+            let res = await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: team });
+            gc = res.exp?.greatChance ?? gc, effSec = res.exp ? res.exp.durationSec / (res.exp.speedMult || 1) : effSec;
+          } else {
+            let res = engine.startExpedition(uid, team);
+            gc = res.eval.greatChance, effSec = res.eval.effectiveSec;
+          }
+          trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), toast(`\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387 ${Math.round(gc * 100)}%\uFF08\u9884\u8BA1 ${fmtDuration(effSec * 1e3)}\uFF09`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), main.querySelectorAll("[data-recall-exp]").forEach((b) => {
       b.onclick = async () => {
-        if (await openConfirmModal({
+        await openConfirmModal({
           title: "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F",
           message: "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002",
           confirmText: "\u786E\u8BA4\u53EC\u56DE",
           cancelText: "\u53D6\u6D88",
           danger: !0
-        }))
+        }) && await withBusyButton(b, async () => {
           try {
-            engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
+            isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "recall", uid: b.dataset.recallExp }) : engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
           } catch (err) {
             toast(err.message, "warn");
           }
+        });
       };
     }), main.querySelectorAll("[data-pick-exp]").forEach((b) => {
       b.onclick = () => openExpeditionPickerModal(b.dataset.pickExp);
     }), main.querySelectorAll("[data-claim-exp]").forEach((b) => {
-      b.onclick = () => {
+      b.onclick = () => withBusyButton(b, async () => {
         try {
-          let rep = engine.claimExpedition(b.dataset.claimExp);
+          let rep;
+          if (isServerAuthMode()) {
+            let raw = await sendCoreOp({ op: "exp_op", sub: "claim", uid: b.dataset.claimExp });
+            rep = {
+              ...raw,
+              resZh: engine.resById[raw.res]?.zh || raw.res,
+              bonusCards: (raw.bonusCards || []).map((bc) => ({
+                card: engine.cardById[bc.cardId],
+                variant: bc.variant,
+                isNew: bc.isNew
+              })).filter((bc) => bc.card)
+            };
+          } else
+            rep = engine.claimExpedition(b.dataset.claimExp);
           rep.isGreat ? (sfx.milestone(), celebrateRarePull(b, { stage: 4, variant: "shiny", color: "#fbbf24", onBurst: () => sfx.firework(0.8) })) : sfx.recycle();
           let parts = [`+${fmtNum(rep.resGain)} ${rep.resZh}`];
           rep.ticketGained && parts.push(`\u{1F39F}\uFE0F ${rep.ticketGained.zh}\u5238 \xD71`);
@@ -9548,7 +9888,7 @@
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
   }
   function openEcoPickerModal() {
@@ -9583,7 +9923,7 @@
   `, overlay.classList.remove("hidden"), document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), box.querySelectorAll("[data-pick-board]").forEach((btn) => {
       btn.onclick = () => {
         try {
-          engine.equipCard(btn.dataset.pickBoard), sfx.click(), overlay.classList.add("hidden"), renderEcoView(), updateLiveMetrics();
+          engine.equipCard(btn.dataset.pickBoard), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), overlay.classList.add("hidden"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -9634,13 +9974,13 @@
       </div>
     `, document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnClearPick").onclick = () => {
         picked.length = 0, renderBody();
-      }, document.getElementById("btnConfirmExp").onclick = () => {
+      }, document.getElementById("btnConfirmExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
         try {
-          engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
+          isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: [...picked] }) : engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
-      }, box.querySelectorAll("[data-toggle-exp]").forEach((btn) => {
+      }), box.querySelectorAll("[data-toggle-exp]").forEach((btn) => {
         btn.onclick = () => {
           let id = btn.dataset.toggleExp, avail = engine.getAvailableForExpedition(id), curCnt = picked.filter((x) => x === id).length;
           picked.length < exp.slotsNeed && curCnt < avail ? picked.push(id) : curCnt > 0 && picked.splice(picked.indexOf(id), 1), renderBody();
@@ -9676,7 +10016,7 @@
               <div class="roadmap-samples">
                 ${row.sampleCards.map(
         (sc) => isTextMode2() ? `<button class="text-sample-chip ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}">${sc.discovered ? escapeHtml(sc.zh) : "???"}</button>` : `<div class="roadmap-sample ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}" title="${sc.discovered ? sc.zh : "\u672A\u53D1\u73B0\u7269\u79CD"}">
-                      ${sc.discovered ? `<img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">` : renderLockedMiniBackHtml(sc)}
+                      ${sc.discovered ? '<img src="' + artUrl(sc) + '" alt="' + escapeHtml(getLang() === "en" && sc.name || sc.zh) + '" width="' + (sc.w || 640) + '" height="' + (sc.h || 700) + '" loading="lazy">' : renderLockedMiniBackHtml(sc)}
                     </div>`
       ).join("")}
               </div>
@@ -9726,33 +10066,104 @@
       ui.roadmapFocusStage = null, target && target.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
-  function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1 }) {
-    try {
-      let pulls = engine.openPack(packId, { useFree, useTicket, count });
-      trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
-      let consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
-      if (mutEntries.length) {
-        let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
-        toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
-      }
-      let pack = engine.packById[packId];
-      preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
-        type: "pack",
-        pack,
-        pulls,
-        torn: !0,
-        justTorn: !1,
-        flipped: pulls.map(() => !0)
-      }) : (sfx.click(), ui.stageSession = {
-        type: "pack",
-        pack,
-        pulls,
-        torn: !1,
-        flipped: pulls.map(() => !1)
-      }), renderStageModal(), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
+  async function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1, triggerEl = null }) {
+    if (ui.packOpeningBusy) return;
+    let pack = engine?.packById?.[packId];
+    if (!pack) {
+      toast("\u672A\u77E5\u5361\u5305", "warn");
+      return;
     }
+    if (count === 1 && !isTextMode2() && isServerAuthMode()) {
+      if (useTicket) {
+        if ((engine.state.tickets?.[packId] || 0) < 1) {
+          toast("\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238", "warn");
+          return;
+        }
+      } else if (useFree) {
+        if (!pack.free_every_hours || (engine.getFreePackCooldownMs(packId) || 0) > 0) {
+          toast("\u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210", "warn");
+          return;
+        }
+      } else {
+        let unlockSt = engine.getPackUnlockStatus(packId);
+        if (!unlockSt.unlocked) {
+          toast(`\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A${unlockSt.hint || ""}`, "warn");
+          return;
+        }
+        if (!engine.canAffordCost(engine.getPackEffectiveCost(packId, 1))) {
+          toast("\u8D44\u6E90\u4E0D\u8DB3", "warn");
+          return;
+        }
+      }
+      ui.packOpeningBusy = !0, sfx.click();
+      let session = {
+        type: "pack",
+        pack,
+        pulls: [],
+        loading: !0,
+        torn: !1,
+        flipped: []
+      };
+      ui.stageSession = session, renderStageModal(), sendCoreOp({ op: "open_pack", packId, useFree: !!useFree, useTicket: !!useTicket, count: 1 }).then((res) => {
+        let pulls = (res.pulls || []).map((p) => ({ card: engine.cardById[p.cardId], variant: p.variant, isNew: p.isNew })).filter((p) => p.card), consumedMut = res.mutagensConsumed || {};
+        trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count: 1 });
+        let mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+        if (mutEntries.length) {
+          let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
+          toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
+        }
+        if (preloadCardArt(pulls.map((p) => p.card)), ui.stageSession !== session) {
+          updateLiveMetrics(), renderCurrentTab();
+          return;
+        }
+        if (session.pulls = pulls, session.flipped = pulls.map(() => !1), session.loading = !1, session.torn)
+          session.justTorn = !0, renderStageModal();
+        else {
+          let boosterEl = document.getElementById("booster3d");
+          boosterEl && boosterEl.style.setProperty("--peek", getPackPeekColor(pulls));
+        }
+        updateLiveMetrics();
+      }).catch((err) => {
+        ui.stageSession === session && closeStage(), toast(err.message, "warn");
+      }).finally(() => {
+        ui.packOpeningBusy = !1;
+      });
+      return;
+    }
+    ui.packOpeningBusy = !0, await withBusyButton(triggerEl, async () => {
+      try {
+        let pulls, consumedMut;
+        if (isServerAuthMode()) {
+          let res = await sendCoreOp({ op: "open_pack", packId, useFree: !!useFree, useTicket: !!useTicket, count });
+          pulls = (res.pulls || []).map((p) => ({ card: engine.cardById[p.cardId], variant: p.variant, isNew: p.isNew })).filter((p) => p.card), consumedMut = res.mutagensConsumed || {};
+        } else
+          pulls = engine.openPack(packId, { useFree, useTicket, count }), consumedMut = engine.drainLastMutagensConsumed();
+        trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
+        let mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+        if (mutEntries.length) {
+          let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
+          toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
+        }
+        preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
+          type: "pack",
+          pack,
+          pulls,
+          torn: !0,
+          justTorn: !1,
+          flipped: pulls.map(() => !0)
+        }) : (sfx.click(), ui.stageSession = {
+          type: "pack",
+          pack,
+          pulls,
+          torn: !1,
+          flipped: pulls.map(() => !1)
+        }), renderStageModal(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      } finally {
+        ui.packOpeningBusy = !1;
+      }
+    });
   }
   function showRareBanner(card, variant) {
     if (isTextMode2()) return;
@@ -9786,7 +10197,7 @@
       <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
     `;
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = (e) => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1, triggerEl: e.currentTarget })), document.getElementById("btnCloseStage").onclick = closeStage;
     }
   }
   function triggerFlipAll() {
@@ -9872,13 +10283,25 @@
           pack: s.pack,
           icon: meta.icon,
           accentColor: meta.color,
-          peekColor: getPackPeekColor(s.pulls),
-          maxTier: Math.max(0, ...s.pulls.map((p) => getPullTier(p.card.stage, p.variant))),
+          peekColor: s.pulls.length ? getPackPeekColor(s.pulls) : meta.color,
+          maxTier: s.pulls.length ? Math.max(0, ...s.pulls.map((p) => getPullTier(p.card.stage, p.variant))) : 0,
           onCrinkle: (p) => sfx.crinkle(p),
           onComplete: () => {
             ui.stageSession === s && (sfx.tear(), s.torn = !0, s.justTorn = !0, renderStageModal());
           }
         }), document.getElementById("btnCloseStage").onclick = closeStage;
+        return;
+      }
+      if (s.loading) {
+        modal.innerHTML = `
+        <div class="stage-head">
+          <h3>${s.pack.zh} \xB7 \u6B63\u5728\u7834\u5C01\u6821\u9A8C\u2026</h3>
+          <button class="ghost" id="btnCloseStage">\u5173\u95ED</button>
+        </div>
+        <div style="padding:46px 16px;text-align:center">
+          <div class="btn-busy" style="display:inline-block;padding:8px 16px;font-weight:700;border-radius:10px;border:1px solid var(--border)">\u6B63\u5728\u5F00\u542F\u5C01\u53E3\uFF0C\u8BF7\u7A0D\u5019</div>
+        </div>
+      `, document.getElementById("btnCloseStage").onclick = closeStage;
         return;
       }
       let allFlipped = s.flipped.every(Boolean), again = getOpenAgainSpec(s.pack.id), shouldDeal = !!s.justTorn;
@@ -9926,7 +10349,7 @@
       let btnAll = document.getElementById("btnFlipAll");
       btnAll && (btnAll.onclick = triggerFlipAll);
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = (e) => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1, triggerEl: e.currentTarget })), document.getElementById("btnCloseStage").onclick = closeStage;
       return;
     }
     if (s.type === "x10") {
@@ -10206,14 +10629,17 @@
     btnGateTrials && (btnGateTrials.onclick = () => {
       ui.trialsSub = "boss", switchTab("trials");
     }), main.querySelectorAll("[data-claim-inc]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let results = engine.claimIncubation(btn.dataset.claimInc);
-          ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+          let results;
+          isServerAuthMode() ? results = ((await sendCoreOp({ op: "claim_incubation", uid: btn.dataset.claimInc })).results || []).map((r) => ({
+            ...r,
+            card: engine.cardById[r.cardId]
+          })).filter((r) => r.card) : results = engine.claimIncubation(btn.dataset.claimInc), ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), document.getElementById("btnOnlyReady").onclick = () => {
       ui.evolveOnlyReady = !ui.evolveOnlyReady, renderEvolveView();
     }, main.querySelectorAll("[data-evo-stage]").forEach((btn) => {
@@ -10242,21 +10668,31 @@
           })) return;
           allowRare = !0;
         }
-        try {
-          let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times, { allowRareVariant: allowRare });
-          if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
-            sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
-            return;
+        await withBusyButton(btn, async () => {
+          try {
+            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res;
+            if (isServerAuthMode()) {
+              let raw = await sendCoreOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
+              raw && raw.incubated ? res = raw : res = (raw?.results || []).map((r) => ({
+                ...r,
+                card: engine.cardById[r.cardId]
+              })).filter((r) => r.card);
+            } else
+              res = engine.evolveCard(id, times, { allowRareVariant: allowRare });
+            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
+              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+              return;
+            }
+            ui.stageSession = {
+              type: "evolve",
+              phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
+              parents: parentCards,
+              results: res
+            }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+          } catch (err) {
+            toast(err.message, "warn");
           }
-          ui.stageSession = {
-            type: "evolve",
-            phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
-            parents: parentCards,
-            results: res
-          }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
+        });
       };
     });
   }
@@ -10292,15 +10728,20 @@
         return;
       }
       let gainedStr = formatRewardText(preview.gained);
-      if (!await openConfirmModal({
+      await openConfirmModal({
         title: "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F",
         message: `\u9884\u8BA1\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF0C\u8FD4\u8FD8\uFF1A${gainedStr}`,
         details: ["\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570", "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53"],
         confirmText: "\u786E\u8BA4\u63D0\u7EAF",
         cancelText: "\u53D6\u6D88"
-      })) return;
-      let res = engine.batchRecycleSurplus();
-      sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
+      }) && await withBusyButton(document.getElementById("btnBatchRecycle"), async () => {
+        try {
+          let res = isServerAuthMode() ? await sendCoreOp({ op: "batch_recycle" }) : engine.batchRecycleSurplus();
+          sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      });
     }), renderCodexGrid();
   }
   function renderCodexGrid() {
@@ -10336,14 +10777,19 @@
         ${nextTier ? `<div class="muted" style="font-size:11.5px">\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A<b>${nextTier.count} / ${CODEX_MASTERY_TOTAL}</b>\uFF08\u5956\u52B1\uFF1A${escapeHtml(nextTier.label)}\uFF09</div>` : ""}
       </div>
     `, masteryEl.querySelectorAll("[data-claim-mastery]").forEach((btn) => {
-        btn.onclick = () => {
+        btn.onclick = () => withBusyButton(btn, async () => {
           try {
-            let def = engine.claimCodexMastery(Number(btn.dataset.claimMastery));
+            let tierCount = Number(btn.dataset.claimMastery), def;
+            if (isServerAuthMode()) {
+              let raw = await sendMetaOp({ op: "claim_reward", kind: "codex_mastery", tierCount }), metaDef = CODEX_MASTERY_TIERS.find((t) => t.count === (raw?.count ?? tierCount));
+              def = { count: raw?.count ?? tierCount, label: metaDef?.label || "" };
+            } else
+              def = engine.claimCodexMastery(tierCount);
             sfx.milestone?.(), toast(`\u{1F3C6} \u5DF2\u9886\u53D6 ${def.count} \u53D8\u4F53\u56FE\u9274\u5927\u5E08\u5956\u52B1\uFF1A${def.label}`, "good"), updateLiveMetrics(), renderCodexGrid();
           } catch (err) {
             toast(err.message, "warn");
           }
-        };
+        });
       });
     }
     let btnBatch = document.getElementById("btnBatchRecycle");
@@ -10508,29 +10954,39 @@
     let btnToggleBoard = document.getElementById("btnDetailToggleBoard");
     btnToggleBoard && (btnToggleBoard.onclick = () => {
       try {
-        engine.isOnBoard(cardId) ? (engine.unequipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09`, "")) : (engine.equipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01`, "good")), updateLiveMetrics(), ui.tab === "eco" && renderEcoView(), openCardDetail(cardId);
+        engine.isOnBoard(cardId) ? (engine.unequipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09`, "")) : (engine.equipCard(cardId), toast(`\u5DF2\u5C06\u300C${card.zh}\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01`, "good")), isServerAuthMode() && queueOptimisticBoard(), sfx.click(), updateLiveMetrics(), ui.tab === "eco" && renderEcoView(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
     });
     let btnRec = document.getElementById("btnRecycleOne");
-    btnRec && (btnRec.onclick = () => {
+    btnRec && (btnRec.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.recycleCard(cardId, 1, "normal");
+        let res;
+        if (isServerAuthMode()) {
+          let raw = await sendCoreOp({ op: "recycle", cardId, count: 1, variant: "normal" });
+          res = { ...raw, zh: engine.resById[raw.res]?.zh || raw.res };
+        } else
+          res = engine.recycleCard(cardId, 1, "normal");
         sfx.recycle(), toast(`\u5DF2\u63D0\u7EAF 1 \u5F20\u300C${card.zh}\u300D\u666E\u901A\u5361\uFF1A+${fmtNum(res.total)} ${res.zh}`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnStar = document.getElementById("btnUpgradeStar");
-    btnStar && (btnStar.onclick = () => {
+    btnStar && (btnStar.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.upgradeCardStar(cardId);
+        let res;
+        if (isServerAuthMode()) {
+          let raw = await sendMetaOp({ op: "upgrade_star", cardId });
+          res = { ...raw, card: engine.cardById[raw.cardId] || card };
+        } else
+          res = engine.upgradeCardStar(cardId);
         trackGameEvent("star_upgraded", { stage: card.stage, star: res.star }), sfx.evolve(Math.min(10, card.stage + 1)), toast(`\u2B50\u300C${res.card.zh}\u300D\u89C9\u9192\u5347\u81F3 ${res.star}\u2605\uFF01`, "good"), updateLiveMetrics(), ui.tab === "codex" && renderCodexGrid(), openCardDetail(cardId);
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
   }
   function openShareModal() {
     let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
@@ -10545,6 +11001,23 @@
         progress: `${Math.min(m.count, effectiveVerified)} / ${m.count}`
       };
     }), canClaimDaily = serverActive ? sRef.lastShareDay !== sRef.serverDate && st.canClaimDailyShare : st.canClaimDailyShare, shareUrl = hasGfs() ? buildPublicShareUrl(myCode, isTextMode2(), getLang()) : buildShareLink(`${location.origin}${location.pathname}`, myCode, isTextMode2()), copyText = hasGfs() ? translateShareText(shareUrl, myCode, engine.getCollectionSummary().discovered) : buildShareCopyText(shareUrl, myCode, engine.getCollectionSummary().discovered), canWebShare = typeof navigator < "u" && typeof navigator.share == "function", defaultInvInput = ui.pendingRefCode && !st.claimedInviterCode && ui.pendingRefCode !== myCode ? ui.pendingRefCode : "", handleDailyShareTrigger = async (sourceEl) => {
+      if (isServerAuthMode()) {
+        try {
+          let sr = await sendMetaOp({ op: "referral_op", sub: "daily_share" });
+          if (sr) {
+            if (ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, lastShareDay: sr.day }, !sr.granted) {
+              toast("\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09", "");
+              return;
+            }
+            sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 36, speed: 5.5 });
+            let pZh = engine.packById[sr.packId || "soup"]?.zh || "\u539F\u59CB\u6C64\u5361\u5305";
+            toast(`\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001 ${pZh} \u514D\u8D39\u5238 \xD71`, "gold"), updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
+          }
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+        return;
+      }
       if (serverActive) {
         let sr = await callReferralApi({ action: "daily_share", preferredCode: myCode });
         if (sr && sr.ok && (ui.serverRef = { ...ui.serverRef, lastShareDay: sr.day }, !sr.granted)) {
@@ -10554,12 +11027,12 @@
       }
       let res = engine.claimDailyShareReward();
       res.granted && (sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#ffffff"], count: 36, speed: 5.5 }), toast(`\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001 ${res.packZh} \u514D\u8D39\u5238 \xD71`, "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView());
-    };
+    }, serverAuth = isServerAuthMode();
     box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
       <div>
         <h3 style="margin:0;font-size:19px">\u{1F381} \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305</h3>
-        <div class="muted" style="font-size:12px;margin-top:2px">\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">${serverAuth ? "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u670D\u52A1\u7AEF\u81EA\u52A8\u6838\u9500 1/3/5/10 \u9636\u68AF\u5927\u5956" : "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956"}</div>
       </div>
       <button class="ghost" id="btnCloseShare">\u2715</button>
     </div>
@@ -10568,7 +11041,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <div>
           <span class="muted" style="font-size:12px">\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A</span>
-          <b class="mono" style="font-size:17px;color:var(--gold)">${escapeHtml(st.myCode)}</b>
+          <b class="mono" style="font-size:17px;color:var(--gold)">${escapeHtml(myCode)}</b>
         </div>
         <span class="badge ${canClaimDaily ? "new" : ""}">${canClaimDaily ? "\u4ECA\u65E5\u5206\u4EAB\u53EF\u9886 +1 \u5238" : "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886"}</span>
       </div>
@@ -10584,12 +11057,14 @@
       <h4 style="margin:0 0 6px;font-size:14px">\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09</h4>
       ${st.claimedInviterCode ? `
         <div class="muted" style="font-size:12px;margin-bottom:6px">
-          \u2705 \u5DF2\u7ED1\u5B9A\u9080\u8BF7\u7801 <b class="mono">${escapeHtml(st.claimedInviterCode)}</b>\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A
+          \u2705 \u5DF2\u7ED1\u5B9A\u9080\u8BF7\u7801 <b class="mono">${escapeHtml(st.claimedInviterCode)}</b>${serverAuth ? "\uFF08\u670D\u52A1\u7AEF\u5DF2\u81EA\u52A8\u4E3A\u9080\u8BF7\u4EBA\u8BB0\u8D26\u53D1\u5238\uFF09" : "\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A"}
         </div>
-        <textarea class="share-code-box" id="myAckBox" readonly>${escapeHtml(st.myAckCode)}</textarea>
-        <div style="margin-top:8px">
-          <button class="good" id="btnCopyMyAck">\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB</button>
-        </div>
+        ${serverAuth ? "" : `
+          <textarea class="share-code-box" id="myAckBox" readonly>${escapeHtml(st.myAckCode)}</textarea>
+          <div style="margin-top:8px">
+            <button class="good" id="btnCopyMyAck">\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB</button>
+          </div>
+        `}
       ` : `
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input class="form-input mono" id="inpInviterCode" placeholder="\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P" value="${escapeHtml(defaultInvInput)}" style="flex:1;min-width:180px">
@@ -10600,13 +11075,15 @@
 
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h4 style="margin:0;font-size:14px">\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1</h4>
+        <h4 style="margin:0;font-size:14px">${serverAuth ? "\u2728 \u9080\u8BF7\u9636\u68AF\u5361\u5305\u5956\u52B1" : "\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1"}</h4>
         <span class="mono muted" style="font-size:12px">\u5DF2\u6838\u9500\u597D\u53CB\uFF1A<b>${effectiveVerified}</b> / ${st.maxVerified}</span>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        <input class="form-input mono" id="inpFriendAck" placeholder="\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242" style="flex:1;min-width:200px;font-size:11.5px">
-        <button class="primary" id="btnRedeemAck" style="flex-shrink:0">\u6838\u9500\u9886\u5361\u5305</button>
-      </div>
+      ${serverAuth ? "" : `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <input class="form-input mono" id="inpFriendAck" placeholder="\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242" style="flex:1;min-width:200px;font-size:11.5px">
+          <button class="primary" id="btnRedeemAck" style="flex-shrink:0">\u6838\u9500\u9886\u5361\u5305</button>
+        </div>
+      `}
       <div class="ref-ms-grid">
         ${effectiveMilestones.map((m) => `
           <div class="ref-ms-card ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
@@ -10618,13 +11095,13 @@
           </div>
         `).join("")}
       </div>
-      ${st.verifiedFriends.length ? `
+      ${!serverAuth && st.verifiedFriends.length ? `
         <div class="muted" style="font-size:11.5px;margin-top:10px">
           \u5DF2\u6838\u9500\uFF1A${st.verifiedFriends.map((f) => `${escapeHtml(f.friendName)}(${escapeHtml(f.friendCode)})`).join("\u3001")}
         </div>
       ` : ""}
       <div class="muted" style="font-size:11px;margin-top:10px;line-height:1.45">
-        ${serverActive ? "\u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F\uFF1A\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01" : `\u8BF4\u660E\uFF1A\u5F53\u524D\u4E3A\u7EAF\u9759\u6001\u9632\u5237\u6A21\u5F0F\uFF0C\u6BCF\u65E5\u5206\u4EAB\u7ACB\u5F97 1 \u5238\uFF0C\u9080\u8BF7\u597D\u53CB\u901A\u8FC7 FNV \u6821\u9A8C\u56DE\u6267\u7801\u6838\u9500\uFF08\u4E0A\u9650 ${st.maxVerified} \u4EBA\uFF09\u3002`}
+        ${serverAuth || serverActive ? "\u670D\u52A1\u7AEF\u6743\u5A01\u8BB0\u8D26\u5DF2\u5F00\u542F\uFF1A\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01" : `\u8BF4\u660E\uFF1A\u5F53\u524D\u4E3A\u7EAF\u9759\u6001\u9632\u5237\u6A21\u5F0F\uFF0C\u6BCF\u65E5\u5206\u4EAB\u7ACB\u5F97 1 \u5238\uFF0C\u9080\u8BF7\u597D\u53CB\u901A\u8FC7 FNV \u6821\u9A8C\u56DE\u6267\u7801\u6838\u9500\uFF08\u4E0A\u9650 ${st.maxVerified} \u4EBA\uFF09\u3002`}
       </div>
     </div>
   `, overlay.classList.remove("hidden"), document.getElementById("btnCloseShare").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnCopyShareLink").onclick = async (e) => {
@@ -10633,19 +11110,19 @@
       } catch {
         document.getElementById("shareLinkBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5", "");
       }
-      handleDailyShareTrigger(e.currentTarget), openShareModal();
+      await handleDailyShareTrigger(e.currentTarget), openShareModal();
     }, document.getElementById("btnCopyShareText").onclick = async (e) => {
       try {
         await navigator.clipboard.writeText(copyText), toast("\u5206\u4EAB\u6587\u6848\u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u53D1\u5FAE\u4FE1/QQ/Discord\uFF01", "good");
       } catch {
         prompt("\u590D\u5236\u4EE5\u4E0B\u5206\u4EAB\u6587\u6848\uFF1A", copyText);
       }
-      handleDailyShareTrigger(e.currentTarget), openShareModal();
+      await handleDailyShareTrigger(e.currentTarget), openShareModal();
     };
     let btnNative = document.getElementById("btnNativeShare");
     btnNative && (btnNative.onclick = async (e) => {
       try {
-        await navigator.share({ title: "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards", text: copyText, url: shareUrl }), handleDailyShareTrigger(e.currentTarget), openShareModal();
+        await navigator.share({ title: "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards", text: copyText, url: shareUrl }), await handleDailyShareTrigger(e.currentTarget), openShareModal();
       } catch {
       }
     });
@@ -10653,28 +11130,35 @@
     btnRedeemInv && (btnRedeemInv.onclick = async () => {
       let code = document.getElementById("inpInviterCode")?.value || "";
       try {
-        let meta = getPlayerMeta();
-        if (serverActive) {
-          let clean = normalizeInviteCode(code);
+        let clean = normalizeInviteCode(code);
+        if (isServerAuthMode()) {
           if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
-          let b = await callReferralApi({
-            action: "bind",
-            refCode: clean,
-            preferredCode: myCode,
-            name: meta.playerName
-          });
-          if (!b || !b.ok) {
-            let errMap = {
-              self_referral: "\u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801",
-              already_bound: "\u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801",
-              code_not_found: "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5",
-              invalid_code: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E"
-            };
-            throw new Error(errMap[b?.error] || "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
+          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: clean });
+          ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, referredBy: b?.inviterCode || clean };
+        } else {
+          let meta = getPlayerMeta();
+          if (serverActive) {
+            if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
+            let b = await callReferralApi({
+              action: "bind",
+              refCode: clean,
+              preferredCode: myCode,
+              name: meta.playerName
+            });
+            if (!b || !b.ok) {
+              let errMap = {
+                self_referral: "\u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801",
+                already_bound: "\u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801",
+                code_not_found: "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5",
+                invalid_code: "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E"
+              };
+              throw new Error(errMap[b?.error] || "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
+            }
+            ui.serverRef = { ...ui.serverRef, referredBy: b.inviterCode };
           }
-          ui.serverRef = { ...ui.serverRef, referredBy: b.inviterCode };
+          engine.redeemInviteCode(code, meta.playerName), maybeCloudSave(!0);
         }
-        engine.redeemInviteCode(code, meta.playerName), ui.pendingRefCode = "", sfx.milestone(), toast("\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), updateLiveMetrics(), maybeCloudSave(!0), ui.tab === "packs" && renderPacksView(), openShareModal();
+        ui.pendingRefCode = "", sfx.milestone(), toast("\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01", "gold"), updateLiveMetrics(), ui.tab === "packs" && renderPacksView(), openShareModal();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -10686,7 +11170,9 @@
       } catch {
         document.getElementById("myAckBox")?.select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801", "");
       }
-    }), document.getElementById("btnRedeemAck").onclick = () => {
+    });
+    let btnRedeemAck = document.getElementById("btnRedeemAck");
+    btnRedeemAck && (btnRedeemAck.onclick = () => {
       let raw = document.getElementById("inpFriendAck")?.value || "";
       try {
         let res = engine.redeemFriendAck(raw);
@@ -10694,11 +11180,16 @@
       } catch (err) {
         toast(err.message, "warn");
       }
-    }, box.querySelectorAll("[data-claim-ref-ms]").forEach((btn) => {
+    }), box.querySelectorAll("[data-claim-ref-ms]").forEach((btn) => {
       btn.onclick = async () => {
         let tier = Number(btn.dataset.claimRefMs);
         try {
-          if (serverActive) {
+          if (isServerAuthMode()) {
+            let sr = await sendMetaOp({ op: "referral_op", sub: "claim_tier", tier });
+            ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, claimedTiers: sr?.claimedTiers || [] };
+            let def = effectiveMilestones.find((x) => x.count === tier);
+            sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${sr?.def?.label || def?.label || tier}`, "gold");
+          } else if (serverActive) {
             let sr = await callReferralApi({ action: "claim_tier", tier, preferredCode: myCode });
             if (!sr || !sr.ok) {
               let m = { not_enough_invites: `\u9700\u5148\u9080\u8BF7 ${tier} \u4F4D\u6709\u6548\u597D\u53CB`, already_claimed: "\u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6" };
@@ -10766,7 +11257,10 @@
             <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine?.state?.stats?.packsOpened || 0} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine?.state?.stats?.evolutions || 0} \u6B21</div>
             <div class="muted" style="font-size:12px;margin-top:2px">\u2601\uFE0F ${syncMeta?.rev ? `\u5DF2\u540C\u6B65\u81F3 S1 \u4E91\u7AEF \xB7 v${syncMeta.rev}` : "\u4E91\u7AEF\u8FDE\u63A5\u4E2D"}${syncTimeText ? ` \xB7 ${escapeHtml(syncTimeText)}` : ""}</div>
           </div>
-          <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u767B\u5F55</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ghost" id="btnCloudSyncNow">\u{1F504} \u540C\u6B65\u72B6\u6001</button>
+            <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u767B\u5F55</button>
+          </div>
         </div>
         <div style="margin-top:12px">
           <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
@@ -10788,9 +11282,20 @@
       </div>
     `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
         sfx.click(), openShareModal();
-      }, document.getElementById("btnLogoutAcc").onclick = async () => {
+      };
+      let btnSyncNow = document.getElementById("btnCloudSyncNow");
+      btnSyncNow && (btnSyncNow.onclick = async () => {
+        btnSyncNow.disabled = !0, btnSyncNow.textContent = locText("\u540C\u6B65\u4E2D\u2026");
         try {
-          engine && await maybeCloudSave(!0, { immediate: !0 });
+          await sendCoreOp({ op: "sync" }), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u670D\u52A1\u7AEF\u5DF2\u540C\u6B65\u6700\u65B0\u72B6\u6001", "good"), openAccountModal();
+        } catch (err) {
+          toast(err.message, "warn");
+        } finally {
+          btnSyncNow.isConnected && (btnSyncNow.disabled = !1, btnSyncNow.textContent = locText("\u{1F504} \u540C\u6B65\u72B6\u6001"));
+        }
+      }), document.getElementById("btnLogoutAcc").onclick = async () => {
+        try {
+          engine && await flushPendingBatch();
         } catch {
         }
         accountMgr.logout(), overlay.classList.add("hidden"), toast("\u5DF2\u9000\u51FA\u767B\u5F55", ""), exitToAuthGate("\u5DF2\u9000\u51FA\u767B\u5F55");
@@ -11303,18 +11808,18 @@
         sfx.click(), ui.researchBranch = btn.dataset.resBranch, renderStatsView();
       };
     }), main.querySelectorAll("[data-start-research]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let job = engine.startResearch(btn.dataset.startResearch);
-          trackGameEvent("research_started", { tech: btn.dataset.startResearch, level: (engine.state.research?.levels?.[btn.dataset.startResearch] || 0) + 1 }), sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration(job.durationSec * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
+          let techId = btn.dataset.startResearch, job = isServerAuthMode() ? (await sendMetaOp({ op: "start_research", techId }))?.job : engine.startResearch(techId);
+          trackGameEvent("research_started", { tech: techId, level: (engine.state.research?.levels?.[techId] || 0) + 1 }), sfx.click(), toast(`\u{1F52C} \u5DF2\u542F\u52A8\u7814\u7A76\uFF0C\u9884\u8BA1 ${fmtDuration((job?.durationSec || 60) * 1e3)} \u540E\u81EA\u52A8\u5347\u7EA7\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
     let btnTrigPrestige = document.getElementById("btnTriggerPrestige");
     btnTrigPrestige && (btnTrigPrestige.onclick = async () => {
-      if (await openConfirmModal({
+      await openConfirmModal({
         title: "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F",
         message: `\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)`,
         details: [
@@ -11324,22 +11829,28 @@
         confirmText: "\u786E\u8BA4\u8F6E\u56DE",
         cancelText: "\u53D6\u6D88",
         danger: !0
-      }))
+      }) && await withBusyButton(btnTrigPrestige, async () => {
         try {
-          let res = engine.triggerPrestige();
+          let res = isServerAuthMode() ? await sendMetaOp({ op: "trigger_prestige" }) : engine.triggerPrestige();
           trackGameEvent("cosmic_rebirth", { count: res.count, dm: res.gainedDM }), sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
+      });
     }), main.querySelectorAll("[data-buy-talent]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let res = engine.buyPrestigeTalent(btn.dataset.buyTalent);
+          let talentId = btn.dataset.buyTalent, res;
+          if (isServerAuthMode()) {
+            let raw = await sendMetaOp({ op: "buy_talent", talentId });
+            res = { ...raw, talent: PRESTIGE_TALENT_BY_ID[raw?.talentId || talentId] || { name: talentId } };
+          } else
+            res = engine.buyPrestigeTalent(talentId);
           sfx.milestone?.(), toast(`\u2726\u300C${res.talent.name}\u300D\u5DF2\u5347\u81F3 Lv.${res.level}\uFF01`, "good"), updateLiveMetrics(), renderStatsView();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), bindBattleSpeedControls(main);
     let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
     btnOpenRanks && (btnOpenRanks.onclick = () => {
@@ -11775,10 +12286,12 @@
       }).join("")}
         </div>
 
-        <div class="receipt-bar">
-          <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
-          <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
-        </div>
+        ${isServerAuthMode() ? "" : `
+          <div class="receipt-bar">
+            <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
+            <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
+          </div>
+        `}
       </div>
     `;
     } else if (ui.trialsSub === "ranks")
@@ -11865,7 +12378,7 @@
     let btnAutoSq = document.getElementById("btnAutoSquad");
     btnAutoSq && (btnAutoSq.onclick = () => {
       try {
-        engine.autoBuildSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
+        engine.autoBuildSquad(), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -11874,23 +12387,41 @@
     btnEditSq && (btnEditSq.onclick = () => openSquadPickerModal());
     let btnClearSq = document.getElementById("btnClearSquad");
     btnClearSq && (btnClearSq.onclick = () => {
-      engine.setSquad([]), sfx.click(), renderTrialsView();
+      try {
+        engine.setSquad([]), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
     }), main.querySelectorAll("[data-open-squad-picker]").forEach((el) => {
       el.onclick = () => openSquadPickerModal();
     }), main.querySelectorAll("[data-remove-squad]").forEach((el) => {
       el.onclick = () => {
-        let id = el.dataset.removeSquad;
-        engine.setSquad(engine.state.squad.filter((x) => x !== id)), sfx.click(), renderTrialsView();
+        let id = el.dataset.removeSquad, next = engine.state.squad.filter((x) => x !== id);
+        try {
+          engine.setSquad(next), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), renderTrialsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     }), main.querySelectorAll("[data-counter-boss]").forEach((btn) => {
       btn.onclick = () => {
         let b = BOSS_BY_ID[btn.dataset.counterBoss];
-        b && (engine.autoBuildSquad(b.counterAffs), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView());
+        if (b)
+          try {
+            engine.autoBuildSquad(b.counterAffs), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
       };
     }), main.querySelectorAll("[data-fight-boss]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let res = engine.challengeExtinctionBoss(btn.dataset.fightBoss);
+          let bossId = btn.dataset.fightBoss, res;
+          if (isServerAuthMode()) {
+            let raw = await sendTrialOp({ op: "challenge_boss", bossId }), rewards = raw.rewards ? { ...raw.rewards } : null;
+            rewards?.relic?.id && (rewards.relic = RELIC_DEFS[rewards.relic.id] || rewards.relic), res = { ...raw, boss: BOSS_BY_ID[raw.bossId] || BOSS_BY_ID[bossId], rewards };
+          } else
+            res = engine.challengeExtinctionBoss(bossId);
           trackGameEvent("trial_battle", { mode: "boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
             title: `${res.boss.icon} ${res.boss.name}`,
             enemyName: res.boss.name,
@@ -11901,45 +12432,64 @@
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
     let btnStartTower = document.getElementById("btnStartTower");
-    btnStartTower && (btnStartTower.onclick = () => {
+    btnStartTower && (btnStartTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !1 }) : engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnStartAbyss = document.getElementById("btnStartAbyss");
-    btnStartAbyss && (btnStartAbyss.onclick = () => {
+    btnStartAbyss && (btnStartAbyss.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !0 }) : engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnRestartTower = document.getElementById("btnRestartTower");
-    btnRestartTower && (btnRestartTower.onclick = () => {
+    btnRestartTower && (btnRestartTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !!engine.state.tower?.isAbyss }) : engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnCloseSum = document.getElementById("btnCloseTowerSummary");
-    btnCloseSum && (btnCloseSum.onclick = () => {
-      engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
-    });
-    let btnAbandon = document.getElementById("btnAbandonTower");
-    btnAbandon && (btnAbandon.onclick = () => {
-      let sum = engine.abandonTowerRun();
-      sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
-    });
-    let btnFightFloor = document.getElementById("btnFightTowerFloor");
-    btnFightFloor && (btnFightFloor.onclick = () => {
+    btnCloseSum && (btnCloseSum.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.fightTowerFloor();
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_abandon" }) : engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnAbandon = document.getElementById("btnAbandonTower");
+    btnAbandon && (btnAbandon.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        let sum = isServerAuthMode() ? await sendTrialOp({ op: "tower_abandon" }) : engine.abandonTowerRun();
+        sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnFightFloor = document.getElementById("btnFightTowerFloor");
+    btnFightFloor && (btnFightFloor.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        let res;
+        if (isServerAuthMode()) {
+          let raw = await sendTrialOp({ op: "tower_fight" }), rewards = raw.rewards ? {
+            ...raw.rewards,
+            bonusCards: (raw.rewards.bonusCards || []).map((bc) => ({
+              ...bc,
+              card: bc.card || engine.cardById[bc.cardId]
+            })).filter((bc) => bc.card)
+          } : null;
+          res = { ...raw, rewards };
+        } else
+          res = engine.fightTowerFloor();
         trackGameEvent("trial_battle", { mode: res.enemy?.isAbyss ? "abyss" : "tower", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F5FC} ${res.enemy.name}`,
           enemyName: res.enemy.shortName || res.enemy.name,
@@ -11951,24 +12501,24 @@
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
-    btnRerollBuff && (btnRerollBuff.onclick = () => {
+    btnRerollBuff && (btnRerollBuff.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.rerollTowerBuffChoices();
+        let res = isServerAuthMode() ? await sendTrialOp({ op: "tower_reroll" }) : engine.rerollTowerBuffChoices();
         sfx.click(), toast(`\u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009\uFF08\u5269\u4F59 ${res.rerollsLeft} \u6B21\uFF09`, ""), renderTrialsView();
       } catch (err) {
         toast(err.message, "warn");
       }
-    }), main.querySelectorAll("[data-pick-buff]").forEach((btn) => {
-      btn.onclick = () => {
+    })), main.querySelectorAll("[data-pick-buff]").forEach((btn) => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let res = engine.chooseTowerBuff(btn.dataset.pickBuff);
+          let buffId = btn.dataset.pickBuff, res = isServerAuthMode() ? await sendTrialOp({ op: "tower_buff", buffId }) : engine.chooseTowerBuff(buffId);
           sfx.milestone(), toast(`\u5DF2\u9009\u62E9\u7A81\u53D8\u300C${res.buff.name}\u300D\uFF01`, "good"), renderTrialsView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
       btn.onclick = () => {
         let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
@@ -12004,9 +12554,9 @@
       });
       out.ok && (toast(`\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #${out.rank ?? "-"}\uFF08${out.best} \u5206\uFF09`, "good"), refreshGlobalDailyBoard(ch.dateKey));
     }, btnDailyBoss = document.getElementById("btnPlayDailyBoss");
-    btnDailyBoss && (btnDailyBoss.onclick = () => {
+    btnDailyBoss && (btnDailyBoss.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
+        let res = isServerAuthMode() ? await sendDailyOp({ op: "daily_boss", squadIds: [...ui.dailySquad] }) : engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
         trackGameEvent("trial_battle", { mode: "daily_boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
           enemyName: res.challenge.boss.shortName,
@@ -12014,15 +12564,15 @@
           rewards: res.rewards,
           isTower: !1,
           scoreSummary: `\u6BCF\u65E5 Boss \u5F97\u5206\uFF1A${res.score}\uFF08${getScoreGrade(res.score).grade}\uFF09`
-        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
+        }), submitCurrentDailyToCloud(), isServerAuthMode() || maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnDailyTower = document.getElementById("btnPlayDailyTower");
-    btnDailyTower && (btnDailyTower.onclick = () => {
+    btnDailyTower && (btnDailyTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        let res = engine.playDailyTower(ui.dailySquad, getPlayerMeta());
+        let res = isServerAuthMode() ? await sendDailyOp({ op: "daily_tower", squadIds: [...ui.dailySquad] }) : engine.playDailyTower(ui.dailySquad, getPlayerMeta());
         trackGameEvent("trial_battle", { mode: "daily_tower", won: !!res.wonAll }), toastNewBadges(res.newBadges);
         let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
         for (let fr of res.floorResults) {
@@ -12036,11 +12586,11 @@
           rewards: res.rewards,
           isTower: !1,
           scoreSummary: `\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A${res.score}\uFF08\u5DF2\u901A\u5173 ${res.clearedFloors}/3 \u5C42\uFF09`
-        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
+        }), submitCurrentDailyToCloud(), isServerAuthMode() || maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
-    });
+    }));
     let btnCopyRec = document.getElementById("btnCopyReceipt");
     btnCopyRec && (btnCopyRec.onclick = async () => {
       try {
@@ -12065,22 +12615,30 @@
       }
     }), main.querySelectorAll("[data-equip-badge]").forEach((btn) => {
       btn.onclick = () => {
+        let id = btn.dataset.equipBadge || null, prevBadge = engine.state.equippedBadge || null;
         try {
-          let id = btn.dataset.equipBadge || null, b = engine.equipBadge(id);
-          sfx.click(), syncAccountButton(), toast(b ? `\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C${b.icon} ${b.title}\u300D` : "\u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0", "good"), renderTrialsView();
+          let b = engine.equipBadge(id);
+          sfx.click(), syncAccountButton(), toast(b ? `\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C${b.icon} ${b.title}\u300D` : "\u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0", "good"), renderTrialsView(), isServerAuthMode() && sendTrialOp({ op: "equip_badge", badgeId: id }).catch((err) => {
+            engine && (engine.state.equippedBadge = prevBadge), syncAccountButton(), ui.tab === "trials" && renderTrialsView(), toast(err.message, "warn");
+          });
         } catch (err) {
           toast(err.message, "warn");
         }
       };
     }), main.querySelectorAll("[data-claim-badge-ms]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = () => withBusyButton(btn, async () => {
         try {
-          let def = engine.claimBadgeMilestone(btn.dataset.claimBadgeMs);
+          let def;
+          if (isServerAuthMode()) {
+            let count = Number(btn.dataset.claimBadgeMs), raw = await sendTrialOp({ op: "claim_badge_tier", count }), metaDef = BADGE_MILESTONE_REWARDS.find((m) => m.count === (raw?.def?.count ?? count));
+            def = { ...raw?.def || {}, label: metaDef?.label || raw?.def?.label || `${count} \u679A` };
+          } else
+            def = engine.claimBadgeMilestone(btn.dataset.claimBadgeMs);
           sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u5FBD\u7AE0\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def.label}`, "gold"), renderTrialsView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
     });
   }
   function openSquadPickerModal() {
@@ -12121,7 +12679,11 @@
         let auto = engine.autoBuildSquad();
         picked.length = 0, picked.push(...auto), renderBody();
       }, document.getElementById("btnSaveSquad").onclick = () => {
-        engine.setSquad(picked), sfx.click(), overlay.classList.add("hidden"), renderTrialsView();
+        try {
+          engine.setSquad(picked), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), overlay.classList.add("hidden"), renderTrialsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       }, box.querySelectorAll("[data-pick-sq]").forEach((btn) => {
         btn.onclick = () => {
           let id = btn.dataset.pickSq, idx = picked.indexOf(id);
@@ -12246,16 +12808,21 @@
       });
     }
   }
-  function handleClaimTutorialStep(stepId, sourceEl = null) {
+  async function handleClaimTutorialStep(stepId, sourceEl = null) {
     let lang = getLang(), isEn = lang === "en";
-    try {
-      let res = engine.claimTutorialStep(stepId);
-      sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
-      let rText = formatTutorialReward(res.reward, lang);
-      toast(isEn ? `Guide reward claimed: ${rText}` : `\u5DF2\u9886\u53D6\u5F15\u5BFC\u5956\u52B1\uFF1A${rText}`, "gold"), res.allClaimed && toast(isEn ? "\u{1F389} Tutorial complete! Enjoy evolving toward Singularity!" : "\u{1F389} \u606D\u559C\u5B8C\u6210\u5168\u90E8 8 \u6B65\u65B0\u624B\u5F15\u5BFC\uFF01\u7EE7\u7EED\u5411\u5947\u70B9\u8FDB\u5316\u5427\uFF01", "good"), ui.lastTutKey = "", ui.tutorialModal.open && renderTutorialModal(), ui.tab === "packs" || ui.tab === "eco" ? renderCurrentTab() : (refreshTutorialDock(), refreshTabTip()), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
+    await withBusyButton(sourceEl, async () => {
+      try {
+        let res;
+        isServerAuthMode() ? res = {
+          ...await sendMetaOp({ op: "claim_reward", kind: "tutorial", id: stepId }),
+          allClaimed: (engine.state.tutorial?.claimedSteps?.length || 0) >= TUTORIAL_STEPS.length
+        } : res = engine.claimTutorialStep(stepId), sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
+        let rText = formatTutorialReward(res.reward, lang);
+        toast(isEn ? `Guide reward claimed: ${rText}` : `\u5DF2\u9886\u53D6\u5F15\u5BFC\u5956\u52B1\uFF1A${rText}`, "gold"), res.allClaimed && toast(isEn ? "\u{1F389} Tutorial complete! Enjoy evolving toward Singularity!" : "\u{1F389} \u606D\u559C\u5B8C\u6210\u5168\u90E8 8 \u6B65\u65B0\u624B\u5F15\u5BFC\uFF01\u7EE7\u7EED\u5411\u5947\u70B9\u8FDB\u5316\u5427\uFF01", "good"), ui.lastTutKey = "", ui.tutorialModal.open && renderTutorialModal(), ui.tab === "packs" || ui.tab === "eco" ? renderCurrentTab() : (refreshTutorialDock(), refreshTabTip()), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
   }
   function bindTutorialActions(container) {
     container && (container.querySelectorAll("[data-tut-claim]").forEach((btn) => {
@@ -12264,11 +12831,11 @@
       btn.onclick = () => executeTutorialStepAction(btn.dataset.tutGo);
     }), container.querySelectorAll("[data-tut-minimize]").forEach((btn) => {
       btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !0 }), ui.lastTutKey = "", refreshTutorialDock();
+        sfx.click(), engine.setTutorialPref({ minimized: !0 }), isServerAuthMode() && queueServerPref({ minimized: !0 }), ui.lastTutKey = "", refreshTutorialDock();
       };
     }), container.querySelectorAll("[data-tut-expand]").forEach((btn) => {
       btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", refreshTutorialDock();
+        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), isServerAuthMode() && queueServerPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", refreshTutorialDock();
       };
     }), container.querySelectorAll("[data-tut-open-modal]").forEach((btn) => {
       btn.onclick = () => {
@@ -12278,7 +12845,9 @@
       btn.onclick = () => {
         sfx.click();
         let tab = btn.dataset.tutToggleTip, defaultOpen = !getTutorialSummary(engine, getLang()).allClaimed && tab !== "packs";
-        engine.toggleTabTip(tab, defaultOpen), refreshTabTip();
+        engine.toggleTabTip(tab, defaultOpen);
+        let nextVal = engine.state.tutorial?.collapsedTips?.[tab];
+        isServerAuthMode() && (nextVal === "open" || nextVal === "closed") && queueServerPref({ tabTip: { [tab]: nextVal } }), refreshTabTip();
       };
     }));
   }
@@ -12304,7 +12873,11 @@
     ensureTutorialHosts(), ui.lastTutKey = "", refreshTutorialDock(), refreshTabTip(), syncTutorialBadgeAndDock();
   }
   function closeTutorialModal() {
-    ui.tutorialModal.open && (ui.tutorialModal.open = !1, engine?.markTutorialWelcomeSeen?.());
+    if (ui.tutorialModal.open) {
+      ui.tutorialModal.open = !1;
+      let wasSeen = !!engine?.state?.tutorial?.welcomeSeen;
+      engine?.markTutorialWelcomeSeen?.(), !wasSeen && isServerAuthMode() && queueServerPref({ welcomeSeen: !0 });
+    }
     let overlay = document.getElementById("detailOverlay");
     overlay && overlay.classList.add("hidden");
   }
@@ -12341,11 +12914,11 @@
       btn.onclick = () => {
         sfx.click();
         let nextMin = !engine.state.tutorial?.minimized;
-        engine.setTutorialPref({ minimized: nextMin, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
+        engine.setTutorialPref({ minimized: nextMin, dismissed: !1 }), isServerAuthMode() && queueServerPref({ minimized: nextMin, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
       };
     }), box.querySelectorAll("[data-tut-restore]").forEach((btn) => {
       btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
+        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), isServerAuthMode() && queueServerPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
       };
     }), bindTutorialActions(box));
   }
@@ -12357,7 +12930,16 @@
     ui.tab === "packs" ? renderPacksView() : ui.tab === "eco" ? renderEcoView() : ui.tab === "trials" ? renderTrialsView() : ui.tab === "roadmap" ? renderRoadmapView() : ui.tab === "evolve" ? renderEvolveView() : ui.tab === "codex" ? renderCodexView() : ui.tab === "stats" && renderStatsView(), mountTutorialChrome();
   }
   function switchTab(tab) {
-    engine && (ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+    if (engine) {
+      if (ui.tab = tab, tab === "roadmap") {
+        let wasVisited = !!engine?.state?.tutorial?.roadmapVisited;
+        engine?.markRoadmapVisited?.(), !wasVisited && isServerAuthMode() && queueServerPref({ roadmapVisited: !0 });
+      } else if (tab === "eco") {
+        let wasVisited = !!engine?.state?.tutorial?.ecoVisited;
+        engine?.markEcoVisited?.(), !wasVisited && isServerAuthMode() && queueServerPref({ ecoVisited: !0 });
+      }
+      document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 });
+    }
   }
   function bindHotkeys() {
     window.addEventListener("keydown", (e) => {
@@ -12409,7 +12991,7 @@
       btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3");
     };
     btnSound && (syncSoundBtn(), btnSound.onclick = () => {
-      sfx.enabled = !sfx.enabled, engine && (engine.state.sound = sfx.enabled, engine.save()), syncSoundBtn(), sfx.enabled && sfx.click();
+      sfx.enabled = !sfx.enabled, engine && (engine.state.sound = sfx.enabled, isServerAuthMode() ? queueServerPref({ sound: sfx.enabled }) : engine.save()), syncSoundBtn(), sfx.enabled && sfx.click();
     });
     let btnTheme = document.getElementById("btnTheme");
     if (btnTheme) {
@@ -12511,13 +13093,20 @@
       document.addEventListener("visibilitychange", () => {
         if (engine)
           if (document.hidden)
-            ui.hiddenAtMs = Date.now(), hiddenLast = performance.now(), maybeCloudSave(!0, { immediate: !0 }).catch(() => {
+            ui.hiddenAtMs = Date.now(), hiddenLast = performance.now(), isServerAuthMode() ? (flushPendingBatch().catch(() => {
+            }), flushSquadPending().catch(() => {
+            })) : maybeCloudSave(!0, { immediate: !0 }).catch(() => {
             });
           else {
             let now = performance.now(), dt = Math.min(Math.max(0, (now - hiddenLast) / 1e3), 3600);
             hiddenLast = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
             let awayMs = ui.hiddenAtMs ? Date.now() - ui.hiddenAtMs : 0;
-            if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
+            if (isServerAuthMode() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4)
+              ui.lastCloudPullMs = Date.now(), sendCoreOp({ op: "sync" }).then(() => {
+                engine && (buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+              }).catch(() => {
+              });
+            else if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
               let localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0;
               ui.lastCloudPullMs = Date.now(), accountMgr.pullSaveFromCloud().then((r) => {
                 if (engine && r?.ok && r.cloudSave?.save && (Number(r.cloudSave.rev) || 0) > localRev)
@@ -12532,8 +13121,10 @@
           }
       });
       let flushOnExit = () => {
-        engine && maybeCloudSave(!0, { immediate: !0 }).catch(() => {
-        });
+        engine && (isServerAuthMode() ? (flushPendingBatch().catch(() => {
+        }), flushSquadPending().catch(() => {
+        })) : maybeCloudSave(!0, { immediate: !0 }).catch(() => {
+        }));
       };
       window.addEventListener("pagehide", flushOnExit), window.addEventListener("beforeunload", flushOnExit);
       return;

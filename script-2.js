@@ -42,7 +42,7 @@
         `).join("")}
       </div>
       <div class="tut-modal-foot">
-        <a href="${escapeTutHtml(guideHref)}" target="_blank" rel="noopener" class="tut-ext-link">${isEn ? "\u{1F4C4} Open Full Strategy Guide \u2197" : "\u{1F4C4} \u6253\u5F00\u5B8C\u6574\u56FE\u6587\u653B\u7565 \u2197"}</a>
+        ${'<a href="' + escapeTutHtml(guideHref) + '" target="_blank" rel="noopener" class="tut-ext-link">' + (isEn ? "\u{1F4C4} Open Full Strategy Guide \u2197" : "\u{1F4C4} \u6253\u5F00\u5B8C\u6574\u56FE\u6587\u653B\u7565 \u2197") + "</a>"}
         <div class="tut-foot-btns">
           <button type="button" class="primary" data-tut-close="1">${isEn ? "Got It" : "\u6211\u77E5\u9053\u4E86"}</button>
         </div>
@@ -346,7 +346,7 @@
     _touch() {
       this._rev++;
     }
-    _sanitizeAndInitGameplay() {
+    _sanitizeAndInitGameplay({ preserveEmptyBoard = !1, skipAutoExpeditions = !1 } = {}) {
       Array.isArray(this.state.board) || (this.state.board = []), (!Array.isArray(this.state.presets) || this.state.presets.length !== 3) && (this.state.presets = [[], [], []]), Array.isArray(this.state.expeditions) || (this.state.expeditions = []), (!this.state.tickets || typeof this.state.tickets != "object") && (this.state.tickets = {}), Number.isFinite(this.state.expeditionSeq) || (this.state.expeditionSeq = 1), Number.isFinite(this.state.breedTimer) || (this.state.breedTimer = 0), Array.isArray(this.state.squad) || (this.state.squad = []), Array.isArray(this.state.clearedBosses) || (this.state.clearedBosses = []), Array.isArray(this.state.relics) || (this.state.relics = []);
       let baseMut = createEmptyMutagens(), rawMut = this.state.mutagens && typeof this.state.mutagens == "object" ? this.state.mutagens : {};
       for (let k of Object.keys(baseMut)) {
@@ -386,7 +386,7 @@
       let sqSeen = /* @__PURE__ */ new Set();
       this.state.squad = this.state.squad.filter((id) => sqSeen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (sqSeen.add(id), !0)).slice(0, MAX_SQUAD_SIZE);
       let cap = this.getBoardCapacity(), seen = /* @__PURE__ */ new Set();
-      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
+      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), preserveEmptyBoard || this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
       let high = Math.max(1, this.getHighestUnlockedStage());
       for (let i = 0; i < this.state.expeditions.length; i++) {
         let exp = this.state.expeditions[i];
@@ -395,7 +395,16 @@
           this.state.expeditions[i] = generateExpedition(high, this.data, this.state.expeditionSeq++, exp.kind || defaultKind);
         }
       }
-      this._ensureExpeditions();
+      (!skipAutoExpeditions || this.state.expeditions.length === 0) && this._ensureExpeditions();
+    }
+    hydrateFromServer(rawState, serverNow = Date.now()) {
+      let base = createInitialState(this.data);
+      this.state = this._normalizeParsedState(rawState, base), this._sanitizeAndInitGameplay({
+        preserveEmptyBoard: Array.isArray(rawState?.board),
+        skipAutoExpeditions: Array.isArray(rawState?.expeditions) && rawState.expeditions.length > 0
+      });
+      let now = Date.now();
+      return this.state.lastTick = now, this._serverNowOffset = (Number(serverNow) || now) - now, this._cache = {}, this._touch(), this.state;
     }
     getExpeditionSlotsLimit() {
       return 3 + (this.getPrestigeBonuses().extraExpeditionSlots || 0);
@@ -3086,6 +3095,42 @@
       return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
     }
   }
+  async function callGameCore(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_core_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameMeta(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_meta_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameTrial(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_trial_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameDaily(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_daily_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
   function trackGameEvent(name, props = {}) {
     try {
       typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
@@ -3279,6 +3324,10 @@
         return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
+      case "concurrent_op":
+        return "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u5019\u7247\u523B\u518D\u8BD5";
+      case "disabled_server_authoritative":
+        return "\u65E7\u7248\u5B58\u6863\u540C\u6B65\u5DF2\u505C\u7528\uFF0C\u8BF7\u5237\u65B0\u9875\u9762\u4F7F\u7528\u6700\u65B0\u7248\u672C";
       default:
         return "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5";
     }
@@ -3309,6 +3358,12 @@
     }
     getSessionToken() {
       return this.isCloudLoggedIn() ? String(this._session.token) : "";
+    }
+    handleServerAuthError(res) {
+      return this._handleAuthError(res);
+    }
+    updateCloudRev(rev, savedAt = Date.now()) {
+      this._session?.cloud && (Number.isFinite(Number(rev)) && Number(rev) > 0 && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(rev))), this._session.lastSyncedAt = Number(savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session));
     }
     // 会话失效（过期、被其他设备顶掉、新赛季重置）时清除本机云会话，并通知界面
     _handleAuthError(res) {
@@ -3829,30 +3884,3 @@
       if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
         tearDir = dx >= 0 ? 1 : -1;
         let r = getRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
-        tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
-      }
-    }, onBoosterPointerUp = () => {
-      dragging && (dragging = !1, booster.classList.remove("dragging"), !(tearing || completed) && (dragMoved ? tearCur >= 0.65 || tearTarget >= 0.65 ? (tearing = !0, tearTarget = 1) : (tearTarget = 0, lastSparkStep = 0) : triggerAutoTear(), ensureLoop2()));
-    };
-    window.addEventListener("pointermove", onWindowPointerMove, { passive: !0 }), booster.addEventListener("pointerdown", onBoosterPointerDown), booster.addEventListener("pointermove", onBoosterPointerMove), booster.addEventListener("pointerup", onBoosterPointerUp), booster.addEventListener("pointercancel", onBoosterPointerUp);
-    let loop = () => {
-      if (rafId2 = null, destroyed) return;
-      let goalX = targetNx, goalY = targetNy;
-      curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14, Math.abs(goalX - curNx) < 4e-3 && (curNx = goalX), Math.abs(goalY - curNy) < 4e-3 && (curNy = goalY);
-      let rotY = curNx * 24, rotX = -curNy * 18, tx = curNx * 10, ty = curNy * 8 + (tearing ? 10 * tearCur : 0), scale = completed ? 0.96 : dragging ? 1.03 : 1;
-      booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`;
-      let sheenT = `translate3d(${(curNx * 19).toFixed(2)}%, ${(curNy * 19 - 5).toFixed(2)}%, 0)`;
-      for (let sh of sheens) sh.style.transform = sheenT;
-      shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
-      let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
-      if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
-        let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
-        cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
-        let clipPct = Math.min(100, tearCur * 88);
-        tearDir > 0 ? (cap.style.clipPath = `polygon(${clipPct.toFixed(1)}% 0%, 100% 0%, 100% 100%, ${Math.max(0, clipPct - 8).toFixed(1)}% 100%)`, seamLine.style.transformOrigin = "left center") : (cap.style.clipPath = `polygon(0% 0%, ${(100 - clipPct).toFixed(1)}% 0%, ${Math.min(100, 100 - clipPct + 8).toFixed(1)}% 100%, 0% 100%)`, seamLine.style.transformOrigin = "right center"), seamLine.style.transform = `scaleX(${tearCur.toFixed(3)})`;
-      }
-      if (tearCur > prevTear + 4e-3 && tearCur > 0.04) {
-        onCrinkle(tearCur);
-        let step = Math.floor(tearCur / 0.07);
-        step > lastSparkStep && (lastSparkStep = step, emitSlitSparks(tearCur, tearing ? 8 : 5, tearing ? 4.4 : 3.2), vibratePattern(10));
-      }
