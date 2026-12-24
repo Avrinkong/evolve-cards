@@ -1,3 +1,139 @@
+        return base;
+      }
+    }
+    save() {
+      this.state.lastTick = Date.now(), this._touch();
+      try {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+      } catch {
+      }
+    }
+    reset() {
+      this.state = createInitialState(this.data), this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
+    }
+    exportSave() {
+      return JSON.stringify(this.state, null, 2);
+    }
+    importSave(jsonStr) {
+      let parsed = JSON.parse(jsonStr);
+      if (!parsed || typeof parsed != "object" || !parsed.res || !parsed.cards)
+        throw new Error("\u5B58\u6863\u683C\u5F0F\u65E0\u6548");
+      let cleanRes = {};
+      for (let [k, v] of Object.entries(parsed.res)) {
+        if (typeof v != "number" || !Number.isFinite(v) || v < 0)
+          throw new Error(`\u5B58\u6863\u8D44\u6E90\u6570\u503C\u975E\u6CD5\uFF08${k}\uFF09`);
+        cleanRes[k] = Math.min(v, 1e15);
+      }
+      let cleanCards = {};
+      for (let [id, entry] of Object.entries(parsed.cards)) {
+        if (!entry || typeof entry != "object") continue;
+        let safeInt = (n) => Number.isInteger(n) && n >= 0 && n <= 1e7 ? n : 0;
+        cleanCards[id] = {
+          normal: safeInt(entry.normal),
+          shiny: safeInt(entry.shiny),
+          mutant: safeInt(entry.mutant),
+          primal: safeInt(entry.primal),
+          discovered: !!entry.discovered
+        };
+      }
+      let base = createInitialState(this.data), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, ...safeParsed } = parsed;
+      this.state = {
+        ...base,
+        ...safeParsed,
+        res: { ...base.res, ...cleanRes },
+        cards: cleanCards,
+        claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
+        board: Array.isArray(parsed.board) ? parsed.board : [],
+        presets: Array.isArray(parsed.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
+        activePreset: Number.isInteger(parsed.activePreset) ? parsed.activePreset : 0,
+        expeditions: Array.isArray(parsed.expeditions) ? parsed.expeditions : [],
+        tickets: parsed.tickets && typeof parsed.tickets == "object" ? parsed.tickets : {},
+        squad: Array.isArray(parsed.squad) ? parsed.squad : [],
+        clearedBosses: Array.isArray(parsed.clearedBosses) ? parsed.clearedBosses : [],
+        relics: Array.isArray(parsed.relics) ? parsed.relics : [],
+        mutagens: { ...createEmptyMutagens(), ...parsed.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
+        activeMutagen: typeof parsed.activeMutagen == "string" ? parsed.activeMutagen : null,
+        tower: parsed.tower && typeof parsed.tower == "object" ? parsed.tower : null,
+        bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? Math.min(10, parsed.bestTowerFloor) : 0,
+        dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
+        dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
+        dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
+        achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+        claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
+        equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
+        referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
+        tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
+        stats: { ...base.stats, ...parsed.stats || {} },
+        lastTick: Date.now()
+      }, this._sanitizeAndInitGameplay(), this.save();
+    }
+    // ---- 拥有状态与变体 ----
+    getEntry(id) {
+      return this.state.cards[id] || null;
+    }
+    getTotalCopies(id) {
+      let e = this.state.cards[id];
+      return e ? (e.normal || 0) + (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) : 0;
+    }
+    isDiscovered(id) {
+      return !!this.state.cards[id]?.discovered;
+    }
+    getBestOwnedVariant(id) {
+      let e = this.state.cards[id];
+      if (!e) return null;
+      for (let i = VARIANT_ORDER.length - 1; i >= 0; i--) {
+        let vid = VARIANT_ORDER[i];
+        if ((e[vid] || 0) > 0) return vid;
+      }
+      return null;
+    }
+    addCard(id, variant = "normal", count = 1) {
+      let e = this.state.cards[id], isNew = !e || !e.discovered;
+      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, this._touch(), isNew;
+    }
+    // ---- 同谱系收集加成 ----
+    getAffinityCounts() {
+      if (this._cache.affCounts?.rev === this._rev)
+        return this._cache.affCounts.val;
+      let counts = Object.fromEntries(this.data.affinities.map((a) => [a.id, 0]));
+      for (let c of this.data.cards)
+        if (this.isDiscovered(c.id))
+          for (let a of c.aff) counts[a] = (counts[a] || 0) + 1;
+      return this._cache.affCounts = { rev: this._rev, val: counts }, counts;
+    }
+    getCardAffinityMultiplier(card, affCounts = null) {
+      let counts = affCounts || this.getAffinityCounts(), bonusPer = this.data.rules.affinity_bonus_per_species || 0.03, totalSpecies = 0;
+      for (let a of card.aff) totalSpecies += counts[a] || 0;
+      return 1 + totalSpecies * bonusPer;
+    }
+    // ---- 永久基因遗物加成 ----
+    getRelicBonuses() {
+      if (this._cache.relicBonuses?.rev === this._rev)
+        return this._cache.relicBonuses.val;
+      let val = computeRelicBonuses(this.state.relics);
+      return this._cache.relicBonuses = { rev: this._rev, val }, val;
+    }
+    // ---- 生态盘与派遣可用份数管理 ----
+    getBoardCapacity() {
+      return Math.min(14, 6 + Math.max(0, this.getHighestUnlockedStage() - 1) + this.getRelicBonuses().extraBoardSlots);
+    }
+    isOnBoard(id) {
+      return this.state.board.includes(id);
+    }
+    _getBusyMap() {
+      if (this._cache.busyMap?.rev === this._rev)
+        return this._cache.busyMap.val;
+      let map = {};
+      for (let exp of this.state.expeditions || [])
+        if (exp.status === "running" || exp.status === "completed")
+          for (let aid of exp.assigned || [])
+            map[aid] = (map[aid] || 0) + 1;
+      return this._cache.busyMap = { rev: this._rev, val: map }, map;
+    }
+    getBusyCount(id) {
+      return this._getBusyMap()[id] || 0;
+    }
+    getAvailableCopiesForAction(id) {
       return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id));
     }
     getAvailableForExpedition(id) {
@@ -129,7 +265,7 @@
       let ev = evaluateExpeditionTeam(exp, cardIds, this);
       if (!ev.ok) throw new Error(ev.reason);
       let relicSpd = this.getExpeditionRelicSpeedMult(), finalSpeedMult = ev.speedMult * relicSpd;
-      return exp.status = "running", exp.assigned = [...cardIds], exp.elapsedSec = 0, exp.speedMult = finalSpeedMult, exp.greatChance = ev.greatChance, this.save(), { exp, eval: { ...ev, speedMult: finalSpeedMult, effectiveSec: Math.max(15, Math.ceil(exp.durationSec / finalSpeedMult)) } };
+      return exp.status = "running", exp.assigned = [...cardIds], exp.elapsedSec = 0, exp.speedMult = finalSpeedMult, exp.greatChance = ev.greatChance, this.save(), { exp, eval: { ...ev, speedMult: finalSpeedMult, effectiveSec: Math.max(30, Math.ceil(exp.durationSec / finalSpeedMult)) } };
     }
     autoPickExpeditionTeam(uid) {
       let exp = this.state.expeditions.find((e) => e.uid === uid);
@@ -869,9 +1005,11 @@
         hpRatios,
         buffs: [],
         pendingChoices: null,
+        rerollsLeft: 2,
         bankedRes: {},
         bankedMutagens: {},
         bankedTickets: {},
+        bankedCards: [],
         status: "active"
         // 'active' | 'choose_buff' | 'won' | 'lost'
       }, this.save(), this.getTowerSnapshot();
@@ -893,27 +1031,37 @@
       let enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data), battle = simulateBattle(tw.squad, enemy, {
         engine: this,
         rogueBuffs: tw.buffs,
+        affixes: enemy.affixes || [],
         initialHpRatioMap: tw.hpRatios
       });
       if (battle.won) {
         this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
         let alreadyClaimed = this.state.dailyTowerClaimed.floors.includes(tw.floor), rewards;
         if (alreadyClaimed)
-          rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !0 };
+          rewards = { res: {}, mutagens: {}, ticketPackId: null, bonusCards: [], alreadyClaimedToday: !0 };
         else {
-          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt, this.addMutagen(enemy.rewardMutagen, 1), tw.bankedMutagens[enemy.rewardMutagen] = (tw.bankedMutagens[enemy.rewardMutagen] || 0) + 1;
+          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt;
+          let grantedMutagens = {}, mutMap = enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 };
+          for (let [mid, qty] of Object.entries(mutMap))
+            qty > 0 && (this.addMutagen(mid, qty), tw.bankedMutagens[mid] = (tw.bankedMutagens[mid] || 0) + qty, grantedMutagens[mid] = (grantedMutagens[mid] || 0) + qty);
+          let bonusCards = [];
+          if (enemy.rewardCardDrop) {
+            let dropCard = this._pickMissingParentCardForReward(), variant = tw.floor === 10 && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(dropCard.id, variant, 1);
+            bonusCards.push({ card: dropCard, variant, isNew }), Array.isArray(tw.bankedCards) || (tw.bankedCards = []), tw.bankedCards.push({ id: dropCard.id, zh: dropCard.zh, variant }), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(dropCard.id) && (this.state.board.push(dropCard.id), this._syncBoardPreset());
+          }
           let ticketPackId = null;
           enemy.rewardTicketPackId && (ticketPackId = enemy.rewardTicketPackId, this.state.tickets[ticketPackId] = (this.state.tickets[ticketPackId] || 0) + 1, tw.bankedTickets[ticketPackId] = (tw.bankedTickets[ticketPackId] || 0) + 1), rewards = {
             res: { [enemy.rewardRes]: enemy.rewardResAmt },
-            mutagens: { [enemy.rewardMutagen]: 1 },
+            mutagens: grantedMutagens,
             ticketPackId,
+            bonusCards,
             alreadyClaimedToday: !1
           };
         }
         let nextRatios = {};
         for (let id of tw.squad)
           nextRatios[id] = battle.remainingHpRatioMap[id] !== void 0 ? Math.max(0.25, battle.remainingHpRatioMap[id]) : 0.15;
-        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3).map((b) => b.id), tw.status = "choose_buff");
+        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), tw.status = "choose_buff");
         let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: tw.clearedFloors });
         return this.save(), {
           enemy,
@@ -1080,6 +1228,18 @@
           tw.hpRatios[id] = Math.min(1, (tw.hpRatios[id] || 0.2) + def.instantHeal);
       else tw.buffs.includes(buffId) || tw.buffs.push(buffId);
       return tw.pendingChoices = null, tw.status = "active", this.save(), { buff: def, tower: this.getTowerSnapshot() };
+    }
+    rerollTowerBuffChoices() {
+      let tw = this.state.tower;
+      if (!tw || tw.status !== "choose_buff")
+        throw new Error("\u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879");
+      let left = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
+      if (left <= 0)
+        throw new Error("\u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C");
+      return tw.rerollsLeft = left - 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), this.save(), {
+        rerollsLeft: tw.rerollsLeft,
+        pendingChoices: tw.pendingChoices.map((id) => ROGUE_BUFF_BY_ID[id]).filter(Boolean)
+      };
     }
     abandonTowerRun() {
       let tw = this.state.tower;
@@ -1337,11 +1497,14 @@
   }
   function clearAllFx() {
     for (let id of timers) clearTimeout(id);
-    if (timers.clear(), particles.length = 0, shockwaves.length = 0, rockets.length = 0, confetti.length = 0, beams.length = 0, bolts.length = 0, rafId && (cancelAnimationFrame(rafId), rafId = null), ctx && canvas && ctx.clearRect(0, 0, window.innerWidth, window.innerHeight), removeFlashOverlays(), typeof document < "u")
-      for (let id of ["stageModal", "evolveGameRoot"]) {
+    if (timers.clear(), particles.length = 0, shockwaves.length = 0, rockets.length = 0, confetti.length = 0, beams.length = 0, bolts.length = 0, rafId && (cancelAnimationFrame(rafId), rafId = null), ctx && canvas && ctx.clearRect(0, 0, window.innerWidth, window.innerHeight), removeFlashOverlays(), typeof document < "u") {
+      for (let id of ["stageModal", "detailModal", "mainView", "evolveGameRoot"]) {
         let el = document.getElementById(id);
         el && el.classList.remove(...SHAKE_CLASSES);
       }
+      let innerDetail = document.querySelector("#detailModal > div");
+      innerDetail && innerDetail.classList.remove(...SHAKE_CLASSES);
+    }
     vibratePattern(0);
   }
   function pushParticle(p) {
@@ -1373,10 +1536,10 @@
   }
   function triggerScreenShake(tier = 1) {
     if (isTextMode() || typeof document > "u" || tier < 2) return;
-    let reduced = prefersReducedMotion(), modal = document.getElementById("stageModal"), root = document.getElementById("evolveGameRoot"), applyClass = (el, cls, ms) => {
+    let reduced = prefersReducedMotion(), stageOverlay = document.getElementById("stageOverlay"), detailOverlay = document.getElementById("detailOverlay"), stageVisible = stageOverlay && !stageOverlay.classList.contains("hidden"), detailVisible = detailOverlay && !detailOverlay.classList.contains("hidden"), target = stageVisible ? document.getElementById("stageModal") : detailVisible ? document.querySelector("#detailModal > div") || document.getElementById("detailModal") : document.getElementById("mainView"), applyClass = (el, cls, ms) => {
       !el || !cls.length || (el.classList.remove(...SHAKE_CLASSES), el.offsetWidth, el.classList.add(...cls), scheduleFx(() => el.classList.remove(...cls), ms));
     };
-    tier === 2 ? applyClass(modal, reduced ? ["epic-flash"] : ["shake-soft", "epic-flash"], 460) : tier === 3 ? applyClass(modal, reduced ? ["epic-flash"] : ["shake-heavy", "epic-flash"], 640) : tier === 4 ? (applyClass(modal, reduced ? ["mythic-flash"] : ["shake-quake", "mythic-flash"], 880), reduced || applyClass(root, ["shake-quake"], 880), spawnScreenFlash("mythic")) : (applyClass(modal, reduced ? ["cosmic-flash"] : ["shake-cosmic", "cosmic-flash"], 1200), reduced || applyClass(root, ["shake-cosmic"], 1200), spawnScreenFlash("cosmic"));
+    tier === 2 ? applyClass(target, reduced ? ["epic-flash"] : ["shake-soft", "epic-flash"], 460) : tier === 3 ? applyClass(target, reduced ? ["epic-flash"] : ["shake-heavy", "epic-flash"], 640) : tier === 4 ? (applyClass(target, reduced ? ["mythic-flash"] : ["shake-quake", "mythic-flash"], 880), spawnScreenFlash("mythic")) : (applyClass(target, reduced ? ["cosmic-flash"] : ["shake-cosmic", "cosmic-flash"], 1200), spawnScreenFlash("cosmic"));
   }
   function spawnGodBeams(x, y, palette, { rayCount = 12, radius = 340, life = 1, decay = 0.015, rotSpeed = 8e-3 } = {}) {
     beams.length >= MAX_BEAMS && beams.shift(), beams.push({
@@ -2831,7 +2994,53 @@
     \u9700: "Need",
     \u5206: "pts",
     \u5C42: "F",
-    \u4F59: "left"
+    \u4F59: "left",
+    // === v10 派遣分档、外置战斗速度与阶梯肉鸽爬塔 ===
+    "\u6218\u6597\u901F\u5EA6\uFF1A": "Battle Speed: ",
+    \u77AC\u95F4: "Instant",
+    "\u77ED\u9014\u52D8\u63A2\uFF1A\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Short Survey: Send idle low-tier cards to gather era resources.",
+    "\u4E2D\u7A0B\u91C7\u6837\uFF1A\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u4E30\u539A\u8D44\u6E90\u3002": "Sampling Run: Brings back 1 missing parent card plus rich resources.",
+    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u8017\u65F6\u968F\u5361\u5305\u5C42\u7EA7\u9012\u589E\uFF0C\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238 + \u5927\u91CF\u8D44\u6E90\uFF08\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF09\u3002": "Deep Expedition: Duration scales with pack tier; awards a free Pack Ticket + huge resources.",
+    \u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E: "Save & Preferences",
+    "\u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58": "Autosaves every 8s",
+    "\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361": "Escalating risk & rewards: Elites at F3/F8/F9 \xB7 Boss Tickets at F5/F10 \xB7 Parent cards at F8\u2013F10",
+    \u6D45\u5C42: "Shallow",
+    \u7CBE\u82F1: "Elite",
+    \u6DF1\u6E0A: "Abyss",
+    "\u534A\u7A0B Boss": "Mid-Boss",
+    \u4E2D\u6DF1\u5C42: "Deep",
+    \u9AD8\u5371: "Hazard",
+    \u5B88\u95E8\u9738\u4E3B: "Gatekeeper",
+    \u7EC8\u7109\u9876\u70B9: "Apex Boss",
+    "\u6D45\u5C42\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u673A\u5236\uFF0C\u9002\u5408\u70ED\u8EAB\u53E0\u7A81\u53D8\u3002": "Shallow predator with no special mechanic \u2014 great for warming up.",
+    "\u653B\u51FB\u7565\u589E\u7684\u7FA4\u5C45\u730E\u624B\uFF0C\u7A33\u6B65\u63A8\u8FDB\u5373\u53EF\u3002": "Slightly stronger pack hunter \u2014 push forward steadily.",
+    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\uFF08\u9700\u7206\u53D1\u538B\u5236\uFF09\u3002": "Elite: Heals 5% HP every 2 rounds (burst it down).",
+    "\u6DF1\u6E0A\u5BD2\u6D41\uFF1A\u6BCF 2 \u56DE\u5408\u51BB\u7ED3\u964D\u4F4E\u5168\u961F\u653B\u51FB -25%\u3002": "Abyss Chill: Freezes squad (-25% ATK) every 2 rounds.",
+    "\u534A\u7A0B\u9996\u9886\uFF1A\u6BCF 2 \u56DE\u5408\u6C38\u4E45\u653B\u51FB +10%\uFF0C\u901A\u5173\u6389\u5361\u5305\u5238\uFF01": "Mid-Boss: Gains +10% ATK every 2 rounds \u2014 drops a Pack Ticket!",
+    "\u5C04\u7EBF\u6E17\u900F\uFF1A\u5B9A\u671F\u65E0\u89C6\u90E8\u5206\u62A4\u76FE\u7A7F\u900F\u6253\u51FB\u5355\u4F53\u3002": "Gamma Pierce: Periodically bypasses shield on one target.",
+    "\u7194\u5CA9\u55B7\u53D1\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u9020\u6210\u707C\u70E7\u4F24\u5BB3\u3002": "Magma Surge: Scorches the entire squad every 2 rounds.",
+    "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01": "Thorns Elite: Enrages + reflects 8% DMG \u2014 drops a parent card!",
+    "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01": "Gatekeeper: AoE collapse + enrage \u2014 drops parent card & High-Energy Mutagen!",
+    "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01": "Apex Boss: Drops top Pack Ticket, 3 High-Energy Mutagens & shiny-chance card!",
+    \u591A\u8C31\u5171\u9E23: "Prism Swarm",
+    "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002": "+7% team DMG per unique Affinity in squad.",
+    \u9876\u70B9\u72C2\u5316: "Apex Frenzy",
+    "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002": "Squad ATK ramps +8% each round (up to 8 stacks).",
+    \u57FA\u56E0\u8D85\u9891: "Gene Overdrive",
+    "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002": "Active skills cast every 2 rounds instead of 3.",
+    \u6D85\u69C3\u80DE\u819C: "Phoenix Membrane",
+    "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002": "Start each floor healing 35% HP with a 15% shield.",
+    \u666E\u901A: "Common",
+    \u7A00\u6709: "Rare",
+    \u53F2\u8BD7: "Epic",
+    \u5237\u65B0\u7A81\u53D8: "Reroll Buffs",
+    "\u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A": "Parent Card Drop: ",
+    "\u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71": "Missing Parent \xD71",
+    "\u901A\u5C42\u5956\u52B1\uFF1A": "Floor Reward: ",
+    \u8FCE\u6218\u7B2C: "Fight F",
+    \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
+    \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now"
   };
 
   // i18n.js
@@ -3132,206 +3341,3 @@
     "3.7 \u4EBF\u5E74\u524D \xB7 \u591A\u7EC6\u80DE\u65F6\u4EE3": "370M yrs ago \xB7 Multicell",
     "2.5 \u4EBF\u5E74\u524D \xB7 \u8FDC\u53E4\u6D77\u6D0B": "250M yrs ago \xB7 Ancient Ocean",
     "6600 \u4E07\u5E74\u524D \xB7 \u767B\u9646\u65F6\u4EE3": "66M yrs ago \xB7 Landfall",
-    "\u661F\u9645\u524D\u591C \xB7 \u667A\u6167\u90E8\u843D": "Eve of Stars \xB7 Tribe",
-    "\u7EC8\u7109\u8BD5\u70BC \xB7 \u661F\u9645\u7EAA\u5143": "Final Trial \xB7 Interstellar",
-    "\u6BCF 2 \u56DE\u5408\u91CA\u653E\u300C\u6D3B\u6027\u6C27\u6BD2\u96FE\u300D\uFF0C\u5BF9\u5168\u4F53\u961F\u5458\u9020\u6210\u6BD2\u7D20\u4F24\u5BB3\u3002": "Every 2 turns unleashes toxic oxygen AoE across the squad.",
-    "\u6BCF 2 \u56DE\u5408\u89E6\u53D1\u300C\u6781\u5BD2\u5C01\u51BB\u300D\uFF0C\u964D\u4F4E\u6211\u65B9\u4E0B\u56DE\u5408\u8F93\u51FA 25%\u3002": "Every 2 turns freezes squad, reducing next-turn DMG by 25%.",
-    "\u6BCF 3 \u56DE\u5408\u91CA\u653E\u300C\u9AD8\u80FD\u4F3D\u9A6C\u5C04\u7EBF\u300D\uFF0C\u9020\u6210 1.65\xD7 \u5355\u4F53\u7A7F\u900F\u91CD\u51FB\u3002": "Every 3 turns fires a 1.65\xD7 piercing gamma beam at one target.",
-    "\u6BCF 2 \u56DE\u5408\u541E\u566C\u6D77\u5E8A\u517B\u5206\u56DE\u590D 6% \u6700\u5927\u751F\u547D\uFF08\u514B\u5236\u8C31\u7CFB\u53EF\u91CD\u521B\u6291\u5236\u81F3 2%\uFF09\u3002": "Every 2 turns regenerates 6% max HP (2% if countered).",
-    "\u6BCF 2 \u56DE\u5408\u55B7\u6D8C\u300C\u897F\u4F2F\u5229\u4E9A\u7384\u6B66\u5CA9\u706B\u96E8\u300D\uFF0C\u707C\u70E7\u5168\u4F53\u961F\u5458\u3002": "Every 2 turns rains basalt fire AoE across the squad.",
-    "\u7B2C 1 \u56DE\u5408\u7ACB\u5373\u7838\u843D\u300C\u5E0C\u514B\u82CF\u9C81\u4F2F\u649E\u51FB\u300D\uFF0C\u9020\u6210\u9AD8\u989D\u5F00\u573A\u7FA4\u4F53\u51B2\u51FB\u3002": "Deals massive opening AoE meteor impact on Turn 1.",
-    "\u6BCF\u7ECF\u8FC7 2 \u56DE\u5408\u653B\u51FB\u6C38\u4E45\u63D0\u5347 +10%\uFF08\u9700\u901F\u6218\u7206\u53D1\u7A81\u7834\uFF09\u3002": "Permanently gains +10% ATK every 2 turns.",
-    "\u5168\u80FD\u7EC8\u7109\u707E\u5384\uFF1A\u6BCF 2 \u56DE\u5408\u540C\u65F6\u65BD\u653E\u7FA4\u4F53\u5F15\u529B\u5D29\u7F29\u5E76\u6C38\u4E45\u589E\u4F24 +8%\u3002": "Final calamity: AoE collapse + permanent +8% ATK every 2 turns.",
-    \u94C1\u76AE\u62A4\u7532: "Iron Skin",
-    \u72C2\u6F6E\u589E\u538B: "Frenzy Tide",
-    \u67AF\u7AED\u7634\u6C14: "Anti-Heal Miasma",
-    \u73BB\u7483\u5927\u70AE: "Glass Cannon",
-    \u8346\u68D8\u529B\u573A: "Thorns Field",
-    \u75BE\u98CE\u7A81\u88AD: "Swift Storm",
-    "\u654C\u65B9\u627F\u53D7\u7684\u6240\u6709\u4F24\u5BB3 -15%": "Enemies take 15% less damage",
-    "\u654C\u65B9\u653B\u51FB\u529B\u63D0\u5347 +15%": "Enemy ATK +15%",
-    "\u6211\u65B9\u4E00\u5207\u6CBB\u7597\u4E0E\u7EED\u822A\u56DE\u590D \xD70.5": "All squad healing \xD70.5",
-    "\u654C\u6211\u53CC\u65B9\u9020\u6210\u7684\u4F24\u5BB3\u5747 \xD71.25": "Both sides deal \xD71.25 damage",
-    "\u654C\u65B9\u53D7\u51FB\u65F6\u53CD\u5F39 8% \u4F24\u5BB3\u7ED9\u5168\u4F53\u961F\u5458": "Enemies reflect 8% damage to squad",
-    "\u7B2C 1 \u56DE\u5408\u5F00\u573A\u5168\u961F\u627F\u53D7\u989D\u5916\u51B2\u51FB\u4F24\u5BB3": "Squad takes opening shock damage on Turn 1",
-    \u96F7\u7535\u5F27\u5149: "Arc Splash",
-    \u53F6\u7EFF\u5438\u8840: "Chlorophyll Drain",
-    \u7194\u6838\u72C2\u6012: "Magma Fury",
-    \u9ED1\u66DC\u58C1\u5792: "Obsidian Bastion",
-    \u91CF\u5B50\u5145\u80FD: "Quantum Charge",
-    \u53D8\u4F53\u5171\u9E23: "Variant Echo",
-    \u9006\u5883\u53CD\u566C: "Underdog Fang",
-    \u5E94\u6025\u8109\u51B2: "Triage Pulse",
-    \u8346\u68D8\u7532\u58F3: "Thorn Carapace",
-    \u6F6E\u6C50\u62A4\u819C: "Tidal Barrier",
-    "\u5168\u961F\u6BCF\u6B21\u884C\u52A8\u989D\u5916\u89E6\u53D1 20% \u771F\u5B9E\u8FDE\u9501\u7535\u4F24\u3002": "Each action triggers +20% true chain arc damage.",
-    "\u5168\u961F\u9020\u6210\u4F24\u5BB3\u7684 10% \u8F6C\u5316\u4E3A\u751F\u547D\u56DE\u590D\u3002": "Convert 10% of squad damage dealt into healing.",
-    "\u66B4\u51FB\u7387 +15%\uFF0C\u66B4\u51FB\u4F24\u5BB3 +40%\u3002": "Crit rate +15%, Crit DMG +40%.",
-    "\u6BCF\u5C42\u5F00\u6218\u989D\u5916\u83B7\u5F97 25% \u6700\u5927\u751F\u547D\u62A4\u76FE\u3002": "Gain 25% max HP shield at the start of each floor.",
-    "\u5168\u961F\u4E3B\u52A8\u6280\u80FD\u6548\u679C\u4E0E\u4F24\u5BB3 +45%\u3002": "Active skill effects & DMG +45%.",
-    "\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53\u5361\u653B\u9632\u989D\u5916 +35%\u3002": "Shiny/Mutant/Primal variants gain +35% HP & ATK.",
-    "\u4F4E\u4E8E\u961F\u5185\u6700\u9AD8\u9636\u7684\u7269\u79CD\u4F24\u5BB3 +45%\u3002": "Species below squad max stage deal +45% DMG.",
-    "\u7ACB\u5373\u56DE\u590D\u5168\u961F 45% \u6700\u5927\u751F\u547D\uFF08\u53EF\u91CD\u590D\u9009\uFF09\u3002": "Instantly heal entire squad 45% max HP (repeatable).",
-    "\u53D7\u5230\u654C\u65B9\u653B\u51FB\u65F6\u53CD\u5F39 25% \u539F\u59CB\u4F24\u5BB3\u3002": "Reflect 25% of raw incoming enemy damage.",
-    "\u51CF\u514D 18% \u4F24\u5BB3\uFF0C\u6BCF\u56DE\u5408\u989D\u5916\u51C0\u5316\u56DE\u590D 5% \u751F\u547D\u3002": "Reduce DMG taken by 18% and heal 5% HP each turn.",
-    \u707E\u5384\u521D\u7834: "First Blood",
-    \u706D\u7EDD\u730E\u624B: "Extinction Hunter",
-    \u7EAA\u5143\u4E3B\u5BB0: "Era Sovereign",
-    \u96F7\u9706\u901F\u6740: "Blitz Victory",
-    \u5B8C\u7F8E\u65E0\u4F24: "Flawless",
-    \u7EDD\u5883\u4F59\u751F: "Clutch Survivor",
-    \u98DF\u7269\u94FE\u5148\u950B: "Tower Pioneer",
-    \u98DF\u7269\u94FE\u9876\u70B9: "Apex Predator",
-    \u5361\u6C60: "Pool",
-    \u51FB\u8D25: "Defeat",
-    \u7EAF\u8840\u5171\u9E23: "Pure Blood",
-    \u591A\u5143\u751F\u6001: "Rainbow Squad",
-    \u6BCF\u65E5\u5148\u9A71: "Daily Pioneer",
-    \u6052\u4E45\u5B88\u671B: "Everwatch",
-    \u7EAF\u8840\u4F7F\u5F92: "Purist",
-    \u751F\u6001\u7EDF\u5408: "Integrator",
-    \u5854\u5C42\u5148\u950B: "Climber",
-    \u5854\u9876\u9738\u4E3B: "Apex",
-    "\u9996\u6B21\u51FB\u8D25\u4EFB\u610F 1 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat any Extinction Boss for the first time",
-    "\u7D2F\u8BA1\u9996\u901A 4 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat 4 distinct Extinction Bosses",
-    "\u9996\u901A\u5168\u90E8 8 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat all 8 Extinction Bosses",
-    "3 \u56DE\u5408\u5185\u51FB\u8D25\u4EFB\u610F\u5927\u706D\u7EDD Boss \u6216\u6BCF\u65E5 Boss": "Defeat an Extinction or Daily Boss in \u22643 turns",
-    "\u5168\u5458\u5B58\u6D3B\u4E14\u603B\u8840\u91CF \u226595% \u8D62\u5F97\u4EFB\u610F\u8BD5\u70BC": "Win any trial with all alive & \u226595% HP",
-    "\u4EC5\u5269 1 \u4EBA\u5B58\u6D3B\u6216\u603B\u8840\u91CF \u226420% \u9669\u80DC\u8BD5\u70BC": "Win with 1 survivor or \u226420% team HP",
-    "\u8089\u9E3D\u722C\u5854\u901A\u5173\u8FBE\u5230\u7B2C 5 \u5C42": "Reach Floor 5 in the Rogue Tower",
-    "\u6210\u529F\u767B\u9876\u8089\u9E3D\u722C\u5854\u7B2C 10 \u5C42": "Clear Floor 10 of the Rogue Tower",
-    "5 \u5F20\u540C\u4E00\u8C31\u7CFB\u5C0F\u961F\u8D62\u5F97\u4EFB\u610F\u8BD5\u70BC": "Win a trial with 5 cards of the same affinity",
-    "5 \u5F20\u5305\u542B \u22655 \u79CD\u4E0D\u540C\u4E3B\u8C31\u7CFB\u7684\u5C0F\u961F\u8D62\u5F97\u8BD5\u70BC": "Win with 5 cards of \u22655 distinct affinities",
-    "\u5B8C\u6210 1 \u6B21\u6BCF\u65E5\u6311\u6218\uFF08Boss \u6216\u901F\u901A\u5854\uFF09": "Complete 1 Daily Challenge run",
-    "\u5728 3 \u4E2A\u4E0D\u540C\u65E5\u671F\u5B8C\u6210\u6BCF\u65E5\u6311\u6218": "Complete Daily Challenge on 3 distinct days",
-    // === 每日榜 & NPC & UI 按钮 ===
-    "\u8FBE\u5C14\u6587\u53F7\xB7\u57FA\u51C6\u961F": "Darwin Baseline",
-    \u5BD2\u6B66\u7EAA\u89C2\u6D4B\u5458: "Cambrian Watcher",
-    \u6DF1\u6D77\u73CA\u745A\u5B88\u671B\u8005: "Coral Sentinel",
-    \u539F\u59CB\u6C64\u70BC\u91D1\u5E08: "Soup Alchemist",
-    \u661F\u5C18\u6F2B\u6E38\u6837\u672C: "Stardust Nomad",
-    \u65B0\u624B\u6F14\u5316\u5BF9\u7167\u7EC4: "Rookie Control",
-    \u6A21\u62DF\u57FA\u51C6: "NPC Bench",
-    \u6211\u7684\u8BB0\u5F55: "You",
-    \u597D\u53CB\u6218\u7EE9: "Friend",
-    \u672C\u673A\u8D26\u53F7: "Local",
-    \u5168\u670D\u9A8C\u771F: "Verified",
-    \u5168\u670D\u9A8C\u771F\u6392\u884C\u699C: "Global Verified Leaderboard",
-    \u4ECA\u65E5\u516C\u5E73\u8BD5\u70BC: "Daily Fair Trial",
-    \u5927\u706D\u7EDD: "Bosses",
-    \u8089\u9E3D\u722C\u5854: "Rogue Tower",
-    "\u6BCF\u65E5\u6311\u6218 & \u699C": "Daily & Board",
-    \u5FBD\u7AE0: "Badges",
-    \u914D\u961F: "Squad",
-    \u81EA\u52A8\u914D\u961F: "Auto-Squad",
-    \u81EA\u52A8\u514B\u5236\u914D\u961F: "Auto-Counter",
-    \u7F16\u8F91\u5C0F\u961F: "Edit Squad",
-    \u6E05\u7A7A: "Clear",
-    \u6311\u6218: "Fight",
-    \u626B\u8361: "Sweep",
-    \u7EC3\u4E60: "Practice",
-    \u5F00\u59CB\u722C\u5854: "Start Tower",
-    \u91CD\u65B0\u5F00\u59CB: "Restart",
-    \u7EE7\u7EED\u6500\u767B: "Next Floor",
-    \u64A4\u79BB\u9886\u5956: "Extract & Keep",
-    \u81EA\u52A8\u514B\u5236\u586B\u6EE1: "Auto-Fill Counters",
-    "\u6311\u6218\u4ECA\u65E5 Boss": "Challenge Daily Boss",
-    "\u6311\u6218 3 \u5C42\u901F\u901A\u5854": "Run 3-Floor Gauntlet",
-    \u590D\u5236\u6211\u7684\u6218\u7EE9\u7801: "Copy Score Code",
-    "\u9A8C\u5206\u5BFC\u5165 PK": "Verify & Import",
-    \u4F69\u6234\u5230\u9876\u680F: "Equip",
-    \u53D6\u6D88\u4F69\u6234: "Unequip",
-    \u4F69\u6234\u4E2D: "Equipped",
-    \u9886\u53D6: "Claim",
-    \u5DF2\u9886: "Claimed",
-    \u5173\u95ED: "Close",
-    \u786E\u8BA4: "Confirm",
-    \u53D6\u6D88: "Cancel",
-    \u8FD4\u56DE: "Back",
-    \u5408\u6210: "Evolve",
-    \u4E00\u952E\u5408\u6210: "Batch Evolve",
-    \u4EC5\u770B\u53EF\u5408\u6210: "Craftable Only",
-    \u63D0\u7EAF: "Recycle",
-    \u4E00\u952E\u63D0\u7EAF\u6EA2\u51FA\u666E\u901A\u5361: "Recycle Surplus Commons",
-    \u5168\u90E8: "All",
-    \u5DF2\u62E5\u6709: "Owned",
-    \u672A\u53D1\u73B0: "Undiscovered",
-    \u672A\u62E5\u6709: "Unowned",
-    \u6309\u9636\u6BB5: "By Stage",
-    \u6309\u4EA7\u51FA: "By Output",
-    \u6309\u6570\u91CF: "By Copies",
-    \u6309\u53D8\u4F53: "By Variant",
-    "\u641C\u7D22\u7269\u79CD\u540D\u2026": "Search species\u2026",
-    \u5168\u90E8\u9636\u6BB5: "All Stages",
-    \u5168\u90E8\u8C31\u7CFB: "All Affinities",
-    \u5168\u7FFB\u5F00: "Reveal All",
-    \u6536\u8D77: "Collect",
-    \u7ACB\u5373\u6495\u5F00: "Tear Now",
-    \u5411\u53F3\u6ED1\u52A8\u6495\u5F00\u5C01\u53E3: "Swipe across seal to tear open",
-    \u6216\u76F4\u63A5\u70B9\u51FB\u5361\u5305\u81EA\u52A8\u6495\u5F00: "or click pack to tear automatically",
-    \u590D\u5236\u9080\u8BF7\u94FE\u63A5: "Copy Invite Link",
-    \u590D\u5236\u5206\u4EAB\u6587\u6848: "Copy Share Text",
-    \u7CFB\u7EDF\u5206\u4EAB: "System Share",
-    \u7ACB\u5373\u9886\u53D6\u65B0\u624B\u793C\u5305: "Claim Welcome Gift",
-    \u6838\u9500\u597D\u53CB\u56DE\u6267: "Redeem Receipt",
-    \u5BFC\u51FA\u5B58\u6863: "Export Save",
-    \u5BFC\u5165\u5B58\u6863: "Import Save",
-    \u91CD\u7F6E\u5B58\u6863: "Reset Save",
-    \u767B\u5F55: "Sign In",
-    \u6CE8\u518C: "Register",
-    \u9000\u51FA\u767B\u5F55: "Sign Out",
-    \u540C\u6B65\u7801: "Sync Code",
-    \u751F\u6210\u540C\u6B65\u7801: "Generate Code",
-    \u5BFC\u5165\u540C\u6B65\u7801: "Import Code",
-    \u79BB\u7EBF\u6536\u76CA: "Offline Earnings",
-    \u70B9\u51FB\u9886\u5956: "Claim Rewards",
-    \u524D\u5F80: "Go",
-    \u67E5\u770B: "View",
-    \u8BE6\u60C5: "Details",
-    \u4E0B\u4E00\u6B65: "Next Step",
-    \u8BD5\u70BC\u5C0F\u961F: "Trial Squad",
-    "\u73A9\u5BB6 / \u9635\u5BB9": "Player",
-    \u6765\u6E90: "Source",
-    \u901F\u901A\u5854: "Tower",
-    \u603B\u5206: "Total",
-    "\u79F0\u53F7\uFF1A": "Title: ",
-    \u6BCF\u65E5\u707E\u5384: "Daily Boss",
-    \u6BCF\u65E5\u901F\u901A: "Daily Tower",
-    \u5DF2\u901A\u5173: "Cleared",
-    \u9996\u901A\u5956\u52B1: "First-Clear",
-    \u4ECA\u65E5\u626B\u8361: "Daily Sweep",
-    \u514D\u8D39\u7EC3\u4E60: "Practice",
-    \u6682\u505C: "Pause",
-    \u7EE7\u7EED: "Resume",
-    \u518D\u6218: "Rematch",
-    \u6218\u62A5: "Battle Log",
-    \u80DC\u5229: "Victory",
-    \u5931\u5229: "Defeat",
-    \u56DE\u5408: "Turn",
-    \u751F\u547D: "HP",
-    \u653B\u51FB: "ATK",
-    \u62A4\u76FE: "Shield",
-    \u6218\u529B: "Power",
-    \u514B\u5236: "Counter",
-    \u514B: "CTR",
-    \u6C38\u4E45\u57FA\u56E0\u9057\u7269: "Permanent Relics",
-    \u6210\u5C31\u5FBD\u7AE0: "Badges",
-    \u5FBD\u7AE0\u6536\u96C6\u91CC\u7A0B\u7891: "Badge Milestones",
-    \u5168\u670D\u699C: "Global Board",
-    \u672C\u673A\u4E0E\u597D\u53CB: "Local & Friends",
-    \u590D\u5236\u9080\u8BF7\u7801: "Copy Code",
-    \u4E13\u5C5E\u9080\u8BF7\u7801: "Your Invite Code",
-    \u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F: "Auto Server Tracking Active",
-    "\u597D\u53CB\u901A\u8FC7\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01": "Friends opening your link automatically credit your account \u2014 no receipt code needed!",
-    "\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u540E\uFF0C\u70B9\u51FB\u9886\u53D6\u65B0\u624B\u793C\u5E76\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\uFF01": "When friends open your link and claim their gift, your rewards credit automatically!",
-    "\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026": "Paste friend EVO2-SCORE- code to verify and add to board\u2026",
-    "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\uFF08\u975E\u5168\u670D\u6743\u5A01\u699C\uFF0C\u540E\u7EED\u63A5\u5165 Cloudflare Workers \u53EF\u4E00\u952E\u5347\u7EA7\u5168\u670D\u699C\uFF09\u3002": "Verified Global Board: every score is deterministically replayed on the server against today\u2019s 12-card fair pool (no relics or variants).",
-    \u5FAE\u56CA\u6355\u98DF\u7FA4: "Microcapsule Swarm",
-    \u55DC\u9178\u97AD\u6BDB\u8D3C: "Acid Flagellate",
-    \u88C2\u9699\u7EA4\u6BDB\u4F53: "Rift Ciliate",
-    \u7532\u58F3\u5171\u751F\u4F53: "Carapace Symbiont",
-    \u6DF1\u6E0A\u76F2\u9CD7\u9886\u4E3B: "Abyssal Hagfish",
-    \u9AA8\u677F\u4E09\u53F6\u730E\u624B: "Armored Trilohunter",
-    \u7194\u5CA9\u7FBD\u9CDE\u9F99: "Magma Wyvern",
-    \u96F7\u66B4\u89D2\u9CC4\u7FA4: "Storm Crocs",
-    \u8F68\u9053\u5B88\u536B\u6838: "Orbital Sentinel",

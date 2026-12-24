@@ -1,3 +1,206 @@
+    "\u661F\u9645\u524D\u591C \xB7 \u667A\u6167\u90E8\u843D": "Eve of Stars \xB7 Tribe",
+    "\u7EC8\u7109\u8BD5\u70BC \xB7 \u661F\u9645\u7EAA\u5143": "Final Trial \xB7 Interstellar",
+    "\u6BCF 2 \u56DE\u5408\u91CA\u653E\u300C\u6D3B\u6027\u6C27\u6BD2\u96FE\u300D\uFF0C\u5BF9\u5168\u4F53\u961F\u5458\u9020\u6210\u6BD2\u7D20\u4F24\u5BB3\u3002": "Every 2 turns unleashes toxic oxygen AoE across the squad.",
+    "\u6BCF 2 \u56DE\u5408\u89E6\u53D1\u300C\u6781\u5BD2\u5C01\u51BB\u300D\uFF0C\u964D\u4F4E\u6211\u65B9\u4E0B\u56DE\u5408\u8F93\u51FA 25%\u3002": "Every 2 turns freezes squad, reducing next-turn DMG by 25%.",
+    "\u6BCF 3 \u56DE\u5408\u91CA\u653E\u300C\u9AD8\u80FD\u4F3D\u9A6C\u5C04\u7EBF\u300D\uFF0C\u9020\u6210 1.65\xD7 \u5355\u4F53\u7A7F\u900F\u91CD\u51FB\u3002": "Every 3 turns fires a 1.65\xD7 piercing gamma beam at one target.",
+    "\u6BCF 2 \u56DE\u5408\u541E\u566C\u6D77\u5E8A\u517B\u5206\u56DE\u590D 6% \u6700\u5927\u751F\u547D\uFF08\u514B\u5236\u8C31\u7CFB\u53EF\u91CD\u521B\u6291\u5236\u81F3 2%\uFF09\u3002": "Every 2 turns regenerates 6% max HP (2% if countered).",
+    "\u6BCF 2 \u56DE\u5408\u55B7\u6D8C\u300C\u897F\u4F2F\u5229\u4E9A\u7384\u6B66\u5CA9\u706B\u96E8\u300D\uFF0C\u707C\u70E7\u5168\u4F53\u961F\u5458\u3002": "Every 2 turns rains basalt fire AoE across the squad.",
+    "\u7B2C 1 \u56DE\u5408\u7ACB\u5373\u7838\u843D\u300C\u5E0C\u514B\u82CF\u9C81\u4F2F\u649E\u51FB\u300D\uFF0C\u9020\u6210\u9AD8\u989D\u5F00\u573A\u7FA4\u4F53\u51B2\u51FB\u3002": "Deals massive opening AoE meteor impact on Turn 1.",
+    "\u6BCF\u7ECF\u8FC7 2 \u56DE\u5408\u653B\u51FB\u6C38\u4E45\u63D0\u5347 +10%\uFF08\u9700\u901F\u6218\u7206\u53D1\u7A81\u7834\uFF09\u3002": "Permanently gains +10% ATK every 2 turns.",
+    "\u5168\u80FD\u7EC8\u7109\u707E\u5384\uFF1A\u6BCF 2 \u56DE\u5408\u540C\u65F6\u65BD\u653E\u7FA4\u4F53\u5F15\u529B\u5D29\u7F29\u5E76\u6C38\u4E45\u589E\u4F24 +8%\u3002": "Final calamity: AoE collapse + permanent +8% ATK every 2 turns.",
+    \u94C1\u76AE\u62A4\u7532: "Iron Skin",
+    \u72C2\u6F6E\u589E\u538B: "Frenzy Tide",
+    \u67AF\u7AED\u7634\u6C14: "Anti-Heal Miasma",
+    \u73BB\u7483\u5927\u70AE: "Glass Cannon",
+    \u8346\u68D8\u529B\u573A: "Thorns Field",
+    \u75BE\u98CE\u7A81\u88AD: "Swift Storm",
+    "\u654C\u65B9\u627F\u53D7\u7684\u6240\u6709\u4F24\u5BB3 -15%": "Enemies take 15% less damage",
+    "\u654C\u65B9\u653B\u51FB\u529B\u63D0\u5347 +15%": "Enemy ATK +15%",
+    "\u6211\u65B9\u4E00\u5207\u6CBB\u7597\u4E0E\u7EED\u822A\u56DE\u590D \xD70.5": "All squad healing \xD70.5",
+    "\u654C\u6211\u53CC\u65B9\u9020\u6210\u7684\u4F24\u5BB3\u5747 \xD71.25": "Both sides deal \xD71.25 damage",
+    "\u654C\u65B9\u53D7\u51FB\u65F6\u53CD\u5F39 8% \u4F24\u5BB3\u7ED9\u5168\u4F53\u961F\u5458": "Enemies reflect 8% damage to squad",
+    "\u7B2C 1 \u56DE\u5408\u5F00\u573A\u5168\u961F\u627F\u53D7\u989D\u5916\u51B2\u51FB\u4F24\u5BB3": "Squad takes opening shock damage on Turn 1",
+    \u96F7\u7535\u5F27\u5149: "Arc Splash",
+    \u53F6\u7EFF\u5438\u8840: "Chlorophyll Drain",
+    \u7194\u6838\u72C2\u6012: "Magma Fury",
+    \u9ED1\u66DC\u58C1\u5792: "Obsidian Bastion",
+    \u91CF\u5B50\u5145\u80FD: "Quantum Charge",
+    \u53D8\u4F53\u5171\u9E23: "Variant Echo",
+    \u9006\u5883\u53CD\u566C: "Underdog Fang",
+    \u5E94\u6025\u8109\u51B2: "Triage Pulse",
+    \u8346\u68D8\u7532\u58F3: "Thorn Carapace",
+    \u6F6E\u6C50\u62A4\u819C: "Tidal Barrier",
+    "\u5168\u961F\u6BCF\u6B21\u884C\u52A8\u989D\u5916\u89E6\u53D1 20% \u771F\u5B9E\u8FDE\u9501\u7535\u4F24\u3002": "Each action triggers +20% true chain arc damage.",
+    "\u5168\u961F\u9020\u6210\u4F24\u5BB3\u7684 10% \u8F6C\u5316\u4E3A\u751F\u547D\u56DE\u590D\u3002": "Convert 10% of squad damage dealt into healing.",
+    "\u66B4\u51FB\u7387 +15%\uFF0C\u66B4\u51FB\u4F24\u5BB3 +40%\u3002": "Crit rate +15%, Crit DMG +40%.",
+    "\u6BCF\u5C42\u5F00\u6218\u989D\u5916\u83B7\u5F97 25% \u6700\u5927\u751F\u547D\u62A4\u76FE\u3002": "Gain 25% max HP shield at the start of each floor.",
+    "\u5168\u961F\u4E3B\u52A8\u6280\u80FD\u6548\u679C\u4E0E\u4F24\u5BB3 +45%\u3002": "Active skill effects & DMG +45%.",
+    "\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53\u5361\u653B\u9632\u989D\u5916 +35%\u3002": "Shiny/Mutant/Primal variants gain +35% HP & ATK.",
+    "\u4F4E\u4E8E\u961F\u5185\u6700\u9AD8\u9636\u7684\u7269\u79CD\u4F24\u5BB3 +45%\u3002": "Species below squad max stage deal +45% DMG.",
+    "\u7ACB\u5373\u56DE\u590D\u5168\u961F 45% \u6700\u5927\u751F\u547D\uFF08\u53EF\u91CD\u590D\u9009\uFF09\u3002": "Instantly heal entire squad 45% max HP (repeatable).",
+    "\u53D7\u5230\u654C\u65B9\u653B\u51FB\u65F6\u53CD\u5F39 25% \u539F\u59CB\u4F24\u5BB3\u3002": "Reflect 25% of raw incoming enemy damage.",
+    "\u51CF\u514D 18% \u4F24\u5BB3\uFF0C\u6BCF\u56DE\u5408\u989D\u5916\u51C0\u5316\u56DE\u590D 5% \u751F\u547D\u3002": "Reduce DMG taken by 18% and heal 5% HP each turn.",
+    \u707E\u5384\u521D\u7834: "First Blood",
+    \u706D\u7EDD\u730E\u624B: "Extinction Hunter",
+    \u7EAA\u5143\u4E3B\u5BB0: "Era Sovereign",
+    \u96F7\u9706\u901F\u6740: "Blitz Victory",
+    \u5B8C\u7F8E\u65E0\u4F24: "Flawless",
+    \u7EDD\u5883\u4F59\u751F: "Clutch Survivor",
+    \u98DF\u7269\u94FE\u5148\u950B: "Tower Pioneer",
+    \u98DF\u7269\u94FE\u9876\u70B9: "Apex Predator",
+    \u5361\u6C60: "Pool",
+    \u51FB\u8D25: "Defeat",
+    \u7EAF\u8840\u5171\u9E23: "Pure Blood",
+    \u591A\u5143\u751F\u6001: "Rainbow Squad",
+    \u6BCF\u65E5\u5148\u9A71: "Daily Pioneer",
+    \u6052\u4E45\u5B88\u671B: "Everwatch",
+    \u7EAF\u8840\u4F7F\u5F92: "Purist",
+    \u751F\u6001\u7EDF\u5408: "Integrator",
+    \u5854\u5C42\u5148\u950B: "Climber",
+    \u5854\u9876\u9738\u4E3B: "Apex",
+    "\u9996\u6B21\u51FB\u8D25\u4EFB\u610F 1 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat any Extinction Boss for the first time",
+    "\u7D2F\u8BA1\u9996\u901A 4 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat 4 distinct Extinction Bosses",
+    "\u9996\u901A\u5168\u90E8 8 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat all 8 Extinction Bosses",
+    "3 \u56DE\u5408\u5185\u51FB\u8D25\u4EFB\u610F\u5927\u706D\u7EDD Boss \u6216\u6BCF\u65E5 Boss": "Defeat an Extinction or Daily Boss in \u22643 turns",
+    "\u5168\u5458\u5B58\u6D3B\u4E14\u603B\u8840\u91CF \u226595% \u8D62\u5F97\u4EFB\u610F\u8BD5\u70BC": "Win any trial with all alive & \u226595% HP",
+    "\u4EC5\u5269 1 \u4EBA\u5B58\u6D3B\u6216\u603B\u8840\u91CF \u226420% \u9669\u80DC\u8BD5\u70BC": "Win with 1 survivor or \u226420% team HP",
+    "\u8089\u9E3D\u722C\u5854\u901A\u5173\u8FBE\u5230\u7B2C 5 \u5C42": "Reach Floor 5 in the Rogue Tower",
+    "\u6210\u529F\u767B\u9876\u8089\u9E3D\u722C\u5854\u7B2C 10 \u5C42": "Clear Floor 10 of the Rogue Tower",
+    "5 \u5F20\u540C\u4E00\u8C31\u7CFB\u5C0F\u961F\u8D62\u5F97\u4EFB\u610F\u8BD5\u70BC": "Win a trial with 5 cards of the same affinity",
+    "5 \u5F20\u5305\u542B \u22655 \u79CD\u4E0D\u540C\u4E3B\u8C31\u7CFB\u7684\u5C0F\u961F\u8D62\u5F97\u8BD5\u70BC": "Win with 5 cards of \u22655 distinct affinities",
+    "\u5B8C\u6210 1 \u6B21\u6BCF\u65E5\u6311\u6218\uFF08Boss \u6216\u901F\u901A\u5854\uFF09": "Complete 1 Daily Challenge run",
+    "\u5728 3 \u4E2A\u4E0D\u540C\u65E5\u671F\u5B8C\u6210\u6BCF\u65E5\u6311\u6218": "Complete Daily Challenge on 3 distinct days",
+    // === 每日榜 & NPC & UI 按钮 ===
+    "\u8FBE\u5C14\u6587\u53F7\xB7\u57FA\u51C6\u961F": "Darwin Baseline",
+    \u5BD2\u6B66\u7EAA\u89C2\u6D4B\u5458: "Cambrian Watcher",
+    \u6DF1\u6D77\u73CA\u745A\u5B88\u671B\u8005: "Coral Sentinel",
+    \u539F\u59CB\u6C64\u70BC\u91D1\u5E08: "Soup Alchemist",
+    \u661F\u5C18\u6F2B\u6E38\u6837\u672C: "Stardust Nomad",
+    \u65B0\u624B\u6F14\u5316\u5BF9\u7167\u7EC4: "Rookie Control",
+    \u6A21\u62DF\u57FA\u51C6: "NPC Bench",
+    \u6211\u7684\u8BB0\u5F55: "You",
+    \u597D\u53CB\u6218\u7EE9: "Friend",
+    \u672C\u673A\u8D26\u53F7: "Local",
+    \u5168\u670D\u9A8C\u771F: "Verified",
+    \u5168\u670D\u9A8C\u771F\u6392\u884C\u699C: "Global Verified Leaderboard",
+    \u4ECA\u65E5\u516C\u5E73\u8BD5\u70BC: "Daily Fair Trial",
+    \u5927\u706D\u7EDD: "Bosses",
+    \u8089\u9E3D\u722C\u5854: "Rogue Tower",
+    "\u6BCF\u65E5\u6311\u6218 & \u699C": "Daily & Board",
+    \u5FBD\u7AE0: "Badges",
+    \u914D\u961F: "Squad",
+    \u81EA\u52A8\u914D\u961F: "Auto-Squad",
+    \u81EA\u52A8\u514B\u5236\u914D\u961F: "Auto-Counter",
+    \u7F16\u8F91\u5C0F\u961F: "Edit Squad",
+    \u6E05\u7A7A: "Clear",
+    \u6311\u6218: "Fight",
+    \u626B\u8361: "Sweep",
+    \u7EC3\u4E60: "Practice",
+    \u5F00\u59CB\u722C\u5854: "Start Tower",
+    \u91CD\u65B0\u5F00\u59CB: "Restart",
+    \u7EE7\u7EED\u6500\u767B: "Next Floor",
+    \u64A4\u79BB\u9886\u5956: "Extract & Keep",
+    \u81EA\u52A8\u514B\u5236\u586B\u6EE1: "Auto-Fill Counters",
+    "\u6311\u6218\u4ECA\u65E5 Boss": "Challenge Daily Boss",
+    "\u6311\u6218 3 \u5C42\u901F\u901A\u5854": "Run 3-Floor Gauntlet",
+    \u590D\u5236\u6211\u7684\u6218\u7EE9\u7801: "Copy Score Code",
+    "\u9A8C\u5206\u5BFC\u5165 PK": "Verify & Import",
+    \u4F69\u6234\u5230\u9876\u680F: "Equip",
+    \u53D6\u6D88\u4F69\u6234: "Unequip",
+    \u4F69\u6234\u4E2D: "Equipped",
+    \u9886\u53D6: "Claim",
+    \u5DF2\u9886: "Claimed",
+    \u5173\u95ED: "Close",
+    \u786E\u8BA4: "Confirm",
+    \u53D6\u6D88: "Cancel",
+    \u8FD4\u56DE: "Back",
+    \u5408\u6210: "Evolve",
+    \u4E00\u952E\u5408\u6210: "Batch Evolve",
+    \u4EC5\u770B\u53EF\u5408\u6210: "Craftable Only",
+    \u63D0\u7EAF: "Recycle",
+    \u4E00\u952E\u63D0\u7EAF\u6EA2\u51FA\u666E\u901A\u5361: "Recycle Surplus Commons",
+    \u5168\u90E8: "All",
+    \u5DF2\u62E5\u6709: "Owned",
+    \u672A\u53D1\u73B0: "Undiscovered",
+    \u672A\u62E5\u6709: "Unowned",
+    \u6309\u9636\u6BB5: "By Stage",
+    \u6309\u4EA7\u51FA: "By Output",
+    \u6309\u6570\u91CF: "By Copies",
+    \u6309\u53D8\u4F53: "By Variant",
+    "\u641C\u7D22\u7269\u79CD\u540D\u2026": "Search species\u2026",
+    \u5168\u90E8\u9636\u6BB5: "All Stages",
+    \u5168\u90E8\u8C31\u7CFB: "All Affinities",
+    \u5168\u7FFB\u5F00: "Reveal All",
+    \u6536\u8D77: "Collect",
+    \u7ACB\u5373\u6495\u5F00: "Tear Now",
+    \u5411\u53F3\u6ED1\u52A8\u6495\u5F00\u5C01\u53E3: "Swipe across seal to tear open",
+    \u6216\u76F4\u63A5\u70B9\u51FB\u5361\u5305\u81EA\u52A8\u6495\u5F00: "or click pack to tear automatically",
+    \u590D\u5236\u9080\u8BF7\u94FE\u63A5: "Copy Invite Link",
+    \u590D\u5236\u5206\u4EAB\u6587\u6848: "Copy Share Text",
+    \u7CFB\u7EDF\u5206\u4EAB: "System Share",
+    \u7ACB\u5373\u9886\u53D6\u65B0\u624B\u793C\u5305: "Claim Welcome Gift",
+    \u6838\u9500\u597D\u53CB\u56DE\u6267: "Redeem Receipt",
+    \u5BFC\u51FA\u5B58\u6863: "Export Save",
+    \u5BFC\u5165\u5B58\u6863: "Import Save",
+    \u91CD\u7F6E\u5B58\u6863: "Reset Save",
+    \u767B\u5F55: "Sign In",
+    \u6CE8\u518C: "Register",
+    \u9000\u51FA\u767B\u5F55: "Sign Out",
+    \u540C\u6B65\u7801: "Sync Code",
+    \u751F\u6210\u540C\u6B65\u7801: "Generate Code",
+    \u5BFC\u5165\u540C\u6B65\u7801: "Import Code",
+    \u79BB\u7EBF\u6536\u76CA: "Offline Earnings",
+    \u70B9\u51FB\u9886\u5956: "Claim Rewards",
+    \u524D\u5F80: "Go",
+    \u67E5\u770B: "View",
+    \u8BE6\u60C5: "Details",
+    \u4E0B\u4E00\u6B65: "Next Step",
+    \u8BD5\u70BC\u5C0F\u961F: "Trial Squad",
+    "\u73A9\u5BB6 / \u9635\u5BB9": "Player",
+    \u6765\u6E90: "Source",
+    \u901F\u901A\u5854: "Tower",
+    \u603B\u5206: "Total",
+    "\u79F0\u53F7\uFF1A": "Title: ",
+    \u6BCF\u65E5\u707E\u5384: "Daily Boss",
+    \u6BCF\u65E5\u901F\u901A: "Daily Tower",
+    \u5DF2\u901A\u5173: "Cleared",
+    \u9996\u901A\u5956\u52B1: "First-Clear",
+    \u4ECA\u65E5\u626B\u8361: "Daily Sweep",
+    \u514D\u8D39\u7EC3\u4E60: "Practice",
+    \u6682\u505C: "Pause",
+    \u7EE7\u7EED: "Resume",
+    \u518D\u6218: "Rematch",
+    \u6218\u62A5: "Battle Log",
+    \u80DC\u5229: "Victory",
+    \u5931\u5229: "Defeat",
+    \u56DE\u5408: "Turn",
+    \u751F\u547D: "HP",
+    \u653B\u51FB: "ATK",
+    \u62A4\u76FE: "Shield",
+    \u6218\u529B: "Power",
+    \u514B\u5236: "Counter",
+    \u514B: "CTR",
+    \u6C38\u4E45\u57FA\u56E0\u9057\u7269: "Permanent Relics",
+    \u6210\u5C31\u5FBD\u7AE0: "Badges",
+    \u5FBD\u7AE0\u6536\u96C6\u91CC\u7A0B\u7891: "Badge Milestones",
+    \u5168\u670D\u699C: "Global Board",
+    \u672C\u673A\u4E0E\u597D\u53CB: "Local & Friends",
+    \u590D\u5236\u9080\u8BF7\u7801: "Copy Code",
+    \u4E13\u5C5E\u9080\u8BF7\u7801: "Your Invite Code",
+    \u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F: "Auto Server Tracking Active",
+    "\u597D\u53CB\u901A\u8FC7\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01": "Friends opening your link automatically credit your account \u2014 no receipt code needed!",
+    "\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u540E\uFF0C\u70B9\u51FB\u9886\u53D6\u65B0\u624B\u793C\u5E76\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\uFF01": "When friends open your link and claim their gift, your rewards credit automatically!",
+    "\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026": "Paste friend EVO2-SCORE- code to verify and add to board\u2026",
+    "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\uFF08\u975E\u5168\u670D\u6743\u5A01\u699C\uFF0C\u540E\u7EED\u63A5\u5165 Cloudflare Workers \u53EF\u4E00\u952E\u5347\u7EA7\u5168\u670D\u699C\uFF09\u3002": "Verified Global Board: every score is deterministically replayed on the server against today\u2019s 12-card fair pool (no relics or variants).",
+    \u5FAE\u56CA\u6355\u98DF\u7FA4: "Microcapsule Swarm",
+    \u55DC\u9178\u97AD\u6BDB\u8D3C: "Acid Flagellate",
+    \u88C2\u9699\u7EA4\u6BDB\u4F53: "Rift Ciliate",
+    \u7532\u58F3\u5171\u751F\u4F53: "Carapace Symbiont",
+    \u6DF1\u6E0A\u76F2\u9CD7\u9886\u4E3B: "Abyssal Hagfish",
+    \u9AA8\u677F\u4E09\u53F6\u730E\u624B: "Armored Trilohunter",
+    \u7194\u5CA9\u7FBD\u9CDE\u9F99: "Magma Wyvern",
+    \u96F7\u66B4\u89D2\u9CC4\u7FA4: "Storm Crocs",
+    \u8F68\u9053\u5B88\u536B\u6838: "Orbital Sentinel",
     "\u98DF\u7269\u94FE\u9876\u70B9\xB7\u539F\u521D\u9738\u4E3B": "Apex Sovereign",
     \u751F\u547D\u8109\u51B2: "Vital Pulse",
     \u7535\u5F27\u7A81\u523A: "Arc Thrust",
@@ -306,7 +509,50 @@
     eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
     multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
     cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
-  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1", AFF_COLORS = {
+  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
+  function readBattleSpeed() {
+    try {
+      let raw = localStorage.getItem(BATTLE_SPEED_KEY);
+      if (raw === "0" || raw === "1" || raw === "2" || raw === "4") return Number(raw);
+    } catch {
+    }
+    return 1;
+  }
+  function setBattleSpeed(spd) {
+    let valid = spd === 0 || spd === 1 || spd === 2 || spd === 4 ? spd : 1;
+    ui.battleSpeed = valid;
+    try {
+      localStorage.setItem(BATTLE_SPEED_KEY, String(valid));
+    } catch {
+    }
+    document.querySelectorAll("[data-set-battle-speed]").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.setBattleSpeed) === valid);
+    });
+  }
+  function renderBattleSpeedBarHtml() {
+    let spd = ui.battleSpeed, isEn = getLang() === "en";
+    return `
+    <div class="battle-speed-bar" data-no-i18n="1">
+      <span class="battle-speed-label">${isEn ? "\u23E9 Battle Speed:" : "\u23E9 \u6218\u6597\u901F\u5EA6\uFF1A"}</span>
+      <div class="battle-speed-pills">
+        ${[
+      [1, "1\xD7"],
+      [2, "2\xD7"],
+      [4, "4\xD7"],
+      [0, isEn ? "Instant" : "\u77AC\u95F4"]
+    ].map(([v, lbl]) => `<button type="button" class="pill ${spd === v ? "active" : ""}" data-set-battle-speed="${v}">${lbl}</button>`).join("")}
+      </div>
+    </div>
+  `;
+  }
+  function bindBattleSpeedControls(container) {
+    container && container.querySelectorAll("[data-set-battle-speed]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), setBattleSpeed(Number(btn.dataset.setBattleSpeed));
+      };
+    });
+  }
+  var AFF_COLORS = {
     verdant: "#34d399",
     spark: "#facc15",
     tide: "#38bdf8",
@@ -338,6 +584,7 @@
     lastTutKey: "",
     lastMetricsRev: -1,
     metricsTick: 0,
+    battleSpeed: readBattleSpeed(),
     dailySquadDate: "",
     pendingRefCode: "",
     globalBoard: null,
@@ -946,7 +1193,7 @@
       <div class="exp-card ${exp.status === "completed" ? "done" : exp.status === "running" ? "running" : ""}" data-exp-uid="${exp.uid}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div>
-            <span class="badge">${kindZh}</span>
+            <span class="badge">${kindZh} \xB7 S${exp.tierStage || 1}</span>
             <b style="margin-left:4px">${escapeHtml(exp.title)}</b>
           </div>
           <span class="muted mono" style="font-size:11px">\u9700 ${exp.slotsNeed} \u5F20</span>
@@ -2342,13 +2589,14 @@
       </div>
 
       <div class="box" style="grid-column: 1 / -1">
-        <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u7BA1\u7406\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 5 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
+        <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
         <div class="muted" style="font-size:12px;margin-bottom:10px">
           \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6
         </div>
         <div class="muted" style="font-size:12px;margin-bottom:10px">
           \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
         </div>
+        <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
           <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
@@ -2356,7 +2604,7 @@
         </div>
       </div>
     </div>
-  `, document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
+  `, bindBattleSpeedControls(main), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
       btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
@@ -2562,17 +2810,35 @@
         let activeBuffPills = (tw.buffs || []).map((bid) => {
           let bd = ROGUE_BUFF_BY_ID[bid];
           return bd ? `<span class="rogue-buff-pill" style="--rc:${bd.color}" title="${escapeHtml(bd.desc)}">${bd.icon} ${bd.name}</span>` : "";
-        }).join(""), enemy = tw.enemy;
+        }).join(""), enemy = tw.enemy, ladderHtml = `
+        <div class="tower-ladder">
+          ${TOWER_FLOOR_CONFIG.map((cfg, idx) => {
+          let fl = idx + 1, done = fl <= tw.clearedFloors, cur = fl === tw.floor && tw.status === "active", icon = cfg.isBoss ? "\u{1F451}" : cfg.cardDrop ? "\u{1F9EC}" : cfg.isElite ? "\u2694" : cfg.mutCount >= 2 ? "\u{1F9EA}" : `${fl}`, tip = `\u7B2C ${fl} \u5C42\uFF08${cfg.tierTag}\uFF09\uFF1A\u8D44\u6E90 \xD7${cfg.resMult}${cfg.mutCount ? ` \xB7 \u5B9A\u5411\u8BF1\u53D8\xD7${cfg.mutCount}` : ""}${cfg.shinyBonus ? ` \xB7 \u9AD8\u80FD\xD7${cfg.shinyBonus}` : ""}${cfg.cardDrop ? " \xB7 \u7F3A\u53E3\u4EB2\u4EE3\u5361" : ""}${cfg.ticketTier ? " \xB7 \u514D\u8D39\u5361\u5305\u5238" : ""}`;
+          return `
+              <div class="tower-step ${done ? "done" : cur ? "current" : ""} ${cfg.isBoss ? "boss" : cfg.isElite ? "elite" : ""}" title="${escapeHtml(tip)}">
+                <div class="tower-step-num">F${fl}</div>
+                <div class="tower-step-icon">${done ? "\u2713" : icon}</div>
+              </div>
+            `;
+        }).join("")}
+        </div>
+      `, rewardPreview = enemy ? [
+          `<span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span>`,
+          formatMutagenSummary(enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 }),
+          enemy.rewardCardDrop ? "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71" : "",
+          enemy.rewardTicketPackId ? `\u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""
+        ].filter(Boolean).join(" \xB7 ") : "", rerollsLeft = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
         bodyHtml = `
         ${dailyTowerNote}
         <div class="tower-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
               <h3 style="margin:0">\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C ${tw.clearedFloors} / ${tw.maxFloor} \u5C42 <span class="muted mono" style="font-size:12px">\uFF08\u654C\u5B9A\u9636 ${tw.refStage}\uFF09</span></h3>
-              <div class="muted" style="font-size:12px">\u5DF2\u901A\u5173\u5C42\u5956\u52B1\u5DF2\u5B9E\u65F6\u5165\u8D26\uFF0C\u5E78\u5B58\u4FDD\u5E95 25% \u8840\u3001\u9635\u4EA1 15% \u8840\u8FDB\u5165\u4E0B\u5C42</div>
+              <div class="muted" style="font-size:12px">\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361</div>
             </div>
             <button class="danger" id="btnAbandonTower">\u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E</button>
           </div>
+          ${ladderHtml}
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <span class="muted" style="font-size:12px">\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A</span>
             ${activeBuffPills || '<span class="muted" style="font-size:12px">\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09</span>'}
@@ -2580,17 +2846,25 @@
 
           ${tw.status === "choose_buff" ? `
             <div>
-              <div style="font-weight:800;margin-bottom:10px;color:var(--gold)">\u2728 \u7B2C ${tw.clearedFloors} \u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="font-weight:800;color:var(--gold)">\u2728 \u7B2C ${tw.clearedFloors} \u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A</div>
+                <button type="button" id="btnRerollTowerBuff" ${rerollsLeft > 0 ? "" : "disabled"}>\u{1F3B2} \u5237\u65B0\u7A81\u53D8 (\u5269 ${rerollsLeft} \u6B21)</button>
+              </div>
               <div class="rogue-choices">
                 ${(tw.pendingChoices || []).map((bid) => {
           let bd = ROGUE_BUFF_BY_ID[bid];
-          return bd ? `
+          if (!bd) return "";
+          let rarLabel = bd.rarity === "epic" ? "\u53F2\u8BD7" : bd.rarity === "rare" ? "\u7A00\u6709" : "\u666E\u901A";
+          return `
                     <button class="rogue-card" style="--rc:${bd.color}" data-pick-buff="${bd.id}">
-                      <div style="font-size:16px;font-weight:800">${bd.icon} ${escapeHtml(bd.name)}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%">
+                        <span style="font-size:15px;font-weight:800">${bd.icon} ${escapeHtml(bd.name)}</span>
+                        <span class="rogue-rarity-tag ${bd.rarity || "common"}">${rarLabel}</span>
+                      </div>
                       <div class="muted" style="font-size:12.5px;line-height:1.45">${escapeHtml(bd.desc)}</div>
                       <div style="margin-top:auto;font-size:12px;font-weight:700;color:${bd.color}">\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192</div>
                     </button>
-                  ` : "";
+                  `;
         }).join("")}
               </div>
             </div>
@@ -2601,7 +2875,7 @@
                   <div style="font-size:17px;font-weight:800">${enemy.icon} ${escapeHtml(enemy.name)}</div>
                   <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(enemy.mechanicDesc)}</div>
                 </div>
-                <span class="badge ${enemy.isBoss ? "new" : ""}">${claimedFloorsToday.includes(enemy.floor) ? "\u4ECA\u65E5\u5DF2\u9886\u5956" : enemy.isBoss ? "\u9996\u9886\u5C42" : `\u7B2C ${enemy.floor} \u5C42`}</span>
+                <span class="badge ${enemy.isBoss ? "new" : ""}">${claimedFloorsToday.includes(enemy.floor) ? "\u4ECA\u65E5\u5DF2\u9886\u5956" : enemy.tierTag || `\u7B2C ${enemy.floor} \u5C42`}</span>
               </div>
               <div class="boss-stats" style="margin:10px 0">
                 <span>\u2764 \u751F\u547D ${fmtNum(enemy.maxHp)}</span>
@@ -2609,9 +2883,9 @@
                 <span>\u514B\u5236\uFF1A${enemy.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}</span>
               </div>
               <div class="boss-reward-box" style="margin-bottom:12px">
-                ${claimedFloorsToday.includes(enemy.floor) ? '<span class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u672C\u5C42\u5956\u52B1\uFF0C\u53EF\u7EE7\u7EED\u901A\u5173\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span>' : `<b>\u901A\u5C42\u5956\u52B1\uFF1A</b><span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span> \xB7 ${MUTAGEN_DEFS[enemy.rewardMutagen]?.icon || "\u{1F9EA}"} ${MUTAGEN_DEFS[enemy.rewardMutagen]?.name || enemy.rewardMutagen} \xD71${enemy.rewardTicketPackId ? ` \xB7 \u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""}`}
+                ${claimedFloorsToday.includes(enemy.floor) ? '<span class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u672C\u5C42\u5956\u52B1\uFF0C\u53EF\u7EE7\u7EED\u901A\u5173\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span>' : `<b>\u901A\u5C42\u5956\u52B1\uFF1A</b>${rewardPreview}`}
               </div>
-              <button class="${enemy.isBoss ? "gold" : "primary"}" id="btnFightTowerFloor">\u2694\uFE0F \u8FCE\u6218\u7B2C ${enemy.floor} \u5C42</button>
+              <button class="${enemy.isBoss ? "gold" : "primary"}" id="btnFightTowerFloor">\u2694\uFE0F \u8FCE\u6218\u7B2C ${enemy.floor} \u5C42\uFF08${enemy.tierTag || ""}\uFF09</button>
             </div>
           ` : ""}
         </div>
@@ -2784,18 +3058,21 @@
         <h2>\u2604\uFE0F \u6F14\u5316\u8BD5\u70BC</h2>
         <div class="panel-sub">\u6C38\u4E45\u57FA\u56E0\u9057\u7269 ${ownedRelics.size}/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58 ${engine.getTotalMutagens()} \xB7 \u6700\u9AD8\u722C\u5854\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0 ${unlockedBadgesCount}/12</div>
       </div>
+    <div class="trials-top-controls">
       <div class="pill-group">
         <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
         <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
         <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
         <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
       </div>
+      ${renderBattleSpeedBarHtml()}
+    </div>
     </div>
 
     ${showSquadAndRelics ? relicBarHtml : ""}
     ${showSquadAndRelics ? squadPanelHtml : ""}
     ${bodyHtml}
-  `, main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
+  `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
       btn.onclick = () => {
         sfx.click(), ui.trialsSub = btn.dataset.trialsSub, renderTrialsView();
       };
@@ -2878,6 +3155,15 @@
           isTower: !0,
           towerChoicesPending: !!res.pendingChoices?.length
         }), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
+    btnRerollBuff && (btnRerollBuff.onclick = () => {
+      try {
+        let res = engine.rerollTowerBuffChoices();
+        sfx.click(), toast(`\u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009\uFF08\u5269\u4F59 ${res.rerollsLeft} \u6B21\uFF09`, ""), renderTrialsView();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -3056,314 +3342,15 @@
     stopBattleReplay();
     let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
     box.className = "battle-modal", box.style.maxWidth = "", box.style.width = "";
-    let textOnly = isTextMode2(), replaySpeed = 1, cursor = textOnly ? battle.log.length : 1, rewardLines = [];
-    scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
+    let textOnly = isTextMode2(), replaySpeed = ui.battleSpeed, instantStart = textOnly || replaySpeed === 0, cursor = instantStart ? battle.log.length : 1, rewardLines = [];
+    if (scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.bonusCards?.length) {
+      let cList = rewards.bonusCards.map((bc) => `${bc.card.zh}${bc.variant === "shiny" ? "(\u2728\u95EA\u5149)" : ""}${bc.isNew ? "[NEW]" : ""}`).join("\u3001");
+      rewardLines.push(`<div><b>\u{1F9EC} \u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A</b><span style="color:var(--accent)">${escapeHtml(cList)}</span></div>`);
+    }
+    rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
     let renderInner = () => {
       let visible = battle.log.slice(0, cursor), lastEntry = visible[visible.length - 1] || { teamHpPct: 100, enemyHpPct: 100 }, finished = cursor >= battle.log.length;
       box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h3 style="margin:0">${escapeHtml(title)}</h3>
-          ${finished ? `<span class="badge" style="background:${battle.won ? "var(--good)" : "var(--danger)"};color:#0b0e14">${battle.won ? "\u6218\u6597\u80DC\u5229" : "\u6311\u6218\u5931\u5229"}</span>` : '<span class="badge">\u56DE\u653E\u4E2D\u2026</span>'}
-        </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          ${!textOnly && !finished ? `
-            <button class="pill ${replaySpeed === 1 ? "active" : ""}" id="btnSpd1">1\xD7</button>
-            <button class="pill ${replaySpeed === 2 ? "active" : ""}" id="btnSpd2">2\xD7</button>
-            <button class="pill" id="btnSpdInstant">\u77AC\u95F4\u7ED3\u7B97</button>
-          ` : ""}
-          <button class="ghost" id="btnCloseBattle">\u2715</button>
-        </div>
-      </div>
-
-      <div class="battle-arena">
-        <div class="battle-side">
-          <div style="display:flex;justify-content:space-between;font-size:12px"><b>\u6211\u65B9\u8BD5\u70BC\u5C0F\u961F</b><span class="mono">${lastEntry.teamHpPct}%</span></div>
-          <div class="hp-bar"><i style="width:${lastEntry.teamHpPct}%"></i></div>
-        </div>
-        <span class="muted mono" style="font-weight:800;font-size:12px">VS</span>
-        <div class="battle-side">
-          <div style="display:flex;justify-content:space-between;font-size:12px"><b>${escapeHtml(enemyName)}</b><span class="mono">${lastEntry.enemyHpPct}%</span></div>
-          <div class="hp-bar enemy"><i style="width:${lastEntry.enemyHpPct}%"></i></div>
-        </div>
-      </div>
-
-      <div class="battle-log" id="battleLogBox">
-        ${visible.map((l) => `<div class="battle-log-line ${l.tone}">[R${l.round}] ${escapeHtml(l.text)}</div>`).join("")}
-      </div>
-
-      ${finished && rewardLines.length ? `
-        <div class="battle-rewards-box ${rewards?.relic ? "relic-drop" : ""}">
-          ${rewardLines.join("")}
-        </div>
-      ` : ""}
-
-      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
-        <button class="${battle.won && isTower && towerChoicesPending ? "gold" : "primary"}" id="btnOkBattle">
-          ${finished ? battle.won && isTower && towerChoicesPending ? "\u53BB\u9009\u62E9 3 \u9009 1 \u7A81\u53D8" : "\u5173\u95ED\u6218\u62A5" : "\u8DF3\u8FC7\u5E76\u7ED3\u7B97"}
-        </button>
-      </div>
-    `;
-      let logBox = document.getElementById("battleLogBox");
-      logBox && (logBox.scrollTop = logBox.scrollHeight), document.getElementById("btnCloseBattle").onclick = () => {
-        stopBattleReplay(), overlay.classList.add("hidden");
-      }, document.getElementById("btnOkBattle").onclick = () => {
-        finished ? (stopBattleReplay(), overlay.classList.add("hidden")) : (stopBattleReplay(), cursor = battle.log.length, renderInner(), battle.won && !textOnly && triggerVictoryFx());
-      };
-      let b1 = document.getElementById("btnSpd1");
-      b1 && (b1.onclick = () => {
-        replaySpeed = 1, scheduleNext(), renderInner();
-      });
-      let b2 = document.getElementById("btnSpd2");
-      b2 && (b2.onclick = () => {
-        replaySpeed = 2, scheduleNext(), renderInner();
-      });
-      let bi = document.getElementById("btnSpdInstant");
-      bi && (bi.onclick = () => {
-        stopBattleReplay(), cursor = battle.log.length, renderInner(), battle.won && !textOnly && triggerVictoryFx();
-      });
-    }, triggerVictoryFx = () => {
-      sfx.milestone(), (rewards?.relic || isTower && towerChoicesPending) && celebrateRarePull(box, {
-        stage: rewards?.relic ? 7 : 4,
-        variant: rewards?.relic ? "primal" : "shiny",
-        color: "#fbbf24",
-        onBurst: () => sfx.firework(rewards?.relic ? 1.2 : 0.85)
-      });
-    }, scheduleNext = () => {
-      stopBattleReplay(), !(textOnly || cursor >= battle.log.length) && (battleReplayTimer = setTimeout(() => {
-        cursor = Math.min(battle.log.length, cursor + 1), renderInner(), cursor >= battle.log.length ? battle.won && triggerVictoryFx() : scheduleNext();
-      }, replaySpeed === 2 ? 120 : 280));
-    };
-    overlay.classList.remove("hidden"), renderInner(), textOnly ? battle.won && sfx.milestone() : scheduleNext();
-  }
-  function getGuidePageHref() {
-    return location.hostname === "127.0.0.1" || location.hostname === "localhost" ? "preview.html" : getLang() === "zh" ? "/zh/guide" : "/guide";
-  }
-  function syncTutorialBadgeAndDock() {
-    if (!engine) return;
-    let lang = getLang(), sum = getTutorialSummary(engine, lang), badge = document.getElementById("badgeTut");
-    badge && (badge.textContent = sum.claimableCount > 0 ? String(sum.claimableCount) : "", badge.classList.toggle("hidden", sum.claimableCount === 0));
-    let key = `${ui.tab}|${lang}|${sum.claimedCount}|${sum.claimableCount}|${sum.activeStep?.id || ""}|${sum.activeStep?.done ? 1 : 0}|${sum.activeStep?.progressText || ""}|${sum.minimized ? 1 : 0}|${sum.dismissed ? 1 : 0}`;
-    key !== ui.lastTutKey && (ui.lastTutKey = key, refreshTutorialDock());
-  }
-  function executeTutorialStepAction(stepId) {
-    let step = TUTORIAL_STEPS.find((s) => s.id === stepId);
-    if (step) {
-      if (sfx.click(), ui.tutorialModal.open && closeTutorialModal(), step.actionType === "free_soup" && engine.getFreePackCooldownMs("soup") === 0) {
-        ui.tab !== "packs" && switchTab("packs"), startPackOpening("soup", { useFree: !0, count: 1 });
-        return;
-      }
-      ui.tab !== step.targetTab && switchTab(step.targetTab), requestAnimationFrame(() => {
-        setTimeout(() => spotlightElement(step.spotlight), 60);
-      });
-    }
-  }
-  function handleClaimTutorialStep(stepId, sourceEl = null) {
-    let lang = getLang(), isEn = lang === "en";
-    try {
-      let res = engine.claimTutorialStep(stepId);
-      sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
-      let rText = formatTutorialReward(res.reward, lang);
-      toast(isEn ? `Guide reward claimed: ${rText}` : `\u5DF2\u9886\u53D6\u5F15\u5BFC\u5956\u52B1\uFF1A${rText}`, "gold"), res.allClaimed && toast(isEn ? "\u{1F389} Tutorial complete! Enjoy evolving toward Singularity!" : "\u{1F389} \u606D\u559C\u5B8C\u6210\u5168\u90E8 8 \u6B65\u65B0\u624B\u5F15\u5BFC\uFF01\u7EE7\u7EED\u5411\u5947\u70B9\u8FDB\u5316\u5427\uFF01", "good"), ui.lastTutKey = "", ui.tutorialModal.open && renderTutorialModal(), ui.tab === "packs" || ui.tab === "eco" ? renderCurrentTab() : (refreshTutorialDock(), refreshTabTip()), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
-  }
-  function bindTutorialActions(container) {
-    container && (container.querySelectorAll("[data-tut-claim]").forEach((btn) => {
-      btn.onclick = () => handleClaimTutorialStep(btn.dataset.tutClaim, btn);
-    }), container.querySelectorAll("[data-tut-go]").forEach((btn) => {
-      btn.onclick = () => executeTutorialStepAction(btn.dataset.tutGo);
-    }), container.querySelectorAll("[data-tut-minimize]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !0 }), ui.lastTutKey = "", refreshTutorialDock();
-      };
-    }), container.querySelectorAll("[data-tut-expand]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", refreshTutorialDock();
-      };
-    }), container.querySelectorAll("[data-tut-open-modal]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), openTutorialModal(btn.dataset.tutOpenModal || "quests", 0);
-      };
-    }), container.querySelectorAll("[data-tut-toggle-tip]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click();
-        let tab = btn.dataset.tutToggleTip, defaultOpen = !getTutorialSummary(engine, getLang()).allClaimed && tab !== "packs";
-        engine.toggleTabTip(tab, defaultOpen), refreshTabTip();
-      };
-    }));
-  }
-  function ensureTutorialHosts() {
-    let main = document.getElementById("mainView");
-    if (!main || !main.parentNode) return { dockHost: null, tipHost: null };
-    let chrome = document.getElementById("tutChrome");
-    chrome ? chrome.nextElementSibling !== main && main.parentNode.insertBefore(chrome, main) : (chrome = document.createElement("div"), chrome.id = "tutChrome", chrome.className = "tut-chrome", main.parentNode.insertBefore(chrome, main));
-    let dockHost = document.getElementById("tutDockHost");
-    dockHost ? dockHost.parentNode !== chrome && chrome.appendChild(dockHost) : (dockHost = document.createElement("div"), dockHost.id = "tutDockHost", chrome.appendChild(dockHost));
-    let tipHost = document.getElementById("tutTipHost");
-    return tipHost ? tipHost.parentNode !== chrome && chrome.appendChild(tipHost) : (tipHost = document.createElement("div"), tipHost.id = "tutTipHost", chrome.appendChild(tipHost)), { dockHost, tipHost };
-  }
-  function refreshTutorialDock() {
-    let { dockHost } = ensureTutorialHosts();
-    !dockHost || !engine || (dockHost.innerHTML = renderTutorialDockHtml(engine, getLang(), ui.tab), bindTutorialActions(dockHost));
-  }
-  function refreshTabTip() {
-    let { tipHost } = ensureTutorialHosts();
-    !tipHost || !engine || (tipHost.innerHTML = renderTabTipHtml(engine, getLang(), ui.tab), bindTutorialActions(tipHost));
-  }
-  function mountTutorialChrome() {
-    ensureTutorialHosts(), ui.lastTutKey = "", refreshTutorialDock(), refreshTabTip(), syncTutorialBadgeAndDock();
-  }
-  function closeTutorialModal() {
-    ui.tutorialModal.open && (ui.tutorialModal.open = !1, engine?.markTutorialWelcomeSeen?.());
-    let overlay = document.getElementById("detailOverlay");
-    overlay && overlay.classList.add("hidden");
-  }
-  function openTutorialModal(tab = "quickstart", slide = 0) {
-    stopBattleReplay(), ui.tutorialModal = { open: !0, tab, slide };
-    let overlay = document.getElementById("detailOverlay");
-    overlay && (overlay.classList.remove("hidden"), renderTutorialModal());
-  }
-  function renderTutorialModal() {
-    let box = document.getElementById("detailModal");
-    !box || !engine || (box.innerHTML = renderTutorialModalHtml(engine, getLang(), {
-      tab: ui.tutorialModal.tab,
-      slide: ui.tutorialModal.slide,
-      guideHref: getGuidePageHref()
-    }), box.querySelectorAll("[data-tut-close]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), closeTutorialModal();
-      };
-    }), box.querySelectorAll("[data-tut-tab]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.tutorialModal.tab = btn.dataset.tutTab, renderTutorialModal();
-      };
-    }), box.querySelectorAll("[data-tut-slide]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.tutorialModal.slide = Number(btn.dataset.tutSlide || 0), renderTutorialModal();
-      };
-    }), box.querySelectorAll("[data-tut-start]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click();
-        let firstOpenFree = engine.getFreePackCooldownMs("soup") === 0 && (engine.state.stats?.packsOpened || 0) === 0;
-        closeTutorialModal(), firstOpenFree ? (ui.tab !== "packs" && switchTab("packs"), startPackOpening("soup", { useFree: !0, count: 1 })) : (ui.tab !== "packs" && switchTab("packs"), requestAnimationFrame(() => setTimeout(() => spotlightElement('[data-buy-pack="soup"]'), 60)));
-      };
-    }), box.querySelectorAll("[data-tut-toggle-hide]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click();
-        let nextMin = !engine.state.tutorial?.minimized;
-        engine.setTutorialPref({ minimized: nextMin, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
-      };
-    }), box.querySelectorAll("[data-tut-restore]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), engine.setTutorialPref({ minimized: !1, dismissed: !1 }), ui.lastTutKey = "", renderTutorialModal(), refreshTutorialDock();
-      };
-    }), bindTutorialActions(box));
-  }
-  function renderCurrentTab() {
-    ui.tab === "packs" ? renderPacksView() : ui.tab === "eco" ? renderEcoView() : ui.tab === "trials" ? renderTrialsView() : ui.tab === "roadmap" ? renderRoadmapView() : ui.tab === "evolve" ? renderEvolveView() : ui.tab === "codex" ? renderCodexView() : ui.tab === "stats" && renderStatsView(), mountTutorialChrome();
-  }
-  function switchTab(tab) {
-    ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 });
-  }
-  function bindHotkeys() {
-    window.addEventListener("keydown", (e) => {
-      let tag = (e.target?.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
-      let detailOverlay = document.getElementById("detailOverlay"), detailOpen = detailOverlay && !detailOverlay.classList.contains("hidden");
-      if (e.key === "Escape") {
-        if (detailOpen) {
-          ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), detailOverlay.classList.add("hidden"));
-          return;
-        }
-        if (ui.stageSession) {
-          let s = ui.stageSession;
-          (s.type === "x10" || s.type === "evolve" && s.phase === "reveal" || s.type === "pack" && s.torn && s.flipped.every(Boolean)) && closeStage();
-        }
-        return;
-      }
-      if (e.key === " " && !detailOpen && ui.stageSession) {
-        let s = ui.stageSession;
-        s.type === "pack" && (e.preventDefault(), s.torn ? s.flipped.every(Boolean) ? engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1) && startPackOpening(s.pack.id, { count: 1 }) : triggerFlipAll() : tearHandle?.triggerAutoTear());
-      }
-    });
-  }
-  async function boot(embeddedCardsFallback = null) {
-    if (!document.getElementById("mainView")) return;
-    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
-    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
-    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasGfs()) {
-      let cloudData = await cloudLoad();
-      if (cloudData && cloudData.res && cloudData.cards && saveProgressScore(cloudData) > saveProgressScore(engine.state))
-        try {
-          engine.importSave(JSON.stringify(cloudData)), toast("\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u540C\u6B65\u66F4\u9AD8\u8FDB\u5EA6\u7684\u5B58\u6863", "good");
-        } catch {
-        }
-    }
-    sfx.enabled = engine.state.sound !== !1, attachCardTilt(document), bindHotkeys();
-    let btnLang = document.getElementById("btnLang");
-    btnLang && (btnLang.textContent = getLang() === "en" ? "\u{1F310} \u4E2D\u6587" : "\u{1F310} EN", btnLang.onclick = () => {
-      let next = getLang() === "en" ? "zh" : "en";
-      setLang(next);
-      try {
-        engine?.save?.();
-      } catch {
-      }
-      let u = new URL(location.href);
-      u.pathname === "/" || u.pathname === "/zh" ? (u.pathname = next === "zh" ? "/zh" : "/", u.searchParams.delete("lang")) : u.searchParams.set("lang", next), location.href = u.toString();
-    });
-    let btnSound = document.getElementById("btnSound"), syncSoundBtn = () => {
-      btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3";
-    };
-    syncSoundBtn(), btnSound.onclick = () => {
-      sfx.enabled = !sfx.enabled, engine.state.sound = sfx.enabled, engine.save(), syncSoundBtn(), sfx.enabled && sfx.click();
-    };
-    let btnTheme = document.getElementById("btnTheme"), syncThemeBtn = () => {
-      let isLight = document.documentElement.dataset.theme === "light";
-      btnTheme.textContent = isLight ? "\u{1F319} \u6DF1\u8272" : "\u2600\uFE0F \u660E\u4EAE";
-    };
-    syncThemeBtn(), btnTheme.onclick = () => {
-      let nextLight = document.documentElement.dataset.theme !== "light";
-      nextLight ? document.documentElement.dataset.theme = "light" : delete document.documentElement.dataset.theme;
-      try {
-        localStorage.setItem(THEME_KEY, nextLight ? "light" : "dark");
-      } catch {
-      }
-      syncThemeBtn(), sfx.click();
-    };
-    let btnTextMode = document.getElementById("btnTextMode"), syncTextModeBtn = () => {
-      btnTextMode.textContent = isTextMode2() ? "\u{1F3A8} \u5B8C\u6574\u7248" : "\u{1F4DD} \u7EAF\u6587\u5B57";
-    };
-    syncTextModeBtn(), btnTextMode.onclick = () => {
-      let nextText = !isTextMode2();
-      nextText ? document.documentElement.dataset.textMode = "1" : delete document.documentElement.dataset.textMode;
-      try {
-        localStorage.setItem(TEXT_MODE_KEY, nextText ? "1" : "0");
-      } catch {
-      }
-      destroyTear(), nextText && clearAllFx(), syncTextModeBtn(), ui.stageSession && (nextText && ui.stageSession.type === "pack" && (ui.stageSession.torn = !0, ui.stageSession.flipped = ui.stageSession.pulls.map(() => !0)), renderStageModal()), renderCurrentTab(), updateLiveMetrics(), sfx.click(), toast(nextText ? "\u5DF2\u5207\u6362\u81F3\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7279\u6548\uFF09" : "\u5DF2\u5207\u56DE\u5B8C\u6574\u89C6\u89C9\u6A21\u5F0F", "");
-    };
-    let btnTutorial = document.getElementById("btnTutorial");
-    if (btnTutorial) {
-      let badgeHtml = '<span class="tab-badge gold hidden" id="badgeTut"></span>';
-      btnTutorial.innerHTML = `${getLang() === "en" ? "\u{1F4D6} Guide" : "\u{1F4D6} \u6559\u7A0B"} ${badgeHtml}`, btnTutorial.onclick = () => {
-        sfx.click(), openTutorialModal((engine.state.stats?.packsOpened || 0) === 0 ? "quickstart" : "quests", 0);
-      };
-    }
-    document.getElementById("btnAccount").onclick = () => {
-      sfx.click(), openAccountModal();
-    }, document.querySelectorAll(".nav-tab[data-tab]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), switchTab(btn.dataset.tab);
-      };
-    }), document.getElementById("detailOverlay").onclick = (e) => {
-      e.target.id === "detailOverlay" && (ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), e.currentTarget.classList.add("hidden")));
-    }, syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
-      updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
-    }).catch(() => {
-    });
-    let last = performance.now(), saveAcc = 0, cloudAcc = 0;
-    setInterval(() => {
-      if (document.hidden) return;
-      let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);

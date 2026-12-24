@@ -206,28 +206,34 @@
     short: ["\u6F6E\u95F4\u5E26\u91C7\u6837", "\u5206\u5B50\u96FE\u52D8\u63A2", "\u70ED\u6CC9\u8FB9\u7F18\u91C7\u96C6", "\u5FAE\u91CF\u6210\u5206\u5206\u6790"],
     medium: ["\u57FA\u56E0\u7247\u6BB5\u8FFD\u8E2A", "\u6F14\u5316\u5206\u652F\u6D4B\u7ED8", "\u53E4\u8001\u5316\u77F3\u6253\u635E", "\u6DF1\u6D77\u7FA4\u843D\u8C03\u67E5"],
     long: ["\u8DE8\u7EAA\u5143\u8FDC\u5F81", "\u5BD2\u6B66\u7EAA\u9057\u8FF9\u63A2\u7D22", "\u5927\u9646\u6F02\u79FB\u8003\u5BDF", "\u661F\u5C18\u4FE1\u53F7\u8FFD\u730E"]
-  }, EXP_PACK_BY_STAGE = [
-    { maxStage: 1, packId: "soup" },
-    { maxStage: 2, packId: "prokaryote" },
-    { maxStage: 3, packId: "eukaryote" },
-    { maxStage: 10, packId: "multicell" }
+  }, SHORT_DUR_BY_STAGE = [180, 300, 480, 720, 900, 1200], MEDIUM_DUR_BY_STAGE = [480, 900, 1500, 2400, 3600, 5400], EXP_PACK_BY_STAGE = [
+    { maxStage: 1, packId: "soup", durationSec: 1200 },
+    // 20m -> 原始汤卡包券
+    { maxStage: 2, packId: "prokaryote", durationSec: 2700 },
+    // 45m -> 原核卡包券
+    { maxStage: 3, packId: "eukaryote", durationSec: 5400 },
+    // 1h30m -> 真核卡包券
+    { maxStage: 5, packId: "multicell", durationSec: 9e3 },
+    // 2h30m -> 多细胞卡包券
+    { maxStage: 10, packId: "cambrian", durationSec: 14400 }
+    // 4h -> 寒武纪大爆发券
   ];
   function generateExpedition(highestStage, data, seqId, forceKind = null) {
     let stage = Math.max(1, highestStage || 1), kind = forceKind;
     if (!kind) {
       let r = Math.random();
-      stage >= 2 && r < 0.3 ? kind = "long" : r < 0.65 ? kind = "medium" : kind = "short";
+      r < 0.3 ? kind = "long" : r < 0.65 ? kind = "medium" : kind = "short";
     }
-    kind === "long" && stage < 2 && (kind = "medium");
-    let affList = data.affinities, reqAff = affList[Math.floor(Math.random() * affList.length)].id, traitPool = ["sluggish", "balanced", "vigorous", "steady", "prolific"], reqTrait = Math.random() < (kind === "short" ? 0.45 : 0.72) ? traitPool[Math.floor(Math.random() * traitPool.length)] : null, targetTierIdx = Math.min(data.tiers.length - 1, Math.max(0, stage - 1)), targetTier = data.tiers[targetTierIdx], titles = EXP_TITLES[kind], title = titles[seqId % titles.length];
+    let sIdx = Math.min(5, Math.max(0, stage - 1)), affList = data.affinities, reqAff = affList[Math.floor(Math.random() * affList.length)].id, traitPool = ["sluggish", "balanced", "vigorous", "steady", "prolific"], reqTrait = Math.random() < (kind === "short" ? 0.45 : 0.72) ? traitPool[Math.floor(Math.random() * traitPool.length)] : null, targetTierIdx = Math.min(data.tiers.length - 1, Math.max(0, stage - 1)), targetTier = data.tiers[targetTierIdx], titles = EXP_TITLES[kind], title = titles[seqId % titles.length];
     if (kind === "short") {
-      let resAmt2 = Math.max(30, Math.round(targetTier.base * 180));
+      let durationSec2 = SHORT_DUR_BY_STAGE[sIdx], resAmt2 = Math.max(45, Math.round(targetTier.base * durationSec2 * 2.2));
       return {
         uid: `exp_${seqId}`,
         kind,
+        tierStage: stage,
         title,
-        desc: "\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002",
-        durationSec: 90,
+        desc: "\u77ED\u9014\u52D8\u63A2\uFF1A\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002",
+        durationSec: durationSec2,
         slotsNeed: 2,
         reqAff,
         reqTrait,
@@ -244,13 +250,14 @@
       };
     }
     if (kind === "medium") {
-      let resAmt2 = Math.max(50, Math.round(targetTier.base * 300));
+      let durationSec2 = MEDIUM_DUR_BY_STAGE[sIdx], resAmt2 = Math.max(80, Math.round(targetTier.base * durationSec2 * 1.5));
       return {
         uid: `exp_${seqId}`,
         kind,
+        tierStage: stage,
         title,
-        desc: "\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u5F53\u524D\u9636\u6BB5\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u8D44\u6E90\u3002",
-        durationSec: 180,
+        desc: "\u4E2D\u7A0B\u91C7\u6837\uFF1A\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u4E30\u539A\u8D44\u6E90\u3002",
+        durationSec: durationSec2,
         slotsNeed: 3,
         reqAff,
         reqTrait,
@@ -266,21 +273,22 @@
         greatChance: 0.15
       };
     }
-    let pickPack = EXP_PACK_BY_STAGE.find((x) => stage <= x.maxStage)?.packId || "soup", resAmt = Math.max(80, Math.round(targetTier.base * 480));
+    let longConf = EXP_PACK_BY_STAGE.find((x) => stage <= x.maxStage) || EXP_PACK_BY_STAGE[EXP_PACK_BY_STAGE.length - 1], durationSec = longConf.durationSec, resAmt = Math.max(120, Math.round(targetTier.base * durationSec * 1.1));
     return {
       uid: `exp_${seqId}`,
       kind,
+      tierStage: stage,
       title,
-      desc: "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238\uFF08\u53EF 0 \u6D88\u8017\u76F4\u63A5\u5F00\u5305\uFF09+ \u5927\u91CF\u8D44\u6E90\uFF0C\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF01",
-      durationSec: 360,
+      desc: "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u8017\u65F6\u968F\u5361\u5305\u5C42\u7EA7\u9012\u589E\uFF0C\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238 + \u5927\u91CF\u8D44\u6E90\uFF08\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF09\u3002",
+      durationSec,
       slotsNeed: 3,
       reqAff,
       reqTrait,
-      minStage: Math.min(stage, Math.max(1, stage - 1)),
+      minStage: stage >= 3 ? Math.max(1, stage - 2) : 1,
       rewardType: "ticket",
       rewardRes: targetTier.res,
       rewardResAmt: resAmt,
-      rewardPackId: pickPack,
+      rewardPackId: longConf.packId,
       status: "open",
       assigned: [],
       elapsedSec: 0,
@@ -335,7 +343,7 @@
       ok: !0,
       reason: "",
       speedMult,
-      effectiveSec: Math.max(15, Math.ceil(exp.durationSec / speedMult)),
+      effectiveSec: Math.max(30, Math.ceil(exp.durationSec / speedMult)),
       greatChance,
       matchedTags
     };
@@ -580,16 +588,20 @@
     { id: "stone", name: "\u6676\u5CA9\u62A4\u4F53", icon: "\u{1F48E}", color: "#c084fc", need: 2, summary: "\u5F00\u6218\u83B7\u5F97 22% \u6700\u5927\u751F\u547D\u62A4\u76FE" },
     { id: "astral", name: "\u661F\u8F89\u589E\u5E45", icon: "\u2726", color: "#a5b4fc", need: 2, summary: "\u6240\u6709\u4E3B\u52A8\u6280\u80FD\u4F24\u5BB3 +22%" }
   ], ROGUE_BUFFS = [
-    { id: "arc_splash", name: "\u96F7\u7535\u5F27\u5149", icon: "\u26A1", color: "#facc15", desc: "\u5168\u961F\u6BCF\u6B21\u884C\u52A8\u989D\u5916\u89E6\u53D1 20% \u771F\u5B9E\u8FDE\u9501\u7535\u4F24\u3002" },
-    { id: "chlorophyll_drain", name: "\u53F6\u7EFF\u5438\u8840", icon: "\u{1F33F}", color: "#34d399", desc: "\u5168\u961F\u9020\u6210\u4F24\u5BB3\u7684 10% \u8F6C\u5316\u4E3A\u751F\u547D\u56DE\u590D\u3002" },
-    { id: "magma_fury", name: "\u7194\u6838\u72C2\u6012", icon: "\u{1F525}", color: "#fb7185", desc: "\u66B4\u51FB\u7387 +15%\uFF0C\u66B4\u51FB\u4F24\u5BB3 +40%\u3002" },
-    { id: "obsidian_bastion", name: "\u9ED1\u66DC\u58C1\u5792", icon: "\u{1F6E1}\uFE0F", color: "#c084fc", desc: "\u6BCF\u5C42\u5F00\u6218\u989D\u5916\u83B7\u5F97 25% \u6700\u5927\u751F\u547D\u62A4\u76FE\u3002" },
-    { id: "quantum_charge", name: "\u91CF\u5B50\u5145\u80FD", icon: "\u2726", color: "#a5b4fc", desc: "\u5168\u961F\u4E3B\u52A8\u6280\u80FD\u6548\u679C\u4E0E\u4F24\u5BB3 +45%\u3002" },
-    { id: "primal_echo", name: "\u53D8\u4F53\u5171\u9E23", icon: "\u2728", color: "#fbbf24", desc: "\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53\u5361\u653B\u9632\u989D\u5916 +35%\u3002" },
-    { id: "underdog_fang", name: "\u9006\u5883\u53CD\u566C", icon: "\u{1F9B7}", color: "#f97316", desc: "\u4F4E\u4E8E\u961F\u5185\u6700\u9AD8\u9636\u7684\u7269\u79CD\u4F24\u5BB3 +45%\u3002" },
-    { id: "triage_pulse", name: "\u5E94\u6025\u8109\u51B2", icon: "\u{1F48A}", color: "#22d3ee", desc: "\u7ACB\u5373\u56DE\u590D\u5168\u961F 45% \u6700\u5927\u751F\u547D\uFF08\u53EF\u91CD\u590D\u9009\uFF09\u3002", instantHeal: 0.45, repeatable: !0 },
-    { id: "thorn_carapace", name: "\u8346\u68D8\u7532\u58F3", icon: "\u{1F335}", color: "#4ade80", desc: "\u53D7\u5230\u654C\u65B9\u653B\u51FB\u65F6\u53CD\u5F39 25% \u539F\u59CB\u4F24\u5BB3\u3002" },
-    { id: "tidal_barrier", name: "\u6F6E\u6C50\u62A4\u819C", icon: "\u{1F30A}", color: "#38bdf8", desc: "\u51CF\u514D 18% \u4F24\u5BB3\uFF0C\u6BCF\u56DE\u5408\u989D\u5916\u51C0\u5316\u56DE\u590D 5% \u751F\u547D\u3002" }
+    { id: "arc_splash", rarity: "common", name: "\u96F7\u7535\u5F27\u5149", icon: "\u26A1", color: "#facc15", desc: "\u5168\u961F\u6BCF\u6B21\u884C\u52A8\u989D\u5916\u89E6\u53D1 20% \u771F\u5B9E\u8FDE\u9501\u7535\u4F24\u3002" },
+    { id: "chlorophyll_drain", rarity: "common", name: "\u53F6\u7EFF\u5438\u8840", icon: "\u{1F33F}", color: "#34d399", desc: "\u5168\u961F\u9020\u6210\u4F24\u5BB3\u7684 10% \u8F6C\u5316\u4E3A\u751F\u547D\u56DE\u590D\u3002" },
+    { id: "magma_fury", rarity: "rare", name: "\u7194\u6838\u72C2\u6012", icon: "\u{1F525}", color: "#fb7185", desc: "\u66B4\u51FB\u7387 +15%\uFF0C\u66B4\u51FB\u4F24\u5BB3 +40%\u3002" },
+    { id: "obsidian_bastion", rarity: "common", name: "\u9ED1\u66DC\u58C1\u5792", icon: "\u{1F6E1}\uFE0F", color: "#c084fc", desc: "\u6BCF\u5C42\u5F00\u6218\u989D\u5916\u83B7\u5F97 25% \u6700\u5927\u751F\u547D\u62A4\u76FE\u3002" },
+    { id: "quantum_charge", rarity: "rare", name: "\u91CF\u5B50\u5145\u80FD", icon: "\u2726", color: "#a5b4fc", desc: "\u5168\u961F\u4E3B\u52A8\u6280\u80FD\u6548\u679C\u4E0E\u4F24\u5BB3 +45%\u3002" },
+    { id: "primal_echo", rarity: "rare", name: "\u53D8\u4F53\u5171\u9E23", icon: "\u2728", color: "#fbbf24", desc: "\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53\u5361\u653B\u9632\u989D\u5916 +35%\u3002" },
+    { id: "underdog_fang", rarity: "common", name: "\u9006\u5883\u53CD\u566C", icon: "\u{1F9B7}", color: "#f97316", desc: "\u4F4E\u4E8E\u961F\u5185\u6700\u9AD8\u9636\u7684\u7269\u79CD\u4F24\u5BB3 +45%\u3002" },
+    { id: "triage_pulse", rarity: "common", name: "\u5E94\u6025\u8109\u51B2", icon: "\u{1F48A}", color: "#22d3ee", desc: "\u7ACB\u5373\u56DE\u590D\u5168\u961F 45% \u6700\u5927\u751F\u547D\uFF08\u53EF\u91CD\u590D\u9009\uFF09\u3002", instantHeal: 0.45, repeatable: !0 },
+    { id: "thorn_carapace", rarity: "common", name: "\u8346\u68D8\u7532\u58F3", icon: "\u{1F335}", color: "#4ade80", desc: "\u53D7\u5230\u654C\u65B9\u653B\u51FB\u65F6\u53CD\u5F39 25% \u539F\u59CB\u4F24\u5BB3\u3002" },
+    { id: "tidal_barrier", rarity: "rare", name: "\u6F6E\u6C50\u62A4\u819C", icon: "\u{1F30A}", color: "#38bdf8", desc: "\u51CF\u514D 18% \u4F24\u5BB3\uFF0C\u6BCF\u56DE\u5408\u989D\u5916\u51C0\u5316\u56DE\u590D 5% \u751F\u547D\u3002" },
+    { id: "symbiotic_swarm", rarity: "rare", name: "\u591A\u8C31\u5171\u9E23", icon: "\u{1F308}", color: "#38bdf8", desc: "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002" },
+    { id: "apex_frenzy", rarity: "epic", minFloor: 3, name: "\u9876\u70B9\u72C2\u5316", icon: "\u{1FA78}", color: "#f43f5e", desc: "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002" },
+    { id: "gene_overdrive", rarity: "epic", minFloor: 4, name: "\u57FA\u56E0\u8D85\u9891", icon: "\u{1F9EC}", color: "#a855f7", desc: "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002" },
+    { id: "phoenix_membrane", rarity: "epic", minFloor: 4, name: "\u6D85\u69C3\u80DE\u819C", icon: "\u{1F525}", color: "#fbbf24", desc: "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002" }
   ], ROGUE_BUFF_BY_ID = Object.fromEntries(ROGUE_BUFFS.map((b) => [b.id, b])), VARIANT_COMBAT_MULT = {
     normal: 1,
     shiny: 1.35,
@@ -659,8 +671,17 @@
       count: counts[s.id]
     }));
   }
-  function pickRogueBuffChoices(ownedBuffIds = [], count = 3) {
-    let owned = new Set(ownedBuffIds || []), pool = ROGUE_BUFFS.filter((b) => b.repeatable || !owned.has(b.id)), src = pool.length >= count ? [...pool] : [...ROGUE_BUFFS], out = [];
+  function pickRogueBuffChoices(ownedBuffIds = [], count = 3, floor = 1) {
+    let owned = new Set(ownedBuffIds || []), f = Math.max(1, Number(floor) || 1), eligible = ROGUE_BUFFS.filter((b) => (!b.minFloor || f >= b.minFloor) && (b.repeatable || !owned.has(b.id))), src = eligible.length >= count ? [...eligible] : [...ROGUE_BUFFS.filter((b) => !b.minFloor || f >= b.minFloor)], out = [];
+    if (f >= 4) {
+      let hiIdx = src.findIndex((b) => b.rarity === "epic" || b.rarity === "rare"), hiPool = src.filter((b) => b.rarity === "epic" || b.rarity === "rare");
+      if (hiIdx >= 0 && hiPool.length > 0) {
+        let picked = hiPool[Math.floor(Math.random() * hiPool.length)];
+        out.push(picked);
+        let rm = src.indexOf(picked);
+        rm >= 0 && src.splice(rm, 1);
+      }
+    }
     for (; out.length < count && src.length > 0; ) {
       let idx = Math.floor(Math.random() * src.length);
       out.push(src.splice(idx, 1)[0]);
@@ -678,27 +699,47 @@
     "\u96F7\u66B4\u89D2\u9CC4\u7FA4",
     "\u8F68\u9053\u5B88\u536B\u6838",
     "\u98DF\u7269\u94FE\u9876\u70B9\xB7\u539F\u521D\u9738\u4E3B"
+  ], TOWER_FLOOR_CONFIG = [
+    { scale: 0.54, tierTag: "\u6D45\u5C42", isElite: !1, isBoss: !1, hpMult: 1, atkMult: 0.94, mechanic: "none", mechanicDesc: "\u6D45\u5C42\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u673A\u5236\uFF0C\u9002\u5408\u70ED\u8EAB\u53E0\u7A81\u53D8\u3002", resMult: 1, mutCount: 1, shinyBonus: 0, cardDrop: !1 },
+    { scale: 0.72, tierTag: "\u6D45\u5C42", isElite: !1, isBoss: !1, hpMult: 1, atkMult: 0.96, mechanic: "none", mechanicDesc: "\u653B\u51FB\u7565\u589E\u7684\u7FA4\u5C45\u730E\u624B\uFF0C\u7A33\u6B65\u63A8\u8FDB\u5373\u53EF\u3002", resMult: 1.35, mutCount: 1, shinyBonus: 0, cardDrop: !1 },
+    { scale: 0.92, tierTag: "\u7CBE\u82F1", isElite: !0, isBoss: !1, hpMult: 1.02, atkMult: 0.98, mechanic: "anoxia_regen", mechanicDesc: "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\uFF08\u9700\u7206\u53D1\u538B\u5236\uFF09\u3002", resMult: 1.85, mutCount: 1, shinyBonus: 0, cardDrop: !1 },
+    { scale: 1.12, tierTag: "\u6DF1\u6E0A", isElite: !1, isBoss: !1, hpMult: 1.02, atkMult: 1, mechanic: "frost_chill", mechanicDesc: "\u6DF1\u6E0A\u5BD2\u6D41\uFF1A\u6BCF 2 \u56DE\u5408\u51BB\u7ED3\u964D\u4F4E\u5168\u961F\u653B\u51FB -25%\u3002", resMult: 2.4, mutCount: 1, shinyBonus: 0, cardDrop: !1 },
+    { scale: 1.42, tierTag: "\u534A\u7A0B Boss", isElite: !1, isBoss: !0, hpMult: 1.12, atkMult: 1.06, mechanic: "enrage_stack", mechanicDesc: "\u534A\u7A0B\u9996\u9886\uFF1A\u6BCF 2 \u56DE\u5408\u6C38\u4E45\u653B\u51FB +10%\uFF0C\u901A\u5173\u6389\u5361\u5305\u5238\uFF01", resMult: 4.2, mutCount: 1, shinyBonus: 1, ticketTier: "mid", cardDrop: !1 },
+    { scale: 1.65, tierTag: "\u4E2D\u6DF1\u5C42", isElite: !1, isBoss: !1, hpMult: 1.04, atkMult: 1.02, mechanic: "gamma_pierce", mechanicDesc: "\u5C04\u7EBF\u6E17\u900F\uFF1A\u5B9A\u671F\u65E0\u89C6\u90E8\u5206\u62A4\u76FE\u7A7F\u900F\u6253\u51FB\u5355\u4F53\u3002", resMult: 4.8, mutCount: 2, shinyBonus: 0, cardDrop: !1 },
+    { scale: 1.92, tierTag: "\u9AD8\u5371", isElite: !1, isBoss: !1, hpMult: 1.05, atkMult: 1.04, mechanic: "burn_aoe", mechanicDesc: "\u7194\u5CA9\u55B7\u53D1\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u9020\u6210\u707C\u70E7\u4F24\u5BB3\u3002", resMult: 6.2, mutCount: 2, shinyBonus: 0, cardDrop: !1 },
+    { scale: 2.24, tierTag: "\u7CBE\u82F1", isElite: !0, isBoss: !1, hpMult: 1.08, atkMult: 1.06, mechanic: "enrage_stack", mechanicDesc: "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01", resMult: 8.4, mutCount: 1, shinyBonus: 1, affixes: ["thorns_field"], cardDrop: !0 },
+    { scale: 2.6, tierTag: "\u5B88\u95E8\u9738\u4E3B", isElite: !0, isBoss: !1, hpMult: 1.1, atkMult: 1.08, mechanic: "heat_death", mechanicDesc: "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01", resMult: 11.5, mutCount: 1, shinyBonus: 1, cardDrop: !0 },
+    { scale: 3.1, tierTag: "\u7EC8\u7109\u9876\u70B9", isElite: !1, isBoss: !0, hpMult: 1.22, atkMult: 1.14, mechanic: "heat_death", mechanicDesc: "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01", resMult: 18, mutCount: 0, shinyBonus: 3, ticketTier: "top", cardDrop: !0 }
   ];
   function generateTowerFloorEnemy(floor, refStage, data) {
-    let f = Math.max(1, Math.min(10, floor)), st = Math.max(1, Math.min(9, Number.isFinite(refStage) ? refStage : 1)), S = Math.pow(2.15, Math.max(0, st - 1)), scale = 0.56 + (f - 1) * 0.16 + (f === 5 ? 0.18 : 0) + (f === 10 ? 0.35 : 0), affList = data.affinities, aff = affList[(f + Math.floor(st)) % affList.length], isBoss = f === 5 || f === 10, tierIdx = Math.min(data.tiers.length - 1, Math.max(0, Math.floor(st) - 1)), tier = data.tiers[tierIdx], baseResAmt = Math.max(35, Math.round(tier.base * (110 + f * 48) * (isBoss ? 1.5 : 1))), mechanic = "none", mechanicDesc = "\u5E38\u89C4\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u707E\u5384\u673A\u5236\u3002";
-    return f === 5 ? (mechanic = "enrage_stack", mechanicDesc = "\u4E2D\u5C42\u5B88\u536B\uFF1A\u6BCF 2 \u56DE\u5408\u653B\u51FB +10%\u3002") : f === 10 ? (mechanic = "burn_aoe", mechanicDesc = "\u5854\u9876\u9738\u4E3B\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u3002") : f % 3 === 0 && (mechanic = "anoxia_regen", mechanicDesc = "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\u3002"), {
+    let f = Math.max(1, Math.min(10, floor)), st = Math.max(1, Math.min(9, Number.isFinite(refStage) ? refStage : 1)), S = Math.pow(2.15, Math.max(0, st - 1)), cfg = TOWER_FLOOR_CONFIG[f - 1], affList = data.affinities, aff = affList[(f + Math.floor(st)) % affList.length], tierIdx = Math.min(data.tiers.length - 1, Math.max(0, Math.floor(st) - 1)), tier = data.tiers[tierIdx], baseResAmt = Math.max(40, Math.round(tier.base * 140 * cfg.resMult)), rewardMutagens = {};
+    cfg.mutCount > 0 && (rewardMutagens[aff.id] = cfg.mutCount), cfg.shinyBonus > 0 && (rewardMutagens.shiny = (rewardMutagens.shiny || 0) + cfg.shinyBonus);
+    let rewardTicketPackId = null;
+    return cfg.ticketTier === "mid" ? rewardTicketPackId = st >= 4 ? "multicell" : st >= 3 ? "eukaryote" : st >= 2 ? "prokaryote" : "soup" : cfg.ticketTier === "top" && (rewardTicketPackId = st >= 6 ? "cambrian" : st >= 4 ? "multicell" : st >= 3 ? "eukaryote" : st >= 2 ? "prokaryote" : "soup"), {
       id: `tower_f${f}`,
       name: `\u7B2C ${f} \u5C42 \xB7 ${TOWER_FOE_NAMES[f - 1]}`,
       shortName: TOWER_FOE_NAMES[f - 1],
       floor: f,
       stage: st,
-      isBoss,
-      icon: isBoss ? f === 10 ? "\u{1F451}" : "\u{1F982}" : "\u{1F996}",
+      tierTag: cfg.tierTag,
+      isElite: !!cfg.isElite,
+      isBoss: !!cfg.isBoss,
+      affixes: cfg.affixes ? [...cfg.affixes] : [],
+      icon: cfg.isBoss ? f === 10 ? "\u{1F451}" : "\u{1F982}" : cfg.isElite ? "\u{1F479}" : "\u{1F996}",
       color: data.tiers[tierIdx].color,
-      maxHp: Math.round(420 * S * scale),
-      atk: Math.round(38 * S * scale * (isBoss ? 1.08 : 0.96)),
-      mechanic,
-      mechanicDesc,
+      maxHp: Math.round(420 * S * cfg.scale * cfg.hpMult),
+      atk: Math.round(38 * S * cfg.scale * cfg.atkMult),
+      mechanic: cfg.mechanic,
+      mechanicDesc: cfg.mechanicDesc,
       counterAffs: [aff.id],
       rewardRes: tier.res,
       rewardResAmt: baseResAmt,
-      rewardMutagen: isBoss ? "shiny" : aff.id,
-      rewardTicketPackId: f === 5 ? st >= 3 ? "eukaryote" : "soup" : f === 10 ? st >= 4 ? "multicell" : st >= 2 ? "prokaryote" : "soup" : null
+      rewardMutagen: cfg.shinyBonus > 0 && cfg.mutCount === 0 ? "shiny" : aff.id,
+      rewardMutagens,
+      rewardMutagenCount: cfg.mutCount,
+      rewardShinyCount: cfg.shinyBonus,
+      rewardCardDrop: !!cfg.cardDrop,
+      rewardTicketPackId
     };
   }
   function simulateBattle(squadIds, enemy, { engine: engine2, rogueBuffs = [], affixes = [], initialHpRatioMap = null, rng = Math.random } = {}) {
@@ -718,9 +759,13 @@
         critDmg,
         alive: !0
       };
-    }), teamMaxHp = units.reduce((s, u) => s + u.maxHp, 0), shield = 0;
-    synSet.has("stone") && (shield += Math.round(teamMaxHp * 0.22)), buffSet.has("obsidian_bastion") && (shield += Math.round(teamMaxHp * 0.25));
-    let enemyHp = Math.round(enemy.maxHp), enemyMaxHp = enemyHp, enemyAtk = Math.round(enemy.atk), totalDamage = 0, frozenNextTurn = !1, teamHpTotal = () => units.reduce((s, u) => s + Math.max(0, u.hp), 0), snapPct = () => ({
+    }), teamMaxHp = units.reduce((s, u) => s + u.maxHp, 0);
+    if (buffSet.has("phoenix_membrane"))
+      for (let u of units)
+        u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.35 * healMult));
+    let shield = 0;
+    synSet.has("stone") && (shield += Math.round(teamMaxHp * 0.22)), buffSet.has("obsidian_bastion") && (shield += Math.round(teamMaxHp * 0.25)), buffSet.has("phoenix_membrane") && (shield += Math.round(teamMaxHp * 0.15));
+    let distinctAffCount = new Set(units.flatMap((u) => u.aff || [])).size, swarmMult = buffSet.has("symbiotic_swarm") ? 1 + distinctAffCount * 0.07 : 1, enemyHp = Math.round(enemy.maxHp), enemyMaxHp = enemyHp, enemyAtk = Math.round(enemy.atk), totalDamage = 0, frozenNextTurn = !1, teamHpTotal = () => units.reduce((s, u) => s + Math.max(0, u.hp), 0), snapPct = () => ({
       teamHpPct: Math.max(0, Math.min(100, Math.round(teamHpTotal() / Math.max(1, teamMaxHp) * 100))),
       enemyHpPct: Math.max(0, Math.min(100, Math.round(Math.max(0, enemyHp) / Math.max(1, enemyMaxHp) * 100)))
     }), log = [], pushLog = (round, text, tone = "") => {
@@ -760,9 +805,9 @@
       let order = [...livingBefore].sort((a, b) => b.spd - a.spd), roundDmg = 0, roundCrit = 0, skillsCast = [];
       for (let u of order) {
         if (enemyHp <= 0) break;
-        let freezeMult = frozenNextTurn ? 0.75 : 1, underdogMult = buffSet.has("underdog_fang") && u.stage < maxSquadStage ? 1.45 : 1, isCrit = rng() < u.crit, dmg = u.atk * (0.94 + rng() * 0.14) * freezeMult * underdogMult * counterDmgMult * (isCrit ? u.critDmg : 1);
+        let freezeMult = frozenNextTurn ? 0.75 : 1, underdogMult = buffSet.has("underdog_fang") && u.stage < maxSquadStage ? 1.45 : 1, frenzyMult = buffSet.has("apex_frenzy") ? 1 + Math.min(8, r - 1) * 0.08 : 1, isCrit = rng() < u.crit, dmg = u.atk * (0.94 + rng() * 0.14) * freezeMult * underdogMult * frenzyMult * swarmMult * counterDmgMult * (isCrit ? u.critDmg : 1);
         isCrit && roundCrit++;
-        let skillEvery = synSet.has("astral") ? 2 : 3;
+        let skillEvery = synSet.has("astral") || buffSet.has("gene_overdrive") ? 2 : 3;
         if (r % skillEvery === 0) {
           let skMult = (synSet.has("astral") ? 1.22 : 1) * (buffSet.has("quantum_charge") ? 1.45 : 1);
           if (u.primaryAff === "ember")
@@ -2412,12 +2457,21 @@
       let sqSeen = /* @__PURE__ */ new Set();
       this.state.squad = this.state.squad.filter((id) => sqSeen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (sqSeen.add(id), !0)).slice(0, 5);
       let cap = this.getBoardCapacity(), seen = /* @__PURE__ */ new Set();
-      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]), this._ensureExpeditions();
+      this.state.board = this.state.board.filter((id) => seen.has(id) || !this.cardById[id] || this.getTotalCopies(id) <= 0 ? !1 : (seen.add(id), !0)).slice(0, cap), this.data.cards.some((c) => this.getTotalCopies(c.id) > 0) && this.state.board.length === 0 && (this.autoBuildBoard({ silent: !0 }), this.state.presets[this.state.activePreset || 0] = [...this.state.board]);
+      let high = Math.max(1, this.getHighestUnlockedStage());
+      for (let i = 0; i < this.state.expeditions.length; i++) {
+        let exp = this.state.expeditions[i];
+        if (exp && exp.status === "open" && !exp.tierStage) {
+          let defaultKind = i === 0 ? "short" : i === 1 ? "medium" : "long";
+          this.state.expeditions[i] = generateExpedition(high, this.data, this.state.expeditionSeq++, exp.kind || defaultKind);
+        }
+      }
+      this._ensureExpeditions();
     }
     _ensureExpeditions() {
       let high = Math.max(1, this.getHighestUnlockedStage());
       for (; this.state.expeditions.length < 3; ) {
-        let idx = this.state.expeditions.length, force = idx === 0 ? "short" : idx === 1 ? "medium" : high >= 2 ? "long" : "medium";
+        let idx = this.state.expeditions.length, force = idx === 0 ? "short" : idx === 1 ? "medium" : "long";
         this.state.expeditions.push(generateExpedition(high, this.data, this.state.expeditionSeq++, force));
       }
     }
@@ -2729,7 +2783,7 @@
       let ev = evaluateExpeditionTeam(exp, cardIds, this);
       if (!ev.ok) throw new Error(ev.reason);
       let relicSpd = this.getExpeditionRelicSpeedMult(), finalSpeedMult = ev.speedMult * relicSpd;
-      return exp.status = "running", exp.assigned = [...cardIds], exp.elapsedSec = 0, exp.speedMult = finalSpeedMult, exp.greatChance = ev.greatChance, this.save(), { exp, eval: { ...ev, speedMult: finalSpeedMult, effectiveSec: Math.max(15, Math.ceil(exp.durationSec / finalSpeedMult)) } };
+      return exp.status = "running", exp.assigned = [...cardIds], exp.elapsedSec = 0, exp.speedMult = finalSpeedMult, exp.greatChance = ev.greatChance, this.save(), { exp, eval: { ...ev, speedMult: finalSpeedMult, effectiveSec: Math.max(30, Math.ceil(exp.durationSec / finalSpeedMult)) } };
     }
     autoPickExpeditionTeam(uid) {
       let exp = this.state.expeditions.find((e) => e.uid === uid);
@@ -3469,9 +3523,11 @@
         hpRatios,
         buffs: [],
         pendingChoices: null,
+        rerollsLeft: 2,
         bankedRes: {},
         bankedMutagens: {},
         bankedTickets: {},
+        bankedCards: [],
         status: "active"
         // 'active' | 'choose_buff' | 'won' | 'lost'
       }, this.save(), this.getTowerSnapshot();
@@ -3493,27 +3549,37 @@
       let enemy = generateTowerFloorEnemy(tw.floor, tw.refStage, this.data), battle = simulateBattle(tw.squad, enemy, {
         engine: this,
         rogueBuffs: tw.buffs,
+        affixes: enemy.affixes || [],
         initialHpRatioMap: tw.hpRatios
       });
       if (battle.won) {
         this.state.stats.trialsWon = (this.state.stats.trialsWon || 0) + 1, tw.clearedFloors = tw.floor, tw.floor > (this.state.bestTowerFloor || 0) && (this.state.bestTowerFloor = tw.floor);
         let alreadyClaimed = this.state.dailyTowerClaimed.floors.includes(tw.floor), rewards;
         if (alreadyClaimed)
-          rewards = { res: {}, mutagens: {}, ticketPackId: null, alreadyClaimedToday: !0 };
+          rewards = { res: {}, mutagens: {}, ticketPackId: null, bonusCards: [], alreadyClaimedToday: !0 };
         else {
-          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt, this.addMutagen(enemy.rewardMutagen, 1), tw.bankedMutagens[enemy.rewardMutagen] = (tw.bankedMutagens[enemy.rewardMutagen] || 0) + 1;
+          this.state.dailyTowerClaimed.floors.push(tw.floor), this.state.res[enemy.rewardRes] = (this.state.res[enemy.rewardRes] || 0) + enemy.rewardResAmt, tw.bankedRes[enemy.rewardRes] = (tw.bankedRes[enemy.rewardRes] || 0) + enemy.rewardResAmt;
+          let grantedMutagens = {}, mutMap = enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 };
+          for (let [mid, qty] of Object.entries(mutMap))
+            qty > 0 && (this.addMutagen(mid, qty), tw.bankedMutagens[mid] = (tw.bankedMutagens[mid] || 0) + qty, grantedMutagens[mid] = (grantedMutagens[mid] || 0) + qty);
+          let bonusCards = [];
+          if (enemy.rewardCardDrop) {
+            let dropCard = this._pickMissingParentCardForReward(), variant = tw.floor === 10 && Math.random() < 0.35 ? "shiny" : "normal", isNew = this.addCard(dropCard.id, variant, 1);
+            bonusCards.push({ card: dropCard, variant, isNew }), Array.isArray(tw.bankedCards) || (tw.bankedCards = []), tw.bankedCards.push({ id: dropCard.id, zh: dropCard.zh, variant }), this.state.board.length < this.getBoardCapacity() && !this.isOnBoard(dropCard.id) && (this.state.board.push(dropCard.id), this._syncBoardPreset());
+          }
           let ticketPackId = null;
           enemy.rewardTicketPackId && (ticketPackId = enemy.rewardTicketPackId, this.state.tickets[ticketPackId] = (this.state.tickets[ticketPackId] || 0) + 1, tw.bankedTickets[ticketPackId] = (tw.bankedTickets[ticketPackId] || 0) + 1), rewards = {
             res: { [enemy.rewardRes]: enemy.rewardResAmt },
-            mutagens: { [enemy.rewardMutagen]: 1 },
+            mutagens: grantedMutagens,
             ticketPackId,
+            bonusCards,
             alreadyClaimedToday: !1
           };
         }
         let nextRatios = {};
         for (let id of tw.squad)
           nextRatios[id] = battle.remainingHpRatioMap[id] !== void 0 ? Math.max(0.25, battle.remainingHpRatioMap[id]) : 0.15;
-        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3).map((b) => b.id), tw.status = "choose_buff");
+        tw.hpRatios = nextRatios, tw.floor >= 10 ? (tw.status = "won", tw.pendingChoices = null) : (tw.floor += 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), tw.status = "choose_buff");
         let newBadges = this.evaluateAchievements({ battle, isTower: !0, towerFloorCleared: tw.clearedFloors });
         return this.save(), {
           enemy,
@@ -3680,6 +3746,18 @@
           tw.hpRatios[id] = Math.min(1, (tw.hpRatios[id] || 0.2) + def.instantHeal);
       else tw.buffs.includes(buffId) || tw.buffs.push(buffId);
       return tw.pendingChoices = null, tw.status = "active", this.save(), { buff: def, tower: this.getTowerSnapshot() };
+    }
+    rerollTowerBuffChoices() {
+      let tw = this.state.tower;
+      if (!tw || tw.status !== "choose_buff")
+        throw new Error("\u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879");
+      let left = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
+      if (left <= 0)
+        throw new Error("\u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C");
+      return tw.rerollsLeft = left - 1, tw.pendingChoices = pickRogueBuffChoices(tw.buffs, 3, tw.floor).map((b) => b.id), this.save(), {
+        rerollsLeft: tw.rerollsLeft,
+        pendingChoices: tw.pendingChoices.map((id) => ROGUE_BUFF_BY_ID[id]).filter(Boolean)
+      };
     }
     abandonTowerRun() {
       let tw = this.state.tower;
@@ -3937,11 +4015,14 @@
   }
   function clearAllFx() {
     for (let id of timers) clearTimeout(id);
-    if (timers.clear(), particles.length = 0, shockwaves.length = 0, rockets.length = 0, confetti.length = 0, beams.length = 0, bolts.length = 0, rafId && (cancelAnimationFrame(rafId), rafId = null), ctx && canvas && ctx.clearRect(0, 0, window.innerWidth, window.innerHeight), removeFlashOverlays(), typeof document < "u")
-      for (let id of ["stageModal", "evolveGameRoot"]) {
+    if (timers.clear(), particles.length = 0, shockwaves.length = 0, rockets.length = 0, confetti.length = 0, beams.length = 0, bolts.length = 0, rafId && (cancelAnimationFrame(rafId), rafId = null), ctx && canvas && ctx.clearRect(0, 0, window.innerWidth, window.innerHeight), removeFlashOverlays(), typeof document < "u") {
+      for (let id of ["stageModal", "detailModal", "mainView", "evolveGameRoot"]) {
         let el = document.getElementById(id);
         el && el.classList.remove(...SHAKE_CLASSES);
       }
+      let innerDetail = document.querySelector("#detailModal > div");
+      innerDetail && innerDetail.classList.remove(...SHAKE_CLASSES);
+    }
     vibratePattern(0);
   }
   function pushParticle(p) {
@@ -3973,10 +4054,10 @@
   }
   function triggerScreenShake(tier = 1) {
     if (isTextMode() || typeof document > "u" || tier < 2) return;
-    let reduced = prefersReducedMotion(), modal = document.getElementById("stageModal"), root = document.getElementById("evolveGameRoot"), applyClass = (el, cls, ms) => {
+    let reduced = prefersReducedMotion(), stageOverlay = document.getElementById("stageOverlay"), detailOverlay = document.getElementById("detailOverlay"), stageVisible = stageOverlay && !stageOverlay.classList.contains("hidden"), detailVisible = detailOverlay && !detailOverlay.classList.contains("hidden"), target = stageVisible ? document.getElementById("stageModal") : detailVisible ? document.querySelector("#detailModal > div") || document.getElementById("detailModal") : document.getElementById("mainView"), applyClass = (el, cls, ms) => {
       !el || !cls.length || (el.classList.remove(...SHAKE_CLASSES), el.offsetWidth, el.classList.add(...cls), scheduleFx(() => el.classList.remove(...cls), ms));
     };
-    tier === 2 ? applyClass(modal, reduced ? ["epic-flash"] : ["shake-soft", "epic-flash"], 460) : tier === 3 ? applyClass(modal, reduced ? ["epic-flash"] : ["shake-heavy", "epic-flash"], 640) : tier === 4 ? (applyClass(modal, reduced ? ["mythic-flash"] : ["shake-quake", "mythic-flash"], 880), reduced || applyClass(root, ["shake-quake"], 880), spawnScreenFlash("mythic")) : (applyClass(modal, reduced ? ["cosmic-flash"] : ["shake-cosmic", "cosmic-flash"], 1200), reduced || applyClass(root, ["shake-cosmic"], 1200), spawnScreenFlash("cosmic"));
+    tier === 2 ? applyClass(target, reduced ? ["epic-flash"] : ["shake-soft", "epic-flash"], 460) : tier === 3 ? applyClass(target, reduced ? ["epic-flash"] : ["shake-heavy", "epic-flash"], 640) : tier === 4 ? (applyClass(target, reduced ? ["mythic-flash"] : ["shake-quake", "mythic-flash"], 880), spawnScreenFlash("mythic")) : (applyClass(target, reduced ? ["cosmic-flash"] : ["shake-cosmic", "cosmic-flash"], 1200), spawnScreenFlash("cosmic"));
   }
   function spawnGodBeams(x, y, palette, { rayCount = 12, radius = 340, life = 1, decay = 0.015, rotSpeed = 8e-3 } = {}) {
     beams.length >= MAX_BEAMS && beams.shift(), beams.push({
@@ -5431,7 +5512,53 @@
     \u9700: "Need",
     \u5206: "pts",
     \u5C42: "F",
-    \u4F59: "left"
+    \u4F59: "left",
+    // === v10 派遣分档、外置战斗速度与阶梯肉鸽爬塔 ===
+    "\u6218\u6597\u901F\u5EA6\uFF1A": "Battle Speed: ",
+    \u77AC\u95F4: "Instant",
+    "\u77ED\u9014\u52D8\u63A2\uFF1A\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Short Survey: Send idle low-tier cards to gather era resources.",
+    "\u4E2D\u7A0B\u91C7\u6837\uFF1A\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u4E30\u539A\u8D44\u6E90\u3002": "Sampling Run: Brings back 1 missing parent card plus rich resources.",
+    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u8017\u65F6\u968F\u5361\u5305\u5C42\u7EA7\u9012\u589E\uFF0C\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238 + \u5927\u91CF\u8D44\u6E90\uFF08\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF09\u3002": "Deep Expedition: Duration scales with pack tier; awards a free Pack Ticket + huge resources.",
+    \u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E: "Save & Preferences",
+    "\u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58": "Autosaves every 8s",
+    "\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361": "Escalating risk & rewards: Elites at F3/F8/F9 \xB7 Boss Tickets at F5/F10 \xB7 Parent cards at F8\u2013F10",
+    \u6D45\u5C42: "Shallow",
+    \u7CBE\u82F1: "Elite",
+    \u6DF1\u6E0A: "Abyss",
+    "\u534A\u7A0B Boss": "Mid-Boss",
+    \u4E2D\u6DF1\u5C42: "Deep",
+    \u9AD8\u5371: "Hazard",
+    \u5B88\u95E8\u9738\u4E3B: "Gatekeeper",
+    \u7EC8\u7109\u9876\u70B9: "Apex Boss",
+    "\u6D45\u5C42\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u673A\u5236\uFF0C\u9002\u5408\u70ED\u8EAB\u53E0\u7A81\u53D8\u3002": "Shallow predator with no special mechanic \u2014 great for warming up.",
+    "\u653B\u51FB\u7565\u589E\u7684\u7FA4\u5C45\u730E\u624B\uFF0C\u7A33\u6B65\u63A8\u8FDB\u5373\u53EF\u3002": "Slightly stronger pack hunter \u2014 push forward steadily.",
+    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\uFF08\u9700\u7206\u53D1\u538B\u5236\uFF09\u3002": "Elite: Heals 5% HP every 2 rounds (burst it down).",
+    "\u6DF1\u6E0A\u5BD2\u6D41\uFF1A\u6BCF 2 \u56DE\u5408\u51BB\u7ED3\u964D\u4F4E\u5168\u961F\u653B\u51FB -25%\u3002": "Abyss Chill: Freezes squad (-25% ATK) every 2 rounds.",
+    "\u534A\u7A0B\u9996\u9886\uFF1A\u6BCF 2 \u56DE\u5408\u6C38\u4E45\u653B\u51FB +10%\uFF0C\u901A\u5173\u6389\u5361\u5305\u5238\uFF01": "Mid-Boss: Gains +10% ATK every 2 rounds \u2014 drops a Pack Ticket!",
+    "\u5C04\u7EBF\u6E17\u900F\uFF1A\u5B9A\u671F\u65E0\u89C6\u90E8\u5206\u62A4\u76FE\u7A7F\u900F\u6253\u51FB\u5355\u4F53\u3002": "Gamma Pierce: Periodically bypasses shield on one target.",
+    "\u7194\u5CA9\u55B7\u53D1\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u9020\u6210\u707C\u70E7\u4F24\u5BB3\u3002": "Magma Surge: Scorches the entire squad every 2 rounds.",
+    "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01": "Thorns Elite: Enrages + reflects 8% DMG \u2014 drops a parent card!",
+    "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01": "Gatekeeper: AoE collapse + enrage \u2014 drops parent card & High-Energy Mutagen!",
+    "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01": "Apex Boss: Drops top Pack Ticket, 3 High-Energy Mutagens & shiny-chance card!",
+    \u591A\u8C31\u5171\u9E23: "Prism Swarm",
+    "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002": "+7% team DMG per unique Affinity in squad.",
+    \u9876\u70B9\u72C2\u5316: "Apex Frenzy",
+    "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002": "Squad ATK ramps +8% each round (up to 8 stacks).",
+    \u57FA\u56E0\u8D85\u9891: "Gene Overdrive",
+    "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002": "Active skills cast every 2 rounds instead of 3.",
+    \u6D85\u69C3\u80DE\u819C: "Phoenix Membrane",
+    "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002": "Start each floor healing 35% HP with a 15% shield.",
+    \u666E\u901A: "Common",
+    \u7A00\u6709: "Rare",
+    \u53F2\u8BD7: "Epic",
+    \u5237\u65B0\u7A81\u53D8: "Reroll Buffs",
+    "\u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A": "Parent Card Drop: ",
+    "\u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71": "Missing Parent \xD71",
+    "\u901A\u5C42\u5956\u52B1\uFF1A": "Floor Reward: ",
+    \u8FCE\u6218\u7B2C: "Fight F",
+    \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
+    \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now"
   };
 
   // i18n.js
@@ -6243,7 +6370,50 @@
     eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
     multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
     cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
-  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1", AFF_COLORS = {
+  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
+  function readBattleSpeed() {
+    try {
+      let raw = localStorage.getItem(BATTLE_SPEED_KEY);
+      if (raw === "0" || raw === "1" || raw === "2" || raw === "4") return Number(raw);
+    } catch {
+    }
+    return 1;
+  }
+  function setBattleSpeed(spd) {
+    let valid = spd === 0 || spd === 1 || spd === 2 || spd === 4 ? spd : 1;
+    ui.battleSpeed = valid;
+    try {
+      localStorage.setItem(BATTLE_SPEED_KEY, String(valid));
+    } catch {
+    }
+    document.querySelectorAll("[data-set-battle-speed]").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.setBattleSpeed) === valid);
+    });
+  }
+  function renderBattleSpeedBarHtml() {
+    let spd = ui.battleSpeed, isEn = getLang() === "en";
+    return `
+    <div class="battle-speed-bar" data-no-i18n="1">
+      <span class="battle-speed-label">${isEn ? "\u23E9 Battle Speed:" : "\u23E9 \u6218\u6597\u901F\u5EA6\uFF1A"}</span>
+      <div class="battle-speed-pills">
+        ${[
+      [1, "1\xD7"],
+      [2, "2\xD7"],
+      [4, "4\xD7"],
+      [0, isEn ? "Instant" : "\u77AC\u95F4"]
+    ].map(([v, lbl]) => `<button type="button" class="pill ${spd === v ? "active" : ""}" data-set-battle-speed="${v}">${lbl}</button>`).join("")}
+      </div>
+    </div>
+  `;
+  }
+  function bindBattleSpeedControls(container) {
+    container && container.querySelectorAll("[data-set-battle-speed]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), setBattleSpeed(Number(btn.dataset.setBattleSpeed));
+      };
+    });
+  }
+  var AFF_COLORS = {
     verdant: "#34d399",
     spark: "#facc15",
     tide: "#38bdf8",
@@ -6275,6 +6445,7 @@
     lastTutKey: "",
     lastMetricsRev: -1,
     metricsTick: 0,
+    battleSpeed: readBattleSpeed(),
     dailySquadDate: "",
     pendingRefCode: "",
     globalBoard: null,
@@ -6883,7 +7054,7 @@
       <div class="exp-card ${exp.status === "completed" ? "done" : exp.status === "running" ? "running" : ""}" data-exp-uid="${exp.uid}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div>
-            <span class="badge">${kindZh}</span>
+            <span class="badge">${kindZh} \xB7 S${exp.tierStage || 1}</span>
             <b style="margin-left:4px">${escapeHtml(exp.title)}</b>
           </div>
           <span class="muted mono" style="font-size:11px">\u9700 ${exp.slotsNeed} \u5F20</span>
@@ -8279,13 +8450,14 @@
       </div>
 
       <div class="box" style="grid-column: 1 / -1">
-        <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u7BA1\u7406\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 5 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
+        <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
         <div class="muted" style="font-size:12px;margin-bottom:10px">
           \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6
         </div>
         <div class="muted" style="font-size:12px;margin-bottom:10px">
           \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
         </div>
+        <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
           <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
@@ -8293,7 +8465,7 @@
         </div>
       </div>
     </div>
-  `, document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
+  `, bindBattleSpeedControls(main), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
       btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
@@ -8499,17 +8671,35 @@
         let activeBuffPills = (tw.buffs || []).map((bid) => {
           let bd = ROGUE_BUFF_BY_ID[bid];
           return bd ? `<span class="rogue-buff-pill" style="--rc:${bd.color}" title="${escapeHtml(bd.desc)}">${bd.icon} ${bd.name}</span>` : "";
-        }).join(""), enemy = tw.enemy;
+        }).join(""), enemy = tw.enemy, ladderHtml = `
+        <div class="tower-ladder">
+          ${TOWER_FLOOR_CONFIG.map((cfg, idx) => {
+          let fl = idx + 1, done = fl <= tw.clearedFloors, cur = fl === tw.floor && tw.status === "active", icon = cfg.isBoss ? "\u{1F451}" : cfg.cardDrop ? "\u{1F9EC}" : cfg.isElite ? "\u2694" : cfg.mutCount >= 2 ? "\u{1F9EA}" : `${fl}`, tip = `\u7B2C ${fl} \u5C42\uFF08${cfg.tierTag}\uFF09\uFF1A\u8D44\u6E90 \xD7${cfg.resMult}${cfg.mutCount ? ` \xB7 \u5B9A\u5411\u8BF1\u53D8\xD7${cfg.mutCount}` : ""}${cfg.shinyBonus ? ` \xB7 \u9AD8\u80FD\xD7${cfg.shinyBonus}` : ""}${cfg.cardDrop ? " \xB7 \u7F3A\u53E3\u4EB2\u4EE3\u5361" : ""}${cfg.ticketTier ? " \xB7 \u514D\u8D39\u5361\u5305\u5238" : ""}`;
+          return `
+              <div class="tower-step ${done ? "done" : cur ? "current" : ""} ${cfg.isBoss ? "boss" : cfg.isElite ? "elite" : ""}" title="${escapeHtml(tip)}">
+                <div class="tower-step-num">F${fl}</div>
+                <div class="tower-step-icon">${done ? "\u2713" : icon}</div>
+              </div>
+            `;
+        }).join("")}
+        </div>
+      `, rewardPreview = enemy ? [
+          `<span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span>`,
+          formatMutagenSummary(enemy.rewardMutagens || { [enemy.rewardMutagen]: 1 }),
+          enemy.rewardCardDrop ? "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71" : "",
+          enemy.rewardTicketPackId ? `\u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""
+        ].filter(Boolean).join(" \xB7 ") : "", rerollsLeft = Number.isInteger(tw.rerollsLeft) ? tw.rerollsLeft : 0;
         bodyHtml = `
         ${dailyTowerNote}
         <div class="tower-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
               <h3 style="margin:0">\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C ${tw.clearedFloors} / ${tw.maxFloor} \u5C42 <span class="muted mono" style="font-size:12px">\uFF08\u654C\u5B9A\u9636 ${tw.refStage}\uFF09</span></h3>
-              <div class="muted" style="font-size:12px">\u5DF2\u901A\u5173\u5C42\u5956\u52B1\u5DF2\u5B9E\u65F6\u5165\u8D26\uFF0C\u5E78\u5B58\u4FDD\u5E95 25% \u8840\u3001\u9635\u4EA1 15% \u8840\u8FDB\u5165\u4E0B\u5C42</div>
+              <div class="muted" style="font-size:12px">\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361</div>
             </div>
             <button class="danger" id="btnAbandonTower">\u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E</button>
           </div>
+          ${ladderHtml}
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <span class="muted" style="font-size:12px">\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A</span>
             ${activeBuffPills || '<span class="muted" style="font-size:12px">\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09</span>'}
@@ -8517,17 +8707,25 @@
 
           ${tw.status === "choose_buff" ? `
             <div>
-              <div style="font-weight:800;margin-bottom:10px;color:var(--gold)">\u2728 \u7B2C ${tw.clearedFloors} \u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="font-weight:800;color:var(--gold)">\u2728 \u7B2C ${tw.clearedFloors} \u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A</div>
+                <button type="button" id="btnRerollTowerBuff" ${rerollsLeft > 0 ? "" : "disabled"}>\u{1F3B2} \u5237\u65B0\u7A81\u53D8 (\u5269 ${rerollsLeft} \u6B21)</button>
+              </div>
               <div class="rogue-choices">
                 ${(tw.pendingChoices || []).map((bid) => {
           let bd = ROGUE_BUFF_BY_ID[bid];
-          return bd ? `
+          if (!bd) return "";
+          let rarLabel = bd.rarity === "epic" ? "\u53F2\u8BD7" : bd.rarity === "rare" ? "\u7A00\u6709" : "\u666E\u901A";
+          return `
                     <button class="rogue-card" style="--rc:${bd.color}" data-pick-buff="${bd.id}">
-                      <div style="font-size:16px;font-weight:800">${bd.icon} ${escapeHtml(bd.name)}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%">
+                        <span style="font-size:15px;font-weight:800">${bd.icon} ${escapeHtml(bd.name)}</span>
+                        <span class="rogue-rarity-tag ${bd.rarity || "common"}">${rarLabel}</span>
+                      </div>
                       <div class="muted" style="font-size:12.5px;line-height:1.45">${escapeHtml(bd.desc)}</div>
                       <div style="margin-top:auto;font-size:12px;font-weight:700;color:${bd.color}">\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192</div>
                     </button>
-                  ` : "";
+                  `;
         }).join("")}
               </div>
             </div>
@@ -8538,7 +8736,7 @@
                   <div style="font-size:17px;font-weight:800">${enemy.icon} ${escapeHtml(enemy.name)}</div>
                   <div class="muted" style="font-size:12px;margin-top:2px">${escapeHtml(enemy.mechanicDesc)}</div>
                 </div>
-                <span class="badge ${enemy.isBoss ? "new" : ""}">${claimedFloorsToday.includes(enemy.floor) ? "\u4ECA\u65E5\u5DF2\u9886\u5956" : enemy.isBoss ? "\u9996\u9886\u5C42" : `\u7B2C ${enemy.floor} \u5C42`}</span>
+                <span class="badge ${enemy.isBoss ? "new" : ""}">${claimedFloorsToday.includes(enemy.floor) ? "\u4ECA\u65E5\u5DF2\u9886\u5956" : enemy.tierTag || `\u7B2C ${enemy.floor} \u5C42`}</span>
               </div>
               <div class="boss-stats" style="margin:10px 0">
                 <span>\u2764 \u751F\u547D ${fmtNum(enemy.maxHp)}</span>
@@ -8546,9 +8744,9 @@
                 <span>\u514B\u5236\uFF1A${enemy.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}</span>
               </div>
               <div class="boss-reward-box" style="margin-bottom:12px">
-                ${claimedFloorsToday.includes(enemy.floor) ? '<span class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u672C\u5C42\u5956\u52B1\uFF0C\u53EF\u7EE7\u7EED\u901A\u5173\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span>' : `<b>\u901A\u5C42\u5956\u52B1\uFF1A</b><span class="mono" style="color:var(--good)">+${fmtNum(enemy.rewardResAmt)} ${engine.resById[enemy.rewardRes]?.zh || enemy.rewardRes}</span> \xB7 ${MUTAGEN_DEFS[enemy.rewardMutagen]?.icon || "\u{1F9EA}"} ${MUTAGEN_DEFS[enemy.rewardMutagen]?.name || enemy.rewardMutagen} \xD71${enemy.rewardTicketPackId ? ` \xB7 \u{1F39F}\uFE0F ${engine.packById[enemy.rewardTicketPackId]?.zh || enemy.rewardTicketPackId}\u5238\xD71` : ""}`}
+                ${claimedFloorsToday.includes(enemy.floor) ? '<span class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u672C\u5C42\u5956\u52B1\uFF0C\u53EF\u7EE7\u7EED\u901A\u5173\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002</span>' : `<b>\u901A\u5C42\u5956\u52B1\uFF1A</b>${rewardPreview}`}
               </div>
-              <button class="${enemy.isBoss ? "gold" : "primary"}" id="btnFightTowerFloor">\u2694\uFE0F \u8FCE\u6218\u7B2C ${enemy.floor} \u5C42</button>
+              <button class="${enemy.isBoss ? "gold" : "primary"}" id="btnFightTowerFloor">\u2694\uFE0F \u8FCE\u6218\u7B2C ${enemy.floor} \u5C42\uFF08${enemy.tierTag || ""}\uFF09</button>
             </div>
           ` : ""}
         </div>
@@ -8721,18 +8919,21 @@
         <h2>\u2604\uFE0F \u6F14\u5316\u8BD5\u70BC</h2>
         <div class="panel-sub">\u6C38\u4E45\u57FA\u56E0\u9057\u7269 ${ownedRelics.size}/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58 ${engine.getTotalMutagens()} \xB7 \u6700\u9AD8\u722C\u5854\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0 ${unlockedBadgesCount}/12</div>
       </div>
+    <div class="trials-top-controls">
       <div class="pill-group">
         <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
         <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
         <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
         <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
       </div>
+      ${renderBattleSpeedBarHtml()}
+    </div>
     </div>
 
     ${showSquadAndRelics ? relicBarHtml : ""}
     ${showSquadAndRelics ? squadPanelHtml : ""}
     ${bodyHtml}
-  `, main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
+  `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
       btn.onclick = () => {
         sfx.click(), ui.trialsSub = btn.dataset.trialsSub, renderTrialsView();
       };
@@ -8815,6 +9016,15 @@
           isTower: !0,
           towerChoicesPending: !!res.pendingChoices?.length
         }), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
+    btnRerollBuff && (btnRerollBuff.onclick = () => {
+      try {
+        let res = engine.rerollTowerBuffChoices();
+        sfx.click(), toast(`\u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009\uFF08\u5269\u4F59 ${res.rerollsLeft} \u6B21\uFF09`, ""), renderTrialsView();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -8993,8 +9203,12 @@
     stopBattleReplay();
     let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
     box.className = "battle-modal", box.style.maxWidth = "", box.style.width = "";
-    let textOnly = isTextMode2(), replaySpeed = 1, cursor = textOnly ? battle.log.length : 1, rewardLines = [];
-    scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
+    let textOnly = isTextMode2(), replaySpeed = ui.battleSpeed, instantStart = textOnly || replaySpeed === 0, cursor = instantStart ? battle.log.length : 1, rewardLines = [];
+    if (scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.bonusCards?.length) {
+      let cList = rewards.bonusCards.map((bc) => `${bc.card.zh}${bc.variant === "shiny" ? "(\u2728\u95EA\u5149)" : ""}${bc.isNew ? "[NEW]" : ""}`).join("\u3001");
+      rewardLines.push(`<div><b>\u{1F9EC} \u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A</b><span style="color:var(--accent)">${escapeHtml(cList)}</span></div>`);
+    }
+    rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
     let renderInner = () => {
       let visible = battle.log.slice(0, cursor), lastEntry = visible[visible.length - 1] || { teamHpPct: 100, enemyHpPct: 100 }, finished = cursor >= battle.log.length;
       box.innerHTML = `
@@ -9007,7 +9221,8 @@
           ${!textOnly && !finished ? `
             <button class="pill ${replaySpeed === 1 ? "active" : ""}" id="btnSpd1">1\xD7</button>
             <button class="pill ${replaySpeed === 2 ? "active" : ""}" id="btnSpd2">2\xD7</button>
-            <button class="pill" id="btnSpdInstant">\u77AC\u95F4\u7ED3\u7B97</button>
+            <button class="pill ${replaySpeed === 4 ? "active" : ""}" id="btnSpd4">4\xD7</button>
+            <button class="pill ${replaySpeed === 0 ? "active" : ""}" id="btnSpdInstant">\u77AC\u95F4</button>
           ` : ""}
           <button class="ghost" id="btnCloseBattle">\u2715</button>
         </div>
@@ -9049,15 +9264,19 @@
       };
       let b1 = document.getElementById("btnSpd1");
       b1 && (b1.onclick = () => {
-        replaySpeed = 1, scheduleNext(), renderInner();
+        replaySpeed = 1, setBattleSpeed(1), scheduleNext(), renderInner();
       });
       let b2 = document.getElementById("btnSpd2");
       b2 && (b2.onclick = () => {
-        replaySpeed = 2, scheduleNext(), renderInner();
+        replaySpeed = 2, setBattleSpeed(2), scheduleNext(), renderInner();
+      });
+      let b4 = document.getElementById("btnSpd4");
+      b4 && (b4.onclick = () => {
+        replaySpeed = 4, setBattleSpeed(4), scheduleNext(), renderInner();
       });
       let bi = document.getElementById("btnSpdInstant");
       bi && (bi.onclick = () => {
-        stopBattleReplay(), cursor = battle.log.length, renderInner(), battle.won && !textOnly && triggerVictoryFx();
+        stopBattleReplay(), replaySpeed = 0, setBattleSpeed(0), cursor = battle.log.length, renderInner(), battle.won && !textOnly && triggerVictoryFx();
       });
     }, triggerVictoryFx = () => {
       sfx.milestone(), (rewards?.relic || isTower && towerChoicesPending) && celebrateRarePull(box, {
@@ -9067,11 +9286,11 @@
         onBurst: () => sfx.firework(rewards?.relic ? 1.2 : 0.85)
       });
     }, scheduleNext = () => {
-      stopBattleReplay(), !(textOnly || cursor >= battle.log.length) && (battleReplayTimer = setTimeout(() => {
+      stopBattleReplay(), !(textOnly || replaySpeed === 0 || cursor >= battle.log.length) && (battleReplayTimer = setTimeout(() => {
         cursor = Math.min(battle.log.length, cursor + 1), renderInner(), cursor >= battle.log.length ? battle.won && triggerVictoryFx() : scheduleNext();
-      }, replaySpeed === 2 ? 120 : 280));
+      }, replaySpeed === 4 ? 45 : replaySpeed === 2 ? 120 : 280));
     };
-    overlay.classList.remove("hidden"), renderInner(), textOnly ? battle.won && sfx.milestone() : scheduleNext();
+    overlay.classList.remove("hidden"), renderInner(), instantStart ? battle.won && !textOnly ? triggerVictoryFx() : battle.won && sfx.milestone() : scheduleNext();
   }
   function getGuidePageHref() {
     return location.hostname === "127.0.0.1" || location.hostname === "localhost" ? "preview.html" : getLang() === "zh" ? "/zh/guide" : "/guide";
