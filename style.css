@@ -4550,6 +4550,195 @@ button.ghost:hover:not(:disabled) {
   }
 }
 
+/* =====================================================================
+   v11：全服四大排行榜（演化积分 / 试炼战力 / 图鉴收集 / 爬塔荣耀）
+   ===================================================================== */
+.rank-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+.rank-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.rank-stat-box {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.rank-stat-box.active {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--bg-1)), var(--bg-1));
+}
+.rank-stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.rank-stat-val {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text);
+}
+.rank-stat-sub {
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.rank-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+}
+.rank-my-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.rank-my-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--gold) 18%, var(--bg-2));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+  color: var(--gold);
+}
+.rank-formula {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-1);
+  border: 1px dashed var(--border);
+}
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-1);
+  overflow: hidden;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 52px minmax(92px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.rank-row.rank-head {
+  border-top: none;
+  background: var(--bg-2);
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rank-row.self {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-1));
+}
+.rank-pos {
+  font-weight: 800;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.rank-player {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rank-name {
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-detail {
+  font-size: 12px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-stage {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--accent);
+}
+.rank-score {
+  text-align: right;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.rank-score small {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+:root[data-theme="light"] .rank-stat-box,
+:root[data-theme="light"] .rank-toolbar,
+:root[data-theme="light"] .rank-formula,
+:root[data-theme="light"] .rank-list {
+  background: #ffffff;
+}
+:root[data-theme="light"] .rank-stat-sub,
+:root[data-theme="light"] .rank-my-pill,
+:root[data-theme="light"] .rank-score {
+  color: #b45309;
+}
+
+@media (max-width: 640px) {
+  .rank-hero-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rank-stat-val {
+    font-size: 17px;
+  }
+  .rank-row {
+    grid-template-columns: 34px minmax(0, 1fr) 78px;
+    gap: 6px;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .rank-stage {
+    display: none;
+  }
+  .rank-score small {
+    display: none;
+  }
+}
+
 
 /* 外层站点夜游主题样式（仅作用于 body.is-site-body，避免影响嵌入游戏页） */
 :root {

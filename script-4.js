@@ -1,3 +1,286 @@
+        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
+      } catch {
+        ui.rankLoading = !1;
+      }
+      ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    });
+    let btnAutoSq = document.getElementById("btnAutoSquad");
+    btnAutoSq && (btnAutoSq.onclick = () => {
+      try {
+        engine.autoBuildSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnEditSq = document.getElementById("btnEditSquad");
+    btnEditSq && (btnEditSq.onclick = () => openSquadPickerModal());
+    let btnClearSq = document.getElementById("btnClearSquad");
+    btnClearSq && (btnClearSq.onclick = () => {
+      engine.setSquad([]), sfx.click(), renderTrialsView();
+    }), main.querySelectorAll("[data-open-squad-picker]").forEach((el) => {
+      el.onclick = () => openSquadPickerModal();
+    }), main.querySelectorAll("[data-remove-squad]").forEach((el) => {
+      el.onclick = () => {
+        let id = el.dataset.removeSquad;
+        engine.setSquad(engine.state.squad.filter((x) => x !== id)), sfx.click(), renderTrialsView();
+      };
+    }), main.querySelectorAll("[data-counter-boss]").forEach((btn) => {
+      btn.onclick = () => {
+        let b = BOSS_BY_ID[btn.dataset.counterBoss];
+        b && (engine.autoBuildSquad(b.counterAffs), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView());
+      };
+    }), main.querySelectorAll("[data-fight-boss]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let res = engine.challengeExtinctionBoss(btn.dataset.fightBoss);
+          toastNewBadges(res.newBadges), openBattleModal({
+            title: `${res.boss.icon} ${res.boss.name}`,
+            enemyName: res.boss.name,
+            battle: res.battle,
+            rewards: res.rewards,
+            isTower: !1
+          }), renderTrialsView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    });
+    let btnStartTower = document.getElementById("btnStartTower");
+    btnStartTower && (btnStartTower.onclick = () => {
+      try {
+        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnRestartTower = document.getElementById("btnRestartTower");
+    btnRestartTower && (btnRestartTower.onclick = () => {
+      try {
+        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnCloseSum = document.getElementById("btnCloseTowerSummary");
+    btnCloseSum && (btnCloseSum.onclick = () => {
+      engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+    });
+    let btnAbandon = document.getElementById("btnAbandonTower");
+    btnAbandon && (btnAbandon.onclick = () => {
+      let sum = engine.abandonTowerRun();
+      sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
+    });
+    let btnFightFloor = document.getElementById("btnFightTowerFloor");
+    btnFightFloor && (btnFightFloor.onclick = () => {
+      try {
+        let res = engine.fightTowerFloor();
+        toastNewBadges(res.newBadges), openBattleModal({
+          title: `\u{1F5FC} ${res.enemy.name}`,
+          enemyName: res.enemy.shortName || res.enemy.name,
+          battle: res.battle,
+          rewards: res.rewards,
+          isTower: !0,
+          towerChoicesPending: !!res.pendingChoices?.length
+        }), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
+    btnRerollBuff && (btnRerollBuff.onclick = () => {
+      try {
+        let res = engine.rerollTowerBuffChoices();
+        sfx.click(), toast(`\u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009\uFF08\u5269\u4F59 ${res.rerollsLeft} \u6B21\uFF09`, ""), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }), main.querySelectorAll("[data-pick-buff]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let res = engine.chooseTowerBuff(btn.dataset.pickBuff);
+          sfx.milestone(), toast(`\u5DF2\u9009\u62E9\u7A81\u53D8\u300C${res.buff.name}\u300D\uFF01`, "good"), renderTrialsView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
+      btn.onclick = () => {
+        let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
+        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < 5 ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
+      };
+    });
+    let btnDailyAuto = document.getElementById("btnDailyAutoPick");
+    btnDailyAuto && (btnDailyAuto.onclick = () => {
+      let { challenge: ch } = engine.getDailyChallengeStatus(), counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
+      ui.dailySquad = [...counters, ...rest].slice(0, 5).map((c) => c.id), sfx.click(), renderTrialsView();
+    });
+    let btnRefGb = document.getElementById("btnRefreshGlobalBoard");
+    btnRefGb && (btnRefGb.onclick = () => {
+      sfx.click();
+      let { challenge: ch } = engine.getDailyChallengeStatus();
+      refreshGlobalDailyBoard(ch.dateKey);
+    });
+    let submitCurrentDailyToCloud = async () => {
+      if (!hasGfs()) return;
+      let { challenge: ch, record: rec } = engine.getDailyChallengeStatus();
+      if (!rec || (rec.bestTotal || 0) <= 0) return;
+      let bossSq = rec.bossSquad?.length ? rec.bossSquad : ui.dailySquad || [], towerSq = rec.towerSquad?.length ? rec.towerSquad : ui.dailySquad || [], eqBadge = engine.state.equippedBadge && ACHIEVEMENT_BY_ID[engine.state.equippedBadge]?.icon || "", pMeta = getPlayerMeta();
+      await syncNickname(pMeta.playerName);
+      let out = await submitGlobalDailyScore({
+        dateKey: ch.dateKey,
+        bossSquad: rec.bossBest > 0 ? bossSq : [],
+        towerSquad: rec.towerBest > 0 ? towerSq : [],
+        bossScore: rec.bossBest || 0,
+        towerScore: rec.towerBest || 0,
+        grade: getScoreGrade(rec.bestTotal || 0).grade,
+        badge: eqBadge,
+        avatar: pMeta.avatar || "\u{1F464}"
+      });
+      out.ok && (toast(`\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #${out.rank ?? "-"}\uFF08${out.best} \u5206\uFF09`, "good"), refreshGlobalDailyBoard(ch.dateKey));
+    }, btnDailyBoss = document.getElementById("btnPlayDailyBoss");
+    btnDailyBoss && (btnDailyBoss.onclick = () => {
+      try {
+        let res = engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
+        toastNewBadges(res.newBadges), openBattleModal({
+          title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
+          enemyName: res.challenge.boss.shortName,
+          battle: res.battle,
+          rewards: res.rewards,
+          isTower: !1,
+          scoreSummary: `\u6BCF\u65E5 Boss \u5F97\u5206\uFF1A${res.score}\uFF08${getScoreGrade(res.score).grade}\uFF09`
+        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnDailyTower = document.getElementById("btnPlayDailyTower");
+    btnDailyTower && (btnDailyTower.onclick = () => {
+      try {
+        let res = engine.playDailyTower(ui.dailySquad, getPlayerMeta());
+        toastNewBadges(res.newBadges);
+        let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
+        for (let fr of res.floorResults) {
+          mergedLog.push({ round: `F${fr.enemy.floor}`, text: `=== ${fr.enemy.name}\uFF08\u5C42\u5206 ${fr.floorScore}\uFF09===`, tone: "info", teamHpPct: 100, enemyHpPct: 100 });
+          for (let l of fr.battle.log) mergedLog.push(l);
+        }
+        openBattleModal({
+          title: `\u{1F5FC} \u6BCF\u65E5\u901F\u901A\u5854\uFF08${res.clearedFloors}/3 \u5C42 \xB7 \u5F97\u5206 ${res.score}\uFF09`,
+          enemyName: lastFloor?.enemy?.shortName || "\u6BCF\u65E5\u901F\u901A\u5854",
+          battle: { won: res.wonAll, log: mergedLog },
+          rewards: res.rewards,
+          isTower: !1,
+          scoreSummary: `\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A${res.score}\uFF08\u5DF2\u901A\u5173 ${res.clearedFloors}/3 \u5C42\uFF09`
+        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnCopyRec = document.getElementById("btnCopyReceipt");
+    btnCopyRec && (btnCopyRec.onclick = async () => {
+      try {
+        let code = engine.getMyDailyReceipt(getPlayerMeta());
+        try {
+          await navigator.clipboard.writeText(code), toast("EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK", "good");
+        } catch {
+          prompt("\u590D\u5236\u4F60\u7684\u6BCF\u65E5\u6218\u7EE9\u7801\uFF1A", code);
+        }
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnImpRec = document.getElementById("btnImportReceipt");
+    btnImpRec && (btnImpRec.onclick = () => {
+      let code = document.getElementById("inpFriendReceipt")?.value || "";
+      try {
+        let entry = engine.importFriendScoreReceipt(code);
+        sfx.milestone(), toast(`\u9A8C\u5206\u901A\u8FC7\uFF01\u5DF2\u5BFC\u5165\u300C${entry.playerName}\u300D\u6218\u7EE9\uFF08\u603B\u5206 ${entry.totalScore}\uFF09`, "good"), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }), main.querySelectorAll("[data-equip-badge]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let id = btn.dataset.equipBadge || null, b = engine.equipBadge(id);
+          sfx.click(), syncAccountButton(), toast(b ? `\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C${b.icon} ${b.title}\u300D` : "\u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0", "good"), renderTrialsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), main.querySelectorAll("[data-claim-badge-ms]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let def = engine.claimBadgeMilestone(btn.dataset.claimBadgeMs);
+          sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u5FBD\u7AE0\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def.label}`, "gold"), renderTrialsView(), updateLiveMetrics();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    });
+  }
+  function openSquadPickerModal() {
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    box.className = "picker-modal", box.style.maxWidth = "", box.style.width = "";
+    let picked = [...engine.state.squad || []], renderBody = () => {
+      let pool = engine.data.cards.filter((c) => engine.getTotalCopies(c.id) > 0).map((c) => ({ card: c, st: computeCardCombatStats(c, engine) })).sort((a, b) => b.st.power - a.st.power);
+      box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div>
+          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${5}\uFF09</h3>
+          <div class="muted" style="font-size:12px">\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09</div>
+        </div>
+        <button class="ghost" id="btnClosePicker">\u2715</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="good" id="btnSaveSquad">\u4FDD\u5B58\u5C0F\u961F</button>
+        <button id="btnPickerAutoSquad">\u667A\u80FD\u63A8\u8350</button>
+        <button class="ghost" id="btnPickerClearSquad">\u6E05\u7A7A</button>
+      </div>
+      <div class="picker-grid">
+        ${pool.length ? pool.map(({ card: c, st }) => `
+            <button class="picker-item ${picked.includes(c.id) ? "selected" : ""}" style="--rc:${c.color}" data-pick-sq="${c.id}">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                ${isTextMode2() ? "" : `<div class="picker-thumb">${imgTag(c)}</div>`}
+                <div style="min-width:0">
+                  <div style="font-weight:700;font-size:13px">${escapeHtml(c.zh)} <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span></div>
+                  <div class="muted" style="font-size:11px">${c.affZh.join("/")} \xB7 ${st.roleTag} \xB7 \u2764${st.hp} \u2694${st.atk}</div>
+                </div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--gold);flex-shrink:0">${st.power}</span>
+            </button>
+          `).join("") : '<div class="muted">\u5C1A\u672A\u6301\u6709\u4EFB\u4F55\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u514D\u8D39\u5361\u5305\u5427\uFF01</div>'}
+      </div>
+    `, document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnPickerClearSquad").onclick = () => {
+        picked.length = 0, renderBody();
+      }, document.getElementById("btnPickerAutoSquad").onclick = () => {
+        let auto = engine.autoBuildSquad();
+        picked.length = 0, picked.push(...auto), renderBody();
+      }, document.getElementById("btnSaveSquad").onclick = () => {
+        engine.setSquad(picked), sfx.click(), overlay.classList.add("hidden"), renderTrialsView();
+      }, box.querySelectorAll("[data-pick-sq]").forEach((btn) => {
+        btn.onclick = () => {
+          let id = btn.dataset.pickSq, idx = picked.indexOf(id);
+          idx >= 0 ? picked.splice(idx, 1) : picked.length < 5 ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderBody();
+        };
+      });
+    };
+    renderBody(), overlay.classList.remove("hidden");
+  }
+  function openBattleModal({ title, enemyName, battle, rewards, isTower, towerChoicesPending = !1, scoreSummary = "" }) {
+    stopBattleReplay();
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    box.className = "battle-modal", box.style.maxWidth = "", box.style.width = "";
+    let textOnly = isTextMode2(), replaySpeed = ui.battleSpeed, instantStart = textOnly || replaySpeed === 0, cursor = instantStart ? battle.log.length : 1, rewardLines = [];
+    if (scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.bonusCards?.length) {
+      let cList = rewards.bonusCards.map((bc) => `${bc.card.zh}${bc.variant === "shiny" ? "(\u2728\u95EA\u5149)" : ""}${bc.isNew ? "[NEW]" : ""}`).join("\u3001");
+      rewardLines.push(`<div><b>\u{1F9EC} \u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A</b><span style="color:var(--accent)">${escapeHtml(cList)}</span></div>`);
+    }
+    rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
+    let renderInner = () => {
+      let visible = battle.log.slice(0, cursor), lastEntry = visible[visible.length - 1] || { teamHpPct: 100, enemyHpPct: 100 }, finished = cursor >= battle.log.length;
+      box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3 style="margin:0">${escapeHtml(title)}</h3>
           ${finished ? `<span class="badge" style="background:${battle.won ? "var(--good)" : "var(--danger)"};color:#0b0e14">${battle.won ? "\u6218\u6597\u80DC\u5229" : "\u6311\u6218\u5931\u5229"}</span>` : '<span class="badge">\u56DE\u653E\u4E2D\u2026</span>'}
         </div>
         <div style="display:flex;gap:6px;align-items:center">

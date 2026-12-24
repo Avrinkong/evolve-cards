@@ -2950,6 +2950,45 @@
         this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
       return this._cache.highestStage = { rev: this._rev, val: maxStage }, maxStage;
     }
+    // ---- 全服四大排行榜指标计算（O(1) _rev 缓存） ----
+    getGlobalRankProfile() {
+      if (this._cache.rankProfile?.rev === this._rev)
+        return this._cache.rankProfile.val;
+      let summary = this.getCollectionSummary(), discovered = Math.max(0, Math.min(122, summary.discovered || 0)), copies = Math.max(0, Math.min(1e7, summary.totalCopies || 0)), stage = Math.max(0, Math.min(10, this.getHighestUnlockedStage() || 0)), relics = Math.max(0, Math.min(8, (this.state.relics || []).length)), bosses = Math.max(0, Math.min(8, (this.state.clearedBosses || []).length)), towerFloor = Math.max(0, Math.min(10, this.state.bestTowerFloor || 0)), badges = Math.max(0, Math.min(12, (this.state.achievements || []).length)), evolutions = Math.max(0, this.state.stats?.evolutions || 0), shinyUnique = 0, mutantUnique = 0, primalUnique = 0, powers = [], leadCard = null, leadPower = -1;
+      for (let c of this.data.cards) {
+        let e = this.state.cards[c.id];
+        if (e && ((e.shiny || 0) > 0 && shinyUnique++, (e.mutant || 0) > 0 && mutantUnique++, (e.primal || 0) > 0 && primalUnique++, this.getTotalCopies(c.id) > 0)) {
+          let st = computeCardCombatStats(c, this);
+          powers.push(st.power), st.power > leadPower && (leadPower = st.power, leadCard = c);
+        }
+      }
+      powers.sort((a, b) => b - a);
+      let top5Power = powers.slice(0, 5).reduce((s, p) => s + p, 0), power = Math.max(0, Math.min(5e7, Math.round(top5Power))), shiny = Math.min(122, shinyUnique), mutant = Math.min(122, mutantUnique), primal = Math.min(122, primalUnique), codexScore = Math.min(
+        1e6,
+        discovered * 100 + shiny * 15 + mutant * 60 + primal * 250
+      ), evoScore = Math.min(
+        1e7,
+        discovered * 100 + stage * 500 + relics * 800 + bosses * 400 + towerFloor * 300 + badges * 250 + shiny * 40 + mutant * 180 + primal * 800 + Math.min(15e3, evolutions * 15) + Math.floor(Math.log10(Math.max(1, power)) * 600)
+      ), towerScore = towerFloor > 0 ? Math.min(1e6, towerFloor * 1e3 + stage * 50 + Math.min(49, bosses * 6)) : 0, lead = leadCard ? String(leadCard.zh || leadCard.name || "").slice(0, 24) : "", leadEn = leadCard ? String(leadCard.name || leadCard.zh || "").slice(0, 24) : "", val = {
+        power,
+        codexScore,
+        evoScore,
+        towerScore,
+        discovered,
+        copies,
+        shiny,
+        mutant,
+        primal,
+        stage,
+        relics,
+        bosses,
+        towerFloor,
+        badges,
+        lead,
+        leadEn
+      };
+      return this._cache.rankProfile = { rev: this._rev, val }, val;
+    }
     getMilestonesStatus() {
       let claimedSet = new Set(this.state.claimedMilestones || []);
       return MILESTONES.map((m) => {
@@ -4745,7 +4784,121 @@
   }
 
   // gfs-bridge.js
-  var GFS_GAME_ID = "card-evolution";
+  var GFS_GAME_ID = "card-evolution", GLOBAL_RANK_BOARDS = {
+    score: "ce-score",
+    power: "ce-power",
+    codex: "ce-codex",
+    tower: "ce-tower"
+  }, RANK_SYNC_CACHE_KEY = "evolve_cards_rank_sync_v1";
+  function clampInt(v, min, max) {
+    let n = Math.round(Number(v) || 0);
+    return Math.max(min, Math.min(max, n));
+  }
+  function readRankSyncCache() {
+    try {
+      let raw = localStorage.getItem(RANK_SYNC_CACHE_KEY);
+      if (raw) {
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed == "object") return parsed;
+      }
+    } catch {
+    }
+    return {};
+  }
+  function writeRankSyncCache(obj) {
+    try {
+      localStorage.setItem(RANK_SYNC_CACHE_KEY, JSON.stringify(obj));
+    } catch {
+    }
+  }
+  async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
+    if (!hasGfs() || typeof GFS.score != "function" || !profile)
+      return { ok: !1, offline: !0, submitted: 0 };
+    let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
+      {
+        key: "score",
+        game: GLOBAL_RANK_BOARDS.score,
+        score: clampInt(profile.evoScore, 0, 1e7),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          relics: clampInt(profile.relics, 0, 8),
+          tower: clampInt(profile.towerFloor, 0, 10),
+          badges: clampInt(profile.badges, 0, 12),
+          power: clampInt(profile.power, 0, 5e7),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "power",
+        game: GLOBAL_RANK_BOARDS.power,
+        score: clampInt(profile.power, 0, 5e7),
+        meta: {
+          stage: clampInt(profile.stage, 0, 10),
+          discovered: clampInt(profile.discovered, 0, 122),
+          lead: safeLead,
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "codex",
+        game: GLOBAL_RANK_BOARDS.codex,
+        score: clampInt(profile.codexScore, 0, 1e6),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          copies: clampInt(profile.copies, 0, 1e7),
+          shiny: clampInt(profile.shiny, 0, 122),
+          mutant: clampInt(profile.mutant, 0, 122),
+          primal: clampInt(profile.primal, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "tower",
+        game: GLOBAL_RANK_BOARDS.tower,
+        score: clampInt(profile.towerScore, 0, 1e6),
+        meta: {
+          floor: clampInt(profile.towerFloor, 0, 10),
+          stage: clampInt(profile.stage, 0, 10),
+          bosses: clampInt(profile.bosses, 0, 8),
+          relics: clampInt(profile.relics, 0, 8),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      }
+    ], tasks = [], nextCache = { ...cache };
+    for (let sp of specs) {
+      if (sp.score <= 0) continue;
+      let prev = Number(cache[sp.key]) || 0;
+      !force && sp.score <= prev || tasks.push(
+        GFS.score(sp.game, sp.score, "all", { meta: sp.meta }).then((res) => (nextCache[sp.key] = Math.max(prev, sp.score), { key: sp.key, ok: !0, res })).catch((err) => ({ key: sp.key, ok: !1, error: err?.code || err?.message || "score_failed" }))
+      );
+    }
+    if (!tasks.length)
+      return { ok: !0, submitted: 0, skipped: !0, results: [] };
+    let settled = await Promise.all(tasks);
+    return writeRankSyncCache(nextCache), {
+      ok: settled.some((x) => x.ok),
+      submitted: settled.filter((x) => x.ok).length,
+      results: settled
+    };
+  }
+  async function fetchGlobalRankBoard(boardKey, limit = 50) {
+    let game = GLOBAL_RANK_BOARDS[boardKey];
+    if (!game) return { ok: !1, error: "unknown_board" };
+    if (!hasGfs() || typeof GFS.board != "function")
+      return { ok: !1, offline: !0 };
+    try {
+      let res = await GFS.board(game, "all", limit);
+      return !res || !Array.isArray(res.entries) ? { ok: !1, error: "bad_response" } : { ok: !0, ...res };
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "board_failed" };
+    }
+  }
   function hasGfs() {
     return typeof window < "u" && !!window.GFS;
   }
@@ -5558,7 +5711,11 @@
     \u8FCE\u6218\u7B2C: "Fight F",
     \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
     \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
-    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now"
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now",
+    \u5168\u670D\u603B\u699C: "Global Ranks",
+    \u67E5\u770B\u5168\u670D\u603B\u699C: "Global Ranks",
+    \u7EFC\u5408\u6F14\u5316\u79EF\u5206: "Evolution Score",
+    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power"
   };
 
   // i18n.js
@@ -6446,6 +6603,10 @@
     lastMetricsRev: -1,
     metricsTick: 0,
     battleSpeed: readBattleSpeed(),
+    rankBoard: "score",
+    rankCache: {},
+    rankLoading: !1,
+    lastRankSyncAt: 0,
     dailySquadDate: "",
     pendingRefCode: "",
     globalBoard: null,
@@ -6496,11 +6657,95 @@
     let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.totalPacks || 0), evolved = Number(st.totalEvolved || 0);
     return disc * 100 + packs * 10 + evolved * 25;
   }
+  async function syncGlobalRanks(force = !1) {
+    if (!hasGfs() || !engine) return null;
+    let now = Date.now();
+    if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
+    ui.lastRankSyncAt = now;
+    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null;
+    (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
+    let lead = getLang() === "en" && prof.leadEn || prof.lead;
+    return await submitGlobalRankProfile(prof, {
+      avatar: pMeta.avatar || "\u{1F464}",
+      badge: eqBadge ? `${eqBadge.icon}` : "",
+      lead,
+      force
+    });
+  }
+  async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
+    let key = boardKey || "score";
+    if (!hasGfs()) {
+      ui.rankCache[key] = { data: { ok: !1, offline: !0 }, fetchedAt: Date.now() };
+      return;
+    }
+    let cached = ui.rankCache[key];
+    if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
+    ui.rankLoading = !0, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    let res = await fetchGlobalRankBoard(key, 50);
+    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+  }
+  function renderGlobalRanksSectionHtml() {
+    let isEn = getLang() === "en", prof = engine.getGlobalRankProfile(), curKey = ui.rankBoard || "score", boardData = ui.rankCache[curKey]?.data || null, boards = [
+      { key: "score", icon: "\u{1F3C6}", zh: "\u7EFC\u5408\u6F14\u5316\u79EF\u5206", en: "Evolution Score", unit: "PTS", val: prof.evoScore },
+      { key: "power", icon: "\u2694\uFE0F", zh: "\u8BD5\u70BC\u6218\u529B\u699C", en: "Combat Power", unit: "PWR", val: prof.power },
+      { key: "codex", icon: "\u{1F4DA}", zh: "\u56FE\u9274\u6536\u96C6\u699C", en: "Codex Collection", unit: "PTS", val: prof.codexScore },
+      { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
+    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], myRankText = boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
+      let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
+      return curKey === "score" ? detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}` : curKey === "power" ? detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122` : curKey === "codex" ? detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : detail = isEn ? `Floor ${m.floor || 0}/10 \xB7 Bosses ${m.bosses || 0}/8 \xB7 Relics ${m.relics || 0}/8` : `\u7B2C ${m.floor || 0}/10 \u5C42 \xB7 \u9996\u9886 ${m.bosses || 0}/8 \xB7 \u9057\u7269 ${m.relics || 0}/8`, `
+        <div class="rank-row ${isMe ? "self" : ""}">
+          <span class="rank-pos">${medal}</span>
+          <div class="rank-player">
+            <span class="rank-name">${avatar} ${name}${badge}</span>
+            <span class="rank-detail">${detail}</span>
+          </div>
+          <span class="rank-stage">${stageChip}</span>
+          <span class="rank-score">${fmtNum(row.score)} <small>${activeMeta.unit}</small></span>
+        </div>
+      `;
+    }).join(""), formulaText = isEn ? "Score formulas \u2014 Evolution Score: species \xD7100 + stage \xD7500 + relics \xD7800 + bosses \xD7400 + tower \xD7300 + badges \xD7250 + unique rare variants + log10(power)\xD7600. Combat Power: top 5 owned cards. Codex: species \xD7100 + shiny \xD715 + mutant \xD760 + primal \xD7250. Tower: floor \xD71000 + stage \xD750." : "\u8BA1\u5206\u516C\u5F0F \u2014 \u7EFC\u5408\u6F14\u5316\u79EF\u5206\uFF1A\u56FE\u9274\xD7100 + \u6700\u9AD8\u9636\xD7500 + \u9057\u7269\xD7800 + Boss\xD7400 + \u722C\u5854\u5C42\xD7300 + \u5FBD\u7AE0\xD7250 + \u7A00\u6709\u53D8\u4F53 + log10(\u6218\u529B)\xD7600\u3002\u8BD5\u70BC\u6218\u529B\uFF1A\u6301\u6709\u6700\u5F3A 5 \u5361\u6218\u529B\u4E4B\u548C\u3002\u56FE\u9274\u6536\u96C6\uFF1A\u7269\u79CD\xD7100 + \u95EA\u5149\xD715 + \u53D8\u5F02\xD760 + \u539F\u521D\xD7250\u3002\u722C\u5854\u8363\u8000\uFF1A\u5C42\u6570\xD71000 + \u6700\u9AD8\u9636\xD750\u3002";
+    return `
+    <div class="rank-panel" data-no-i18n="1">
+      <div class="rank-hero-grid">
+        ${boards.map((b) => `
+          <button type="button" class="rank-stat-box ${curKey === b.key ? "active" : ""}" data-rank-board="${b.key}">
+            <div class="rank-stat-label">${b.icon} ${isEn ? b.en : b.zh}</div>
+            <div class="rank-stat-val">${b.key === "codex" ? `${prof.discovered}/122` : b.key === "tower" ? `F${prof.towerFloor}/10` : fmtNum(b.val)}</div>
+            <div class="rank-stat-sub">${b.key === "codex" ? `${fmtNum(b.val)} PTS` : b.key === "tower" ? `${fmtNum(b.val)} PTS` : b.unit}</div>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="rank-my-status">
+          <b>${activeMeta.icon} ${isEn ? activeMeta.en : activeMeta.zh}</b>
+          <span class="rank-my-pill">${myRankText}${gapText}</span>
+        </div>
+        <button type="button" class="gold" id="btnSyncGlobalRanks" ${ui.rankLoading ? "disabled" : ""}>
+          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
+        </button>
+      </div>
+
+      <div class="rank-formula">${escapeHtml(formulaText)}</div>
+
+      <div class="rank-list">
+        <div class="rank-row rank-head">
+          <span>#</span>
+          <span>${isEn ? "Player & Progress" : "\u73A9\u5BB6\u4E0E\u8FDB\u5EA6"}</span>
+          <span>${isEn ? "Era" : "\u9636\u4F4D"}</span>
+          <span style="text-align:right">${isEn ? "Score" : "\u5206\u503C"}</span>
+        </div>
+        ${rowsHtml}
+      </div>
+    </div>
+  `;
+  }
   async function maybeCloudSave(force = !1) {
     if (!hasGfs() || !engine) return;
     let now = Date.now();
     if (!force && now - (ui.lastCloudSaveMs || 0) < 12e3) return;
-    ui.lastCloudSaveMs = now, (await cloudSave(engine.state)).queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", "");
+    ui.lastCloudSaveMs = now, (await cloudSave(engine.state)).queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", ""), syncGlobalRanks(!1).catch(() => {
+    });
   }
   async function refreshGlobalDailyBoard(dateKey) {
     if (!hasGfs()) return;
@@ -8399,14 +8644,17 @@
     let main = document.getElementById("mainView"), affCounts = engine.getAffinityCounts(), affTotals = Object.fromEntries(engine.data.affinities.map((a) => [a.id, 0]));
     for (let c of engine.data.cards)
       for (let a of c.aff) affTotals[a]++;
-    let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8), milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser();
+    let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8), milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser(), rankProf = engine.getGlobalRankProfile();
     main.innerHTML = `
     <div class="panel-header">
       <div>
         <h2>\u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891</h2>
         <div class="panel-sub">\u5B9E\u65F6\u67E5\u770B\u8C31\u7CFB\u52A0\u6210\u3001\u4E3B\u529B\u4EA7\u51FA\u6392\u884C\u300110 \u9879\u6F14\u5316\u91CC\u7A0B\u7891\u4E0E\u5B58\u6863\u7EDF\u8BA1</div>
       </div>
-      <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="gold" id="btnOpenGlobalRanks">\u{1F3C5} \u67E5\u770B\u5168\u670D\u603B\u699C</button>
+        <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
+      </div>
     </div>
 
     <div class="stats-grid">
@@ -8455,7 +8703,7 @@
           \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6
         </div>
         <div class="muted" style="font-size:12px;margin-bottom:10px">
-          \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
+          \u{1F3C6} \u7EFC\u5408\u6F14\u5316\u79EF\u5206 <b style="color:var(--gold)">${fmtNum(rankProf.evoScore)}</b> \xB7 \u2694\uFE0F \u6700\u5F3A 5 \u5361\u6218\u529B <b style="color:var(--accent)">${fmtNum(rankProf.power)}</b> \xB7 \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
         </div>
         <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -8465,7 +8713,11 @@
         </div>
       </div>
     </div>
-  `, bindBattleSpeedControls(main), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
+  `, bindBattleSpeedControls(main);
+    let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
+    btnOpenRanks && (btnOpenRanks.onclick = () => {
+      sfx.click(), ui.trialsSub = "ranks", switchTab("trials");
+    }), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
       btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
@@ -8880,7 +9132,9 @@
         </div>
       </div>
     `;
-    } else {
+    } else if (ui.trialsSub === "ranks")
+      !ui.rankCache[ui.rankBoard] && !ui.rankLoading && refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), bodyHtml = renderGlobalRanksSectionHtml();
+    else {
       let ms = engine.getBadgeMilestonesStatus();
       bodyHtml = `
       <div class="badge-ms-bar">
@@ -8924,6 +9178,7 @@
         <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
         <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
         <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
+        <button class="pill ${ui.trialsSub === "ranks" ? "active" : ""}" data-trials-sub="ranks">\u{1F3C5} \u5168\u670D\u603B\u699C</button>
         <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
       </div>
       ${renderBattleSpeedBarHtml()}
@@ -8935,8 +9190,24 @@
     ${bodyHtml}
   `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
       btn.onclick = () => {
-        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, renderTrialsView();
+        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, ui.trialsSub === "ranks" && (syncGlobalRanks(!1).catch(() => {
+        }), refreshGlobalRankBoardView(ui.rankBoard, { force: !1 })), renderTrialsView();
       };
+    }), main.querySelectorAll("[data-rank-board]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.rankBoard = btn.dataset.rankBoard, refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), renderTrialsView();
+      };
+    });
+    let btnSyncRanks = document.getElementById("btnSyncGlobalRanks");
+    btnSyncRanks && (btnSyncRanks.onclick = async () => {
+      sfx.click(), ui.rankLoading = !0, renderTrialsView();
+      try {
+        let res = await syncGlobalRanks(!0);
+        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
+      } catch {
+        ui.rankLoading = !1;
+      }
+      ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
     });
     let btnAutoSq = document.getElementById("btnAutoSquad");
     btnAutoSq && (btnAutoSq.onclick = () => {

@@ -1,3 +1,78 @@
+    "\u751F\u673A\u4EA7\u51FA +35% \xB7 \u6BCF 60s \u7E41\u884D 1 \u5F20\u573A\u4E0A\u6700\u4F4E\u9636\u7269\u79CD": "Verdant +35% \xB7 Breeds lowest active species every 60s",
+    "\u751F\u673A\u4EA7\u51FA +80% \xB7 \u6BCF 35s \u7E41\u884D 1 \u5F20\uFF0815% \u95EA\u5149\uFF09": "Verdant +80% \xB7 Breeds every 35s (15% Shiny)",
+    "\u751F\u673A\u4EA7\u51FA +160% \xB7 \u6BCF 20s \u7E41\u884D 1 \u5F20\uFF0830% \u95EA\u5149\uFF09": "Verdant +160% \xB7 Breeds every 20s (30% Shiny)",
+    "\u96F7\u7535\u76F8\u90BB\u683C +35% \xB7 \u50AC\u5316 \xD71.5": "Adjacent Spark +35% \xB7 Catalyze \xD71.5",
+    "\u96F7\u7535\u76F8\u90BB\u683C +75% \xB7 \u50AC\u5316 \xD72 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 25%": "Adjacent Spark +75% \xB7 Catalyze \xD72 \xB7 Free pack CD +25% faster",
+    "\u96F7\u7535\u76F8\u90BB\u683C +140% \xB7 \u50AC\u5316 \xD73 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 50%": "Adjacent Spark +140% \xB7 Catalyze \xD73 \xB7 Free pack CD +50% faster",
+    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 4%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +4% per unlocked era (cap +100%)",
+    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 8%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +8% per unlocked era (cap +100%)",
+    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 12%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +12% per unlocked era (cap +100%)",
+    "\u5408\u6210\u8017\u6750 -15% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.6": "Evolve cost -15% \xB7 Variant odds \xD71.6",
+    "\u5408\u6210\u8017\u6750 -30% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD72.4": "Evolve cost -30% \xB7 Variant odds \xD72.4",
+    "\u5408\u6210\u8017\u6750 -45% \xB7 \u53D8\u4F53 \xD73.0 \xB7 20% \u5408\u6210\u514D\u8017\u4EB2\u4EE3": "Evolve cost -45% \xB7 Variants \xD73.0 \xB7 20% free parent",
+    "\u63D0\u7EAF\u8FD4\u8FD8 +25% \xB7 \u79BB\u7EBF\u4E0A\u9650 +4h": "Recycle yield +25% \xB7 Offline cap +4h",
+    "\u63D0\u7EAF\u8FD4\u8FD8 +55% \xB7 \u79BB\u7EBF\u4E0A\u9650 +12h \xB7 \u5168\u76D8 +25%": "Recycle +55% \xB7 Offline +12h \xB7 Global +25%",
+    "\u63D0\u7EAF\u8FD4\u8FD8 +85% \xB7 \u79BB\u7EBF\u4E0A\u9650 +24h \xB7 \u5168\u76D8 +55%": "Recycle +85% \xB7 Offline +24h \xB7 Global +55%",
+    "\u5408\u6210 18% \u89E6\u53D1\u300C\u7EF4\u5EA6\u53CC\u4EA7 \xD72\u300D": "18% chance to double-craft evolved card",
+    "\u5408\u6210 35% \u53CC\u4EA7 \xB7 \u5168\u76D8 15% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90": "35% double-craft \xB7 15% overflow to next resource",
+    "\u5408\u6210 60% \u53CC\u4EA7 \xB7 \u5168\u76D8 35% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90": "60% double-craft \xB7 35% overflow to next resource",
+    "\u6BCF\u56DE\u5408\u5168\u4F53\u56DE\u590D 4% \u6700\u5927\u751F\u547D": "Heal entire squad 4% max HP each turn",
+    "\u666E\u653B\u9644\u52A0 15% \u611F\u7535\u771F\u5B9E\u8FFD\u4F24": "Basic attacks deal +15% true arc damage",
+    "\u53D7\u5230\u7684\u4F24\u5BB3\u51CF\u514D 18%": "Reduce incoming damage by 18%",
+    "\u66B4\u51FB\u7387 +12% \xB7 \u66B4\u51FB\u4F24\u5BB3 +25%": "Crit rate +12% \xB7 Crit DMG +25%",
+    "\u5F00\u6218\u83B7\u5F97 22% \u6700\u5927\u751F\u547D\u62A4\u76FE": "Start battle with 22% max HP shield",
+    "\u6240\u6709\u4E3B\u52A8\u6280\u80FD\u4F24\u5BB3 +22%": "Active skill effects & DMG +22%",
+    \u751F\u673A\u5171\u9E23: "Verdant Resonance",
+    \u96F7\u7535\u8D85\u9891: "Spark Overclock",
+    \u6F6E\u6C50\u7F13\u51B2: "Tide Buffer",
+    \u7194\u706B\u72C2\u70ED: "Ember Fury",
+    \u6676\u5CA9\u62A4\u4F53: "Stone Guard",
+    \u661F\u8F89\u589E\u5E45: "Astral Amp",
+    // === 诱变剂 / 遗物 / Boss / 突变 / 词缀 / 徽章 ===
+    \u751F\u673A\u8BF1\u53D8\u5242: "Verdant Mutagen",
+    \u96F7\u7535\u8BF1\u53D8\u5242: "Spark Mutagen",
+    \u6F6E\u6C50\u8BF1\u53D8\u5242: "Tide Mutagen",
+    \u7194\u706B\u8BF1\u53D8\u5242: "Ember Mutagen",
+    \u6676\u5CA9\u8BF1\u53D8\u5242: "Stone Mutagen",
+    \u661F\u8F89\u8BF1\u53D8\u5242: "Astral Mutagen",
+    \u9AD8\u80FD\u8BF1\u53D8\u5242: "Primal Mutagen",
+    "\u5F00\u5305\u751F\u673A\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Verdant weight \xD73.5",
+    "\u5F00\u5305\u96F7\u7535\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Spark weight \xD73.5",
+    "\u5F00\u5305\u6F6E\u6C50\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Tide weight \xD73.5",
+    "\u5F00\u5305\u7194\u706B\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Ember weight \xD73.5",
+    "\u5F00\u5305\u6676\u5CA9\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Stone weight \xD73.5",
+    "\u5F00\u5305\u661F\u8F89\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Astral weight \xD73.5",
+    "\u5F00\u5305\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u6982\u7387 \xD73.0": "Variant pull odds \xD73.0",
+    \u538C\u6C27\u751F\u7269\u819C: "Anaerobic Film",
+    \u5730\u70ED\u7ED3\u6676\u6838: "Geothermal Core",
+    \u6DF1\u6D77\u907F\u96BE\u8231: "Abyssal Bunker",
+    \u8D85\u5BFC\u9176\u539F\u6838: "Superconducting Enzyme",
+    \u7384\u6B66\u91CD\u7532\u58F3: "Basalt Carapace",
+    \u65B0\u751F\u4EE3\u66D9\u5149: "Cenozoic Dawn",
+    \u6234\u68EE\u8C10\u632F\u5668: "Dyson Resonator",
+    \u6C38\u6052\u5947\u70B9\u79CD: "Eternal Spark Seed",
+    "\u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +10%": "Ecosystem output +10%",
+    "\u5408\u6210\u8017\u6750 -8%\uFF08\u4E0E\u7194\u706B\u53E0\u52A0\uFF0C\u4E0A\u9650 -60%\uFF09": "Evolve cost -8% (cap -60%)",
+    "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650 +1": "Board capacity +1",
+    "\u5168\u6D3E\u9063\u961F\u4F0D\u901F\u5EA6 +20%": "Expedition speed +20%",
+    "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387 \xD71.35": "Variant odds \xD71.35",
+    "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650\u518D +1\uFF08\u603B\u4E0A\u9650 14 \u683C\uFF09": "Board capacity +1 more (max 14)",
+    "\u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +18%": "Ecosystem output +18%",
+    "\u5408\u6210\u53CC\u4EA7\u6982\u7387 +10% \xB7 \u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +22%\uFF08\u53CC\u4EA7\u4E0A\u9650 70%\uFF09": "Double-craft +10% \xB7 Board +22% (cap 70%)",
+    \u5927\u6C27\u5316\u5371\u673A: "Great Oxidation Event",
+    \u96EA\u7403\u5730\u7403\u51B0\u671F: "Snowball Earth",
+    \u5965\u9676\u7EAA\u4F3D\u9A6C\u66B4: "Ordovician Gamma Burst",
+    \u6CE5\u76C6\u7EAA\u6DF1\u6D77\u7F3A\u6C27: "Devonian Anoxia",
+    \u4E8C\u53E0\u7EAA\u5927\u706B\u5C71: "Permian Great Dying",
+    \u767D\u57A9\u7EAA\u5C0F\u884C\u661F: "Cretaceous Impact",
+    \u6234\u68EE\u71B5\u589E\u98CE\u66B4: "Dyson Entropy Storm",
+    \u5B87\u5B99\u70ED\u5BC2\u5947\u70B9: "Cosmic Heat Death",
+    "24 \u4EBF\u5E74\u524D \xB7 \u539F\u59CB\u6C64 / \u539F\u6838": "2.4B yrs ago \xB7 Soup / Prokaryote",
+    "7 \u4EBF\u5E74\u524D \xB7 \u539F\u6838\u65F6\u4EE3": "700M yrs ago \xB7 Prokaryote",
+    "4.4 \u4EBF\u5E74\u524D \xB7 \u771F\u6838\u65F6\u4EE3": "440M yrs ago \xB7 Eukaryote",
+    "3.7 \u4EBF\u5E74\u524D \xB7 \u591A\u7EC6\u80DE\u65F6\u4EE3": "370M yrs ago \xB7 Multicell",
+    "2.5 \u4EBF\u5E74\u524D \xB7 \u8FDC\u53E4\u6D77\u6D0B": "250M yrs ago \xB7 Ancient Ocean",
+    "6600 \u4E07\u5E74\u524D \xB7 \u767B\u9646\u65F6\u4EE3": "66M yrs ago \xB7 Landfall",
     "\u661F\u9645\u524D\u591C \xB7 \u667A\u6167\u90E8\u843D": "Eve of Stars \xB7 Tribe",
     "\u7EC8\u7109\u8BD5\u70BC \xB7 \u661F\u9645\u7EAA\u5143": "Final Trial \xB7 Interstellar",
     "\u6BCF 2 \u56DE\u5408\u91CA\u653E\u300C\u6D3B\u6027\u6C27\u6BD2\u96FE\u300D\uFF0C\u5BF9\u5168\u4F53\u961F\u5458\u9020\u6210\u6BD2\u7D20\u4F24\u5BB3\u3002": "Every 2 turns unleashes toxic oxygen AoE across the squad.",
@@ -585,6 +660,10 @@
     lastMetricsRev: -1,
     metricsTick: 0,
     battleSpeed: readBattleSpeed(),
+    rankBoard: "score",
+    rankCache: {},
+    rankLoading: !1,
+    lastRankSyncAt: 0,
     dailySquadDate: "",
     pendingRefCode: "",
     globalBoard: null,
@@ -635,11 +714,95 @@
     let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.totalPacks || 0), evolved = Number(st.totalEvolved || 0);
     return disc * 100 + packs * 10 + evolved * 25;
   }
+  async function syncGlobalRanks(force = !1) {
+    if (!hasGfs() || !engine) return null;
+    let now = Date.now();
+    if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
+    ui.lastRankSyncAt = now;
+    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null;
+    (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
+    let lead = getLang() === "en" && prof.leadEn || prof.lead;
+    return await submitGlobalRankProfile(prof, {
+      avatar: pMeta.avatar || "\u{1F464}",
+      badge: eqBadge ? `${eqBadge.icon}` : "",
+      lead,
+      force
+    });
+  }
+  async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
+    let key = boardKey || "score";
+    if (!hasGfs()) {
+      ui.rankCache[key] = { data: { ok: !1, offline: !0 }, fetchedAt: Date.now() };
+      return;
+    }
+    let cached = ui.rankCache[key];
+    if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
+    ui.rankLoading = !0, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    let res = await fetchGlobalRankBoard(key, 50);
+    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+  }
+  function renderGlobalRanksSectionHtml() {
+    let isEn = getLang() === "en", prof = engine.getGlobalRankProfile(), curKey = ui.rankBoard || "score", boardData = ui.rankCache[curKey]?.data || null, boards = [
+      { key: "score", icon: "\u{1F3C6}", zh: "\u7EFC\u5408\u6F14\u5316\u79EF\u5206", en: "Evolution Score", unit: "PTS", val: prof.evoScore },
+      { key: "power", icon: "\u2694\uFE0F", zh: "\u8BD5\u70BC\u6218\u529B\u699C", en: "Combat Power", unit: "PWR", val: prof.power },
+      { key: "codex", icon: "\u{1F4DA}", zh: "\u56FE\u9274\u6536\u96C6\u699C", en: "Codex Collection", unit: "PTS", val: prof.codexScore },
+      { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
+    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], myRankText = boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
+      let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
+      return curKey === "score" ? detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}` : curKey === "power" ? detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122` : curKey === "codex" ? detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : detail = isEn ? `Floor ${m.floor || 0}/10 \xB7 Bosses ${m.bosses || 0}/8 \xB7 Relics ${m.relics || 0}/8` : `\u7B2C ${m.floor || 0}/10 \u5C42 \xB7 \u9996\u9886 ${m.bosses || 0}/8 \xB7 \u9057\u7269 ${m.relics || 0}/8`, `
+        <div class="rank-row ${isMe ? "self" : ""}">
+          <span class="rank-pos">${medal}</span>
+          <div class="rank-player">
+            <span class="rank-name">${avatar} ${name}${badge}</span>
+            <span class="rank-detail">${detail}</span>
+          </div>
+          <span class="rank-stage">${stageChip}</span>
+          <span class="rank-score">${fmtNum(row.score)} <small>${activeMeta.unit}</small></span>
+        </div>
+      `;
+    }).join(""), formulaText = isEn ? "Score formulas \u2014 Evolution Score: species \xD7100 + stage \xD7500 + relics \xD7800 + bosses \xD7400 + tower \xD7300 + badges \xD7250 + unique rare variants + log10(power)\xD7600. Combat Power: top 5 owned cards. Codex: species \xD7100 + shiny \xD715 + mutant \xD760 + primal \xD7250. Tower: floor \xD71000 + stage \xD750." : "\u8BA1\u5206\u516C\u5F0F \u2014 \u7EFC\u5408\u6F14\u5316\u79EF\u5206\uFF1A\u56FE\u9274\xD7100 + \u6700\u9AD8\u9636\xD7500 + \u9057\u7269\xD7800 + Boss\xD7400 + \u722C\u5854\u5C42\xD7300 + \u5FBD\u7AE0\xD7250 + \u7A00\u6709\u53D8\u4F53 + log10(\u6218\u529B)\xD7600\u3002\u8BD5\u70BC\u6218\u529B\uFF1A\u6301\u6709\u6700\u5F3A 5 \u5361\u6218\u529B\u4E4B\u548C\u3002\u56FE\u9274\u6536\u96C6\uFF1A\u7269\u79CD\xD7100 + \u95EA\u5149\xD715 + \u53D8\u5F02\xD760 + \u539F\u521D\xD7250\u3002\u722C\u5854\u8363\u8000\uFF1A\u5C42\u6570\xD71000 + \u6700\u9AD8\u9636\xD750\u3002";
+    return `
+    <div class="rank-panel" data-no-i18n="1">
+      <div class="rank-hero-grid">
+        ${boards.map((b) => `
+          <button type="button" class="rank-stat-box ${curKey === b.key ? "active" : ""}" data-rank-board="${b.key}">
+            <div class="rank-stat-label">${b.icon} ${isEn ? b.en : b.zh}</div>
+            <div class="rank-stat-val">${b.key === "codex" ? `${prof.discovered}/122` : b.key === "tower" ? `F${prof.towerFloor}/10` : fmtNum(b.val)}</div>
+            <div class="rank-stat-sub">${b.key === "codex" ? `${fmtNum(b.val)} PTS` : b.key === "tower" ? `${fmtNum(b.val)} PTS` : b.unit}</div>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="rank-my-status">
+          <b>${activeMeta.icon} ${isEn ? activeMeta.en : activeMeta.zh}</b>
+          <span class="rank-my-pill">${myRankText}${gapText}</span>
+        </div>
+        <button type="button" class="gold" id="btnSyncGlobalRanks" ${ui.rankLoading ? "disabled" : ""}>
+          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
+        </button>
+      </div>
+
+      <div class="rank-formula">${escapeHtml(formulaText)}</div>
+
+      <div class="rank-list">
+        <div class="rank-row rank-head">
+          <span>#</span>
+          <span>${isEn ? "Player & Progress" : "\u73A9\u5BB6\u4E0E\u8FDB\u5EA6"}</span>
+          <span>${isEn ? "Era" : "\u9636\u4F4D"}</span>
+          <span style="text-align:right">${isEn ? "Score" : "\u5206\u503C"}</span>
+        </div>
+        ${rowsHtml}
+      </div>
+    </div>
+  `;
+  }
   async function maybeCloudSave(force = !1) {
     if (!hasGfs() || !engine) return;
     let now = Date.now();
     if (!force && now - (ui.lastCloudSaveMs || 0) < 12e3) return;
-    ui.lastCloudSaveMs = now, (await cloudSave(engine.state)).queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", "");
+    ui.lastCloudSaveMs = now, (await cloudSave(engine.state)).queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", ""), syncGlobalRanks(!1).catch(() => {
+    });
   }
   async function refreshGlobalDailyBoard(dateKey) {
     if (!hasGfs()) return;
@@ -2538,14 +2701,17 @@
     let main = document.getElementById("mainView"), affCounts = engine.getAffinityCounts(), affTotals = Object.fromEntries(engine.data.affinities.map((a) => [a.id, 0]));
     for (let c of engine.data.cards)
       for (let a of c.aff) affTotals[a]++;
-    let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8), milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser();
+    let topCards = engine.data.cards.map((c) => ({ card: c, rate: engine.getCardRate(c.id, affCounts) })).filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 8), milestones = engine.getMilestonesStatus(), claimedCount = milestones.filter((m) => m.claimed).length, user = accountMgr.getCurrentUser(), rankProf = engine.getGlobalRankProfile();
     main.innerHTML = `
     <div class="panel-header">
       <div>
         <h2>\u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891</h2>
         <div class="panel-sub">\u5B9E\u65F6\u67E5\u770B\u8C31\u7CFB\u52A0\u6210\u3001\u4E3B\u529B\u4EA7\u51FA\u6392\u884C\u300110 \u9879\u6F14\u5316\u91CC\u7A0B\u7891\u4E0E\u5B58\u6863\u7EDF\u8BA1</div>
       </div>
-      <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="gold" id="btnOpenGlobalRanks">\u{1F3C5} \u67E5\u770B\u5168\u670D\u603B\u699C</button>
+        <button class="primary" id="btnOpenAccountPanel">${user ? `${user.avatar} \u7BA1\u7406\u8D26\u53F7 (${escapeHtml(user.nickname)})` : "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7"}</button>
+      </div>
     </div>
 
     <div class="stats-grid">
@@ -2594,7 +2760,7 @@
           \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6
         </div>
         <div class="muted" style="font-size:12px;margin-bottom:10px">
-          \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
+          \u{1F3C6} \u7EFC\u5408\u6F14\u5316\u79EF\u5206 <b style="color:var(--gold)">${fmtNum(rankProf.evoScore)}</b> \xB7 \u2694\uFE0F \u6700\u5F3A 5 \u5361\u6218\u529B <b style="color:var(--accent)">${fmtNum(rankProf.power)}</b> \xB7 \u{1F3FA} \u57FA\u56E0\u9057\u7269 <b style="color:var(--gold)">${engine.state.relics.length}/8</b> \xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A <b>${engine.state.stats.trialsWon || 0}</b> \xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8 <b>\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42</b> \xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58 <b>${engine.getTotalMutagens()}</b>
         </div>
         <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -2604,7 +2770,11 @@
         </div>
       </div>
     </div>
-  `, bindBattleSpeedControls(main), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
+  `, bindBattleSpeedControls(main);
+    let btnOpenRanks = document.getElementById("btnOpenGlobalRanks");
+    btnOpenRanks && (btnOpenRanks.onclick = () => {
+      sfx.click(), ui.trialsSub = "ranks", switchTab("trials");
+    }), document.getElementById("btnOpenAccountPanel").onclick = () => openAccountModal(), main.querySelectorAll("[data-claim-mile]").forEach((btn) => {
       btn.onclick = () => handleClaimMilestone(btn.dataset.claimMile, btn);
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
@@ -3019,7 +3189,9 @@
         </div>
       </div>
     `;
-    } else {
+    } else if (ui.trialsSub === "ranks")
+      !ui.rankCache[ui.rankBoard] && !ui.rankLoading && refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), bodyHtml = renderGlobalRanksSectionHtml();
+    else {
       let ms = engine.getBadgeMilestonesStatus();
       bodyHtml = `
       <div class="badge-ms-bar">
@@ -3063,6 +3235,7 @@
         <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
         <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
         <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
+        <button class="pill ${ui.trialsSub === "ranks" ? "active" : ""}" data-trials-sub="ranks">\u{1F3C5} \u5168\u670D\u603B\u699C</button>
         <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
       </div>
       ${renderBattleSpeedBarHtml()}
@@ -3074,283 +3247,16 @@
     ${bodyHtml}
   `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
       btn.onclick = () => {
-        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, renderTrialsView();
+        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, ui.trialsSub === "ranks" && (syncGlobalRanks(!1).catch(() => {
+        }), refreshGlobalRankBoardView(ui.rankBoard, { force: !1 })), renderTrialsView();
       };
-    });
-    let btnAutoSq = document.getElementById("btnAutoSquad");
-    btnAutoSq && (btnAutoSq.onclick = () => {
-      try {
-        engine.autoBuildSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnEditSq = document.getElementById("btnEditSquad");
-    btnEditSq && (btnEditSq.onclick = () => openSquadPickerModal());
-    let btnClearSq = document.getElementById("btnClearSquad");
-    btnClearSq && (btnClearSq.onclick = () => {
-      engine.setSquad([]), sfx.click(), renderTrialsView();
-    }), main.querySelectorAll("[data-open-squad-picker]").forEach((el) => {
-      el.onclick = () => openSquadPickerModal();
-    }), main.querySelectorAll("[data-remove-squad]").forEach((el) => {
-      el.onclick = () => {
-        let id = el.dataset.removeSquad;
-        engine.setSquad(engine.state.squad.filter((x) => x !== id)), sfx.click(), renderTrialsView();
-      };
-    }), main.querySelectorAll("[data-counter-boss]").forEach((btn) => {
+    }), main.querySelectorAll("[data-rank-board]").forEach((btn) => {
       btn.onclick = () => {
-        let b = BOSS_BY_ID[btn.dataset.counterBoss];
-        b && (engine.autoBuildSquad(b.counterAffs), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView());
-      };
-    }), main.querySelectorAll("[data-fight-boss]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let res = engine.challengeExtinctionBoss(btn.dataset.fightBoss);
-          toastNewBadges(res.newBadges), openBattleModal({
-            title: `${res.boss.icon} ${res.boss.name}`,
-            enemyName: res.boss.name,
-            battle: res.battle,
-            rewards: res.rewards,
-            isTower: !1
-          }), renderTrialsView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
+        sfx.click(), ui.rankBoard = btn.dataset.rankBoard, refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), renderTrialsView();
       };
     });
-    let btnStartTower = document.getElementById("btnStartTower");
-    btnStartTower && (btnStartTower.onclick = () => {
+    let btnSyncRanks = document.getElementById("btnSyncGlobalRanks");
+    btnSyncRanks && (btnSyncRanks.onclick = async () => {
+      sfx.click(), ui.rankLoading = !0, renderTrialsView();
       try {
-        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnRestartTower = document.getElementById("btnRestartTower");
-    btnRestartTower && (btnRestartTower.onclick = () => {
-      try {
-        engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnCloseSum = document.getElementById("btnCloseTowerSummary");
-    btnCloseSum && (btnCloseSum.onclick = () => {
-      engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
-    });
-    let btnAbandon = document.getElementById("btnAbandonTower");
-    btnAbandon && (btnAbandon.onclick = () => {
-      let sum = engine.abandonTowerRun();
-      sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
-    });
-    let btnFightFloor = document.getElementById("btnFightTowerFloor");
-    btnFightFloor && (btnFightFloor.onclick = () => {
-      try {
-        let res = engine.fightTowerFloor();
-        toastNewBadges(res.newBadges), openBattleModal({
-          title: `\u{1F5FC} ${res.enemy.name}`,
-          enemyName: res.enemy.shortName || res.enemy.name,
-          battle: res.battle,
-          rewards: res.rewards,
-          isTower: !0,
-          towerChoicesPending: !!res.pendingChoices?.length
-        }), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
-    btnRerollBuff && (btnRerollBuff.onclick = () => {
-      try {
-        let res = engine.rerollTowerBuffChoices();
-        sfx.click(), toast(`\u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009\uFF08\u5269\u4F59 ${res.rerollsLeft} \u6B21\uFF09`, ""), renderTrialsView();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    }), main.querySelectorAll("[data-pick-buff]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let res = engine.chooseTowerBuff(btn.dataset.pickBuff);
-          sfx.milestone(), toast(`\u5DF2\u9009\u62E9\u7A81\u53D8\u300C${res.buff.name}\u300D\uFF01`, "good"), renderTrialsView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
-      btn.onclick = () => {
-        let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
-        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < 5 ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
-      };
-    });
-    let btnDailyAuto = document.getElementById("btnDailyAutoPick");
-    btnDailyAuto && (btnDailyAuto.onclick = () => {
-      let { challenge: ch } = engine.getDailyChallengeStatus(), counters = ch.pool.filter((c) => c.aff.some((a) => ch.boss.counterAffs.includes(a))), rest = ch.pool.filter((c) => !counters.includes(c));
-      ui.dailySquad = [...counters, ...rest].slice(0, 5).map((c) => c.id), sfx.click(), renderTrialsView();
-    });
-    let btnRefGb = document.getElementById("btnRefreshGlobalBoard");
-    btnRefGb && (btnRefGb.onclick = () => {
-      sfx.click();
-      let { challenge: ch } = engine.getDailyChallengeStatus();
-      refreshGlobalDailyBoard(ch.dateKey);
-    });
-    let submitCurrentDailyToCloud = async () => {
-      if (!hasGfs()) return;
-      let { challenge: ch, record: rec } = engine.getDailyChallengeStatus();
-      if (!rec || (rec.bestTotal || 0) <= 0) return;
-      let bossSq = rec.bossSquad?.length ? rec.bossSquad : ui.dailySquad || [], towerSq = rec.towerSquad?.length ? rec.towerSquad : ui.dailySquad || [], eqBadge = engine.state.equippedBadge && ACHIEVEMENT_BY_ID[engine.state.equippedBadge]?.icon || "", pMeta = getPlayerMeta();
-      await syncNickname(pMeta.playerName);
-      let out = await submitGlobalDailyScore({
-        dateKey: ch.dateKey,
-        bossSquad: rec.bossBest > 0 ? bossSq : [],
-        towerSquad: rec.towerBest > 0 ? towerSq : [],
-        bossScore: rec.bossBest || 0,
-        towerScore: rec.towerBest || 0,
-        grade: getScoreGrade(rec.bestTotal || 0).grade,
-        badge: eqBadge,
-        avatar: pMeta.avatar || "\u{1F464}"
-      });
-      out.ok && (toast(`\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #${out.rank ?? "-"}\uFF08${out.best} \u5206\uFF09`, "good"), refreshGlobalDailyBoard(ch.dateKey));
-    }, btnDailyBoss = document.getElementById("btnPlayDailyBoss");
-    btnDailyBoss && (btnDailyBoss.onclick = () => {
-      try {
-        let res = engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
-        toastNewBadges(res.newBadges), openBattleModal({
-          title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
-          enemyName: res.challenge.boss.shortName,
-          battle: res.battle,
-          rewards: res.rewards,
-          isTower: !1,
-          scoreSummary: `\u6BCF\u65E5 Boss \u5F97\u5206\uFF1A${res.score}\uFF08${getScoreGrade(res.score).grade}\uFF09`
-        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnDailyTower = document.getElementById("btnPlayDailyTower");
-    btnDailyTower && (btnDailyTower.onclick = () => {
-      try {
-        let res = engine.playDailyTower(ui.dailySquad, getPlayerMeta());
-        toastNewBadges(res.newBadges);
-        let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
-        for (let fr of res.floorResults) {
-          mergedLog.push({ round: `F${fr.enemy.floor}`, text: `=== ${fr.enemy.name}\uFF08\u5C42\u5206 ${fr.floorScore}\uFF09===`, tone: "info", teamHpPct: 100, enemyHpPct: 100 });
-          for (let l of fr.battle.log) mergedLog.push(l);
-        }
-        openBattleModal({
-          title: `\u{1F5FC} \u6BCF\u65E5\u901F\u901A\u5854\uFF08${res.clearedFloors}/3 \u5C42 \xB7 \u5F97\u5206 ${res.score}\uFF09`,
-          enemyName: lastFloor?.enemy?.shortName || "\u6BCF\u65E5\u901F\u901A\u5854",
-          battle: { won: res.wonAll, log: mergedLog },
-          rewards: res.rewards,
-          isTower: !1,
-          scoreSummary: `\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A${res.score}\uFF08\u5DF2\u901A\u5173 ${res.clearedFloors}/3 \u5C42\uFF09`
-        }), submitCurrentDailyToCloud(), maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnCopyRec = document.getElementById("btnCopyReceipt");
-    btnCopyRec && (btnCopyRec.onclick = async () => {
-      try {
-        let code = engine.getMyDailyReceipt(getPlayerMeta());
-        try {
-          await navigator.clipboard.writeText(code), toast("EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK", "good");
-        } catch {
-          prompt("\u590D\u5236\u4F60\u7684\u6BCF\u65E5\u6218\u7EE9\u7801\uFF1A", code);
-        }
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    });
-    let btnImpRec = document.getElementById("btnImportReceipt");
-    btnImpRec && (btnImpRec.onclick = () => {
-      let code = document.getElementById("inpFriendReceipt")?.value || "";
-      try {
-        let entry = engine.importFriendScoreReceipt(code);
-        sfx.milestone(), toast(`\u9A8C\u5206\u901A\u8FC7\uFF01\u5DF2\u5BFC\u5165\u300C${entry.playerName}\u300D\u6218\u7EE9\uFF08\u603B\u5206 ${entry.totalScore}\uFF09`, "good"), renderTrialsView();
-      } catch (err) {
-        toast(err.message, "warn");
-      }
-    }), main.querySelectorAll("[data-equip-badge]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let id = btn.dataset.equipBadge || null, b = engine.equipBadge(id);
-          sfx.click(), syncAccountButton(), toast(b ? `\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C${b.icon} ${b.title}\u300D` : "\u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0", "good"), renderTrialsView();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    }), main.querySelectorAll("[data-claim-badge-ms]").forEach((btn) => {
-      btn.onclick = () => {
-        try {
-          let def = engine.claimBadgeMilestone(btn.dataset.claimBadgeMs);
-          sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u5FBD\u7AE0\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${def.label}`, "gold"), renderTrialsView(), updateLiveMetrics();
-        } catch (err) {
-          toast(err.message, "warn");
-        }
-      };
-    });
-  }
-  function openSquadPickerModal() {
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "picker-modal", box.style.maxWidth = "", box.style.width = "";
-    let picked = [...engine.state.squad || []], renderBody = () => {
-      let pool = engine.data.cards.filter((c) => engine.getTotalCopies(c.id) > 0).map((c) => ({ card: c, st: computeCardCombatStats(c, engine) })).sort((a, b) => b.st.power - a.st.power);
-      box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div>
-          <h3 style="margin:0">\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08${picked.length}/${5}\uFF09</h3>
-          <div class="muted" style="font-size:12px">\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09</div>
-        </div>
-        <button class="ghost" id="btnClosePicker">\u2715</button>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="good" id="btnSaveSquad">\u4FDD\u5B58\u5C0F\u961F</button>
-        <button id="btnPickerAutoSquad">\u667A\u80FD\u63A8\u8350</button>
-        <button class="ghost" id="btnPickerClearSquad">\u6E05\u7A7A</button>
-      </div>
-      <div class="picker-grid">
-        ${pool.length ? pool.map(({ card: c, st }) => `
-            <button class="picker-item ${picked.includes(c.id) ? "selected" : ""}" style="--rc:${c.color}" data-pick-sq="${c.id}">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0">
-                ${isTextMode2() ? "" : `<div class="picker-thumb">${imgTag(c)}</div>`}
-                <div style="min-width:0">
-                  <div style="font-weight:700;font-size:13px">${escapeHtml(c.zh)} <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span></div>
-                  <div class="muted" style="font-size:11px">${c.affZh.join("/")} \xB7 ${st.roleTag} \xB7 \u2764${st.hp} \u2694${st.atk}</div>
-                </div>
-              </div>
-              <span class="mono" style="font-size:11px;color:var(--gold);flex-shrink:0">${st.power}</span>
-            </button>
-          `).join("") : '<div class="muted">\u5C1A\u672A\u6301\u6709\u4EFB\u4F55\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u514D\u8D39\u5361\u5305\u5427\uFF01</div>'}
-      </div>
-    `, document.getElementById("btnClosePicker").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnPickerClearSquad").onclick = () => {
-        picked.length = 0, renderBody();
-      }, document.getElementById("btnPickerAutoSquad").onclick = () => {
-        let auto = engine.autoBuildSquad();
-        picked.length = 0, picked.push(...auto), renderBody();
-      }, document.getElementById("btnSaveSquad").onclick = () => {
-        engine.setSquad(picked), sfx.click(), overlay.classList.add("hidden"), renderTrialsView();
-      }, box.querySelectorAll("[data-pick-sq]").forEach((btn) => {
-        btn.onclick = () => {
-          let id = btn.dataset.pickSq, idx = picked.indexOf(id);
-          idx >= 0 ? picked.splice(idx, 1) : picked.length < 5 ? picked.push(id) : toast(`\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${5} \u5F20\u5361\u724C`, "warn"), renderBody();
-        };
-      });
-    };
-    renderBody(), overlay.classList.remove("hidden");
-  }
-  function openBattleModal({ title, enemyName, battle, rewards, isTower, towerChoicesPending = !1, scoreSummary = "" }) {
-    stopBattleReplay();
-    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
-    box.className = "battle-modal", box.style.maxWidth = "", box.style.width = "";
-    let textOnly = isTextMode2(), replaySpeed = ui.battleSpeed, instantStart = textOnly || replaySpeed === 0, cursor = instantStart ? battle.log.length : 1, rewardLines = [];
-    if (scoreSummary && rewardLines.push(`<div><b>\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A</b><span style="color:var(--gold);font-weight:800">${escapeHtml(scoreSummary)}</span></div>`), rewards?.relic && rewardLines.push(`<div><b>\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A</b><span style="color:var(--gold);font-weight:800">${rewards.relic.icon} ${escapeHtml(rewards.relic.name)}\uFF08${escapeHtml(rewards.relic.summary)}\uFF09</span></div>`), rewards?.res && Object.keys(rewards.res).length && rewardLines.push(`<div><b>\u8D44\u6E90\u5956\u52B1${rewards.reducedSweep ? "\uFF0820%\u9012\u51CF\uFF09" : ""}\uFF1A</b><span class="mono" style="color:var(--good)">${formatRewardText(rewards.res)}</span></div>`), rewards?.mutagens && Object.keys(rewards.mutagens).length && rewardLines.push(`<div><b>\u5B9A\u5411\u8BF1\u53D8\u5242\uFF1A</b>${formatMutagenSummary(rewards.mutagens)}</div>`), rewards?.bonusCards?.length) {
-      let cList = rewards.bonusCards.map((bc) => `${bc.card.zh}${bc.variant === "shiny" ? "(\u2728\u95EA\u5149)" : ""}${bc.isNew ? "[NEW]" : ""}`).join("\u3001");
-      rewardLines.push(`<div><b>\u{1F9EC} \u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A</b><span style="color:var(--accent)">${escapeHtml(cList)}</span></div>`);
-    }
-    rewards?.ticketPackId && rewardLines.push(`<div><b>\u5361\u5305\u5238\u5956\u52B1\uFF1A</b>\u{1F39F}\uFE0F ${engine.packById[rewards.ticketPackId]?.zh || rewards.ticketPackId} \u514D\u8D39\u5238 \xD71</div>`), rewards?.practiceOnly ? rewardLines.push('<div class="muted">\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002</div>') : rewards?.alreadyClaimedToday && rewardLines.push('<div class="muted">\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002</div>');
-    let renderInner = () => {
-      let visible = battle.log.slice(0, cursor), lastEntry = visible[visible.length - 1] || { teamHpPct: 100, enemyHpPct: 100 }, finished = cursor >= battle.log.length;
-      box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3 style="margin:0">${escapeHtml(title)}</h3>
+        let res = await syncGlobalRanks(!0);

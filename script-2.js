@@ -432,6 +432,45 @@
         this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
       return this._cache.highestStage = { rev: this._rev, val: maxStage }, maxStage;
     }
+    // ---- 全服四大排行榜指标计算（O(1) _rev 缓存） ----
+    getGlobalRankProfile() {
+      if (this._cache.rankProfile?.rev === this._rev)
+        return this._cache.rankProfile.val;
+      let summary = this.getCollectionSummary(), discovered = Math.max(0, Math.min(122, summary.discovered || 0)), copies = Math.max(0, Math.min(1e7, summary.totalCopies || 0)), stage = Math.max(0, Math.min(10, this.getHighestUnlockedStage() || 0)), relics = Math.max(0, Math.min(8, (this.state.relics || []).length)), bosses = Math.max(0, Math.min(8, (this.state.clearedBosses || []).length)), towerFloor = Math.max(0, Math.min(10, this.state.bestTowerFloor || 0)), badges = Math.max(0, Math.min(12, (this.state.achievements || []).length)), evolutions = Math.max(0, this.state.stats?.evolutions || 0), shinyUnique = 0, mutantUnique = 0, primalUnique = 0, powers = [], leadCard = null, leadPower = -1;
+      for (let c of this.data.cards) {
+        let e = this.state.cards[c.id];
+        if (e && ((e.shiny || 0) > 0 && shinyUnique++, (e.mutant || 0) > 0 && mutantUnique++, (e.primal || 0) > 0 && primalUnique++, this.getTotalCopies(c.id) > 0)) {
+          let st = computeCardCombatStats(c, this);
+          powers.push(st.power), st.power > leadPower && (leadPower = st.power, leadCard = c);
+        }
+      }
+      powers.sort((a, b) => b - a);
+      let top5Power = powers.slice(0, 5).reduce((s, p) => s + p, 0), power = Math.max(0, Math.min(5e7, Math.round(top5Power))), shiny = Math.min(122, shinyUnique), mutant = Math.min(122, mutantUnique), primal = Math.min(122, primalUnique), codexScore = Math.min(
+        1e6,
+        discovered * 100 + shiny * 15 + mutant * 60 + primal * 250
+      ), evoScore = Math.min(
+        1e7,
+        discovered * 100 + stage * 500 + relics * 800 + bosses * 400 + towerFloor * 300 + badges * 250 + shiny * 40 + mutant * 180 + primal * 800 + Math.min(15e3, evolutions * 15) + Math.floor(Math.log10(Math.max(1, power)) * 600)
+      ), towerScore = towerFloor > 0 ? Math.min(1e6, towerFloor * 1e3 + stage * 50 + Math.min(49, bosses * 6)) : 0, lead = leadCard ? String(leadCard.zh || leadCard.name || "").slice(0, 24) : "", leadEn = leadCard ? String(leadCard.name || leadCard.zh || "").slice(0, 24) : "", val = {
+        power,
+        codexScore,
+        evoScore,
+        towerScore,
+        discovered,
+        copies,
+        shiny,
+        mutant,
+        primal,
+        stage,
+        relics,
+        bosses,
+        towerFloor,
+        badges,
+        lead,
+        leadEn
+      };
+      return this._cache.rankProfile = { rev: this._rev, val }, val;
+    }
     getMilestonesStatus() {
       let claimedSet = new Set(this.state.claimedMilestones || []);
       return MILESTONES.map((m) => {
@@ -2227,7 +2266,121 @@
   }
 
   // gfs-bridge.js
-  var GFS_GAME_ID = "card-evolution";
+  var GFS_GAME_ID = "card-evolution", GLOBAL_RANK_BOARDS = {
+    score: "ce-score",
+    power: "ce-power",
+    codex: "ce-codex",
+    tower: "ce-tower"
+  }, RANK_SYNC_CACHE_KEY = "evolve_cards_rank_sync_v1";
+  function clampInt(v, min, max) {
+    let n = Math.round(Number(v) || 0);
+    return Math.max(min, Math.min(max, n));
+  }
+  function readRankSyncCache() {
+    try {
+      let raw = localStorage.getItem(RANK_SYNC_CACHE_KEY);
+      if (raw) {
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed == "object") return parsed;
+      }
+    } catch {
+    }
+    return {};
+  }
+  function writeRankSyncCache(obj) {
+    try {
+      localStorage.setItem(RANK_SYNC_CACHE_KEY, JSON.stringify(obj));
+    } catch {
+    }
+  }
+  async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
+    if (!hasGfs() || typeof GFS.score != "function" || !profile)
+      return { ok: !1, offline: !0, submitted: 0 };
+    let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
+      {
+        key: "score",
+        game: GLOBAL_RANK_BOARDS.score,
+        score: clampInt(profile.evoScore, 0, 1e7),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          relics: clampInt(profile.relics, 0, 8),
+          tower: clampInt(profile.towerFloor, 0, 10),
+          badges: clampInt(profile.badges, 0, 12),
+          power: clampInt(profile.power, 0, 5e7),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "power",
+        game: GLOBAL_RANK_BOARDS.power,
+        score: clampInt(profile.power, 0, 5e7),
+        meta: {
+          stage: clampInt(profile.stage, 0, 10),
+          discovered: clampInt(profile.discovered, 0, 122),
+          lead: safeLead,
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "codex",
+        game: GLOBAL_RANK_BOARDS.codex,
+        score: clampInt(profile.codexScore, 0, 1e6),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          copies: clampInt(profile.copies, 0, 1e7),
+          shiny: clampInt(profile.shiny, 0, 122),
+          mutant: clampInt(profile.mutant, 0, 122),
+          primal: clampInt(profile.primal, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "tower",
+        game: GLOBAL_RANK_BOARDS.tower,
+        score: clampInt(profile.towerScore, 0, 1e6),
+        meta: {
+          floor: clampInt(profile.towerFloor, 0, 10),
+          stage: clampInt(profile.stage, 0, 10),
+          bosses: clampInt(profile.bosses, 0, 8),
+          relics: clampInt(profile.relics, 0, 8),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      }
+    ], tasks = [], nextCache = { ...cache };
+    for (let sp of specs) {
+      if (sp.score <= 0) continue;
+      let prev = Number(cache[sp.key]) || 0;
+      !force && sp.score <= prev || tasks.push(
+        GFS.score(sp.game, sp.score, "all", { meta: sp.meta }).then((res) => (nextCache[sp.key] = Math.max(prev, sp.score), { key: sp.key, ok: !0, res })).catch((err) => ({ key: sp.key, ok: !1, error: err?.code || err?.message || "score_failed" }))
+      );
+    }
+    if (!tasks.length)
+      return { ok: !0, submitted: 0, skipped: !0, results: [] };
+    let settled = await Promise.all(tasks);
+    return writeRankSyncCache(nextCache), {
+      ok: settled.some((x) => x.ok),
+      submitted: settled.filter((x) => x.ok).length,
+      results: settled
+    };
+  }
+  async function fetchGlobalRankBoard(boardKey, limit = 50) {
+    let game = GLOBAL_RANK_BOARDS[boardKey];
+    if (!game) return { ok: !1, error: "unknown_board" };
+    if (!hasGfs() || typeof GFS.board != "function")
+      return { ok: !1, offline: !0 };
+    try {
+      let res = await GFS.board(game, "all", limit);
+      return !res || !Array.isArray(res.entries) ? { ok: !1, error: "bad_response" } : { ok: !0, ...res };
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "board_failed" };
+    }
+  }
   function hasGfs() {
     return typeof window < "u" && !!window.GFS;
   }
@@ -3040,7 +3193,11 @@
     \u8FCE\u6218\u7B2C: "Fight F",
     \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
     \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
-    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now"
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now",
+    \u5168\u670D\u603B\u699C: "Global Ranks",
+    \u67E5\u770B\u5168\u670D\u603B\u699C: "Global Ranks",
+    \u7EFC\u5408\u6F14\u5316\u79EF\u5206: "Evolution Score",
+    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power"
   };
 
   // i18n.js
@@ -3266,78 +3423,3 @@
     \u9884\u8BA1\u5927\u6210\u529F\u7387: "Est. Great Success",
     \u6D3E\u9063\u961F\u4F0D: "Expedition Team",
     \u95F2\u7F6E\u5361\u57FA\u7840\u4EA7\u51FA: "Bench output",
-    "\u751F\u673A\u4EA7\u51FA +35% \xB7 \u6BCF 60s \u7E41\u884D 1 \u5F20\u573A\u4E0A\u6700\u4F4E\u9636\u7269\u79CD": "Verdant +35% \xB7 Breeds lowest active species every 60s",
-    "\u751F\u673A\u4EA7\u51FA +80% \xB7 \u6BCF 35s \u7E41\u884D 1 \u5F20\uFF0815% \u95EA\u5149\uFF09": "Verdant +80% \xB7 Breeds every 35s (15% Shiny)",
-    "\u751F\u673A\u4EA7\u51FA +160% \xB7 \u6BCF 20s \u7E41\u884D 1 \u5F20\uFF0830% \u95EA\u5149\uFF09": "Verdant +160% \xB7 Breeds every 20s (30% Shiny)",
-    "\u96F7\u7535\u76F8\u90BB\u683C +35% \xB7 \u50AC\u5316 \xD71.5": "Adjacent Spark +35% \xB7 Catalyze \xD71.5",
-    "\u96F7\u7535\u76F8\u90BB\u683C +75% \xB7 \u50AC\u5316 \xD72 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 25%": "Adjacent Spark +75% \xB7 Catalyze \xD72 \xB7 Free pack CD +25% faster",
-    "\u96F7\u7535\u76F8\u90BB\u683C +140% \xB7 \u50AC\u5316 \xD73 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 50%": "Adjacent Spark +140% \xB7 Catalyze \xD73 \xB7 Free pack CD +50% faster",
-    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 4%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +4% per unlocked era (cap +100%)",
-    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 8%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +8% per unlocked era (cap +100%)",
-    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 12%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +12% per unlocked era (cap +100%)",
-    "\u5408\u6210\u8017\u6750 -15% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.6": "Evolve cost -15% \xB7 Variant odds \xD71.6",
-    "\u5408\u6210\u8017\u6750 -30% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD72.4": "Evolve cost -30% \xB7 Variant odds \xD72.4",
-    "\u5408\u6210\u8017\u6750 -45% \xB7 \u53D8\u4F53 \xD73.0 \xB7 20% \u5408\u6210\u514D\u8017\u4EB2\u4EE3": "Evolve cost -45% \xB7 Variants \xD73.0 \xB7 20% free parent",
-    "\u63D0\u7EAF\u8FD4\u8FD8 +25% \xB7 \u79BB\u7EBF\u4E0A\u9650 +4h": "Recycle yield +25% \xB7 Offline cap +4h",
-    "\u63D0\u7EAF\u8FD4\u8FD8 +55% \xB7 \u79BB\u7EBF\u4E0A\u9650 +12h \xB7 \u5168\u76D8 +25%": "Recycle +55% \xB7 Offline +12h \xB7 Global +25%",
-    "\u63D0\u7EAF\u8FD4\u8FD8 +85% \xB7 \u79BB\u7EBF\u4E0A\u9650 +24h \xB7 \u5168\u76D8 +55%": "Recycle +85% \xB7 Offline +24h \xB7 Global +55%",
-    "\u5408\u6210 18% \u89E6\u53D1\u300C\u7EF4\u5EA6\u53CC\u4EA7 \xD72\u300D": "18% chance to double-craft evolved card",
-    "\u5408\u6210 35% \u53CC\u4EA7 \xB7 \u5168\u76D8 15% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90": "35% double-craft \xB7 15% overflow to next resource",
-    "\u5408\u6210 60% \u53CC\u4EA7 \xB7 \u5168\u76D8 35% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90": "60% double-craft \xB7 35% overflow to next resource",
-    "\u6BCF\u56DE\u5408\u5168\u4F53\u56DE\u590D 4% \u6700\u5927\u751F\u547D": "Heal entire squad 4% max HP each turn",
-    "\u666E\u653B\u9644\u52A0 15% \u611F\u7535\u771F\u5B9E\u8FFD\u4F24": "Basic attacks deal +15% true arc damage",
-    "\u53D7\u5230\u7684\u4F24\u5BB3\u51CF\u514D 18%": "Reduce incoming damage by 18%",
-    "\u66B4\u51FB\u7387 +12% \xB7 \u66B4\u51FB\u4F24\u5BB3 +25%": "Crit rate +12% \xB7 Crit DMG +25%",
-    "\u5F00\u6218\u83B7\u5F97 22% \u6700\u5927\u751F\u547D\u62A4\u76FE": "Start battle with 22% max HP shield",
-    "\u6240\u6709\u4E3B\u52A8\u6280\u80FD\u4F24\u5BB3 +22%": "Active skill effects & DMG +22%",
-    \u751F\u673A\u5171\u9E23: "Verdant Resonance",
-    \u96F7\u7535\u8D85\u9891: "Spark Overclock",
-    \u6F6E\u6C50\u7F13\u51B2: "Tide Buffer",
-    \u7194\u706B\u72C2\u70ED: "Ember Fury",
-    \u6676\u5CA9\u62A4\u4F53: "Stone Guard",
-    \u661F\u8F89\u589E\u5E45: "Astral Amp",
-    // === 诱变剂 / 遗物 / Boss / 突变 / 词缀 / 徽章 ===
-    \u751F\u673A\u8BF1\u53D8\u5242: "Verdant Mutagen",
-    \u96F7\u7535\u8BF1\u53D8\u5242: "Spark Mutagen",
-    \u6F6E\u6C50\u8BF1\u53D8\u5242: "Tide Mutagen",
-    \u7194\u706B\u8BF1\u53D8\u5242: "Ember Mutagen",
-    \u6676\u5CA9\u8BF1\u53D8\u5242: "Stone Mutagen",
-    \u661F\u8F89\u8BF1\u53D8\u5242: "Astral Mutagen",
-    \u9AD8\u80FD\u8BF1\u53D8\u5242: "Primal Mutagen",
-    "\u5F00\u5305\u751F\u673A\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Verdant weight \xD73.5",
-    "\u5F00\u5305\u96F7\u7535\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Spark weight \xD73.5",
-    "\u5F00\u5305\u6F6E\u6C50\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Tide weight \xD73.5",
-    "\u5F00\u5305\u7194\u706B\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Ember weight \xD73.5",
-    "\u5F00\u5305\u6676\u5CA9\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Stone weight \xD73.5",
-    "\u5F00\u5305\u661F\u8F89\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Astral weight \xD73.5",
-    "\u5F00\u5305\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u6982\u7387 \xD73.0": "Variant pull odds \xD73.0",
-    \u538C\u6C27\u751F\u7269\u819C: "Anaerobic Film",
-    \u5730\u70ED\u7ED3\u6676\u6838: "Geothermal Core",
-    \u6DF1\u6D77\u907F\u96BE\u8231: "Abyssal Bunker",
-    \u8D85\u5BFC\u9176\u539F\u6838: "Superconducting Enzyme",
-    \u7384\u6B66\u91CD\u7532\u58F3: "Basalt Carapace",
-    \u65B0\u751F\u4EE3\u66D9\u5149: "Cenozoic Dawn",
-    \u6234\u68EE\u8C10\u632F\u5668: "Dyson Resonator",
-    \u6C38\u6052\u5947\u70B9\u79CD: "Eternal Spark Seed",
-    "\u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +10%": "Ecosystem output +10%",
-    "\u5408\u6210\u8017\u6750 -8%\uFF08\u4E0E\u7194\u706B\u53E0\u52A0\uFF0C\u4E0A\u9650 -60%\uFF09": "Evolve cost -8% (cap -60%)",
-    "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650 +1": "Board capacity +1",
-    "\u5168\u6D3E\u9063\u961F\u4F0D\u901F\u5EA6 +20%": "Expedition speed +20%",
-    "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387 \xD71.35": "Variant odds \xD71.35",
-    "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650\u518D +1\uFF08\u603B\u4E0A\u9650 14 \u683C\uFF09": "Board capacity +1 more (max 14)",
-    "\u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +18%": "Ecosystem output +18%",
-    "\u5408\u6210\u53CC\u4EA7\u6982\u7387 +10% \xB7 \u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +22%\uFF08\u53CC\u4EA7\u4E0A\u9650 70%\uFF09": "Double-craft +10% \xB7 Board +22% (cap 70%)",
-    \u5927\u6C27\u5316\u5371\u673A: "Great Oxidation Event",
-    \u96EA\u7403\u5730\u7403\u51B0\u671F: "Snowball Earth",
-    \u5965\u9676\u7EAA\u4F3D\u9A6C\u66B4: "Ordovician Gamma Burst",
-    \u6CE5\u76C6\u7EAA\u6DF1\u6D77\u7F3A\u6C27: "Devonian Anoxia",
-    \u4E8C\u53E0\u7EAA\u5927\u706B\u5C71: "Permian Great Dying",
-    \u767D\u57A9\u7EAA\u5C0F\u884C\u661F: "Cretaceous Impact",
-    \u6234\u68EE\u71B5\u589E\u98CE\u66B4: "Dyson Entropy Storm",
-    \u5B87\u5B99\u70ED\u5BC2\u5947\u70B9: "Cosmic Heat Death",
-    "24 \u4EBF\u5E74\u524D \xB7 \u539F\u59CB\u6C64 / \u539F\u6838": "2.4B yrs ago \xB7 Soup / Prokaryote",
-    "7 \u4EBF\u5E74\u524D \xB7 \u539F\u6838\u65F6\u4EE3": "700M yrs ago \xB7 Prokaryote",
-    "4.4 \u4EBF\u5E74\u524D \xB7 \u771F\u6838\u65F6\u4EE3": "440M yrs ago \xB7 Eukaryote",
-    "3.7 \u4EBF\u5E74\u524D \xB7 \u591A\u7EC6\u80DE\u65F6\u4EE3": "370M yrs ago \xB7 Multicell",
-    "2.5 \u4EBF\u5E74\u524D \xB7 \u8FDC\u53E4\u6D77\u6D0B": "250M yrs ago \xB7 Ancient Ocean",
-    "6600 \u4E07\u5E74\u524D \xB7 \u767B\u9646\u65F6\u4EE3": "66M yrs ago \xB7 Landfall",
