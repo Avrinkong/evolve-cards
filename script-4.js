@@ -1,3 +1,125 @@
+  function renderTcgCardHtml(card, opts = {}) {
+    let {
+      variant = null,
+      locked = !1,
+      showQty = !1,
+      isNew = !1,
+      clickable = !0,
+      eager = !1,
+      showRate = !0,
+      tiltable = !locked
+    } = opts, totalCopies = engine.getTotalCopies(card.id), v = variant || engine.getBestOwnedVariant(card.id) || "normal", vObj = engine.variantById[v], zeroCopy = !locked && totalCopies === 0, cls = [
+      "tcg-card",
+      locked ? "locked" : `v-${v}`,
+      zeroCopy ? "zero-copy" : "",
+      clickable ? "clickable" : "",
+      tiltable ? "tiltable" : ""
+    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1), star = locked ? 1 : engine.getCardStar(card.id), starBadgeText = star >= 2 ? "\u2605".repeat(star) : "";
+    if (isTextMode2())
+      return `
+      <div class="${["tcg-card", "text-only", locked ? "locked" : "", zeroCopy ? "zero-copy" : "", clickable ? "clickable" : ""].filter(Boolean).join(" ")}" style="--rc:${card.color}" data-card-id="${card.id}">
+        <div class="text-card-top">
+          <div class="text-card-name">
+            <span class="badge rarity">${card.rarity}</span>
+            <span>${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</span>
+            ${starBadgeText ? `<span class="star-pill-inline">${starBadgeText}</span>` : ""}
+          </div>
+          <div class="text-card-badges">
+            ${isNew ? '<span class="badge new">NEW</span>' : ""}
+            ${!locked && v !== "normal" ? `<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
+            ${showQty && !locked ? `<span class="mono muted" style="font-size:11px">\xD7${totalCopies}</span>` : ""}
+          </div>
+        </div>
+        <div class="text-card-bot">
+          <span>${locked ? `\u7B2C ${card.stage} \u9636 \xB7 ${card.eraZh}` : `${card.eraZh} \xB7 ${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
+          ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)} ${card.resZh}/s`}</span>` : ""}
+        </div>
+      </div>
+    `;
+    if (locked)
+      return renderLockedCardBackHtml(card, { clickable });
+    let leftBadge = `<span class="badge rarity">${card.rarity}</span>`, rightBadges = [];
+    return isNew && rightBadges.push('<span class="badge new">NEW</span>'), !locked && v !== "normal" && rightBadges.push(`<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>`), `
+    <div class="${cls}" style="--rc:${card.color}" data-card-id="${card.id}">
+      <div class="tcg-inner">
+        <div class="tcg-art-wrap">
+          ${imgTag(card, { eager })}
+          <div class="card-badges">
+            <div>${leftBadge}</div>
+            <div style="display:flex;gap:4px">${rightBadges.join("")}</div>
+          </div>
+          ${starBadgeText ? `<span class="card-star-badge" title="${star}\u2605">${starBadgeText}</span>` : ""}
+          ${showQty && !locked ? `<span class="badge qty">\xD7${totalCopies}</span>` : ""}
+        </div>
+        <div class="tcg-meta">
+          <div class="tcg-name">${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</div>
+          <div class="tcg-sub">
+            <span>${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
+            ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)}/s`}</span>` : ""}
+          </div>
+        </div>
+      </div>
+      ${tiltable ? '<div class="tcg-glare"></div>' : ""}
+    </div>
+  `;
+  }
+  function buildResBar() {
+    let bar = document.getElementById("resBar"), rates = engine.getProductionRates(), visible = engine.resList.filter(
+      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
+    );
+    bar.innerHTML = visible.map((r) => `
+    <div class="res-chip" style="--rc:${r.color}" data-res-chip="${r.id}">
+      <span class="res-dot"></span>
+      <div class="res-info">
+        <div class="res-top">
+          <span class="res-name">${r.zh}</span>
+          <span class="res-val" data-res-val="${r.id}">${fmtNum(engine.state.res[r.id] || 0)}</span>
+        </div>
+        <span class="res-rate ${(rates[r.id] || 0) > 0 ? "" : "zero"}" data-res-rate="${r.id}">
+          +${fmtNum(rates[r.id] || 0)}/s
+        </span>
+      </div>
+    </div>
+  `).join("") + (visible.length < engine.resList.length || ui.showAllRes ? `
+    <button class="ghost" id="btnToggleRes" style="font-size:12px;padding:5px 10px;flex-shrink:0">
+      ${ui.showAllRes ? "\u6536\u8D77\u672A\u89E3\u9501" : `\u5C55\u5F00\u5168\u90E8 ${engine.resList.length} \u79CD\u8D44\u6E90`}
+    </button>
+  ` : "");
+    let btn = document.getElementById("btnToggleRes");
+    ui.resEls = {}, bar.querySelectorAll("[data-res-chip]").forEach((chip) => {
+      let id = chip.dataset.resChip;
+      ui.resEls[id] = { val: chip.querySelector("[data-res-val]"), rate: chip.querySelector("[data-res-rate]") };
+    }), ui.resChipCount = visible.length, btn && (btn.onclick = () => {
+      ui.showAllRes = !ui.showAllRes, buildResBar();
+    });
+  }
+  function updateLiveMetrics({ full = !0 } = {}) {
+    if (!engine) return;
+    ui.metricsTick = (ui.metricsTick || 0) + 1;
+    let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
+    doHeavy && (ui.lastMetricsRev = engine._rev);
+    let rates = engine.getProductionRates(), shown = ui.resEls && document.getElementById("resBar")?.contains(Object.values(ui.resEls)[0]?.val || null) ? ui.resChipCount || 0 : -1, shouldShow = 0;
+    for (let r of engine.resList)
+      (ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0) && shouldShow++;
+    if (shown !== shouldShow)
+      buildResBar();
+    else
+      for (let r of engine.resList) {
+        let refs = ui.resEls[r.id];
+        if (refs && (setTextIfChanged(refs.val, fmtNum(engine.state.res[r.id] || 0)), refs.rate)) {
+          let v = rates[r.id] || 0;
+          setTextIfChanged(refs.rate, `+${fmtNum(v)}/s`), refs.rate.classList.contains("zero") !== v <= 0 && refs.rate.classList.toggle("zero", v <= 0);
+        }
+      }
+    let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
+    if (document.getElementById("badgeFree")?.classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
+      ui.soupFreeReady = !0, renderPacksView();
+      return;
+    }
+    ui.soupFreeReady = isFreeReady;
+    let bred = engine.drainBreedEvents();
+    if (bred.length === 1) {
+      let ev = bred[0];
       toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C${ev.card.zh}\u300D${ev.variant === "shiny" ? "\uFF08\u2728\u95EA\u5149\uFF01\uFF09" : ""}`, "good");
     } else if (bred.length > 1) {
       let shinyCnt = bred.filter((x) => x.variant === "shiny").length;
@@ -2037,12 +2159,21 @@
     }
     if (user && hasAccountCloud()) {
       let summary = engine ? engine.getCollectionSummary() : { discovered: 0, total: 122 }, syncMeta = accountMgr.getCloudSyncMeta(), syncTimeText = syncMeta?.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString(getLang() === "en" ? "en-US" : "zh-CN", { hour12: !1 }) : "", googleAvailable = !!ui.googleAuth?.available, googleSectionHtml = user.googleLinked ? `<div style="color:var(--good);font-weight:700;font-size:13px">\u2705 \u5DF2\u7ED1\u5B9A Google \u8D26\u53F7${user.googleEmail ? ` <span class="muted mono" style="font-weight:400">(${escapeHtml(user.googleEmail)})</span>` : ""}</div>` : googleAvailable ? '<button type="button" class="btn-google" id="btnAccBindGoogle"><span>G</span><span>\u7ED1\u5B9A Google \u8D26\u53F7\uFF08\u4E92\u901A\u5171\u4EAB\u8FDB\u5EA6\uFF09</span></button>' : '<div class="muted" style="font-size:12px">Google \u767B\u5F55\u4E92\u901A\u5C06\u5728\u7AD9\u70B9\u5B8C\u6210 OAuth \u914D\u7F6E\u540E\u81EA\u52A8\u5F00\u542F</div>', pwdBindHtml = user.hasPassword ? "" : `
-      <form id="accBindCredsForm" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-        <div style="font-weight:700;font-size:13px;margin-bottom:8px">\u8865\u5145\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801\uFF08\u8D26\u53F7\u5BC6\u7801\u767B\u5F55\u4E92\u901A\uFF09</div>
-        <div class="form-field"><label for="bindUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="bindUser" autocomplete="username" placeholder="\u8BBE\u7F6E\u767B\u5F55\u7528\u6237\u540D" required></div>
-        <div class="form-field"><label for="bindPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF09</label><input class="form-input" id="bindPass" type="password" autocomplete="new-password" minlength="6" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" required></div>
-        <button class="primary" type="submit" style="width:100%">\u7ED1\u5B9A\u7528\u6237\u540D\u4E0E\u5BC6\u7801</button>
+      <form id="accLinkExistingForm" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px">\u{1F517} \u5DF2\u6709\u65E7\u6CE8\u518C\u8D26\u53F7\uFF1F\u7ED1\u5B9A\u6B64 Google \u5E76\u5207\u56DE\u8001\u53F7\u8FDB\u5EA6</div>
+        <div class="muted" style="font-size:12px;margin-bottom:8px;line-height:1.5">\u8F93\u5165\u6B64\u524D\u6CE8\u518C\u7684\u7528\u6237\u540D\u548C\u5BC6\u7801\uFF0C\u5C06\u5F53\u524D Google \u7ED1\u5B9A\u5230\u8BE5\u8001\u8D26\u53F7\u5E76\u7ACB\u5373\u6062\u590D\u8001\u53F7\u5168\u90E8\u8FDB\u5EA6\uFF08\u5F53\u524D\u65B0\u53F7\u5C06\u88AB\u66FF\u4EE3\uFF09\u3002</div>
+        <div class="form-field"><label for="linkOldUser">\u539F\u6CE8\u518C\u7528\u6237\u540D</label><input class="form-input" id="linkOldUser" autocomplete="username" placeholder="\u8F93\u5165\u6CE8\u518C\u7528\u6237\u540D" required></div>
+        <div class="form-field"><label for="linkOldPass">\u539F\u8D26\u53F7\u5BC6\u7801</label><input class="form-input" id="linkOldPass" type="password" autocomplete="current-password" placeholder="\u8F93\u5165\u5BC6\u7801" required></div>
+        <button class="primary" type="submit" style="width:100%">\u5173\u8054\u8001\u8D26\u53F7\u5E76\u6062\u590D\u8FDB\u5EA6</button>
       </form>
+      <details style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--text-dim);font-weight:600">\u6CA1\u6709\u8001\u8D26\u53F7\uFF1F\u4E3A\u5F53\u524D Google \u53F7\u8865\u5145\u8BBE\u7F6E\u65B0\u7528\u6237\u540D\u4E0E\u5BC6\u7801</summary>
+        <form id="accBindCredsForm" style="margin-top:10px">
+          <div class="form-field"><label for="bindUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="bindUser" autocomplete="username" placeholder="\u8BBE\u7F6E\u767B\u5F55\u7528\u6237\u540D" required></div>
+          <div class="form-field"><label for="bindPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF09</label><input class="form-input" id="bindPass" type="password" autocomplete="new-password" minlength="6" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" required></div>
+          <button class="ghost" type="submit" style="width:100%">\u7ED1\u5B9A\u7528\u6237\u540D\u4E0E\u5BC6\u7801</button>
+        </form>
+      </details>
     `;
       box.innerHTML = `
       ${headerHtml}
@@ -2101,7 +2232,23 @@
         if (ui.googleAuth?.member) {
           btnBindGoogle.disabled = !0;
           try {
-            await accountMgr.bindGoogleAccount({ email: ui.googleAuth.member.email || "" }), toast("Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002", "good"), openAccountModal();
+            let gEmail = ui.googleAuth.member.email || "";
+            try {
+              await accountMgr.bindGoogleAccount({ email: gEmail });
+            } catch (err) {
+              if (err?.code === "google_bound_has_progress") {
+                if (!await openConfirmModal({
+                  title: "\u786E\u8BA4\u6539\u7ED1 Google \u8D26\u53F7",
+                  message: `\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u4E00\u4E2A\u6709\u8FDB\u5EA6\u7684\u4E34\u65F6\u53F7\uFF08${err.meta?.otherNickname || "Google"}\uFF09\uFF0C\u6539\u7ED1\u540E\u539F\u4E34\u65F6\u53F7\u5C06\u88AB\u89E3\u7ED1\uFF0C\u4EE5\u540E Google \u767B\u5F55\u5C06\u76F4\u63A5\u8FDB\u5165\u5F53\u524D\u8D26\u53F7\u3002`,
+                  confirmText: "\u786E\u8BA4\u6539\u7ED1\u5230\u5F53\u524D\u8D26\u53F7",
+                  cancelText: "\u53D6\u6D88",
+                  danger: !0
+                })) return;
+                await accountMgr.bindGoogleAccount({ email: gEmail, forceRebind: !0 });
+              } else
+                throw err;
+            }
+            toast("Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002", "good"), openAccountModal();
           } catch (err) {
             toast(err.message, "warn");
           } finally {
@@ -2113,6 +2260,37 @@
           } catch {
           }
           toast("\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026", ""), triggerGoogleLogin();
+        }
+      });
+      let linkExistingForm = document.getElementById("accLinkExistingForm");
+      linkExistingForm && (linkExistingForm.onsubmit = async (e) => {
+        e.preventDefault();
+        let sb = linkExistingForm.querySelector('button[type="submit"]');
+        if (!sb?.disabled) {
+          sb && (sb.disabled = !0);
+          try {
+            let username = document.getElementById("linkOldUser").value, password = document.getElementById("linkOldPass").value, email = ui.googleAuth?.member?.email || user.googleEmail || "", res;
+            try {
+              res = await accountMgr.linkGoogleToExistingAccount({ username, password, email });
+            } catch (err) {
+              if (err?.code === "current_google_has_progress") {
+                if (!await openConfirmModal({
+                  title: "\u786E\u8BA4\u5207\u56DE\u8001\u8D26\u53F7\u5E76\u8986\u76D6\u5F53\u524D\u4E34\u65F6\u53F7",
+                  message: "\u5F53\u524D Google \u8D26\u53F7\u5DF2\u6709\u6E38\u620F\u8FDB\u5EA6\u3002\u786E\u8BA4\u540E\u5C06\u653E\u5F03\u5F53\u524D\u4E34\u65F6\u53F7\u8FDB\u5EA6\uFF0C\u5C06\u6B64 Google \u8D26\u53F7\u7ED1\u5B9A\u5230\u539F\u6CE8\u518C\u8D26\u53F7\u5E76\u6062\u590D\u8001\u53F7\u5168\u90E8\u8FDB\u5EA6\u3002",
+                  confirmText: "\u786E\u8BA4\u7ED1\u5B9A\u5E76\u6062\u590D\u8001\u53F7",
+                  cancelText: "\u53D6\u6D88",
+                  danger: !0
+                })) return;
+                res = await accountMgr.linkGoogleToExistingAccount({ username, password, email, confirmDiscardCurrent: !0 });
+              } else
+                throw err;
+            }
+            overlay.classList.add("hidden"), enterGameSession({ cloudSave: res.cloudSave || null, serverNow: res.serverNow || Date.now() }), toast("\u2705 \u5DF2\u7ED1\u5B9A\u8001\u8D26\u53F7\u5E76\u6062\u590D\u5168\u90E8\u8FDB\u5EA6\uFF01\u4EE5\u540E\u4E24\u79CD\u65B9\u5F0F\u767B\u5F55\u4E92\u901A", "good");
+          } catch (err) {
+            toast(err.message, "warn");
+          } finally {
+            sb?.isConnected && (sb.disabled = !1);
+          }
         }
       });
       let bindCredsForm = document.getElementById("accBindCredsForm");
@@ -3019,156 +3197,3 @@
               <span class="badge" style="background:${totalGrade.color};color:#0b0e14">\u5F53\u524D\u8BC4\u7EA7 ${totalGrade.grade}</span>
             </div>
             <div class="muted" style="font-size:12px;margin-top:4px">
-              \u5168\u5458\u5171\u7528\u5F53\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u4E0E 12 \u5F20 <b>S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60</b>\uFF0C\u7EAF\u62FC\u914D\u961F\u514B\u5236\u4E0E\u8BCD\u7F00\u5E94\u5BF9\uFF01
-            </div>
-          </div>
-          <div class="daily-score-boxes">
-            <div class="daily-score-mini"><span>\u6BCF\u65E5 Boss</span><b class="mono">${dc.bossBest || 0}</b></div>
-            <div class="daily-score-mini"><span>\u901F\u901A\u5854(3\u5C42)</span><b class="mono">${dc.towerBest || 0}</b></div>
-            <div class="daily-score-mini total"><span>\u4ECA\u65E5\u603B\u5206</span><b class="mono" style="color:${totalGrade.color}">${dc.bestTotal || 0}</b></div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span class="muted" style="font-size:12px">\u4ECA\u65E5\u707E\u5384\uFF1A<b>${ch.boss.icon} ${escapeHtml(ch.boss.shortName)}</b>\uFF08\u514B\u5236\uFF1A${ch.boss.counterAffs.map((a) => engine.affById[a]?.zh || a).join("/")}\uFF09</span>
-          ${ch.affixes.map((af) => `<span class="affix-pill" style="--ac:${af.color}" title="${escapeHtml(af.desc)}">${af.icon} ${escapeHtml(af.name)}\uFF1A${escapeHtml(af.desc)}</span>`).join("")}
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <span id="dailySquadCountLabel" style="font-size:12.5px;font-weight:700">\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A${ui.dailySquad.length}/5\uFF09</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ghost" id="btnDailyAutoPick">\u2728 \u81EA\u52A8\u514B\u5236\u914D\u961F</button>
-            <button class="primary" id="btnPlayDailyBoss" ${ui.dailySquad.length ? "" : "disabled"}>\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss${dc.bossRewarded ? "\uFF08\u51B2\u5206\uFF09" : "\uFF08\u9996\u80DC\u5956\uFF09"}</button>
-            <button class="gold" id="btnPlayDailyTower" ${ui.dailySquad.length ? "" : "disabled"}>\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854${dc.towerRewarded ? "\uFF08\u51B2\u5206\uFF09" : "\uFF08\u9996\u901A\u5238\uFF09"}</button>
-          </div>
-        </div>
-
-        <div class="daily-pool-grid">
-          ${ch.pool.map((c) => {
-        let sel = selectedSet.has(c.id), isCounter = c.aff.some((a) => ch.boss.counterAffs.includes(a));
-        return `
-              <button class="daily-pool-card ${sel ? "selected" : ""}" style="--rc:${c.color}" data-pick-daily="${c.id}">
-                <div style="display:flex;align-items:center;gap:7px;min-width:0">
-                  ${isTextMode2() ? "" : `<div class="squad-thumb">${imgTag(c)}</div>`}
-                  <div style="min-width:0;text-align:left">
-                    <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c.zh)}</div>
-                    <div class="muted" style="font-size:10px">${c.affZh.join("/")} \xB7 ${c.traitZh}${isCounter ? ' \xB7 <span style="color:var(--good)">\u514B</span>' : ""}</div>
-                  </div>
-                </div>
-                <span class="mono" style="font-size:11px;font-weight:700;color:${sel ? "var(--good)" : "var(--text-mute)"}">${sel ? "\u2713" : "\uFF0B"}</span>
-              </button>
-            `;
-      }).join("")}
-        </div>
-      </div>
-
-      ${globalBoardHtml}
-      <div class="daily-lb-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <div>
-            <h3 style="margin:0;font-size:16px">\u{1F4CA} \u4ECA\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u6392\u884C\u699C\uFF08${escapeHtml(ch.dateKey)}\uFF09</h3>
-            <div class="muted" style="font-size:11.5px;margin-top:2px">${hasGfs() ? "\u672C\u673A\u591A\u8D26\u53F7\u4E0E 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u5BF9\u7167\u699C\uFF0C\u540C\u65F6\u652F\u6301\u5BFC\u5165\u597D\u53CB EVO2-SCORE- \u6218\u7EE9\u7801 PK\u3002" : "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\u3002"}</div>
-          </div>
-          <button class="good" id="btnCopyReceipt" ${dc.bestTotal > 0 ? "" : "disabled"}>\u{1F4CB} \u590D\u5236\u6211\u7684\u6218\u7EE9\u7801</button>
-        </div>
-
-        <div class="lb-list">
-          <div class="lb-row lb-head">
-            <span>#</span><span>\u73A9\u5BB6 / \u9635\u5BB9</span><span>\u6765\u6E90</span><span>Boss</span><span>\u901F\u901A\u5854</span><span>\u603B\u5206</span>
-          </div>
-          ${lb.map((row) => {
-        let g = getScoreGrade(row.totalScore);
-        return `
-              <div class="lb-row ${row.isSelf ? "self" : row.source === "friend" ? "friend" : "npc"}">
-                <span class="mono" style="font-weight:800">${row.rank <= 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][row.rank - 1] : row.rank}</span>
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(row.avatar || "\u{1F464}")} <b>${escapeHtml(row.playerName)}</b>${row.badgeIcon ? ` <span title="\u4F69\u6234\u5FBD\u7AE0">${row.badgeIcon}</span>` : ""}</span>
-                <span><span class="lb-tag ${row.isSelf ? "self" : row.source}">${escapeHtml(row.tag)}</span></span>
-                <span class="mono">${row.bossScore}</span>
-                <span class="mono">${row.towerScore}</span>
-                <span class="mono" style="font-weight:800;color:${g.color}">${row.totalScore} (${g.grade})</span>
-              </div>
-            `;
-      }).join("")}
-        </div>
-
-        ${isServerAuthMode() ? "" : `
-          <div class="receipt-bar">
-            <input class="form-input" id="inpFriendReceipt" placeholder="\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026">
-            <button class="primary" id="btnImportReceipt" style="flex-shrink:0">\u9A8C\u5206\u5BFC\u5165 PK</button>
-          </div>
-        `}
-      </div>
-    `;
-    } else if (ui.trialsSub === "ranks")
-      !ui.rankCache[ui.rankBoard] && !ui.rankLoading && refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), bodyHtml = renderGlobalRanksSectionHtml();
-    else {
-      let ms = engine.getBadgeMilestonesStatus();
-      bodyHtml = `
-      <div class="badge-ms-bar">
-        <div style="font-weight:800;font-size:14px">\u{1F396}\uFE0F \u5FBD\u7AE0\u6536\u96C6\u91CC\u7A0B\u7891\uFF08\u5DF2\u89E3\u9501 ${unlockedBadgesCount} / ${achievements.length}\uFF09</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          ${ms.map((m) => `
-            <div class="badge-ms-chip ${m.claimed ? "claimed" : m.claimable ? "claimable" : ""}">
-              <span><b>${m.count} \u679A</b> \xB7 ${escapeHtml(m.label)}</span>
-              ${m.claimable ? `<button class="gold" data-claim-badge-ms="${m.count}" style="padding:3px 9px;font-size:11px">\u9886\u53D6</button>` : `<span class="mono muted" style="font-size:11px">${m.claimed ? "\u5DF2\u9886" : m.progress}</span>`}
-            </div>
-          `).join("")}
-        </div>
-      </div>
-      <div class="badges-grid">
-        ${achievements.map((a) => `
-          <div class="badge-card ${a.unlocked ? "unlocked" : ""} ${a.equipped ? "equipped" : ""}" style="--bc:${a.color}">
-            <div style="display:flex;align-items:center;gap:10px">
-              <div class="badge-card-icon">${a.unlocked ? a.icon : "\u{1F512}"}</div>
-              <div style="min-width:0">
-                <div style="font-weight:800;font-size:14px">${escapeHtml(a.name)}${a.equipped ? ' <span class="badge new">\u4F69\u6234\u4E2D</span>' : ""}</div>
-                <div class="muted" style="font-size:11.5px;margin-top:2px">${escapeHtml(a.desc)}</div>
-              </div>
-            </div>
-            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px">
-              <span class="muted" style="font-size:11px">\u79F0\u53F7\uFF1A<b>${escapeHtml(a.title)}</b></span>
-              ${a.unlocked ? `<button class="${a.equipped ? "ghost" : "primary"}" data-equip-badge="${a.equipped ? "" : a.id}" style="padding:4px 10px;font-size:11.5px">${a.equipped ? "\u53D6\u6D88\u4F69\u6234" : "\u4F69\u6234\u5230\u9876\u680F"}</button>` : '<span class="badge">\u672A\u89E3\u9501</span>'}
-            </div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-    }
-    main.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2>\u2604\uFE0F \u6F14\u5316\u8BD5\u70BC</h2>
-        <div class="panel-sub">\u6C38\u4E45\u57FA\u56E0\u9057\u7269 ${ownedRelics.size}/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58 ${engine.getTotalMutagens()} \xB7 \u6700\u9AD8\u722C\u5854\u7B2C ${engine.state.bestTowerFloor || 0}/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0 ${unlockedBadgesCount}/12</div>
-      </div>
-    <div class="trials-top-controls">
-      <div class="pill-group">
-        <button class="pill ${ui.trialsSub === "boss" ? "active" : ""}" data-trials-sub="boss">\u2604\uFE0F \u5927\u706D\u7EDD (${engine.state.clearedBosses.length}/8)</button>
-        <button class="pill ${ui.trialsSub === "tower" ? "active" : ""}" data-trials-sub="tower">\u{1F5FC} \u8089\u9E3D\u722C\u5854</button>
-        <button class="pill ${ui.trialsSub === "daily" ? "active" : ""}" data-trials-sub="daily">\u{1F3C6} \u6BCF\u65E5\u6311\u6218 & \u699C</button>
-        <button class="pill ${ui.trialsSub === "ranks" ? "active" : ""}" data-trials-sub="ranks">\u{1F3C5} \u5168\u670D\u603B\u699C</button>
-        <button class="pill ${ui.trialsSub === "badges" ? "active" : ""}" data-trials-sub="badges">\u{1F396}\uFE0F \u5FBD\u7AE0 (${unlockedBadgesCount}/12)</button>
-      </div>
-      ${renderBattleSpeedBarHtml()}
-    </div>
-    </div>
-
-    ${showSquadAndRelics ? relicBarHtml : ""}
-    ${showSquadAndRelics ? squadPanelHtml : ""}
-    ${bodyHtml}
-  `, bindBattleSpeedControls(main), main.querySelectorAll("[data-trials-sub]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.trialsSub = btn.dataset.trialsSub, ui.trialsSub === "ranks" && refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), renderTrialsView();
-      };
-    }), main.querySelectorAll("[data-rank-board]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.rankBoard = btn.dataset.rankBoard, refreshGlobalRankBoardView(ui.rankBoard, { force: !1 }), renderTrialsView();
-      };
-    });
-    let btnSyncRanks = document.getElementById("btnSyncGlobalRanks");
-    btnSyncRanks && (btnSyncRanks.onclick = async () => {
-      sfx.click(), ui.rankLoading = !0, renderTrialsView();
-      try {
-        if (hasAccountCloud() && !accountMgr?.isCloudLoggedIn()) {
-          ui.rankLoading = !1, openAccountModal("login");
-          return;
-        }

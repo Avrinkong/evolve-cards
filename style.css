@@ -5365,23 +5365,42 @@ html[data-theme="light"] .auth-gate {
   font-size: 13px;
   font-weight: 600;
 }
-.btn-google {
+button.btn-google,
+body.is-embed-body button.btn-google {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 14px;
+  gap: 10px;
+  padding: 11px 16px;
   border-radius: 10px;
   background: #ffffff;
-  color: #1f2937;
+  color: #111827;
   border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
 }
-.btn-google:hover {
-  background: #f8fafc;
+button.btn-google:hover,
+body.is-embed-body button.btn-google:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+button.btn-google > span:first-child,
+body.is-embed-body button.btn-google > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
 }
 .auth-divider {
   display: flex;
@@ -5940,13 +5959,18 @@ body.is-site-body :focus-visible {
   padding-left: 24px;
 }
 .site-prose table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
   border-collapse: collapse;
   margin: 16px 0;
   font-size: 14px;
 }
 .site-prose th,
 .site-prose td {
+  min-width: 6.5em;
   padding: 12px;
   border-bottom: 1px solid var(--site-border);
   text-align: left;

@@ -3316,6 +3316,12 @@
         return "\u8BF7\u5148\u5B8C\u6210 Google \u8D26\u53F7\u6388\u6743\u540E\u518D\u8BD5";
       case "google_already_bound":
         return "\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6\u6E38\u620F\u8D26\u53F7";
+      case "google_bound_has_progress":
+        return "\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u4E00\u4E2A\u6709\u8FDB\u5EA6\u7684\u4E34\u65F6\u53F7\uFF0C\u8BF7\u786E\u8BA4\u662F\u5426\u6539\u7ED1\u5230\u5F53\u524D\u8D26\u53F7";
+      case "current_google_has_progress":
+        return "\u5F53\u524D Google \u8D26\u53F7\u5DF2\u6709\u6E38\u620F\u8FDB\u5EA6\uFF0C\u8BF7\u786E\u8BA4\u662F\u5426\u653E\u5F03\u5F53\u524D\u8FDB\u5EA6\u5E76\u5207\u56DE\u8001\u8D26\u53F7";
+      case "same_account":
+        return "\u8FD9\u5C31\u662F\u5F53\u524D\u6B63\u5728\u4F7F\u7528\u7684\u8D26\u53F7";
       case "account_already_bound":
         return "\u5F53\u524D\u6E38\u620F\u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6 Google \u8D26\u53F7";
       case "already_has_password":
@@ -3324,6 +3330,8 @@
         return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
+      case "save_write_failed":
+        return "\u4E91\u7AEF\u5B58\u6863\u5199\u5165\u5931\u8D25\uFF0C\u64CD\u4F5C\u672A\u751F\u6548\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5";
       case "concurrent_op":
         return "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u5019\u7247\u523B\u518D\u8BD5";
       case "disabled_server_authoritative":
@@ -3368,8 +3376,8 @@
     // 会话失效（过期、被其他设备顶掉、新赛季重置）时清除本机云会话，并通知界面
     _handleAuthError(res) {
       let code = res?.error;
-      if (code !== "unauthorized" && code !== "session_replaced" && code !== "season_mismatch") return null;
-      let replaced = code === "session_replaced", seasonReset = code === "season_mismatch";
+      if (code !== "unauthorized" && code !== "session_replaced" && code !== "season_mismatch" && code !== "disabled_server_authoritative") return null;
+      let replaced = code === "session_replaced", seasonReset = code === "season_mismatch" || code === "disabled_server_authoritative";
       if (this._session?.cloud) {
         this._session = null, this._writeJson(SESSION_KEY, null);
         try {
@@ -3414,12 +3422,41 @@
         announcement: res.announcement || null
       };
     }
-    async bindGoogleAccount({ email = "" } = {}) {
+    async bindGoogleAccount({ email = "", forceRebind = !1 } = {}) {
       if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
-      let res = await this._call({ action: "google_bind", token: this._session.token, email });
-      if (!res?.ok)
-        throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
+      let res = await this._call({ action: "google_bind", token: this._session.token, email, forceRebind });
+      if (!res?.ok) {
+        this._handleAuthError(res);
+        let err = new Error(cloudErrorMessage(res?.error));
+        throw err.code = res?.error, err.meta = res, err;
+      }
       return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
+    }
+    async linkGoogleToExistingAccount({ username, password, email = "", confirmDiscardCurrent = !1 } = {}) {
+      if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
+      let cleanUser = String(username || "").trim(), cleanPass = String(password || "");
+      if (!cleanUser || !cleanPass) throw new Error("\u8BF7\u8F93\u5165\u539F\u8D26\u53F7\u7528\u6237\u540D\u548C\u5BC6\u7801");
+      let res = await this._call({
+        action: "google_link_existing",
+        token: this._session.token,
+        username: cleanUser,
+        password: cleanPass,
+        email,
+        confirmDiscardCurrent
+      });
+      if (!res?.ok) {
+        this._handleAuthError(res);
+        let err = new Error(cloudErrorMessage(res?.error));
+        throw err.code = res?.error, err.meta = res, err;
+      }
+      let rev = Number(res.cloudSave?.rev) || 0, savedAt = Number(res.cloudSave?.savedAt) || 0;
+      return this._saveCloudSession(res.user, res.token, rev, savedAt), {
+        user: res.user,
+        cloudSave: res.cloudSave || null,
+        saveError: res.saveError || "",
+        serverNow: Number(res.serverNow) || Date.now(),
+        announcement: res.announcement || null
+      };
     }
     async bindCredentials({ username, password }) {
       if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
@@ -3651,6 +3688,7 @@
       return avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (rec.avatar = avatar), this._writeJson(ACCOUNTS_KEY, this._accounts), sanitizeAccount(rec);
     }
     async syncSaveToCloud(rawState, { force = !1, progressScore = 0 } = {}) {
+      if (hasAccountCloud()) return { ok: !1, error: "season_mismatch" };
       if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
       let save = compactSaveForCloud(rawState, 24e3);
       if (!save) return { ok: !1, error: "save_too_large" };
@@ -3845,44 +3883,3 @@
         spread: 1.5,
         gravity: 0.14,
         size: 3.6,
-        decay: 0.028
-      });
-    }, finalizeTear = () => {
-      if (completed || destroyed) return;
-      completed = !0;
-      let r = getRect(), cx = r.left + r.width / 2, cy = r.top + 56;
-      burstParticles(cx, cy, {
-        color: [peekColor, accentColor, "#ffffff", "#fde68a"],
-        count: maxTier >= 3 ? 84 : 58,
-        speed: maxTier >= 3 ? 8.2 : 7.2,
-        spread: Math.PI * 2,
-        gravity: 0.08,
-        size: maxTier >= 3 ? 5.6 : 5,
-        decay: 0.016
-      }), vibratePattern(maxTier >= 4 ? [35, 25, 65] : [25, 20, 40]), booster.classList.add("cap-fly"), setTimeout(() => {
-        destroyed || onComplete();
-      }, 360);
-    }, ensureLoop2 = () => {
-      !destroyed && !rafId2 && (rafId2 = requestAnimationFrame(loop));
-    }, triggerAutoTear = () => {
-      tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"), ensureLoop2());
-    }, onWindowPointerMove = (e) => {
-      let r = getRect();
-      if (!r.width || !r.height) return;
-      let cx = r.left + r.width / 2, cy = r.top + r.height / 2, spanX = Math.max(220, window.innerWidth * 0.42), spanY = Math.max(220, window.innerHeight * 0.42);
-      targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now(), ensureLoop2();
-    }, onBoosterPointerDown = (e) => {
-      if (!(tearing || completed)) {
-        dragging = !0, dragMoved = !1, dragStartX = e.clientX;
-        try {
-          booster.setPointerCapture?.(e.pointerId);
-        } catch {
-        }
-        booster.classList.add("dragging"), ensureLoop2();
-      }
-    }, onBoosterPointerMove = (e) => {
-      if (!dragging || tearing || completed) return;
-      let dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
-        tearDir = dx >= 0 ? 1 : -1;
-        let r = getRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));

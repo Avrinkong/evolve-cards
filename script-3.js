@@ -1,3 +1,44 @@
+        decay: 0.028
+      });
+    }, finalizeTear = () => {
+      if (completed || destroyed) return;
+      completed = !0;
+      let r = getRect(), cx = r.left + r.width / 2, cy = r.top + 56;
+      burstParticles(cx, cy, {
+        color: [peekColor, accentColor, "#ffffff", "#fde68a"],
+        count: maxTier >= 3 ? 84 : 58,
+        speed: maxTier >= 3 ? 8.2 : 7.2,
+        spread: Math.PI * 2,
+        gravity: 0.08,
+        size: maxTier >= 3 ? 5.6 : 5,
+        decay: 0.016
+      }), vibratePattern(maxTier >= 4 ? [35, 25, 65] : [25, 20, 40]), booster.classList.add("cap-fly"), setTimeout(() => {
+        destroyed || onComplete();
+      }, 360);
+    }, ensureLoop2 = () => {
+      !destroyed && !rafId2 && (rafId2 = requestAnimationFrame(loop));
+    }, triggerAutoTear = () => {
+      tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"), ensureLoop2());
+    }, onWindowPointerMove = (e) => {
+      let r = getRect();
+      if (!r.width || !r.height) return;
+      let cx = r.left + r.width / 2, cy = r.top + r.height / 2, spanX = Math.max(220, window.innerWidth * 0.42), spanY = Math.max(220, window.innerHeight * 0.42);
+      targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now(), ensureLoop2();
+    }, onBoosterPointerDown = (e) => {
+      if (!(tearing || completed)) {
+        dragging = !0, dragMoved = !1, dragStartX = e.clientX;
+        try {
+          booster.setPointerCapture?.(e.pointerId);
+        } catch {
+        }
+        booster.classList.add("dragging"), ensureLoop2();
+      }
+    }, onBoosterPointerMove = (e) => {
+      if (!dragging || tearing || completed) return;
+      let dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
+        tearDir = dx >= 0 ? 1 : -1;
+        let r = getRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
         tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
       }
     }, onBoosterPointerUp = () => {
@@ -1026,6 +1067,8 @@
     \u767B\u5F55\u8D26\u53F7: "Sign In",
     "\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Continue with Google",
     \u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801: "Or use username & password",
+    \u8F93\u5165\u6CE8\u518C\u7528\u6237\u540D: "Enter username",
+    \u8F93\u5165\u5BC6\u7801: "Enter password",
     \u767B\u5F55\u8FDB\u5165\u6E38\u620F: "Sign In & Play",
     \u521B\u5EFA\u8D26\u53F7\u5E76\u8FDB\u5165\u6E38\u620F: "Create Account & Play",
     "\u4EC5\u9650\u6CE8\u518C\u8D26\u53F7\u6E38\u73A9\uFF08\u5DF2\u5173\u95ED\u6E38\u5BA2\u8BD5\u73A9\u4E0E\u672C\u5730\u5B58\u6863\uFF09\xB7 \u8FDB\u5EA6\u5168\u670D\u52A1\u7AEF\u5B9E\u65F6\u6258\u7BA1 \xB7 \u5355\u8D26\u53F7\u540C\u65F6\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF": "Account required (no guest mode or local saves) \xB7 Server-verified cloud progress \xB7 1 active device per account",
@@ -1033,6 +1076,13 @@
     \u5DF2\u9000\u51FA\u767B\u5F55: "Signed out.",
     "\u7ED1\u5B9A Google \u8D26\u53F7\uFF08\u4E92\u901A\u5171\u4EAB\u8FDB\u5EA6\uFF09": "Link Google Account (Shared Progress)",
     "\u5DF2\u7ED1\u5B9A Google \u8D26\u53F7": "Google Account Linked",
+    "\u{1F517} \u5DF2\u6709\u65E7\u6CE8\u518C\u8D26\u53F7\uFF1F\u7ED1\u5B9A\u6B64 Google \u5E76\u5207\u56DE\u8001\u53F7\u8FDB\u5EA6": "\u{1F517} Already have an account? Link Google & restore progress",
+    "\u8F93\u5165\u6B64\u524D\u6CE8\u518C\u7684\u7528\u6237\u540D\u548C\u5BC6\u7801\uFF0C\u5C06\u5F53\u524D Google \u7ED1\u5B9A\u5230\u8BE5\u8001\u8D26\u53F7\u5E76\u7ACB\u5373\u6062\u590D\u8001\u53F7\u5168\u90E8\u8FDB\u5EA6\uFF08\u5F53\u524D\u65B0\u53F7\u5C06\u88AB\u66FF\u4EE3\uFF09\u3002": "Sign in with your existing username & password to link this Google account and restore all your previous progress.",
+    \u539F\u6CE8\u518C\u7528\u6237\u540D: "Existing Username",
+    \u539F\u8D26\u53F7\u5BC6\u7801: "Existing Password",
+    \u5173\u8054\u8001\u8D26\u53F7\u5E76\u6062\u590D\u8FDB\u5EA6: "Link Existing Account & Restore Progress",
+    "\u6CA1\u6709\u8001\u8D26\u53F7\uFF1F\u4E3A\u5F53\u524D Google \u53F7\u8865\u5145\u8BBE\u7F6E\u65B0\u7528\u6237\u540D\u4E0E\u5BC6\u7801": "New player? Add a new username & password for this Google account",
+    "\u2705 \u5DF2\u7ED1\u5B9A\u8001\u8D26\u53F7\u5E76\u6062\u590D\u5168\u90E8\u8FDB\u5EA6\uFF01\u4EE5\u540E\u4E24\u79CD\u65B9\u5F0F\u767B\u5F55\u4E92\u901A": "Linked to your existing account and restored progress! Both logins now share the same save.",
     "\u8865\u5145\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801\uFF08\u8D26\u53F7\u5BC6\u7801\u767B\u5F55\u4E92\u901A\uFF09": "Add Username & Password (Shared Login)",
     \u7ED1\u5B9A\u7528\u6237\u540D\u4E0E\u5BC6\u7801: "Link Username & Password",
     "Google \u767B\u5F55\u4E92\u901A\u5C06\u5728\u7AD9\u70B9\u5B8C\u6210 OAuth \u914D\u7F6E\u540E\u81EA\u52A8\u5F00\u542F": "Google Sign-In linking activates automatically once site OAuth is configured.",
@@ -2123,14 +2173,33 @@
     }, () => {
     }), run;
   }
-  function drainPendingOps() {
+  function peekPendingOps() {
     ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), ui.boardFlushTimer && (clearTimeout(ui.boardFlushTimer), ui.boardFlushTimer = null);
-    let ops = [];
+    let ops = [], snap = {
+      boardRef: ui.pendingBoard || null,
+      hasMut: ui.pendingMutagen !== void 0,
+      mutGen: ui.pendingMutagenGen || 0,
+      prefsRef: ui.pendingPrefs || null,
+      catN: 0,
+      mutIdx: -1,
+      boardIdx: -1,
+      prefsIdx: -1
+    };
     if (ui.pendingCatalyze > 0) {
       let n = Math.min(40, ui.pendingCatalyze);
-      ui.pendingCatalyze = Math.max(0, ui.pendingCatalyze - n), ops.push({ op: "catalyze", n });
+      ui.pendingCatalyze = Math.max(0, ui.pendingCatalyze - n), snap.catN = n, ops.push({ op: "catalyze", n });
     }
-    return ui.pendingMutagen !== void 0 && (ops.push({ op: "set_active_mutagen", id: ui.pendingMutagen }), ui.pendingMutagen = void 0), ui.pendingBoard && (ops.push({ op: "set_board", cardIds: [...ui.pendingBoard.cardIds], activePreset: ui.pendingBoard.activePreset }), ui.pendingBoard = null), ui.pendingPrefs && Object.keys(ui.pendingPrefs).length > 0 && (ops.push({ op: "set_pref", ...ui.pendingPrefs }), ui.pendingPrefs = null), ops;
+    return snap.hasMut && (snap.mutIdx = ops.length, ops.push({ op: "set_active_mutagen", id: ui.pendingMutagen })), snap.boardRef && (snap.boardIdx = ops.length, ops.push({ op: "set_board", cardIds: [...snap.boardRef.cardIds], activePreset: snap.boardRef.activePreset })), snap.prefsRef && Object.keys(snap.prefsRef).length > 0 ? (snap.prefsIdx = ops.length, ops.push({ op: "set_pref", ...snap.prefsRef })) : snap.prefsRef = null, { ops, snap };
+  }
+  function ackPendingOps(snap, res = null) {
+    if (!snap) return;
+    let r = Array.isArray(res?.results) ? res.results : null, okAt = (idx) => !r || idx < 0 || r[idx]?.ok !== !1;
+    snap.boardRef && ui.pendingBoard === snap.boardRef && okAt(snap.boardIdx) && (ui.pendingBoard = null), snap.hasMut && (ui.pendingMutagenGen || 0) === snap.mutGen && okAt(snap.mutIdx) && (ui.pendingMutagen = void 0), snap.prefsRef && ui.pendingPrefs === snap.prefsRef && okAt(snap.prefsIdx) && (ui.pendingPrefs = null);
+  }
+  function restorePendingCatalyze(snap, err) {
+    if (!snap?.catN) return;
+    let msg = String(err?.message || "");
+    (msg === "concurrent_op" || msg === "save_write_failed" || msg === "save_too_large" || msg === "save_corrupt" || err?.beforeFetch) && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + snap.catN));
   }
   function scheduleFlushBatch(delayMs = 4e3) {
     ui.flushTimer && clearTimeout(ui.flushTimer), ui.flushTimer = setTimeout(() => {
@@ -2157,7 +2226,7 @@
     }, scheduleBoardFlush(1500));
   }
   function queueOptimisticMutagen(nextId) {
-    isServerAuthMode() && (ui.clientOptGen += 1, ui.pendingMutagen = nextId ?? null, scheduleBoardFlush(1e3));
+    isServerAuthMode() && (ui.clientOptGen += 1, ui.pendingMutagenGen = (ui.pendingMutagenGen || 0) + 1, ui.pendingMutagen = nextId ?? null, scheduleBoardFlush(1e3));
   }
   function queueOptimisticSquad() {
     !isServerAuthMode() || !engine || (ui.clientOptGen += 1, ui.pendingSquad = {
@@ -2207,46 +2276,59 @@
       k === "tabTip" && v && typeof v == "object" ? cur.tabTip = { ...cur.tabTip || {}, ...v } : cur[k] = v;
     ui.pendingPrefs = cur, scheduleFlushBatch(1e4);
   }
-  async function runServerOp(apiFn, payload, { isSync = !1 } = {}) {
+  async function runServerOp(apiFn, payload, { isSync = !1, onAck = null } = {}) {
     let token = accountMgr?.getSessionToken?.() || "";
-    if (!token)
-      throw exitToAuthGate("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55"), new Error("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55");
+    if (!token) {
+      exitToAuthGate("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55");
+      let e = new Error("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55");
+      throw e.beforeFetch = !0, e;
+    }
     let res = await apiFn({ ...payload, token });
-    res?.error === "concurrent_op" && (await new Promise((r) => setTimeout(r, 260)), res = await apiFn({ ...payload, token }));
+    for (let delay of [260, 520]) {
+      if (res?.error !== "concurrent_op") break;
+      await new Promise((r) => setTimeout(r, delay)), res = await apiFn({ ...payload, token });
+    }
     let authErr = accountMgr?.handleServerAuthError?.(res);
-    if (authErr)
-      throw exitToAuthGate(authErr), new Error(authErr);
+    if (authErr) {
+      let msg = authErr.seasonReset ? "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55" : authErr.replaced ? "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF" : "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
+      throw engine && exitToAuthGate(msg), new Error(msg);
+    }
     if (res?.ok) {
-      if (ui.lastServerOpOkMs = Date.now(), res.unchanged && !res.state)
+      if (ui.lastServerOpOkMs = Date.now(), typeof onAck == "function" && onAck(res), res.unchanged && !res.state)
         return accountMgr?.updateCloudRev?.(res.rev, res.serverNow), res;
       res.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(res.state), res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow));
     }
     if (!res?.ok)
-      throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && callGameCore({ token, ops: [{ op: "sync" }] }).then((syncRes) => {
-        syncRes?.ok && syncRes.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(syncRes.state), syncRes.serverNow), accountMgr?.updateCloudRev?.(syncRes.rev, syncRes.serverNow), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+      throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && res?.error !== "save_corrupt" && enqueueServerOp(() => runServerOp(callGameCore, { ops: [{ op: "sync" }] }, { isSync: !0 })).then(() => {
+        engine && (renderCurrentTab(), updateLiveMetrics({ full: !0 }));
       }).catch(() => {
       }), new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
     return res;
   }
   function flushPendingBatch() {
     return isServerAuthMode() ? enqueueServerOp(async () => {
-      let ops = drainPendingOps();
+      let { ops, snap } = peekPendingOps();
       if (!ops.length) return null;
       try {
-        let res = await runServerOp(callGameCore, { ops }, { isSync: !0 });
+        let res = await runServerOp(callGameCore, { ops }, { isSync: !0, onAck: (r) => ackPendingOps(snap, r) });
         return engine && updateLiveMetrics({ full: !1 }), res;
-      } catch {
-        return null;
+      } catch (err) {
+        return restorePendingCatalyze(snap, err), engine && isServerAuthMode() && (ui.pendingBoard || ui.pendingMutagen !== void 0 || ui.pendingPrefs || ui.pendingCatalyze > 0) && scheduleFlushBatch(5e3), null;
       }
     }) : Promise.resolve(null);
   }
   function flushSquadPending() {
     return isServerAuthMode() ? (ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), enqueueServerOp(async () => {
-      if (!ui.pendingSquad) return null;
-      let cardIds = [...ui.pendingSquad.cardIds];
-      ui.pendingSquad = null;
+      let squadRef = ui.pendingSquad;
+      if (!squadRef) return null;
+      let cardIds = [...squadRef.cardIds];
       try {
-        return await runServerOp(callGameTrial, { op: "set_squad", cardIds }, { isSync: !0 });
+        return await runServerOp(callGameTrial, { op: "set_squad", cardIds }, {
+          isSync: !0,
+          onAck: () => {
+            ui.pendingSquad === squadRef && (ui.pendingSquad = null);
+          }
+        });
       } catch {
         return null;
       }
@@ -2254,18 +2336,25 @@
   }
   function sendCoreOp(opPayload) {
     return enqueueServerOp(async () => {
-      let pending = drainPendingOps(), ops = [...pending, opPayload], isSync = opPayload?.op === "sync" && pending.length === 0, res = await runServerOp(callGameCore, { ops }, { isSync }), results = Array.isArray(res.results) ? res.results : [], last = results[results.length - 1];
+      let { ops: pending, snap } = peekPendingOps(), ops = [...pending, opPayload], isSync = opPayload?.op === "sync" && pending.length === 0, res;
+      try {
+        res = await runServerOp(callGameCore, { ops }, { isSync, onAck: (r) => ackPendingOps(snap, r) });
+      } catch (err) {
+        throw restorePendingCatalyze(snap, err), err;
+      }
+      let results = Array.isArray(res.results) ? res.results : [], last = results[results.length - 1];
       if (last && last.ok === !1)
         throw renderCurrentTab(), updateLiveMetrics({ full: !0 }), new Error(last.error || "\u64CD\u4F5C\u5931\u8D25");
       return last || { ok: !0 };
     });
   }
   async function flushPendingInsideQueue() {
-    let ops = drainPendingOps();
+    let { ops, snap } = peekPendingOps();
     if (ops.length)
       try {
-        await runServerOp(callGameCore, { ops }, { isSync: !0 });
-      } catch {
+        await runServerOp(callGameCore, { ops }, { isSync: !0, onAck: (r) => ackPendingOps(snap, r) });
+      } catch (err) {
+        restorePendingCatalyze(snap, err);
       }
   }
   function sendMetaOp(opPayload) {
@@ -2276,8 +2365,12 @@
   }
   function sendTrialOp(opPayload) {
     return enqueueServerOp(async () => {
-      let payload = opPayload;
-      return (payload?.op === "challenge_boss" || payload?.op === "tower_start") && ui.pendingSquad && (ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), (!Array.isArray(payload.squadIds) || !payload.squadIds.length) && (payload = { ...payload, squadIds: [...ui.pendingSquad.cardIds] }), ui.pendingSquad = null), (await runServerOp(callGameTrial, payload)).result;
+      let payload = opPayload, squadRef = null;
+      return (payload?.op === "challenge_boss" || payload?.op === "tower_start") && ui.pendingSquad && (ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), squadRef = ui.pendingSquad, (!Array.isArray(payload.squadIds) || !payload.squadIds.length) && (payload = { ...payload, squadIds: [...squadRef.cardIds] })), (await runServerOp(callGameTrial, payload, {
+        onAck: squadRef ? () => {
+          ui.pendingSquad === squadRef && (ui.pendingSquad = null);
+        } : null
+      })).result;
     });
   }
   function sendDailyOp(opPayload) {
@@ -2646,7 +2739,7 @@
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
     urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
     let btnSound = document.getElementById("btnSound");
-    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), ui.lastCloudPullMs = Date.now(), ui.pendingCatalyze = 0, ui.pendingPrefs = null, ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), !cs?.save && isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
+    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), ui.lastCloudPullMs = Date.now(), ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), ui.boardFlushTimer && (clearTimeout(ui.boardFlushTimer), ui.boardFlushTimer = null), ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), ui.pendingCatalyze = 0, ui.pendingMutagen = void 0, ui.pendingMutagenGen = 0, ui.pendingBoard = null, ui.pendingSquad = null, ui.pendingPrefs = null, !cs?.save && isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
       engine && (buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
     }).catch(() => {
     }) : cs?.save || maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
@@ -2672,7 +2765,7 @@
     }, 1e3), engine.state.seasonCompBanner && !engine.state.seasonCompBanner.seen ? showSeasonCompModal(engine.state.seasonCompBanner) : engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0);
   }
   function exitToAuthGate(alertMsg = "") {
-    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), ui.refBootTimer && (clearTimeout(ui.refBootTimer), ui.refBootTimer = null), stopBattleReplay(), destroyTear(), clearAllFx(), ui.stageSession = null;
+    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), ui.refBootTimer && (clearTimeout(ui.refBootTimer), ui.refBootTimer = null), ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), ui.boardFlushTimer && (clearTimeout(ui.boardFlushTimer), ui.boardFlushTimer = null), ui.squadFlushTimer && (clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = null), ui.pendingCatalyze = 0, ui.pendingMutagen = void 0, ui.pendingMutagenGen = 0, ui.pendingBoard = null, ui.pendingSquad = null, ui.pendingPrefs = null, stopBattleReplay(), destroyTear(), clearAllFx(), ui.stageSession = null;
     let stageOv = document.getElementById("stageOverlay");
     stageOv && stageOv.classList.add("hidden");
     let detailOv = document.getElementById("detailOverlay");
@@ -2713,7 +2806,7 @@
           engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
         } catch {
         }
-      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : (r2?.expired || r2?.seasonReset) && syncAccountButton();
+      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : r2?.error === "disabled_server_authoritative" ? (accountMgr?.handleServerAuthError?.(r2), syncAccountButton()) : (r2?.expired || r2?.seasonReset) && syncAccountButton();
       return syncGlobalRanks(!1).catch(() => {
       }), r2;
     }
@@ -2842,125 +2935,3 @@
     let btnSound = document.getElementById("btnSound");
     btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics();
   }
-  function renderTcgCardHtml(card, opts = {}) {
-    let {
-      variant = null,
-      locked = !1,
-      showQty = !1,
-      isNew = !1,
-      clickable = !0,
-      eager = !1,
-      showRate = !0,
-      tiltable = !locked
-    } = opts, totalCopies = engine.getTotalCopies(card.id), v = variant || engine.getBestOwnedVariant(card.id) || "normal", vObj = engine.variantById[v], zeroCopy = !locked && totalCopies === 0, cls = [
-      "tcg-card",
-      locked ? "locked" : `v-${v}`,
-      zeroCopy ? "zero-copy" : "",
-      clickable ? "clickable" : "",
-      tiltable ? "tiltable" : ""
-    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1), star = locked ? 1 : engine.getCardStar(card.id), starBadgeText = star >= 2 ? "\u2605".repeat(star) : "";
-    if (isTextMode2())
-      return `
-      <div class="${["tcg-card", "text-only", locked ? "locked" : "", zeroCopy ? "zero-copy" : "", clickable ? "clickable" : ""].filter(Boolean).join(" ")}" style="--rc:${card.color}" data-card-id="${card.id}">
-        <div class="text-card-top">
-          <div class="text-card-name">
-            <span class="badge rarity">${card.rarity}</span>
-            <span>${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</span>
-            ${starBadgeText ? `<span class="star-pill-inline">${starBadgeText}</span>` : ""}
-          </div>
-          <div class="text-card-badges">
-            ${isNew ? '<span class="badge new">NEW</span>' : ""}
-            ${!locked && v !== "normal" ? `<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
-            ${showQty && !locked ? `<span class="mono muted" style="font-size:11px">\xD7${totalCopies}</span>` : ""}
-          </div>
-        </div>
-        <div class="text-card-bot">
-          <span>${locked ? `\u7B2C ${card.stage} \u9636 \xB7 ${card.eraZh}` : `${card.eraZh} \xB7 ${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
-          ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)} ${card.resZh}/s`}</span>` : ""}
-        </div>
-      </div>
-    `;
-    if (locked)
-      return renderLockedCardBackHtml(card, { clickable });
-    let leftBadge = `<span class="badge rarity">${card.rarity}</span>`, rightBadges = [];
-    return isNew && rightBadges.push('<span class="badge new">NEW</span>'), !locked && v !== "normal" && rightBadges.push(`<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>`), `
-    <div class="${cls}" style="--rc:${card.color}" data-card-id="${card.id}">
-      <div class="tcg-inner">
-        <div class="tcg-art-wrap">
-          ${imgTag(card, { eager })}
-          <div class="card-badges">
-            <div>${leftBadge}</div>
-            <div style="display:flex;gap:4px">${rightBadges.join("")}</div>
-          </div>
-          ${starBadgeText ? `<span class="card-star-badge" title="${star}\u2605">${starBadgeText}</span>` : ""}
-          ${showQty && !locked ? `<span class="badge qty">\xD7${totalCopies}</span>` : ""}
-        </div>
-        <div class="tcg-meta">
-          <div class="tcg-name">${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</div>
-          <div class="tcg-sub">
-            <span>${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
-            ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)}/s`}</span>` : ""}
-          </div>
-        </div>
-      </div>
-      ${tiltable ? '<div class="tcg-glare"></div>' : ""}
-    </div>
-  `;
-  }
-  function buildResBar() {
-    let bar = document.getElementById("resBar"), rates = engine.getProductionRates(), visible = engine.resList.filter(
-      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
-    );
-    bar.innerHTML = visible.map((r) => `
-    <div class="res-chip" style="--rc:${r.color}" data-res-chip="${r.id}">
-      <span class="res-dot"></span>
-      <div class="res-info">
-        <div class="res-top">
-          <span class="res-name">${r.zh}</span>
-          <span class="res-val" data-res-val="${r.id}">${fmtNum(engine.state.res[r.id] || 0)}</span>
-        </div>
-        <span class="res-rate ${(rates[r.id] || 0) > 0 ? "" : "zero"}" data-res-rate="${r.id}">
-          +${fmtNum(rates[r.id] || 0)}/s
-        </span>
-      </div>
-    </div>
-  `).join("") + (visible.length < engine.resList.length || ui.showAllRes ? `
-    <button class="ghost" id="btnToggleRes" style="font-size:12px;padding:5px 10px;flex-shrink:0">
-      ${ui.showAllRes ? "\u6536\u8D77\u672A\u89E3\u9501" : `\u5C55\u5F00\u5168\u90E8 ${engine.resList.length} \u79CD\u8D44\u6E90`}
-    </button>
-  ` : "");
-    let btn = document.getElementById("btnToggleRes");
-    ui.resEls = {}, bar.querySelectorAll("[data-res-chip]").forEach((chip) => {
-      let id = chip.dataset.resChip;
-      ui.resEls[id] = { val: chip.querySelector("[data-res-val]"), rate: chip.querySelector("[data-res-rate]") };
-    }), ui.resChipCount = visible.length, btn && (btn.onclick = () => {
-      ui.showAllRes = !ui.showAllRes, buildResBar();
-    });
-  }
-  function updateLiveMetrics({ full = !0 } = {}) {
-    if (!engine) return;
-    ui.metricsTick = (ui.metricsTick || 0) + 1;
-    let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
-    doHeavy && (ui.lastMetricsRev = engine._rev);
-    let rates = engine.getProductionRates(), shown = ui.resEls && document.getElementById("resBar")?.contains(Object.values(ui.resEls)[0]?.val || null) ? ui.resChipCount || 0 : -1, shouldShow = 0;
-    for (let r of engine.resList)
-      (ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0) && shouldShow++;
-    if (shown !== shouldShow)
-      buildResBar();
-    else
-      for (let r of engine.resList) {
-        let refs = ui.resEls[r.id];
-        if (refs && (setTextIfChanged(refs.val, fmtNum(engine.state.res[r.id] || 0)), refs.rate)) {
-          let v = rates[r.id] || 0;
-          setTextIfChanged(refs.rate, `+${fmtNum(v)}/s`), refs.rate.classList.contains("zero") !== v <= 0 && refs.rate.classList.toggle("zero", v <= 0);
-        }
-      }
-    let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
-    if (document.getElementById("badgeFree")?.classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
-      ui.soupFreeReady = !0, renderPacksView();
-      return;
-    }
-    ui.soupFreeReady = isFreeReady;
-    let bred = engine.drainBreedEvents();
-    if (bred.length === 1) {
-      let ev = bred[0];
