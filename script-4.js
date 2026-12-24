@@ -1,9 +1,3 @@
-        resEl.classList.add(`pulled-t${Math.max(2, evoTier)}`), celebrateRarePull(resEl, {
-          stage: Math.max(4, bestRes.card.stage),
-          variant: bestRes.variant,
-          color: bestRes.card.color,
-          onBurst: () => sfx.firework(evoTier >= 5 ? 1.45 : bestRes.card.stage >= 6 ? 1.25 : 0.9),
-          onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
         }), evoTier >= 4 && showRareBanner(bestRes.card, bestRes.variant);
       }, 90), document.getElementById("btnCloseStage").onclick = closeStage;
     }

@@ -728,9 +728,7 @@
     \u771F\u6838\u5361\u5305\u5238: "Eukaryote Pack Ticket",
     // === v16 跨端云账号与存档同步 ===
     "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528 \xB7 \u7535\u8111\u624B\u673A\u901A\u7528": "Cloud account sync enabled \xB7 Works on PC & mobile",
-    "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB": "Local encrypted save \xB7 Sync code supported",
     "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, salted PBKDF2 hash in cloud)",
-    "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, local salted SHA-256 hash)",
     "\u6B63\u5728\u767B\u5F55\u2026": "Signing in\u2026",
     "\u6B63\u5728\u6CE8\u518C\u2026": "Creating account\u2026",
     "\u6B63\u5728\u4E0A\u4F20\u2026": "Uploading\u2026",
@@ -3094,3 +3092,9 @@
       let resEl = document.getElementById("evoResultCard");
       resEl && !isTextMode2() && setTimeout(() => {
         let evoTier = getPullTier(Math.max(4, bestRes.card.stage), bestRes.variant);
+        resEl.classList.add(`pulled-t${Math.max(2, evoTier)}`), celebrateRarePull(resEl, {
+          stage: Math.max(4, bestRes.card.stage),
+          variant: bestRes.variant,
+          color: bestRes.card.color,
+          onBurst: () => sfx.firework(evoTier >= 5 ? 1.45 : bestRes.card.stage >= 6 ? 1.25 : 0.9),
+          onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
