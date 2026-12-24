@@ -1,3 +1,29 @@
+          </div>
+          <div class="card-back-crest" aria-hidden="true">
+            <span class="card-back-sigil"></span>
+          </div>
+          <div class="card-back-foot">
+            <div class="card-back-q">${isEn ? "Undiscovered" : "\u672A\u53D1\u73B0"}</div>
+            <div class="card-back-era">${escapeHtml(eraText)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  }
+  function syncAccountButton() {
+    let btn = document.getElementById("btnAccount");
+    if (!btn || !accountMgr) return;
+    let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
+    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : hasAccountCloud() ? (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText("\u{1F464} \u767B\u5F55 / \u6CE8\u518C"))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
+  }
+  function reloadEngineForCurrentAccount() {
+    engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
+    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
+    urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
+    let btnSound = document.getElementById("btnSound");
+    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics();
+  }
   function renderTcgCardHtml(card, opts = {}) {
     let {
       variant = null,
@@ -54,7 +80,7 @@
         <div class="tcg-meta">
           <div class="tcg-name">${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</div>
           <div class="tcg-sub">
-            <span>${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
+            <span title="${escapeHtml(locked ? card.eraZh : `${card.affZh.join("/")} \xB7 ${card.traitZh}`)}">${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
             ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)}/s`}</span>` : ""}
           </div>
         </div>
@@ -401,7 +427,7 @@
     btnQuickInvite && (btnQuickInvite.onclick = async () => {
       try {
         if (isServerAuthMode()) {
-          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: pendingRef });
+          let b = await sendSocialOp({ op: "referral_op", sub: "bind_invite", refCode: pendingRef });
           ui.serverRef && b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode);
         } else {
           let meta = getPlayerMeta();
@@ -680,7 +706,7 @@
     <div class="exp-grid">${expsHtml}</div>
   `, bindEcoBoardPaneActions(document.getElementById("ecoBoardPane")), document.getElementById("btnRefreshExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "refresh", free: refreshCd === 0 }) : engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendExpOp({ op: "exp_op", sub: "refresh", free: refreshCd === 0 }) : engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -694,7 +720,7 @@
         try {
           let gc = 0.15, effSec = exp.durationSec;
           if (isServerAuthMode()) {
-            let res = await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: team });
+            let res = await sendExpOp({ op: "exp_op", sub: "start", uid, cardIds: team });
             gc = res.exp?.greatChance ?? gc, effSec = res.exp ? res.exp.durationSec / (res.exp.speedMult || 1) : effSec;
           } else {
             let res = engine.startExpedition(uid, team);
@@ -715,7 +741,7 @@
           danger: !0
         }) && await withBusyButton(b, async () => {
           try {
-            isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "recall", uid: b.dataset.recallExp }) : engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
+            isServerAuthMode() ? await sendExpOp({ op: "exp_op", sub: "recall", uid: b.dataset.recallExp }) : engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
           } catch (err) {
             toast(err.message, "warn");
           }
@@ -728,7 +754,7 @@
         try {
           let rep;
           if (isServerAuthMode()) {
-            let raw = await sendCoreOp({ op: "exp_op", sub: "claim", uid: b.dataset.claimExp });
+            let raw = await sendExpOp({ op: "exp_op", sub: "claim", uid: b.dataset.claimExp });
             rep = {
               ...raw,
               resZh: engine.resById[raw.res]?.zh || raw.res,
@@ -836,7 +862,7 @@
         picked.length = 0, renderBody();
       }, document.getElementById("btnConfirmExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
         try {
-          isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: [...picked] }) : engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
+          isServerAuthMode() ? await sendExpOp({ op: "exp_op", sub: "start", uid, cardIds: [...picked] }) : engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -1507,7 +1533,7 @@
       btn.onclick = () => withBusyButton(btn, async () => {
         try {
           let results;
-          isServerAuthMode() ? results = ((await sendCoreOp({ op: "claim_incubation", uid: btn.dataset.claimInc })).results || []).map((r) => ({
+          isServerAuthMode() ? results = ((await sendEvoOp({ op: "claim_incubation", uid: btn.dataset.claimInc })).results || []).map((r) => ({
             ...r,
             card: engine.cardById[r.cardId]
           })).filter((r) => r.card) : results = engine.claimIncubation(btn.dataset.claimInc), ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
@@ -1557,7 +1583,7 @@
             };
             ui.stageSession = session, renderStageModal();
             try {
-              let raw = await sendCoreOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
+              let raw = await sendEvoOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
               if (raw && raw.incubated) {
                 ui.stageSession === session && closeStage(), sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(raw.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics({ full: !0 }), renderEvolveView();
                 return;
@@ -1576,7 +1602,7 @@
           try {
             let res;
             if (isServerAuthMode()) {
-              let raw = await sendCoreOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
+              let raw = await sendEvoOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
               raw && raw.incubated ? res = raw : res = (raw?.results || []).map((r) => ({
                 ...r,
                 card: engine.cardById[r.cardId]
@@ -1640,7 +1666,7 @@
         cancelText: "\u53D6\u6D88"
       }) && await withBusyButton(document.getElementById("btnBatchRecycle"), async () => {
         try {
-          let res = isServerAuthMode() ? await sendCoreOp({ op: "batch_recycle" }) : engine.batchRecycleSurplus();
+          let res = isServerAuthMode() ? await sendEvoOp({ op: "batch_recycle" }) : engine.batchRecycleSurplus();
           sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
@@ -1877,7 +1903,7 @@
       try {
         let res;
         if (isServerAuthMode()) {
-          let raw = await sendCoreOp({ op: "recycle", cardId, count: 1, variant: "normal" });
+          let raw = await sendEvoOp({ op: "recycle", cardId, count: 1, variant: "normal" });
           res = { ...raw, zh: engine.resById[raw.res]?.zh || raw.res };
         } else
           res = engine.recycleCard(cardId, 1, "normal");
@@ -1921,7 +1947,7 @@
     }), canClaimDaily = serverActive ? sRef.lastShareDay !== sRef.serverDate && st.canClaimDailyShare : st.canClaimDailyShare, shareUrl = hasGfs() ? buildPublicShareUrl(myCode, isTextMode2(), getLang()) : buildShareLink(`${location.origin}${location.pathname}`, myCode, isTextMode2()), copyText = hasGfs() ? translateShareText(shareUrl, myCode, engine.getCollectionSummary().discovered) : buildShareCopyText(shareUrl, myCode, engine.getCollectionSummary().discovered), canWebShare = typeof navigator < "u" && typeof navigator.share == "function", defaultInvInput = ui.pendingRefCode && !st.claimedInviterCode && ui.pendingRefCode !== myCode ? ui.pendingRefCode : "", handleDailyShareTrigger = async (sourceEl) => {
       if (isServerAuthMode()) {
         try {
-          let sr = await sendMetaOp({ op: "referral_op", sub: "daily_share" });
+          let sr = await sendSocialOp({ op: "referral_op", sub: "daily_share" });
           if (sr) {
             if (ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, lastShareDay: sr.day }, !sr.granted) {
               toast("\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09", "");
@@ -2051,7 +2077,7 @@
         let clean = normalizeInviteCode(code);
         if (isServerAuthMode()) {
           if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
-          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: clean });
+          let b = await sendSocialOp({ op: "referral_op", sub: "bind_invite", refCode: clean });
           ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, referredBy: b?.inviterCode || clean };
         } else {
           let meta = getPlayerMeta();
@@ -2103,7 +2129,7 @@
         let tier = Number(btn.dataset.claimRefMs);
         try {
           if (isServerAuthMode()) {
-            let sr = await sendMetaOp({ op: "referral_op", sub: "claim_tier", tier });
+            let sr = await sendSocialOp({ op: "referral_op", sub: "claim_tier", tier });
             ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, claimedTiers: sr?.claimedTiers || [] };
             let def = effectiveMilestones.find((x) => x.count === tier);
             sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${sr?.def?.label || def?.label || tier}`, "gold");
@@ -3170,30 +3196,3 @@
         </div>
         <div class="lb-list">
           <div class="lb-row lb-head">
-            <span>#</span><span>\u73A9\u5BB6</span><span>\u6765\u6E90</span><span>Boss</span><span>\u901F\u901A\u5854</span><span>\u603B\u5206</span>
-          </div>
-          ${gb && gb.entries && gb.entries.length ? gb.entries.map((row, idx) => {
-        let g = getScoreGrade(row.score), isMe = gb.me && gb.me.rank === idx + 1 && gb.me.score === row.score;
-        return `
-              <div class="lb-row ${isMe ? "self" : "friend"}">
-                <span class="mono" style="font-weight:800">${idx < 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][idx] : idx + 1}</span>
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(row.meta?.avatar || "\u{1F464}")} <b>${escapeHtml(row.name || "Player")}</b>${row.meta?.badge ? ` <span>${escapeHtml(row.meta.badge)}</span>` : ""}</span>
-                <span><span class="lb-tag ${isMe ? "self" : "friend"}">\u5168\u670D\u9A8C\u771F</span></span>
-                <span class="mono">${row.meta?.boss ?? "-"}</span>
-                <span class="mono">${row.meta?.tower ?? "-"}</span>
-                <span class="mono" style="font-weight:800;color:${g.color}">${row.score} (${row.meta?.grade || g.grade})</span>
-              </div>
-            `;
-      }).join("") : '<div class="muted" style="padding:14px;text-align:center;font-size:12.5px">\u4ECA\u65E5\u5168\u670D\u699C\u6682\u65E0\u8BB0\u5F55\uFF0C\u5B8C\u6210\u4E00\u6B21\u6BCF\u65E5\u6311\u6218\u5373\u53EF\u62A2\u5360\u699C\u9996\uFF01</div>'}
-        </div>
-      </div>
-    ` : "";
-      bodyHtml = `
-      <div class="daily-hero">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <h3 style="margin:0;font-size:18px">\u{1F3C6} \u6BCF\u65E5\u516C\u5E73\u8BD5\u70BC \xB7 ${escapeHtml(ch.dateKey)} (UTC+8)</h3>
-              <span class="badge" style="background:${totalGrade.color};color:#0b0e14">\u5F53\u524D\u8BC4\u7EA7 ${totalGrade.grade}</span>
-            </div>
-            <div class="muted" style="font-size:12px;margin-top:4px">

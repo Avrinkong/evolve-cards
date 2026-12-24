@@ -584,7 +584,7 @@
     { id: "cosmic_output", icon: "\u2600\uFE0F", name: "\u5B87\u5B99\u80FD\u6D41", maxLevel: 10, baseCost: 5, stepCost: 5, desc: "\u5168\u751F\u6001\u76D8\u4EA7\u51FA\u6C38\u4E45 +20% / \u7EA7", effect: (lv) => ({ boardRateBonus: lv * 0.2 }) },
     { id: "variant_resonance", icon: "\u2728", name: "\u91CF\u5B50\u53D8\u4F53\u5F8B", maxLevel: 6, baseCost: 8, stepCost: 8, desc: "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387\u6C38\u4E45 +18% / \u7EA7", effect: (lv) => ({ variantBonus: lv * 0.18 }) },
     { id: "chrono_incubator", icon: "\u23F3", name: "\u65F6\u7A7A\u5B75\u5316\u573A", maxLevel: 5, baseCost: 10, stepCost: 10, desc: "\u5B75\u5316\u901F\u5EA6 +10%/\u7EA7\uFF1BLv.3 \u6C38\u4E45 +1 \u5B75\u5316\u69FD", effect: (lv) => ({ incubationSpeedBonus: lv * 0.1, extraIncubationSlots: lv >= 3 ? 1 : 0 }) },
-    { id: "expanded_biosphere", icon: "\u{1FA90}", name: "\u661F\u73AF\u751F\u6001\u5E26", maxLevel: 3, baseCost: 16, stepCost: 16, desc: "\u751F\u6001\u76D8\u5BB9\u91CF\u6C38\u4E45 +1 / \u7EA7\uFF08\u6700\u9AD8 +3\uFF09", effect: (lv) => ({ extraBoardSlots: lv }) },
+    { id: "expanded_biosphere", icon: "\u{1F30D}", name: "\u661F\u73AF\u751F\u6001\u5E26", maxLevel: 3, baseCost: 16, stepCost: 16, desc: "\u751F\u6001\u76D8\u5BB9\u91CF\u6C38\u4E45 +1 / \u7EA7\uFF08\u6700\u9AD8 +3\uFF09", effect: (lv) => ({ extraBoardSlots: lv }) },
     { id: "warp_expedition", icon: "\u{1F680}", name: "\u66F2\u7387\u8FDC\u5F81\u961F", maxLevel: 5, baseCost: 10, stepCost: 9, desc: "\u6D3E\u9063\u901F\u5EA6 +15%/\u7EA7\uFF1BLv.3 \u6C38\u4E45\u89E3\u9501\u7B2C 4 \u59D4\u6258\u69FD", effect: (lv) => ({ expeditionSpeedBonus: lv * 0.15, extraExpeditionSlots: lv >= 3 ? 1 : 0 }) },
     { id: "genesis_spark", icon: "\u{1F525}", name: "\u521B\u4E16\u4F59\u706B", maxLevel: 5, baseCost: 6, stepCost: 6, desc: "\u6BCF\u6B21\u8F6E\u56DE\u5F00\u5C40\u5373\u8D60 400\xD7\u7B49\u7EA7 RNA + 1\xD7\u7B49\u7EA7 \u6C64\u5238", effect: (lv) => ({ starterRna: lv * 400, starterSoupTickets: lv }) },
     { id: "apex_combat", icon: "\u2694\uFE0F", name: "\u661F\u8FB0\u6218\u9B42", maxLevel: 8, baseCost: 8, stepCost: 7, desc: "\u8BD5\u70BC\u4E0E\u6DF1\u6E0A\u5168\u5458\u653B\u8840\u6C38\u4E45 +15% / \u7EA7", effect: (lv) => ({ squadStatBonus: lv * 0.15 }) },
@@ -884,7 +884,7 @@
     { id: "thorn_carapace", rarity: "common", name: "\u8346\u68D8\u7532\u58F3", icon: "\u{1F335}", color: "#4ade80", desc: "\u53D7\u5230\u654C\u65B9\u653B\u51FB\u65F6\u53CD\u5F39 25% \u539F\u59CB\u4F24\u5BB3\u3002" },
     { id: "tidal_barrier", rarity: "rare", name: "\u6F6E\u6C50\u62A4\u819C", icon: "\u{1F30A}", color: "#38bdf8", desc: "\u51CF\u514D 18% \u4F24\u5BB3\uFF0C\u6BCF\u56DE\u5408\u989D\u5916\u51C0\u5316\u56DE\u590D 5% \u751F\u547D\u3002" },
     { id: "symbiotic_swarm", rarity: "rare", name: "\u591A\u8C31\u5171\u9E23", icon: "\u{1F308}", color: "#38bdf8", desc: "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002" },
-    { id: "apex_frenzy", rarity: "epic", minFloor: 3, name: "\u9876\u70B9\u72C2\u5316", icon: "\u{1FA78}", color: "#f43f5e", desc: "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002" },
+    { id: "apex_frenzy", rarity: "epic", minFloor: 3, name: "\u9876\u70B9\u72C2\u5316", icon: "\u{1F4A2}", color: "#f43f5e", desc: "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002" },
     { id: "gene_overdrive", rarity: "epic", minFloor: 4, name: "\u57FA\u56E0\u8D85\u9891", icon: "\u{1F9EC}", color: "#a855f7", desc: "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002" },
     { id: "phoenix_membrane", rarity: "epic", minFloor: 4, name: "\u6D85\u69C3\u80DE\u819C", icon: "\u{1F525}", color: "#fbbf24", desc: "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002" }
   ], ROGUE_BUFF_BY_ID = Object.fromEntries(ROGUE_BUFFS.map((b) => [b.id, b])), VARIANT_COMBAT_MULT = {
@@ -5562,6 +5562,33 @@
       return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
     }
   }
+  async function callGameEvo(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_evo_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameExp(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_exp_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameSocial(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_social_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
   async function callGameMeta(payload) {
     if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
     try {
@@ -7534,6 +7561,7 @@
     \u9762\u677F: "Dashboard",
     \u6E38\u5BA2: "Guest",
     "\u767B\u5F55/\u6CE8\u518C": "Sign In",
+    "\u767B\u5F55 / \u6CE8\u518C": "Sign In",
     \u660E\u4EAE: "Light",
     \u6DF1\u8272: "Dark",
     \u7EAF\u6587\u5B57: "Text Only",
@@ -8262,7 +8290,7 @@
     soup: { icon: "\u{1F9EA}", color: "#9aa3ad", desc: "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305" },
     prokaryote: { icon: "\u{1F9A0}", color: "#4caf50", desc: "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD" },
     eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
-    multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
+    multicell: { icon: "\u{1F419}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
     cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
   }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", ANN_DISMISSED_KEY = "evolve_cards_ann_dismissed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
   function readBattleSpeed() {
@@ -8540,7 +8568,7 @@
     snap.boardRef && ui.pendingBoard === snap.boardRef && okAt(snap.boardIdx) && (ui.pendingBoard = null), snap.hasMut && (ui.pendingMutagenGen || 0) === snap.mutGen && okAt(snap.mutIdx) && (ui.pendingMutagen = void 0), snap.prefsRef && ui.pendingPrefs === snap.prefsRef && okAt(snap.prefsIdx) && (ui.pendingPrefs = null);
   }
   function restorePendingCatalyze(snap, err) {
-    if (!snap?.catN) return;
+    if (!snap?.catN || err?.ambiguous) return;
     let msg = String(err?.message || "");
     (msg === "concurrent_op" || msg === "save_write_failed" || msg === "save_too_large" || msg === "save_corrupt" || err?.beforeFetch) && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + snap.catN));
   }
@@ -8641,11 +8669,14 @@
         return accountMgr?.updateCloudRev?.(res.rev, res.serverNow), res;
       res.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(res.state), res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow));
     }
-    if (!res?.ok)
-      throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && res?.error !== "save_corrupt" && enqueueServerOp(() => runServerOp(callGameCore, { ops: [{ op: "sync" }] }, { isSync: !0 })).then(() => {
+    if (!res?.ok) {
+      !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && res?.error !== "save_corrupt" && enqueueServerOp(() => runServerOp(callGameCore, { ops: [{ op: "sync" }] }, { isSync: !0 })).then(() => {
         engine && (renderCurrentTab(), updateLiveMetrics({ full: !0 }));
       }).catch(() => {
-      }), new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
+      });
+      let err = new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
+      throw err.ambiguous = !!res?.ambiguous, err;
+    }
     return res;
   }
   function flushPendingBatch() {
@@ -8691,19 +8722,28 @@
       return last || { ok: !0 };
     });
   }
-  async function flushPendingInsideQueue() {
+  async function flushPendingInsideQueue({ strict = !1 } = {}) {
     let { ops, snap } = peekPendingOps();
     if (ops.length)
       try {
         await runServerOp(callGameCore, { ops }, { isSync: !0, onAck: (r) => ackPendingOps(snap, r) });
       } catch (err) {
-        restorePendingCatalyze(snap, err);
+        if (restorePendingCatalyze(snap, err), strict) throw err;
       }
+  }
+  function sendEvoOp(opPayload) {
+    return enqueueServerOp(async () => ((ui.pendingCatalyze > 0 || ui.pendingBoard) && await flushPendingInsideQueue({ strict: !0 }), (await runServerOp(callGameEvo, opPayload)).result));
+  }
+  function sendExpOp(opPayload) {
+    return enqueueServerOp(async () => ((ui.pendingCatalyze > 0 || ui.pendingBoard) && await flushPendingInsideQueue({ strict: !0 }), (await runServerOp(callGameExp, opPayload)).result));
+  }
+  function sendSocialOp(opPayload) {
+    return enqueueServerOp(async () => (await runServerOp(callGameSocial, opPayload)).result);
   }
   function sendMetaOp(opPayload) {
     return enqueueServerOp(async () => {
       let op = opPayload?.op;
-      return (op === "trigger_prestige" || op === "claim_reward" && opPayload?.kind === "tutorial" || (op === "upgrade_star" || op === "start_research") && ui.pendingCatalyze > 0) && await flushPendingInsideQueue(), (await runServerOp(callGameMeta, opPayload)).result;
+      return (op === "trigger_prestige" || op === "claim_reward" && opPayload?.kind === "tutorial" || (op === "upgrade_star" || op === "start_research") && (ui.pendingCatalyze > 0 || ui.pendingBoard)) && await flushPendingInsideQueue({ strict: op === "trigger_prestige" }), (await runServerOp(callGameMeta, opPayload)).result;
     });
   }
   function sendTrialOp(opPayload) {
@@ -8847,10 +8887,8 @@
       }, btnAcc.parentElement.insertBefore(btnAnn, btnAcc);
     }
     if (!document.getElementById("globalAnnouncementBar")) {
-      let nav = document.querySelector(".nav-tabs"), hdr = document.querySelector("header"), bar = document.createElement("div");
-      if (bar.id = "globalAnnouncementBar", bar.className = "ann-banner hidden", nav && nav.parentElement)
-        nav.parentElement.insertBefore(bar, nav);
-      else if (hdr && hdr.parentElement)
+      let hdr = document.querySelector("header.topbar") || document.querySelector("header"), bar = document.createElement("div");
+      if (bar.id = "globalAnnouncementBar", bar.className = "ann-banner hidden", hdr && hdr.parentElement)
         hdr.parentElement.insertBefore(bar, hdr.nextSibling);
       else {
         let mv = document.getElementById("mainView");
@@ -9168,7 +9206,7 @@
     if (!hasGfs() || !engine) return;
     if (isServerAuthMode()) {
       try {
-        let res2 = await sendMetaOp({ op: "referral_op", sub: "init" });
+        let res2 = await sendSocialOp({ op: "referral_op", sub: "init" });
         if (!res2) return;
         if (ui.serverRef = {
           ok: !0,
@@ -9181,13 +9219,13 @@
           serverDate: res2.serverDate
         }, urlRefCode && !res2.referredBy && urlRefCode !== res2.code)
           try {
-            let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: urlRefCode });
+            let b = await sendSocialOp({ op: "referral_op", sub: "bind_invite", refCode: urlRefCode });
             b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode, ui.pendingRefCode = "", toast(`\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB ${b.inviterName || b.inviterCode}\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA`, "gold"));
           } catch {
           }
         if ((res2.pendingRewards || 0) > 0)
           try {
-            let cl = await sendMetaOp({ op: "referral_op", sub: "claim_pending" });
+            let cl = await sendSocialOp({ op: "referral_op", sub: "claim_pending" });
             cl?.newlyClaimed > 0 && (ui.serverRef.claimedTiers = cl.claimedTiers || ui.serverRef.claimedTiers, sfx.milestone(), toast(`\u{1F381} \u6709 ${cl.newlyClaimed} \u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7${cl.newlyClaimed} + \u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01`, "gold"));
           } catch {
           }
@@ -9334,7 +9372,7 @@
         <div class="tcg-meta">
           <div class="tcg-name">${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</div>
           <div class="tcg-sub">
-            <span>${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
+            <span title="${escapeHtml(locked ? card.eraZh : `${card.affZh.join("/")} \xB7 ${card.traitZh}`)}">${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
             ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)}/s`}</span>` : ""}
           </div>
         </div>
@@ -9681,7 +9719,7 @@
     btnQuickInvite && (btnQuickInvite.onclick = async () => {
       try {
         if (isServerAuthMode()) {
-          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: pendingRef });
+          let b = await sendSocialOp({ op: "referral_op", sub: "bind_invite", refCode: pendingRef });
           ui.serverRef && b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode);
         } else {
           let meta = getPlayerMeta();
@@ -9960,7 +9998,7 @@
     <div class="exp-grid">${expsHtml}</div>
   `, bindEcoBoardPaneActions(document.getElementById("ecoBoardPane")), document.getElementById("btnRefreshExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
-        isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "refresh", free: refreshCd === 0 }) : engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
+        isServerAuthMode() ? await sendExpOp({ op: "exp_op", sub: "refresh", free: refreshCd === 0 }) : engine.refreshOpenExpeditions(), sfx.click(), toast("\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01", "good"), renderEcoView(), updateLiveMetrics();
       } catch (err) {
         toast(err.message, "warn");
       }
@@ -9974,7 +10012,7 @@
         try {
           let gc = 0.15, effSec = exp.durationSec;
           if (isServerAuthMode()) {
-            let res = await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: team });
+            let res = await sendExpOp({ op: "exp_op", sub: "start", uid, cardIds: team });
             gc = res.exp?.greatChance ?? gc, effSec = res.exp ? res.exp.durationSec / (res.exp.speedMult || 1) : effSec;
           } else {
             let res = engine.startExpedition(uid, team);
@@ -9995,7 +10033,7 @@
           danger: !0
         }) && await withBusyButton(b, async () => {
           try {
-            isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "recall", uid: b.dataset.recallExp }) : engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
+            isServerAuthMode() ? await sendExpOp({ op: "exp_op", sub: "recall", uid: b.dataset.recallExp }) : engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
           } catch (err) {
             toast(err.message, "warn");
           }
@@ -10008,7 +10046,7 @@
         try {
           let rep;
           if (isServerAuthMode()) {
-            let raw = await sendCoreOp({ op: "exp_op", sub: "claim", uid: b.dataset.claimExp });
+            let raw = await sendExpOp({ op: "exp_op", sub: "claim", uid: b.dataset.claimExp });
             rep = {
               ...raw,
               resZh: engine.resById[raw.res]?.zh || raw.res,
@@ -10116,7 +10154,7 @@
         picked.length = 0, renderBody();
       }, document.getElementById("btnConfirmExp").onclick = (e) => withBusyButton(e.currentTarget, async () => {
         try {
-          isServerAuthMode() ? await sendCoreOp({ op: "exp_op", sub: "start", uid, cardIds: [...picked] }) : engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
+          isServerAuthMode() ? await sendExpOp({ op: "exp_op", sub: "start", uid, cardIds: [...picked] }) : engine.startExpedition(uid, picked), trackGameEvent("expedition_started", { kind: exp.kind }), sfx.click(), overlay.classList.add("hidden"), toast(`\u300C${exp.title}\u300D\u5DF2\u51FA\u53D1\uFF01`, "good"), renderEcoView(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -10787,7 +10825,7 @@
       btn.onclick = () => withBusyButton(btn, async () => {
         try {
           let results;
-          isServerAuthMode() ? results = ((await sendCoreOp({ op: "claim_incubation", uid: btn.dataset.claimInc })).results || []).map((r) => ({
+          isServerAuthMode() ? results = ((await sendEvoOp({ op: "claim_incubation", uid: btn.dataset.claimInc })).results || []).map((r) => ({
             ...r,
             card: engine.cardById[r.cardId]
           })).filter((r) => r.card) : results = engine.claimIncubation(btn.dataset.claimInc), ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
@@ -10837,7 +10875,7 @@
             };
             ui.stageSession = session, renderStageModal();
             try {
-              let raw = await sendCoreOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
+              let raw = await sendEvoOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
               if (raw && raw.incubated) {
                 ui.stageSession === session && closeStage(), sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(raw.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics({ full: !0 }), renderEvolveView();
                 return;
@@ -10856,7 +10894,7 @@
           try {
             let res;
             if (isServerAuthMode()) {
-              let raw = await sendCoreOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
+              let raw = await sendEvoOp({ op: "evolve", cardId: id, times: actualTimes, allowRare });
               raw && raw.incubated ? res = raw : res = (raw?.results || []).map((r) => ({
                 ...r,
                 card: engine.cardById[r.cardId]
@@ -10920,7 +10958,7 @@
         cancelText: "\u53D6\u6D88"
       }) && await withBusyButton(document.getElementById("btnBatchRecycle"), async () => {
         try {
-          let res = isServerAuthMode() ? await sendCoreOp({ op: "batch_recycle" }) : engine.batchRecycleSurplus();
+          let res = isServerAuthMode() ? await sendEvoOp({ op: "batch_recycle" }) : engine.batchRecycleSurplus();
           sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
         } catch (err) {
           toast(err.message, "warn");
@@ -11157,7 +11195,7 @@
       try {
         let res;
         if (isServerAuthMode()) {
-          let raw = await sendCoreOp({ op: "recycle", cardId, count: 1, variant: "normal" });
+          let raw = await sendEvoOp({ op: "recycle", cardId, count: 1, variant: "normal" });
           res = { ...raw, zh: engine.resById[raw.res]?.zh || raw.res };
         } else
           res = engine.recycleCard(cardId, 1, "normal");
@@ -11201,7 +11239,7 @@
     }), canClaimDaily = serverActive ? sRef.lastShareDay !== sRef.serverDate && st.canClaimDailyShare : st.canClaimDailyShare, shareUrl = hasGfs() ? buildPublicShareUrl(myCode, isTextMode2(), getLang()) : buildShareLink(`${location.origin}${location.pathname}`, myCode, isTextMode2()), copyText = hasGfs() ? translateShareText(shareUrl, myCode, engine.getCollectionSummary().discovered) : buildShareCopyText(shareUrl, myCode, engine.getCollectionSummary().discovered), canWebShare = typeof navigator < "u" && typeof navigator.share == "function", defaultInvInput = ui.pendingRefCode && !st.claimedInviterCode && ui.pendingRefCode !== myCode ? ui.pendingRefCode : "", handleDailyShareTrigger = async (sourceEl) => {
       if (isServerAuthMode()) {
         try {
-          let sr = await sendMetaOp({ op: "referral_op", sub: "daily_share" });
+          let sr = await sendSocialOp({ op: "referral_op", sub: "daily_share" });
           if (sr) {
             if (ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, lastShareDay: sr.day }, !sr.granted) {
               toast("\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09", "");
@@ -11331,7 +11369,7 @@
         let clean = normalizeInviteCode(code);
         if (isServerAuthMode()) {
           if (!clean) throw new Error("\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09");
-          let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: clean });
+          let b = await sendSocialOp({ op: "referral_op", sub: "bind_invite", refCode: clean });
           ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, referredBy: b?.inviterCode || clean };
         } else {
           let meta = getPlayerMeta();
@@ -11383,7 +11421,7 @@
         let tier = Number(btn.dataset.claimRefMs);
         try {
           if (isServerAuthMode()) {
-            let sr = await sendMetaOp({ op: "referral_op", sub: "claim_tier", tier });
+            let sr = await sendSocialOp({ op: "referral_op", sub: "claim_tier", tier });
             ui.serverRef = { ...ui.serverRef || { ok: !0, code: myCode }, claimedTiers: sr?.claimedTiers || [] };
             let def = effectiveMilestones.find((x) => x.count === tier);
             sfx.milestone(), toast(`\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A${sr?.def?.label || def?.label || tier}`, "gold");

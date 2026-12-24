@@ -1,3 +1,19 @@
+    let booster = containerEl.querySelector("#booster3d"), shadow = containerEl.querySelector("#boosterShadow"), cap = containerEl.querySelector("#boosterCap"), seamLine = containerEl.querySelector("#tearSeamLine"), sheens = [...containerEl.querySelectorAll(".booster-foil-sheen")], cachedRect = null, refreshRect = () => {
+      cachedRect = booster.getBoundingClientRect();
+    }, getRect = () => cachedRect || (refreshRect(), cachedRect), onViewportChange = () => {
+      cachedRect = null;
+    };
+    window.addEventListener("resize", onViewportChange, { passive: !0 }), window.addEventListener("scroll", onViewportChange, { passive: !0, capture: !0 });
+    let targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
+      let r = getRect(), xRatio = tearDir > 0 ? progress : 1 - progress, x = r.left + r.width * Math.max(0.05, Math.min(0.95, xRatio)), y = r.top + 56;
+      burstParticles(x, y, {
+        color: [peekColor, accentColor, "#fde68a", "#ffffff"],
+        count,
+        speed,
+        angle: tearDir > 0 ? -0.45 : -Math.PI + 0.45,
+        spread: 1.5,
+        gravity: 0.14,
+        size: 3.6,
         decay: 0.028
       });
     }, finalizeTear = () => {
@@ -1191,6 +1207,7 @@
     \u9762\u677F: "Dashboard",
     \u6E38\u5BA2: "Guest",
     "\u767B\u5F55/\u6CE8\u518C": "Sign In",
+    "\u767B\u5F55 / \u6CE8\u518C": "Sign In",
     \u660E\u4EAE: "Light",
     \u6DF1\u8272: "Dark",
     \u7EAF\u6587\u5B57: "Text Only",
@@ -1919,7 +1936,7 @@
     soup: { icon: "\u{1F9EA}", color: "#9aa3ad", desc: "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305" },
     prokaryote: { icon: "\u{1F9A0}", color: "#4caf50", desc: "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD" },
     eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
-    multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
+    multicell: { icon: "\u{1F419}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
     cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
   }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", ANN_DISMISSED_KEY = "evolve_cards_ann_dismissed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
   function readBattleSpeed() {
@@ -2197,7 +2214,7 @@
     snap.boardRef && ui.pendingBoard === snap.boardRef && okAt(snap.boardIdx) && (ui.pendingBoard = null), snap.hasMut && (ui.pendingMutagenGen || 0) === snap.mutGen && okAt(snap.mutIdx) && (ui.pendingMutagen = void 0), snap.prefsRef && ui.pendingPrefs === snap.prefsRef && okAt(snap.prefsIdx) && (ui.pendingPrefs = null);
   }
   function restorePendingCatalyze(snap, err) {
-    if (!snap?.catN) return;
+    if (!snap?.catN || err?.ambiguous) return;
     let msg = String(err?.message || "");
     (msg === "concurrent_op" || msg === "save_write_failed" || msg === "save_too_large" || msg === "save_corrupt" || err?.beforeFetch) && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + snap.catN));
   }
@@ -2298,11 +2315,14 @@
         return accountMgr?.updateCloudRev?.(res.rev, res.serverNow), res;
       res.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(res.state), res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow));
     }
-    if (!res?.ok)
-      throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && res?.error !== "save_corrupt" && enqueueServerOp(() => runServerOp(callGameCore, { ops: [{ op: "sync" }] }, { isSync: !0 })).then(() => {
+    if (!res?.ok) {
+      !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && res?.error !== "save_corrupt" && enqueueServerOp(() => runServerOp(callGameCore, { ops: [{ op: "sync" }] }, { isSync: !0 })).then(() => {
         engine && (renderCurrentTab(), updateLiveMetrics({ full: !0 }));
       }).catch(() => {
-      }), new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
+      });
+      let err = new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
+      throw err.ambiguous = !!res?.ambiguous, err;
+    }
     return res;
   }
   function flushPendingBatch() {
@@ -2348,19 +2368,28 @@
       return last || { ok: !0 };
     });
   }
-  async function flushPendingInsideQueue() {
+  async function flushPendingInsideQueue({ strict = !1 } = {}) {
     let { ops, snap } = peekPendingOps();
     if (ops.length)
       try {
         await runServerOp(callGameCore, { ops }, { isSync: !0, onAck: (r) => ackPendingOps(snap, r) });
       } catch (err) {
-        restorePendingCatalyze(snap, err);
+        if (restorePendingCatalyze(snap, err), strict) throw err;
       }
+  }
+  function sendEvoOp(opPayload) {
+    return enqueueServerOp(async () => ((ui.pendingCatalyze > 0 || ui.pendingBoard) && await flushPendingInsideQueue({ strict: !0 }), (await runServerOp(callGameEvo, opPayload)).result));
+  }
+  function sendExpOp(opPayload) {
+    return enqueueServerOp(async () => ((ui.pendingCatalyze > 0 || ui.pendingBoard) && await flushPendingInsideQueue({ strict: !0 }), (await runServerOp(callGameExp, opPayload)).result));
+  }
+  function sendSocialOp(opPayload) {
+    return enqueueServerOp(async () => (await runServerOp(callGameSocial, opPayload)).result);
   }
   function sendMetaOp(opPayload) {
     return enqueueServerOp(async () => {
       let op = opPayload?.op;
-      return (op === "trigger_prestige" || op === "claim_reward" && opPayload?.kind === "tutorial" || (op === "upgrade_star" || op === "start_research") && ui.pendingCatalyze > 0) && await flushPendingInsideQueue(), (await runServerOp(callGameMeta, opPayload)).result;
+      return (op === "trigger_prestige" || op === "claim_reward" && opPayload?.kind === "tutorial" || (op === "upgrade_star" || op === "start_research") && (ui.pendingCatalyze > 0 || ui.pendingBoard)) && await flushPendingInsideQueue({ strict: op === "trigger_prestige" }), (await runServerOp(callGameMeta, opPayload)).result;
     });
   }
   function sendTrialOp(opPayload) {
@@ -2504,10 +2533,8 @@
       }, btnAcc.parentElement.insertBefore(btnAnn, btnAcc);
     }
     if (!document.getElementById("globalAnnouncementBar")) {
-      let nav = document.querySelector(".nav-tabs"), hdr = document.querySelector("header"), bar = document.createElement("div");
-      if (bar.id = "globalAnnouncementBar", bar.className = "ann-banner hidden", nav && nav.parentElement)
-        nav.parentElement.insertBefore(bar, nav);
-      else if (hdr && hdr.parentElement)
+      let hdr = document.querySelector("header.topbar") || document.querySelector("header"), bar = document.createElement("div");
+      if (bar.id = "globalAnnouncementBar", bar.className = "ann-banner hidden", hdr && hdr.parentElement)
         hdr.parentElement.insertBefore(bar, hdr.nextSibling);
       else {
         let mv = document.getElementById("mainView");
@@ -2825,7 +2852,7 @@
     if (!hasGfs() || !engine) return;
     if (isServerAuthMode()) {
       try {
-        let res2 = await sendMetaOp({ op: "referral_op", sub: "init" });
+        let res2 = await sendSocialOp({ op: "referral_op", sub: "init" });
         if (!res2) return;
         if (ui.serverRef = {
           ok: !0,
@@ -2838,13 +2865,13 @@
           serverDate: res2.serverDate
         }, urlRefCode && !res2.referredBy && urlRefCode !== res2.code)
           try {
-            let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: urlRefCode });
+            let b = await sendSocialOp({ op: "referral_op", sub: "bind_invite", refCode: urlRefCode });
             b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode, ui.pendingRefCode = "", toast(`\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB ${b.inviterName || b.inviterCode}\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA`, "gold"));
           } catch {
           }
         if ((res2.pendingRewards || 0) > 0)
           try {
-            let cl = await sendMetaOp({ op: "referral_op", sub: "claim_pending" });
+            let cl = await sendSocialOp({ op: "referral_op", sub: "claim_pending" });
             cl?.newlyClaimed > 0 && (ui.serverRef.claimedTiers = cl.claimedTiers || ui.serverRef.claimedTiers, sfx.milestone(), toast(`\u{1F381} \u6709 ${cl.newlyClaimed} \u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7${cl.newlyClaimed} + \u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01`, "gold"));
           } catch {
           }
@@ -2909,29 +2936,3 @@
           <div class="card-back-top">
             <span class="badge rarity">${card.rarity}</span>
             <span class="card-back-stage">S${card.stage}</span>
-          </div>
-          <div class="card-back-crest" aria-hidden="true">
-            <span class="card-back-sigil"></span>
-          </div>
-          <div class="card-back-foot">
-            <div class="card-back-q">${isEn ? "Undiscovered" : "\u672A\u53D1\u73B0"}</div>
-            <div class="card-back-era">${escapeHtml(eraText)}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-  }
-  function syncAccountButton() {
-    let btn = document.getElementById("btnAccount");
-    if (!btn || !accountMgr) return;
-    let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
-    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : hasAccountCloud() ? (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText("\u{1F464} \u767B\u5F55 / \u6CE8\u518C"))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
-  }
-  function reloadEngineForCurrentAccount() {
-    engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
-    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
-    urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
-    let btnSound = document.getElementById("btnSound");
-    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics();
-  }

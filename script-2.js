@@ -3104,6 +3104,33 @@
       return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
     }
   }
+  async function callGameEvo(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_evo_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameExp(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_exp_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  async function callGameSocial(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("game_social_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
   async function callGameMeta(payload) {
     if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
     try {
@@ -3867,19 +3894,3 @@
       <div class="booster-tip">\u79FB\u52A8\u9F20\u6807\u8F6C\u52A8\u5361\u5305\u5149\u5F71 \xB7 \u5212\u5F00\u5C01\u53E3\u6216\u8F7B\u70B9\u76F4\u63A5\u6495\u5F00 \xB7 \u6309 <span class="mono">Space</span> \u5FEB\u6377\u6495\u5F00</div>
     </div>
   `;
-    let booster = containerEl.querySelector("#booster3d"), shadow = containerEl.querySelector("#boosterShadow"), cap = containerEl.querySelector("#boosterCap"), seamLine = containerEl.querySelector("#tearSeamLine"), sheens = [...containerEl.querySelectorAll(".booster-foil-sheen")], cachedRect = null, refreshRect = () => {
-      cachedRect = booster.getBoundingClientRect();
-    }, getRect = () => cachedRect || (refreshRect(), cachedRect), onViewportChange = () => {
-      cachedRect = null;
-    };
-    window.addEventListener("resize", onViewportChange, { passive: !0 }), window.addEventListener("scroll", onViewportChange, { passive: !0, capture: !0 });
-    let targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
-      let r = getRect(), xRatio = tearDir > 0 ? progress : 1 - progress, x = r.left + r.width * Math.max(0.05, Math.min(0.95, xRatio)), y = r.top + 56;
-      burstParticles(x, y, {
-        color: [peekColor, accentColor, "#fde68a", "#ffffff"],
-        count,
-        speed,
-        angle: tearDir > 0 ? -0.45 : -Math.PI + 0.45,
-        spread: 1.5,
-        gravity: 0.14,
-        size: 3.6,
