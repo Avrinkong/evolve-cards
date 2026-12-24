@@ -325,21 +325,23 @@
         dailyClearedCount: 0,
         createdAt: Date.now()
       },
+      season: 1,
+      seasonCompBanner: null,
       lastTick: Date.now(),
       sound: !0
     };
   }
   var GameEngine = class {
-    constructor(data, storageKey = SAVE_KEY) {
+    constructor(data, storageKey = SAVE_KEY, opts = {}) {
       var _a, _b;
-      this.data = data, this.storageKey = storageKey || SAVE_KEY, this._lastCatalyzeAt = 0, this.cardById = Object.fromEntries(data.cards.map((c) => [c.id, c])), this.tierByStage = Object.fromEntries(data.tiers.map((t) => [t.stage, t])), this.tierByRarity = Object.fromEntries(data.tiers.map((t) => [t.rarity, t])), this.variantById = Object.fromEntries(data.variants.map((v) => [v.id, v])), this.affById = Object.fromEntries(data.affinities.map((a) => [a.id, a])), this.packById = Object.fromEntries(data.packs.map((p) => [p.id, p])), this.cardsByRarity = {};
+      this.data = data, this.storageKey = storageKey || SAVE_KEY, this.memoryOnly = !!opts?.memoryOnly, this.onDirty = typeof opts?.onDirty == "function" ? opts.onDirty : null, this._initialState = opts?.initialState && typeof opts.initialState == "object" ? opts.initialState : null, this._serverNow = Number(opts?.serverNow) || 0, this._lastCatalyzeAt = 0, this.cardById = Object.fromEntries(data.cards.map((c) => [c.id, c])), this.tierByStage = Object.fromEntries(data.tiers.map((t) => [t.stage, t])), this.tierByRarity = Object.fromEntries(data.tiers.map((t) => [t.rarity, t])), this.variantById = Object.fromEntries(data.variants.map((v) => [v.id, v])), this.affById = Object.fromEntries(data.affinities.map((a) => [a.id, a])), this.packById = Object.fromEntries(data.packs.map((p) => [p.id, p])), this.cardsByRarity = {};
       for (let c of data.cards)
         ((_a = this.cardsByRarity)[_b = c.rarity] || (_a[_b] = [])).push(c);
       this.resList = [];
       let seenRes = /* @__PURE__ */ new Set();
       for (let t of data.tiers)
         seenRes.has(t.res) || (seenRes.add(t.res), this.resList.push({ id: t.res, zh: t.resZh, color: t.color, stage: t.stage }));
-      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._researchEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._researchEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings(this._serverNow || null);
     }
     _touch() {
       this._rev++;
@@ -405,9 +407,49 @@
         this.state.expeditions.push(generateExpedition(high, this.data, this.state.expeditionSeq++, force));
       }
     }
+    _normalizeParsedState(parsed, base) {
+      let { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed || {}, stats = { ...base.stats, ...parsed?.stats && typeof parsed.stats == "object" ? parsed.stats : {} };
+      return {
+        ...base,
+        ...safeParsed,
+        season: Number.isInteger(parsed?.season) ? parsed.season : 1,
+        seasonCompBanner: parsed?.seasonCompBanner && typeof parsed.seasonCompBanner == "object" ? parsed.seasonCompBanner : null,
+        res: { ...base.res, ...parsed?.res || {} },
+        cards: parsed?.cards && typeof parsed.cards == "object" ? parsed.cards : {},
+        pity: parsed?.pity && typeof parsed.pity == "object" ? parsed.pity : {},
+        freePackAt: parsed?.freePackAt && typeof parsed.freePackAt == "object" ? parsed.freePackAt : {},
+        claimedMilestones: Array.isArray(parsed?.claimedMilestones) ? parsed.claimedMilestones : [],
+        board: Array.isArray(parsed?.board) ? parsed.board : [],
+        presets: Array.isArray(parsed?.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
+        activePreset: Number.isInteger(parsed?.activePreset) ? parsed.activePreset : 0,
+        expeditions: Array.isArray(parsed?.expeditions) ? parsed.expeditions : [],
+        expeditionSeq: Number.isFinite(parsed?.expeditionSeq) ? parsed.expeditionSeq : 1,
+        lastExpRefreshAt: Number.isFinite(parsed?.lastExpRefreshAt) ? parsed.lastExpRefreshAt : 0,
+        expRefreshCount: Number.isInteger(parsed?.expRefreshCount) && parsed.expRefreshCount >= 0 ? parsed.expRefreshCount : 0,
+        tickets: parsed?.tickets && typeof parsed.tickets == "object" ? parsed.tickets : {},
+        breedTimer: Number.isFinite(parsed?.breedTimer) ? parsed.breedTimer : 0,
+        squad: Array.isArray(parsed?.squad) ? parsed.squad : [],
+        clearedBosses: Array.isArray(parsed?.clearedBosses) ? parsed.clearedBosses : [],
+        relics: Array.isArray(parsed?.relics) ? parsed.relics : [],
+        mutagens: { ...createEmptyMutagens(), ...parsed?.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
+        activeMutagen: typeof parsed?.activeMutagen == "string" ? parsed.activeMutagen : null,
+        tower: parsed?.tower && typeof parsed.tower == "object" ? parsed.tower : null,
+        bestTowerFloor: Number.isInteger(parsed?.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? parsed.bestTowerFloor : 0,
+        dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed?.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
+        dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed?.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
+        dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed?.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
+        achievements: Array.isArray(parsed?.achievements) ? parsed.achievements : [],
+        claimedBadgeTiers: Array.isArray(parsed?.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
+        equippedBadge: typeof parsed?.equippedBadge == "string" ? parsed.equippedBadge : null,
+        referral: { ...createEmptyReferralState(), ...parsed?.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
+        tutorial: normalizeTutorialState(parsed?.tutorial, stats),
+        stats
+      };
+    }
     load() {
       let base = createInitialState(this.data);
-      this._localTampered = !1;
+      if (this._localTampered = !1, this.memoryOnly)
+        return this._initialState ? this._normalizeParsedState(this._initialState, base) : base;
       try {
         let raw = localStorage.getItem(this.storageKey);
         if (!raw) return base;
@@ -416,41 +458,7 @@
           let expected = this._computeSaveSig(parsed);
           parsed._sig !== expected && (this._localTampered = !0);
         }
-        let { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed;
-        return {
-          ...base,
-          ...safeParsed,
-          res: { ...base.res, ...parsed.res || {} },
-          cards: parsed.cards || {},
-          pity: parsed.pity || {},
-          freePackAt: parsed.freePackAt || {},
-          claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
-          board: Array.isArray(parsed.board) ? parsed.board : [],
-          presets: Array.isArray(parsed.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
-          activePreset: Number.isInteger(parsed.activePreset) ? parsed.activePreset : 0,
-          expeditions: Array.isArray(parsed.expeditions) ? parsed.expeditions : [],
-          expeditionSeq: Number.isFinite(parsed.expeditionSeq) ? parsed.expeditionSeq : 1,
-          lastExpRefreshAt: Number.isFinite(parsed.lastExpRefreshAt) ? parsed.lastExpRefreshAt : 0,
-          expRefreshCount: Number.isInteger(parsed.expRefreshCount) && parsed.expRefreshCount >= 0 ? parsed.expRefreshCount : 0,
-          tickets: parsed.tickets && typeof parsed.tickets == "object" ? parsed.tickets : {},
-          breedTimer: Number.isFinite(parsed.breedTimer) ? parsed.breedTimer : 0,
-          squad: Array.isArray(parsed.squad) ? parsed.squad : [],
-          clearedBosses: Array.isArray(parsed.clearedBosses) ? parsed.clearedBosses : [],
-          relics: Array.isArray(parsed.relics) ? parsed.relics : [],
-          mutagens: { ...createEmptyMutagens(), ...parsed.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
-          activeMutagen: typeof parsed.activeMutagen == "string" ? parsed.activeMutagen : null,
-          tower: parsed.tower && typeof parsed.tower == "object" ? parsed.tower : null,
-          bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? parsed.bestTowerFloor : 0,
-          dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
-          dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
-          dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
-          achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
-          claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
-          equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
-          referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
-          tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
-          stats: { ...base.stats, ...parsed.stats || {} }
-        };
+        return this._normalizeParsedState(parsed, base);
       } catch {
         return base;
       }
@@ -469,7 +477,10 @@
       return JSON.stringify({ ...rest, _sig: sig });
     }
     save() {
-      this.state.lastTick = Date.now(), this._touch();
+      if (this.state.lastTick = Date.now(), this._touch(), this.memoryOnly) {
+        this.onDirty && this.onDirty("save");
+        return;
+      }
       try {
         localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
@@ -477,7 +488,10 @@
     }
     // 定时自动存档专用：只写盘，不作废计算缓存（避免每 8 秒全量重算产出/羁绊/配方）
     persist() {
-      this.state.lastTick = Date.now();
+      if (this.state.lastTick = Date.now(), this.memoryOnly) {
+        this.onDirty && this.onDirty("persist");
+        return;
+      }
       try {
         localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
@@ -976,8 +990,8 @@
       }
       this.state.lastTick = Date.now();
     }
-    applyOfflineEarnings() {
-      let now = Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
+    applyOfflineEarnings(nowOverride = null) {
+      let now = Number(nowOverride) > 0 ? Number(nowOverride) : Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
       if (rawSec < 15) return null;
       let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0) + (this.getPrestigeBonuses().offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
       for (let exp of this.state.expeditions || [])
@@ -1378,8 +1392,10 @@
       let pack = this.packById[packId];
       if (!pack) throw new Error("\u672A\u77E5\u5361\u5305");
       if (useTicket) {
-        if (this.getTicketCount(packId) < 1) throw new Error("\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238");
-        this.state.tickets[packId] -= 1, count = 1;
+        let qty = Math.max(1, Math.min(10, Math.floor(Number(count) || 1)));
+        if (this.getTicketCount(packId) < qty)
+          throw new Error(qty > 1 ? `\u514D\u8D39\u5361\u5305\u5238\u4E0D\u8DB3\uFF08\u9700\u8981 ${qty} \u5F20\uFF09` : "\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238");
+        this.state.tickets[packId] -= qty, count = qty;
       } else if (useFree) {
         if (this.getFreePackCooldownMs(packId) !== 0) throw new Error("\u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210");
         this.state.freePackAt[packId] = Date.now(), count = 1;
@@ -3031,6 +3047,36 @@
   function hasAccountCloud() {
     return hasGfs() && typeof GFS.fn == "function";
   }
+  async function getGoogleAuthState() {
+    if (typeof window > "u" || !window.GF || typeof GF.me != "function")
+      return { available: !1, member: null, loginUrl: "" };
+    try {
+      let info = await GF.me(), member = info && info.member && !info.member.guest ? info.member : null, loginUrl = info && info.login_url ? String(info.login_url) : "";
+      return {
+        available: !!(member || loginUrl),
+        member,
+        loginUrl
+      };
+    } catch {
+      return { available: !1, member: null, loginUrl: "" };
+    }
+  }
+  function triggerGoogleLogin() {
+    try {
+      if (typeof window < "u" && window.GF && typeof GF.login == "function")
+        return GF.login(), !0;
+    } catch {
+    }
+    return !1;
+  }
+  async function triggerGoogleLogout() {
+    try {
+      if (typeof window < "u" && window.GF && typeof GF.logout == "function")
+        return await GF.logout(), !0;
+    } catch {
+    }
+    return !1;
+  }
   async function callAccountApi(payload) {
     if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
     try {
@@ -3148,7 +3194,7 @@
   }
 
   // account.js
-  var ACCOUNTS_KEY = "evolve_cards_accounts_v1", SESSION_KEY = "evolve_cards_session_v1", GUEST_SAVE_KEY = "evolve_cards_save_v2", AVATAR_CHOICES = ["\u{1F9EA}", "\u{1F9A0}", "\u{1F52C}", "\u{1FAB8}", "\u{1F990}", "\u{1F996}", "\u{1F525}", "\u{1F3D9}\uFE0F", "\u{1F6F8}", "\u2726"], USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{3,16}$/;
+  var CURRENT_SEASON = 1, ACCOUNTS_KEY = "evolve_cards_accounts_v1", SESSION_KEY = "evolve_cards_session_v1", GUEST_SAVE_KEY = "evolve_cards_save_v2", AVATAR_CHOICES = ["\u{1F9EA}", "\u{1F9A0}", "\u{1F52C}", "\u{1FAB8}", "\u{1F990}", "\u{1F996}", "\u{1F525}", "\u{1F3D9}\uFE0F", "\u{1F6F8}", "\u2726"], USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{3,16}$/;
   function randomHex(bytes = 12) {
     let arr = new Uint8Array(bytes);
     if (globalThis.crypto?.getRandomValues)
@@ -3219,6 +3265,16 @@
         return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
       case "session_replaced":
         return "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF";
+      case "season_mismatch":
+        return "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55";
+      case "google_auth_required":
+        return "\u8BF7\u5148\u5B8C\u6210 Google \u8D26\u53F7\u6388\u6743\u540E\u518D\u8BD5";
+      case "google_already_bound":
+        return "\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6\u6E38\u620F\u8D26\u53F7";
+      case "account_already_bound":
+        return "\u5F53\u524D\u6E38\u620F\u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6 Google \u8D26\u53F7";
+      case "already_has_password":
+        return "\u5F53\u524D\u8D26\u53F7\u5DF2\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801";
       case "tampered_save":
         return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
@@ -3254,19 +3310,76 @@
     getSessionToken() {
       return this.isCloudLoggedIn() ? String(this._session.token) : "";
     }
-    // 会话失效（过期或被其他设备顶掉）时清除本机云会话，并通知界面
+    // 会话失效（过期、被其他设备顶掉、新赛季重置）时清除本机云会话，并通知界面
     _handleAuthError(res) {
       let code = res?.error;
-      if (code !== "unauthorized" && code !== "session_replaced") return null;
-      let replaced = code === "session_replaced";
+      if (code !== "unauthorized" && code !== "session_replaced" && code !== "season_mismatch") return null;
+      let replaced = code === "session_replaced", seasonReset = code === "season_mismatch";
       if (this._session?.cloud) {
         this._session = null, this._writeJson(SESSION_KEY, null);
         try {
-          typeof this.onSessionLost == "function" && this.onSessionLost({ replaced });
+          typeof this.onSessionLost == "function" && this.onSessionLost({ replaced, seasonReset });
         } catch {
         }
       }
-      return { ok: !1, expired: !0, replaced };
+      return { ok: !1, expired: !0, replaced, seasonReset };
+    }
+    // 清除浏览器遗留的本地游戏存档 JSON（S1 起纯服务端托管）
+    purgeLegacyLocalSaves() {
+      try {
+        let toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          let k = localStorage.key(i);
+          k && (k.startsWith("evolve_cards_save_") || k === ACCOUNTS_KEY || k === "evolve_cards_rank_sync_v1" || k === "evolve_cards_daily_lb_v1") && toRemove.push(k);
+        }
+        for (let k of toRemove) localStorage.removeItem(k);
+      } catch {
+      }
+      this._accounts = {};
+    }
+    async bootstrap() {
+      if (!hasAccountCloud()) return { ok: !1, offline: !0 };
+      let tok = this.getSessionToken(), res = await this._call({ action: "bootstrap", ...tok ? { token: tok } : {} });
+      if (res?.sessionError && this._session?.cloud && this._handleAuthError({ error: res.sessionError }), res?.ok && res.user && this._session?.cloud && this._session?.token) {
+        let rev = Number(res.cloudSave?.rev) || Number(this._session.rev) || 0, savedAt = Number(res.cloudSave?.savedAt) || Number(this._session.lastSyncedAt) || 0;
+        this._saveCloudSession(res.user, this._session.token, rev, savedAt);
+      }
+      return res && typeof res == "object" ? res : { ok: !1, error: "bootstrap_failed" };
+    }
+    async loginWithGoogle({ name = "", email = "" } = {}) {
+      let res = await this._call({ action: "google_session", name, email });
+      if (!res?.ok) throw new Error(cloudErrorMessage(res?.error));
+      let rev = Number(res.cloudSave?.rev) || 0, savedAt = Number(res.cloudSave?.savedAt) || 0;
+      return this._saveCloudSession(res.user, res.token, rev, savedAt), {
+        user: res.user,
+        cloudSave: res.cloudSave || null,
+        isNew: !!res.isNew,
+        serverNow: Number(res.serverNow) || Date.now(),
+        announcement: res.announcement || null
+      };
+    }
+    async bindGoogleAccount({ email = "" } = {}) {
+      if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
+      let res = await this._call({ action: "google_bind", token: this._session.token, email });
+      if (!res?.ok)
+        throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
+      return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
+    }
+    async bindCredentials({ username, password }) {
+      if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
+      let cleanUser = String(username || "").trim();
+      if (!USERNAME_RE.test(cleanUser)) throw new Error("\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587");
+      let cleanPass = String(password || "");
+      if (cleanPass.length < 6) throw new Error("\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D");
+      let res = await this._call({
+        action: "bind_credentials",
+        token: this._session.token,
+        username: cleanUser,
+        password: cleanPass
+      });
+      if (!res?.ok)
+        throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
+      return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
     }
     async _call(payload) {
       return this._lastCallMs = Date.now(), await callAccountApi(payload);
@@ -3294,6 +3407,11 @@
           username: this._session.username,
           nickname: this._session.nickname || this._session.username,
           avatar: this._session.avatar || "\u{1F9EA}",
+          googleLinked: !!this._session.googleLinked,
+          googleEmail: this._session.googleEmail || "",
+          hasPassword: this._session.hasPassword !== !1,
+          season: Number(this._session.season) || CURRENT_SEASON,
+          compMulticell: Number(this._session.compMulticell) || 0,
           cloud: !0
         };
       let key = this._session?.usernameLower;
@@ -3306,7 +3424,7 @@
       return this.getSaveKeyForUser(this.getCurrentUser());
     }
     _cacheSafeUser(user) {
-      if (!user?.username) return;
+      if (hasAccountCloud() || !user?.username) return;
       let lower = user.username.toLowerCase(), prev = this._accounts[lower] || {};
       this._accounts[lower] = {
         ...prev,
@@ -3327,6 +3445,11 @@
         username: user.username,
         nickname: user.nickname || user.username,
         avatar: user.avatar || "\u{1F9EA}",
+        googleLinked: !!user.googleLinked,
+        googleEmail: user.googleEmail || "",
+        hasPassword: user.hasPassword !== !1,
+        season: Number(user.season) || CURRENT_SEASON,
+        compMulticell: Number(user.compMulticell) || 0,
         cloud: !0,
         rev: Number(rev) || 0,
         lastSyncedAt: Number(lastSyncedAt) || 0
@@ -3341,24 +3464,21 @@
         throw new Error("\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D");
       let safeAv = AVATAR_CHOICES.includes(avatar) ? avatar : AVATAR_CHOICES[0];
       if (hasAccountCloud()) {
-        let compactSave = bindGuestSave && initialSave ? compactSaveForCloud(initialSave, 24e3) : null, res = await callAccountApi({
+        let res = await this._call({
           action: "register",
           username: cleanUser,
           nickname: String(nickname || "").trim() || cleanUser,
           password: cleanPass,
-          avatar: safeAv,
-          save: compactSave,
-          progressScore: Number(progressScore) || 0
+          avatar: safeAv
         });
         if (!res?.ok)
           throw new Error(cloudErrorMessage(res?.error));
-        if (this._saveCloudSession(res.user, res.token, res.rev || 0, res.savedAt || Date.now()), bindGuestSave)
-          try {
-            let guestRaw = localStorage.getItem(GUEST_SAVE_KEY);
-            guestRaw && localStorage.setItem(this.getSaveKeyForUser(res.user), guestRaw);
-          } catch {
-          }
-        return res.user;
+        return this._saveCloudSession(res.user, res.token, 0, 0), {
+          user: res.user,
+          cloudSave: null,
+          serverNow: Number(res.serverNow) || Date.now(),
+          announcement: res.announcement || null
+        };
       }
       let lower = cleanUser.toLowerCase();
       if (this._accounts[lower])
@@ -3412,23 +3532,21 @@
     async login({ username, password }) {
       let cleanUser = String(username || "").trim(), cleanPass = String(password || ""), lower = cleanUser.toLowerCase();
       if (hasAccountCloud()) {
-        let res = await callAccountApi({
+        let res = await this._call({
           action: "login",
           username: cleanUser,
           password: cleanPass
         });
         if (res?.ok && res.token && res.user) {
           let rev = res.cloudSave?.rev || 0, savedAt = res.cloudSave?.savedAt || 0;
-          return this._saveCloudSession(res.user, res.token, rev, savedAt), { user: res.user, cloudSave: res.cloudSave || null };
+          return this._saveCloudSession(res.user, res.token, rev, savedAt), {
+            user: res.user,
+            cloudSave: res.cloudSave || null,
+            serverNow: Number(res.serverNow) || Date.now(),
+            announcement: res.announcement || null
+          };
         }
-        if (res?.error === "not_found") {
-          let localRec = this._accounts[lower];
-          if (localRec?.salt && localRec?.passHash) {
-            let migrated = await this._tryMigrateLocalOnLogin(lower, localRec, cleanPass);
-            if (migrated) return migrated;
-          }
-        }
-        throw new Error(cloudErrorMessage(res?.error));
+        throw res?.error === "not_found" ? new Error("\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C\u6216\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55") : new Error(cloudErrorMessage(res?.error));
       }
       let record = this._accounts[lower];
       if (!record)
@@ -3439,8 +3557,14 @@
     }
     logout() {
       if (this.isCloudLoggedIn()) {
-        let token = this._session.token;
+        let token = this._session.token, wasGoogle = !!this._session.googleLinked;
         callAccountApi({ action: "logout", token }).catch(() => {
+        });
+        try {
+          sessionStorage.setItem("evo_skip_auto_google", "1");
+        } catch {
+        }
+        wasGoogle && triggerGoogleLogout().catch(() => {
         });
       }
       this._session = null, this._writeJson(SESSION_KEY, null);
@@ -3476,6 +3600,7 @@
       let res = await this._call({
         action: "save_put",
         token: this._session.token,
+        season: CURRENT_SEASON,
         save,
         baseRev: Number(this._session.rev) || 0,
         force: !!force,
@@ -3731,64 +3856,3 @@
         let step = Math.floor(tearCur / 0.07);
         step > lastSparkStep && (lastSparkStep = step, emitSlitSparks(tearCur, tearing ? 8 : 5, tearing ? 4.4 : 3.2), vibratePattern(10));
       }
-      tearing && !completed && tearCur >= 0.94 && finalizeTear(), (dragging || tearing || Math.abs(targetNx - curNx) > 4e-3 || Math.abs(targetNy - curNy) > 4e-3 || Math.abs(tearTarget - tearCur) > 3e-3) && ensureLoop2();
-    };
-    return ensureLoop2(), {
-      triggerAutoTear,
-      destroy() {
-        destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), window.removeEventListener("resize", onViewportChange), window.removeEventListener("scroll", onViewportChange, { capture: !0 }), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
-      }
-    };
-  }
-
-  // i18n-extra.js
-  var EXTRA_SENTENCE_REGEX = [
-    // === v12 参数化整句规则（置顶优先匹配完整长句，避免局部词汇先替换） ===
-    [/🥚\s*演化孵化槽（(\d+)\s*\/\s*(\d+)\s*·\s*速度\s*([\d.]+)×）/g, "\u{1F95A} Evolution Incubators ($1 / $2 \xB7 Speed $3\xD7)"],
-    [/第\s*1–4\s*阶瞬时合成；第\s*5–10\s*阶进入恒温孵化，离线照常倒计时！/g, "Stages 1\u20134 craft instantly; Stages 5\u201310 incubate (counts offline!)."],
-    [/🥚\s*孵化\s*\(([\d:]+)\)/g, "\u{1F95A} Incubate ($1)"],
-    [/🔒\s*需突破\s*S(\d+)/g, "\u{1F512} Gate S$1"],
-    [/击败灭绝\s*Boss「([^」]+)」/g, 'Defeat Boss "$1"'],
-    [/收集第\s*(\d+)\s*阶物种\s*≥\s*(\d+)\s*种/g, "Collect \u2265$2 Stage $1 species"],
-    [/总图鉴收集\s*≥\s*(\d+)\s*种/g, "Collect \u2265$1 total species"],
-    [/待达成：/g, "Remaining: "],
-    [/击败泥盆纪Boss/g, "Defeat Devonian Boss"],
-    [/需解锁第\s*4\s*阶、击败「泥盆纪深海缺氧」且图鉴达\s*36\s*种/g, "Unlock S4, defeat Devonian Anoxia & reach 36 species"],
-    [/常规塔已启用固定实力门槛（禁止\s*S1\s*压阶白打\s*F10）；每层每日首通领奖（今日已领\s*(\d+)\/10\s*层：([^）]*)），通关\s*F10\s*后解锁「🌌\s*无尽深渊\s*\(F11–F100\+\)」产出暗物质！/g, (_, n, list) => `Fixed stage floors active (no S1 F10 scaling). First clear daily rewards (claimed ${n}/10: ${list === "\u65E0" ? "none" : list}); clear F10 to unlock Endless Abyss (F11\u2013F100+) for Dark Matter!`],
-    [/进入无尽深渊\s*\(从\s*F(\d+)\s*起\)/g, "Enter Endless Abyss (from F$1)"],
-    [/🔒\s*无尽深渊（需通关\s*F10）/g, "\u{1F512} Endless Abyss (Clear F10 first)"],
-    [/常规最高：F(\d+)\/10/g, "Tower Best: F$1/10"],
-    [/深渊最高：F(\d+)/g, "Abyss Best: F$1"],
-    [/升级\s*\((\d+)\s*DM\)/g, "Upgrade ($1 DM)"],
-    [/需达第\s*(\d+)\s*阶解锁/g, "Unlock at S$1"],
-    [/🔒\s*当前最高第\s*(\d+)\s*阶，需达到第\s*(\d+)\s*阶「([^」]+)」才可触发轮回。/g, '\u{1F512} Highest stage S$1 \u2014 reach S$2 "$3" to trigger Rebirth.'],
-    [/宇宙大坍缩轮回（当前\s*Ω(\d+)\s*纪元）/g, "Cosmic Rebirth (\u03A9$1)"],
-    [/达到第\s*(\d+)\s*阶「([^」]+)」后可主动坍缩宇宙换取(?:暗物质|DM)[（(]DM[)）]，每颗未花费(?:暗物质|DM)也提供被动(?:产出|Output)增益[（(]当前\s*\+(\d+)%[)）]。/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
-    [/达到#\s*(\d+)\s*"([^"]+)"后可主动坍缩宇宙换取DM\s*\(DM\),\s*每颗未花费DM也提供被动Output增益\s*\(当前\s*\+(\d+)%[)）]。?/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
-    [/下一档目标[：:]\s*(\d+)\s*\/\s*488[（(](?:奖励|Reward)[：:]([^）)]+)[）)]/g, "Next milestone: $1 / 488 (Reward: $2)"],
-    [/收益构成：阶段基础\s*(\d+)\s*\+\s*图鉴\s*(\d+)\s*\+\s*升星\s*(\d+)\s*\+\s*深渊\s*(\d+)/g, "Breakdown: Stage $1 + Codex $2 + Stars $3 + Abyss $4"],
-    [/耗时\s*([\d:]+)/g, "Time $1"],
-    [/下一档目标：(\d+)\s*\/\s*488（奖励：([^）]+)）/g, "Next milestone: $1 / 488 (Reward: $2)"],
-    [/暗物质\s*×(\d+)/g, "DM \xD7$1"],
-    [/6\s*大谱系收集加成（每物种\s*\+([\d.]+)%\s*）/g, "6 Affinity Collection Bonuses (+$1% per species)"],
-    [/存档与偏好设置（当前：(.+?)\s*·\s*每\s*8\s*秒自动保存）/g, "Save & Preferences (Current: $1 \xB7 Autosaves every 8s)"],
-    [/\+(\d+)★\s*\/\s*(\d+)满/g, "+$1\u2605 / $2 maxed"],
-    [/🏆\s*综合演化积分\s*([\w.]+)\s*·\s*🌌\s*轮回\s*Ω(\d+)\s*·\s*🔬\s*科技\s*Lv\.(\d+)\s*·\s*⭐\s*升星\s*\+(\d+)★\s*·\s*📚\s*永久图鉴\s*(\d+\/\d+)\s*·\s*⚔️\s*最强战力\s*([\w.]+)\s*·\s*🗼\s*最高层\s*F(\d+)/g, "\u{1F3C6} Score $1 \xB7 \u{1F30C} \u03A9$2 \xB7 \u{1F52C} Tech Lv.$3 \xB7 \u2B50 +$4\u2605 \xB7 \u{1F4DA} Perm $5 \xB7 \u2694\uFE0F Power $6 \xB7 \u{1F5FC} Best F$7"],
-    [/当前已收集\s*(\d+)\s*\/\s*(\d+)\s*种生命形态\s*·\s*已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "Collected $1/$2 species \xB7 $3 packs opened \xB7 $4 evolutions"],
-    [/当前已收集\s*(\d+)\s*\/\s*(\d+)/g, "Collected $1/$2"],
-    [/🛡️\s*反压阶保护已开启（按指数战力与队内最高阶动态定阶）；每层每日首通领奖（今日已领\s*(\d+)\/10\s*层：([^）]*)），重复挑战仍可冲层刷新纪录与解锁成就。/g, (_, n, list) => `\u{1F6E1}\uFE0F Anti-scaling protection ON (matches power & max stage). First clear rewards daily (claimed ${n}/10: ${list === "\u65E0" ? "none" : list}); replays still count for best floor & badges.`],
-    [/（今日已领\s*(\d+)\/10\s*层：无），重复挑战仍可冲层刷新纪录与解锁成就。/g, "(claimed $1/10 today: none); replays still count for best floor & badges."],
-    [/今日已领\s*(\d+)\/10\s*层：/g, "claimed $1/10 floors: "],
-    [/🔒\s*未解锁（需先获得第\s*(\d+)\s*阶「([^」]+)」）/g, '\u{1F512} Locked (Unlock Stage $1 "$2" first)'],
-    [/需先获得第\s*(\d+)\s*阶「([^」]+)」/g, 'Requires Stage $1 "$2"'],
-    [/需先获得第\s*(\d+)\s*阶/g, "Requires Stage $1"],
-    [/建议第\s*(\d+)\s*阶/g, "Rec. Stage $1"],
-    [/（用于合成第\s*(\d+)\s*阶「([^」]+)」）/g, ' (Used to craft Stage $1 "$2")'],
-    [/用于合成第\s*(\d+)\s*阶「([^」]+)」/g, 'Used to craft Stage $1 "$2"'],
-    [/首通「([^」]+)」获得/g, 'First clear "$1" to earn'],
-    [/终局合成：需集齐全部\s*(\d+)\s*张第\s*(\d+)\s*阶星辰卡\s*\+/g, "Final Craft: Collect all $1 Stage $2 Stellar cards +"],
-    [/需\s*(\d+)\s*阶合成/g, "Stage $1 Craft"],
-    [/仅看当前可合成\s*\((\d+)\)/g, "Craftable Only ($1)"],
-    [/^需\s*(\d+)$/g, "Need $1"],
-    [/需\s*(\d+)\s*张/g, "Need $1"],
-    [/释放灾厄横扫！全队承受\s*(\d+)\s*伤害/g, "unleashes AoE calamity! Squad took $1 DMG"],

@@ -5277,6 +5277,131 @@ html.fx-lite .tcg-card {
   contain: layout style;
 }
 
+/* v20: S1 强制登录门禁、Google 登录互通按钮与全服公告横幅 */
+.ann-banner {
+  max-width: 1280px;
+  margin: 10px auto 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+html[data-theme="light"] .ann-banner {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(14, 165, 233, 0.10));
+  border-color: rgba(16, 185, 129, 0.4);
+}
+.ann-banner-title {
+  font-weight: 700;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ann-banner-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.auth-gate {
+  max-width: 480px;
+  margin: 28px auto 48px;
+  padding: 26px 24px;
+  border-radius: 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="light"] .auth-gate {
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+}
+.auth-gate-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.auth-gate-head h2 {
+  margin: 6px 0 6px;
+  font-size: 22px;
+}
+.auth-gate-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.auth-gate-alert {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-google {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-google:hover {
+  background: #f8fafc;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.ann-body-text {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 13px;
+  color: var(--text);
+}
+@media (max-width: 520px) {
+  .ann-banner {
+    margin: 8px 10px 0;
+    flex-wrap: wrap;
+  }
+  .ann-banner-title {
+    white-space: normal;
+  }
+  .auth-gate {
+    margin: 16px 10px 32px;
+    padding: 20px 16px;
+  }
+}
+
 
 /* 外层站点夜游主题样式（仅作用于 body.is-site-body，避免影响嵌入游戏页） */
 :root {

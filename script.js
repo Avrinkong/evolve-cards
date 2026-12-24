@@ -2783,21 +2783,23 @@
         dailyClearedCount: 0,
         createdAt: Date.now()
       },
+      season: 1,
+      seasonCompBanner: null,
       lastTick: Date.now(),
       sound: !0
     };
   }
   var GameEngine = class {
-    constructor(data, storageKey = SAVE_KEY) {
+    constructor(data, storageKey = SAVE_KEY, opts = {}) {
       var _a, _b;
-      this.data = data, this.storageKey = storageKey || SAVE_KEY, this._lastCatalyzeAt = 0, this.cardById = Object.fromEntries(data.cards.map((c) => [c.id, c])), this.tierByStage = Object.fromEntries(data.tiers.map((t) => [t.stage, t])), this.tierByRarity = Object.fromEntries(data.tiers.map((t) => [t.rarity, t])), this.variantById = Object.fromEntries(data.variants.map((v) => [v.id, v])), this.affById = Object.fromEntries(data.affinities.map((a) => [a.id, a])), this.packById = Object.fromEntries(data.packs.map((p) => [p.id, p])), this.cardsByRarity = {};
+      this.data = data, this.storageKey = storageKey || SAVE_KEY, this.memoryOnly = !!opts?.memoryOnly, this.onDirty = typeof opts?.onDirty == "function" ? opts.onDirty : null, this._initialState = opts?.initialState && typeof opts.initialState == "object" ? opts.initialState : null, this._serverNow = Number(opts?.serverNow) || 0, this._lastCatalyzeAt = 0, this.cardById = Object.fromEntries(data.cards.map((c) => [c.id, c])), this.tierByStage = Object.fromEntries(data.tiers.map((t) => [t.stage, t])), this.tierByRarity = Object.fromEntries(data.tiers.map((t) => [t.rarity, t])), this.variantById = Object.fromEntries(data.variants.map((v) => [v.id, v])), this.affById = Object.fromEntries(data.affinities.map((a) => [a.id, a])), this.packById = Object.fromEntries(data.packs.map((p) => [p.id, p])), this.cardsByRarity = {};
       for (let c of data.cards)
         ((_a = this.cardsByRarity)[_b = c.rarity] || (_a[_b] = [])).push(c);
       this.resList = [];
       let seenRes = /* @__PURE__ */ new Set();
       for (let t of data.tiers)
         seenRes.has(t.res) || (seenRes.add(t.res), this.resList.push({ id: t.res, zh: t.resZh, color: t.color, stage: t.stage }));
-      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._researchEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._researchEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings(this._serverNow || null);
     }
     _touch() {
       this._rev++;
@@ -2863,9 +2865,49 @@
         this.state.expeditions.push(generateExpedition(high, this.data, this.state.expeditionSeq++, force));
       }
     }
+    _normalizeParsedState(parsed, base) {
+      let { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed || {}, stats = { ...base.stats, ...parsed?.stats && typeof parsed.stats == "object" ? parsed.stats : {} };
+      return {
+        ...base,
+        ...safeParsed,
+        season: Number.isInteger(parsed?.season) ? parsed.season : 1,
+        seasonCompBanner: parsed?.seasonCompBanner && typeof parsed.seasonCompBanner == "object" ? parsed.seasonCompBanner : null,
+        res: { ...base.res, ...parsed?.res || {} },
+        cards: parsed?.cards && typeof parsed.cards == "object" ? parsed.cards : {},
+        pity: parsed?.pity && typeof parsed.pity == "object" ? parsed.pity : {},
+        freePackAt: parsed?.freePackAt && typeof parsed.freePackAt == "object" ? parsed.freePackAt : {},
+        claimedMilestones: Array.isArray(parsed?.claimedMilestones) ? parsed.claimedMilestones : [],
+        board: Array.isArray(parsed?.board) ? parsed.board : [],
+        presets: Array.isArray(parsed?.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
+        activePreset: Number.isInteger(parsed?.activePreset) ? parsed.activePreset : 0,
+        expeditions: Array.isArray(parsed?.expeditions) ? parsed.expeditions : [],
+        expeditionSeq: Number.isFinite(parsed?.expeditionSeq) ? parsed.expeditionSeq : 1,
+        lastExpRefreshAt: Number.isFinite(parsed?.lastExpRefreshAt) ? parsed.lastExpRefreshAt : 0,
+        expRefreshCount: Number.isInteger(parsed?.expRefreshCount) && parsed.expRefreshCount >= 0 ? parsed.expRefreshCount : 0,
+        tickets: parsed?.tickets && typeof parsed.tickets == "object" ? parsed.tickets : {},
+        breedTimer: Number.isFinite(parsed?.breedTimer) ? parsed.breedTimer : 0,
+        squad: Array.isArray(parsed?.squad) ? parsed.squad : [],
+        clearedBosses: Array.isArray(parsed?.clearedBosses) ? parsed.clearedBosses : [],
+        relics: Array.isArray(parsed?.relics) ? parsed.relics : [],
+        mutagens: { ...createEmptyMutagens(), ...parsed?.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
+        activeMutagen: typeof parsed?.activeMutagen == "string" ? parsed.activeMutagen : null,
+        tower: parsed?.tower && typeof parsed.tower == "object" ? parsed.tower : null,
+        bestTowerFloor: Number.isInteger(parsed?.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? parsed.bestTowerFloor : 0,
+        dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed?.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
+        dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed?.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
+        dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed?.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
+        achievements: Array.isArray(parsed?.achievements) ? parsed.achievements : [],
+        claimedBadgeTiers: Array.isArray(parsed?.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
+        equippedBadge: typeof parsed?.equippedBadge == "string" ? parsed.equippedBadge : null,
+        referral: { ...createEmptyReferralState(), ...parsed?.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
+        tutorial: normalizeTutorialState(parsed?.tutorial, stats),
+        stats
+      };
+    }
     load() {
       let base = createInitialState(this.data);
-      this._localTampered = !1;
+      if (this._localTampered = !1, this.memoryOnly)
+        return this._initialState ? this._normalizeParsedState(this._initialState, base) : base;
       try {
         let raw = localStorage.getItem(this.storageKey);
         if (!raw) return base;
@@ -2874,41 +2916,7 @@
           let expected = this._computeSaveSig(parsed);
           parsed._sig !== expected && (this._localTampered = !0);
         }
-        let { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed;
-        return {
-          ...base,
-          ...safeParsed,
-          res: { ...base.res, ...parsed.res || {} },
-          cards: parsed.cards || {},
-          pity: parsed.pity || {},
-          freePackAt: parsed.freePackAt || {},
-          claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
-          board: Array.isArray(parsed.board) ? parsed.board : [],
-          presets: Array.isArray(parsed.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
-          activePreset: Number.isInteger(parsed.activePreset) ? parsed.activePreset : 0,
-          expeditions: Array.isArray(parsed.expeditions) ? parsed.expeditions : [],
-          expeditionSeq: Number.isFinite(parsed.expeditionSeq) ? parsed.expeditionSeq : 1,
-          lastExpRefreshAt: Number.isFinite(parsed.lastExpRefreshAt) ? parsed.lastExpRefreshAt : 0,
-          expRefreshCount: Number.isInteger(parsed.expRefreshCount) && parsed.expRefreshCount >= 0 ? parsed.expRefreshCount : 0,
-          tickets: parsed.tickets && typeof parsed.tickets == "object" ? parsed.tickets : {},
-          breedTimer: Number.isFinite(parsed.breedTimer) ? parsed.breedTimer : 0,
-          squad: Array.isArray(parsed.squad) ? parsed.squad : [],
-          clearedBosses: Array.isArray(parsed.clearedBosses) ? parsed.clearedBosses : [],
-          relics: Array.isArray(parsed.relics) ? parsed.relics : [],
-          mutagens: { ...createEmptyMutagens(), ...parsed.mutagens && typeof parsed.mutagens == "object" ? parsed.mutagens : {} },
-          activeMutagen: typeof parsed.activeMutagen == "string" ? parsed.activeMutagen : null,
-          tower: parsed.tower && typeof parsed.tower == "object" ? parsed.tower : null,
-          bestTowerFloor: Number.isInteger(parsed.bestTowerFloor) && parsed.bestTowerFloor >= 0 ? parsed.bestTowerFloor : 0,
-          dailyBossClears: { ...createEmptyDailyBossClears(), ...parsed.dailyBossClears && typeof parsed.dailyBossClears == "object" ? parsed.dailyBossClears : {} },
-          dailyTowerClaimed: { ...createEmptyDailyTowerClaimed(), ...parsed.dailyTowerClaimed && typeof parsed.dailyTowerClaimed == "object" ? parsed.dailyTowerClaimed : {} },
-          dailyChallenge: { ...createEmptyDailyChallengeState(), ...parsed.dailyChallenge && typeof parsed.dailyChallenge == "object" ? parsed.dailyChallenge : {} },
-          achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
-          claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
-          equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
-          referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
-          tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
-          stats: { ...base.stats, ...parsed.stats || {} }
-        };
+        return this._normalizeParsedState(parsed, base);
       } catch {
         return base;
       }
@@ -2927,7 +2935,10 @@
       return JSON.stringify({ ...rest, _sig: sig });
     }
     save() {
-      this.state.lastTick = Date.now(), this._touch();
+      if (this.state.lastTick = Date.now(), this._touch(), this.memoryOnly) {
+        this.onDirty && this.onDirty("save");
+        return;
+      }
       try {
         localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
@@ -2935,7 +2946,10 @@
     }
     // 定时自动存档专用：只写盘，不作废计算缓存（避免每 8 秒全量重算产出/羁绊/配方）
     persist() {
-      this.state.lastTick = Date.now();
+      if (this.state.lastTick = Date.now(), this.memoryOnly) {
+        this.onDirty && this.onDirty("persist");
+        return;
+      }
       try {
         localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
@@ -3434,8 +3448,8 @@
       }
       this.state.lastTick = Date.now();
     }
-    applyOfflineEarnings() {
-      let now = Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
+    applyOfflineEarnings(nowOverride = null) {
+      let now = Number(nowOverride) > 0 ? Number(nowOverride) : Date.now(), rawSec = Math.max(0, (now - (this.state.lastTick || now)) / 1e3);
       if (rawSec < 15) return null;
       let ev = this.getBoardEvaluation(), capHours = (this.data.rules.offline_cap_hours || 12) + (ev.offlineExtraHours || 0) + (this.getPrestigeBonuses().offlineExtraHours || 0), capSec = capHours * 3600, sec = Math.min(rawSec, capSec), completedOffline = 0;
       for (let exp of this.state.expeditions || [])
@@ -3836,8 +3850,10 @@
       let pack = this.packById[packId];
       if (!pack) throw new Error("\u672A\u77E5\u5361\u5305");
       if (useTicket) {
-        if (this.getTicketCount(packId) < 1) throw new Error("\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238");
-        this.state.tickets[packId] -= 1, count = 1;
+        let qty = Math.max(1, Math.min(10, Math.floor(Number(count) || 1)));
+        if (this.getTicketCount(packId) < qty)
+          throw new Error(qty > 1 ? `\u514D\u8D39\u5361\u5305\u5238\u4E0D\u8DB3\uFF08\u9700\u8981 ${qty} \u5F20\uFF09` : "\u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238");
+        this.state.tickets[packId] -= qty, count = qty;
       } else if (useFree) {
         if (this.getFreePackCooldownMs(packId) !== 0) throw new Error("\u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210");
         this.state.freePackAt[packId] = Date.now(), count = 1;
@@ -5489,6 +5505,36 @@
   function hasAccountCloud() {
     return hasGfs() && typeof GFS.fn == "function";
   }
+  async function getGoogleAuthState() {
+    if (typeof window > "u" || !window.GF || typeof GF.me != "function")
+      return { available: !1, member: null, loginUrl: "" };
+    try {
+      let info = await GF.me(), member = info && info.member && !info.member.guest ? info.member : null, loginUrl = info && info.login_url ? String(info.login_url) : "";
+      return {
+        available: !!(member || loginUrl),
+        member,
+        loginUrl
+      };
+    } catch {
+      return { available: !1, member: null, loginUrl: "" };
+    }
+  }
+  function triggerGoogleLogin() {
+    try {
+      if (typeof window < "u" && window.GF && typeof GF.login == "function")
+        return GF.login(), !0;
+    } catch {
+    }
+    return !1;
+  }
+  async function triggerGoogleLogout() {
+    try {
+      if (typeof window < "u" && window.GF && typeof GF.logout == "function")
+        return await GF.logout(), !0;
+    } catch {
+    }
+    return !1;
+  }
   async function callAccountApi(payload) {
     if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
     try {
@@ -5606,7 +5652,7 @@
   }
 
   // account.js
-  var ACCOUNTS_KEY = "evolve_cards_accounts_v1", SESSION_KEY = "evolve_cards_session_v1", GUEST_SAVE_KEY = "evolve_cards_save_v2", AVATAR_CHOICES = ["\u{1F9EA}", "\u{1F9A0}", "\u{1F52C}", "\u{1FAB8}", "\u{1F990}", "\u{1F996}", "\u{1F525}", "\u{1F3D9}\uFE0F", "\u{1F6F8}", "\u2726"], USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{3,16}$/;
+  var CURRENT_SEASON = 1, ACCOUNTS_KEY = "evolve_cards_accounts_v1", SESSION_KEY = "evolve_cards_session_v1", GUEST_SAVE_KEY = "evolve_cards_save_v2", AVATAR_CHOICES = ["\u{1F9EA}", "\u{1F9A0}", "\u{1F52C}", "\u{1FAB8}", "\u{1F990}", "\u{1F996}", "\u{1F525}", "\u{1F3D9}\uFE0F", "\u{1F6F8}", "\u2726"], USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{3,16}$/;
   function randomHex(bytes = 12) {
     let arr = new Uint8Array(bytes);
     if (globalThis.crypto?.getRandomValues)
@@ -5677,6 +5723,16 @@
         return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
       case "session_replaced":
         return "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF";
+      case "season_mismatch":
+        return "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55";
+      case "google_auth_required":
+        return "\u8BF7\u5148\u5B8C\u6210 Google \u8D26\u53F7\u6388\u6743\u540E\u518D\u8BD5";
+      case "google_already_bound":
+        return "\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6\u6E38\u620F\u8D26\u53F7";
+      case "account_already_bound":
+        return "\u5F53\u524D\u6E38\u620F\u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6 Google \u8D26\u53F7";
+      case "already_has_password":
+        return "\u5F53\u524D\u8D26\u53F7\u5DF2\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801";
       case "tampered_save":
         return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
@@ -5712,19 +5768,76 @@
     getSessionToken() {
       return this.isCloudLoggedIn() ? String(this._session.token) : "";
     }
-    // 会话失效（过期或被其他设备顶掉）时清除本机云会话，并通知界面
+    // 会话失效（过期、被其他设备顶掉、新赛季重置）时清除本机云会话，并通知界面
     _handleAuthError(res) {
       let code = res?.error;
-      if (code !== "unauthorized" && code !== "session_replaced") return null;
-      let replaced = code === "session_replaced";
+      if (code !== "unauthorized" && code !== "session_replaced" && code !== "season_mismatch") return null;
+      let replaced = code === "session_replaced", seasonReset = code === "season_mismatch";
       if (this._session?.cloud) {
         this._session = null, this._writeJson(SESSION_KEY, null);
         try {
-          typeof this.onSessionLost == "function" && this.onSessionLost({ replaced });
+          typeof this.onSessionLost == "function" && this.onSessionLost({ replaced, seasonReset });
         } catch {
         }
       }
-      return { ok: !1, expired: !0, replaced };
+      return { ok: !1, expired: !0, replaced, seasonReset };
+    }
+    // 清除浏览器遗留的本地游戏存档 JSON（S1 起纯服务端托管）
+    purgeLegacyLocalSaves() {
+      try {
+        let toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          let k = localStorage.key(i);
+          k && (k.startsWith("evolve_cards_save_") || k === ACCOUNTS_KEY || k === "evolve_cards_rank_sync_v1" || k === "evolve_cards_daily_lb_v1") && toRemove.push(k);
+        }
+        for (let k of toRemove) localStorage.removeItem(k);
+      } catch {
+      }
+      this._accounts = {};
+    }
+    async bootstrap() {
+      if (!hasAccountCloud()) return { ok: !1, offline: !0 };
+      let tok = this.getSessionToken(), res = await this._call({ action: "bootstrap", ...tok ? { token: tok } : {} });
+      if (res?.sessionError && this._session?.cloud && this._handleAuthError({ error: res.sessionError }), res?.ok && res.user && this._session?.cloud && this._session?.token) {
+        let rev = Number(res.cloudSave?.rev) || Number(this._session.rev) || 0, savedAt = Number(res.cloudSave?.savedAt) || Number(this._session.lastSyncedAt) || 0;
+        this._saveCloudSession(res.user, this._session.token, rev, savedAt);
+      }
+      return res && typeof res == "object" ? res : { ok: !1, error: "bootstrap_failed" };
+    }
+    async loginWithGoogle({ name = "", email = "" } = {}) {
+      let res = await this._call({ action: "google_session", name, email });
+      if (!res?.ok) throw new Error(cloudErrorMessage(res?.error));
+      let rev = Number(res.cloudSave?.rev) || 0, savedAt = Number(res.cloudSave?.savedAt) || 0;
+      return this._saveCloudSession(res.user, res.token, rev, savedAt), {
+        user: res.user,
+        cloudSave: res.cloudSave || null,
+        isNew: !!res.isNew,
+        serverNow: Number(res.serverNow) || Date.now(),
+        announcement: res.announcement || null
+      };
+    }
+    async bindGoogleAccount({ email = "" } = {}) {
+      if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
+      let res = await this._call({ action: "google_bind", token: this._session.token, email });
+      if (!res?.ok)
+        throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
+      return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
+    }
+    async bindCredentials({ username, password }) {
+      if (!this.isCloudLoggedIn()) throw new Error("\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
+      let cleanUser = String(username || "").trim();
+      if (!USERNAME_RE.test(cleanUser)) throw new Error("\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587");
+      let cleanPass = String(password || "");
+      if (cleanPass.length < 6) throw new Error("\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D");
+      let res = await this._call({
+        action: "bind_credentials",
+        token: this._session.token,
+        username: cleanUser,
+        password: cleanPass
+      });
+      if (!res?.ok)
+        throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
+      return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
     }
     async _call(payload) {
       return this._lastCallMs = Date.now(), await callAccountApi(payload);
@@ -5752,6 +5865,11 @@
           username: this._session.username,
           nickname: this._session.nickname || this._session.username,
           avatar: this._session.avatar || "\u{1F9EA}",
+          googleLinked: !!this._session.googleLinked,
+          googleEmail: this._session.googleEmail || "",
+          hasPassword: this._session.hasPassword !== !1,
+          season: Number(this._session.season) || CURRENT_SEASON,
+          compMulticell: Number(this._session.compMulticell) || 0,
           cloud: !0
         };
       let key = this._session?.usernameLower;
@@ -5764,7 +5882,7 @@
       return this.getSaveKeyForUser(this.getCurrentUser());
     }
     _cacheSafeUser(user) {
-      if (!user?.username) return;
+      if (hasAccountCloud() || !user?.username) return;
       let lower = user.username.toLowerCase(), prev = this._accounts[lower] || {};
       this._accounts[lower] = {
         ...prev,
@@ -5785,6 +5903,11 @@
         username: user.username,
         nickname: user.nickname || user.username,
         avatar: user.avatar || "\u{1F9EA}",
+        googleLinked: !!user.googleLinked,
+        googleEmail: user.googleEmail || "",
+        hasPassword: user.hasPassword !== !1,
+        season: Number(user.season) || CURRENT_SEASON,
+        compMulticell: Number(user.compMulticell) || 0,
         cloud: !0,
         rev: Number(rev) || 0,
         lastSyncedAt: Number(lastSyncedAt) || 0
@@ -5799,24 +5922,21 @@
         throw new Error("\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D");
       let safeAv = AVATAR_CHOICES.includes(avatar) ? avatar : AVATAR_CHOICES[0];
       if (hasAccountCloud()) {
-        let compactSave = bindGuestSave && initialSave ? compactSaveForCloud(initialSave, 24e3) : null, res = await callAccountApi({
+        let res = await this._call({
           action: "register",
           username: cleanUser,
           nickname: String(nickname || "").trim() || cleanUser,
           password: cleanPass,
-          avatar: safeAv,
-          save: compactSave,
-          progressScore: Number(progressScore) || 0
+          avatar: safeAv
         });
         if (!res?.ok)
           throw new Error(cloudErrorMessage(res?.error));
-        if (this._saveCloudSession(res.user, res.token, res.rev || 0, res.savedAt || Date.now()), bindGuestSave)
-          try {
-            let guestRaw = localStorage.getItem(GUEST_SAVE_KEY);
-            guestRaw && localStorage.setItem(this.getSaveKeyForUser(res.user), guestRaw);
-          } catch {
-          }
-        return res.user;
+        return this._saveCloudSession(res.user, res.token, 0, 0), {
+          user: res.user,
+          cloudSave: null,
+          serverNow: Number(res.serverNow) || Date.now(),
+          announcement: res.announcement || null
+        };
       }
       let lower = cleanUser.toLowerCase();
       if (this._accounts[lower])
@@ -5870,23 +5990,21 @@
     async login({ username, password }) {
       let cleanUser = String(username || "").trim(), cleanPass = String(password || ""), lower = cleanUser.toLowerCase();
       if (hasAccountCloud()) {
-        let res = await callAccountApi({
+        let res = await this._call({
           action: "login",
           username: cleanUser,
           password: cleanPass
         });
         if (res?.ok && res.token && res.user) {
           let rev = res.cloudSave?.rev || 0, savedAt = res.cloudSave?.savedAt || 0;
-          return this._saveCloudSession(res.user, res.token, rev, savedAt), { user: res.user, cloudSave: res.cloudSave || null };
+          return this._saveCloudSession(res.user, res.token, rev, savedAt), {
+            user: res.user,
+            cloudSave: res.cloudSave || null,
+            serverNow: Number(res.serverNow) || Date.now(),
+            announcement: res.announcement || null
+          };
         }
-        if (res?.error === "not_found") {
-          let localRec = this._accounts[lower];
-          if (localRec?.salt && localRec?.passHash) {
-            let migrated = await this._tryMigrateLocalOnLogin(lower, localRec, cleanPass);
-            if (migrated) return migrated;
-          }
-        }
-        throw new Error(cloudErrorMessage(res?.error));
+        throw res?.error === "not_found" ? new Error("\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C\u6216\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55") : new Error(cloudErrorMessage(res?.error));
       }
       let record = this._accounts[lower];
       if (!record)
@@ -5897,8 +6015,14 @@
     }
     logout() {
       if (this.isCloudLoggedIn()) {
-        let token = this._session.token;
+        let token = this._session.token, wasGoogle = !!this._session.googleLinked;
         callAccountApi({ action: "logout", token }).catch(() => {
+        });
+        try {
+          sessionStorage.setItem("evo_skip_auto_google", "1");
+        } catch {
+        }
+        wasGoogle && triggerGoogleLogout().catch(() => {
         });
       }
       this._session = null, this._writeJson(SESSION_KEY, null);
@@ -5934,6 +6058,7 @@
       let res = await this._call({
         action: "save_put",
         token: this._session.token,
+        season: CURRENT_SEASON,
         save,
         baseRev: Number(this._session.rev) || 0,
         force: !!force,
@@ -6277,6 +6402,8 @@
     [/^(\d+)\s*个可领$/g, "$1 claimable"],
     [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"],
     [/🎟️\s*用券再来一包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open Again with Ticket ($1)"],
+    [/🎟️\s*用券开\s*10\s*包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open 10 (Tickets: $1)"],
+    [/已同步至\s*S1\s*云端\s*·\s*v(\d+)/g, "Synced to S1 Cloud \xB7 v$1"],
     [/·\s*今日([\d.]+)([×x])/g, "\xB7 Today $1\xD7"],
     [/「([^」]+)」需要\s*(\d+)\s*张，普通卡仅\s*(\d+)\s*张（将消耗\s*(\d+)\s*张稀有变体）/g, '"$1" needs $2 copies, only $3 Common (uses $4 rare variant)'],
     [/预计提纯\s*(\d+)\s*张多余普通卡，返还：/g, "Recycle $1 surplus Common cards for: "],
@@ -7171,7 +7298,46 @@
     "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863": "Local save tampering detected \u2014 restored verified cloud save.",
     "\u{1F6E1}\uFE0F \u4E91\u7AEF\u8D26\u53F7\u5B89\u5168\u540C\u6B65": "\u{1F6E1}\uFE0F Verified Cloud Sync",
     "\u5DF2\u542F\u7528\u4E91\u7AEF\u8D26\u53F7\u81EA\u52A8\u540C\u6B65\uFF08\u5355\u8D26\u53F7\u9650\u4E00\u53F0\u8BBE\u5907\u540C\u65F6\u5728\u7EBF\uFF0C\u6362\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\u540C\u8D26\u53F7\u5373\u53EF\uFF09\u3002\u4E3A\u4FDD\u969C\u5168\u670D\u6392\u884C\u699C\u516C\u5E73\uFF0C\u7EBF\u4E0A\u5DF2\u5173\u95ED\u660E\u6587\u53E3\u4EE4\u5BFC\u5165\uFF0C\u4EC5\u4FDD\u7559\u4EE5\u4E0B\u53EA\u8BFB\u5907\u4EFD\u5BFC\u51FA\uFF1A": "Automatic cloud sync enabled (1 active device per account; signing in elsewhere signs out the previous device). Plaintext import is disabled online to keep leaderboards fair \u2014 read-only backup export only:",
-    \u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4: "Copy Read-Only Backup Code"
+    \u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4: "Copy Read-Only Backup Code",
+    // === v20 S1 新赛季 / 强制登录 / 谷歌互通 / 公告 ===
+    "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55": "Season 1 has begun \u2014 please refresh and sign in again.",
+    "\u8BF7\u5148\u5B8C\u6210 Google \u8D26\u53F7\u6388\u6743\u540E\u518D\u8BD5": "Please authorize with Google first.",
+    "\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6\u6E38\u620F\u8D26\u53F7": "This Google account is already linked to another player account.",
+    "\u5F53\u524D\u6E38\u620F\u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6 Google \u8D26\u53F7": "This account is already linked to another Google account.",
+    \u5F53\u524D\u8D26\u53F7\u5DF2\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801: "This account already has a username and password.",
+    "\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C\u6216\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Account not found. Please register or sign in with Google.",
+    \u516C\u544A: "Notice",
+    \u67E5\u770B\u8BE6\u60C5: "Details",
+    \u6536\u8D77: "Dismiss",
+    \u5168\u670D\u516C\u544A: "Announcement",
+    \u6211\u77E5\u9053\u4E86: "Got It",
+    "S1 \u516C\u5E73\u65B0\u8D5B\u5B63": "Season 1 Fair Launch",
+    "\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Continue with Google",
+    \u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801: "Or use username & password",
+    \u767B\u5F55\u8FDB\u5165\u6E38\u620F: "Sign In & Play",
+    \u521B\u5EFA\u8D26\u53F7\u5E76\u8FDB\u5165\u6E38\u620F: "Create Account & Play",
+    "\u4EC5\u9650\u6CE8\u518C\u8D26\u53F7\u6E38\u73A9\uFF08\u5DF2\u5173\u95ED\u6E38\u5BA2\u8BD5\u73A9\u4E0E\u672C\u5730\u5B58\u6863\uFF09\xB7 \u8FDB\u5EA6\u5168\u670D\u52A1\u7AEF\u5B9E\u65F6\u6258\u7BA1 \xB7 \u5355\u8D26\u53F7\u540C\u65F6\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF": "Account required (no guest mode or local saves) \xB7 Server-verified cloud progress \xB7 1 active device per account",
+    \u9000\u51FA\u767B\u5F55: "Sign Out",
+    \u5DF2\u9000\u51FA\u767B\u5F55: "Signed out.",
+    "\u7ED1\u5B9A Google \u8D26\u53F7\uFF08\u4E92\u901A\u5171\u4EAB\u8FDB\u5EA6\uFF09": "Link Google Account (Shared Progress)",
+    "\u5DF2\u7ED1\u5B9A Google \u8D26\u53F7": "Google Account Linked",
+    "\u8865\u5145\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801\uFF08\u8D26\u53F7\u5BC6\u7801\u767B\u5F55\u4E92\u901A\uFF09": "Add Username & Password (Shared Login)",
+    \u7ED1\u5B9A\u7528\u6237\u540D\u4E0E\u5BC6\u7801: "Link Username & Password",
+    "Google \u767B\u5F55\u4E92\u901A\u5C06\u5728\u7AD9\u70B9\u5B8C\u6210 OAuth \u914D\u7F6E\u540E\u81EA\u52A8\u5F00\u542F": "Google Sign-In linking activates automatically once site OAuth is configured.",
+    "Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002": "Google account linked! Both logins now share the same progress.",
+    "\u7528\u6237\u540D\u4E0E\u5BC6\u7801\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002": "Username & password linked! Both logins now share the same progress.",
+    \u6218\u6597\u504F\u597D\u4E0E\u5B9E\u65F6\u4E91\u7AEF\u72B6\u6001: "Battle Preferences & Live Cloud Status",
+    "\u8FDB\u5EA6\u7531\u670D\u52A1\u7AEF\u5B9E\u65F6\u9759\u9ED8\u6258\u7BA1\uFF0C\u5DF2\u5168\u9762\u79FB\u9664\u672C\u5730\u5B58\u6863\u4E0E\u624B\u52A8\u5BFC\u5165\u5BFC\u51FA\uFF08\u5355\u8D26\u53F7\u540C\u65F6\u4EC5\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF\uFF09\u3002": "Progress is stored silently on our server. Local saves and manual import/export are disabled (1 active device per account).",
+    \u7BA1\u7406\u8D26\u53F7: "Manage Account",
+    "\u7528\u5238\u5F00 10 \u5305": "Open 10 (Tickets)",
+    "\u{1F381} S1 \u65B0\u8D5B\u5B63\u8865\u507F\u5DF2\u5230\u8D26": "\u{1F381} Season 1 Compensation Delivered",
+    "\u5DF2\u4E3A\u4F60\u53D1\u653E\u3010\u591A\u7EC6\u80DE\u5361\u5305\u5238 \xD7100\u3011\uFF0C\u524D\u5F80\u300C\u5F00\u5361\u5305\u300D\u5373\u53EF\u5355\u62BD\u6216\u4E00\u952E\u5341\u8FDE\u4F7F\u7528\uFF01": "100x Multicellular Pack Tickets are ready in Packs \u2014 open 1 or 10 at a time!",
+    \u524D\u5F80\u5F00\u5305\u4F7F\u7528: "Open Packs",
+    "\u6B63\u5728\u540C\u6B65\u4E91\u7AEF\u8FDB\u5EA6\u2026": "Syncing cloud progress\u2026",
+    "\u5DF2\u540C\u6B65\u81F3 S1 \u4E91\u7AEF": "Synced to S1 Cloud",
+    \u4E91\u7AEF\u8FDE\u63A5\u4E2D: "Connecting to Cloud",
+    "\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026": "Redirecting to Google Sign-In\u2026",
+    "Google \u8D26\u53F7\u5DF2\u6388\u6743\uFF01\u6B63\u5728\u81EA\u52A8\u540C\u6B65\u2026": "Google authorized \u2014 signing you in\u2026"
   };
 
   // i18n.js
@@ -7991,7 +8157,7 @@
     eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
     multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
     cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
-  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
+  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", ANN_DISMISSED_KEY = "evolve_cards_ann_dismissed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
   function readBattleSpeed() {
     try {
       let raw = localStorage.getItem(BATTLE_SPEED_KEY);
@@ -8083,7 +8249,13 @@
     lastCloudSaveSig: "",
     lastCloudPullMs: 0,
     hiddenAtMs: 0,
-    confirmOpen: !1
+    confirmOpen: !1,
+    announcement: null,
+    googleAuth: { available: !1, member: null, loginUrl: "" },
+    gateAlert: "",
+    loopTimer: null,
+    dirtyCloudTimer: null,
+    saveTampered: !1
   }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
   function destroyTear() {
     tearHandle && (tearHandle.destroy(), tearHandle = null);
@@ -8210,7 +8382,7 @@
   }
   function getCloudSaveSig(st) {
     if (!st || typeof st != "object") return "";
-    let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.stats?.packsOpened || 0), evolved = Number(st.stats?.evolutions || 0), prestige = Number(st.prestige?.count || 0), resLv = st.research?.levels ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, stars = st.stars ? Object.values(st.stars).reduce((s, v) => s + (Number(v) || 1), 0) : 0, rnaB = Math.floor((Number(st.res?.rna) || 0) / 50);
+    let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.stats?.packsOpened || 0), evolved = Number(st.stats?.evolutions || 0), prestige = Number(st.prestige?.count || 0), resLv = st.research?.levels ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, stars = st.cardStars ? Object.values(st.cardStars).reduce((s, v) => s + (Number(v) || 1), 0) : 0, rnaB = Math.floor((Number(st.res?.rna) || 0) / 50);
     return `${packs}|${evolved}|${disc}|${prestige}|${resLv}|${stars}|${rnaB}`;
   }
   async function syncGlobalRanks(force = !1) {
@@ -8315,11 +8487,283 @@
     </div>
   `;
   }
+  function scheduleCloudSave(reason = "save") {
+    if (!hasAccountCloud() || !accountMgr?.isCloudLoggedIn() || !engine || reason !== "save") return;
+    ui.dirtyCloudTimer && clearTimeout(ui.dirtyCloudTimer);
+    let elapsed = Date.now() - (ui.lastCloudSaveMs || 0), delay = Math.max(5e3, 1e4 - elapsed);
+    ui.dirtyCloudTimer = setTimeout(() => {
+      ui.dirtyCloudTimer = null, maybeCloudSave(!0, { immediate: !0 }).catch(() => {
+      });
+    }, delay);
+  }
+  function ensureAnnouncementDom() {
+    let btnAcc = document.getElementById("btnAccount");
+    if (btnAcc && btnAcc.parentElement && !document.getElementById("btnAnnouncement")) {
+      let btnAnn = document.createElement("button");
+      btnAnn.id = "btnAnnouncement", btnAnn.type = "button", btnAnn.className = "ghost hidden", btnAnn.textContent = "\u{1F4E2} \u516C\u544A", btnAnn.onclick = () => {
+        sfx.click(), openAnnouncementModal();
+      }, btnAcc.parentElement.insertBefore(btnAnn, btnAcc);
+    }
+    if (!document.getElementById("globalAnnouncementBar")) {
+      let nav = document.querySelector(".nav-tabs"), hdr = document.querySelector("header"), bar = document.createElement("div");
+      if (bar.id = "globalAnnouncementBar", bar.className = "ann-banner hidden", nav && nav.parentElement)
+        nav.parentElement.insertBefore(bar, nav);
+      else if (hdr && hdr.parentElement)
+        hdr.parentElement.insertBefore(bar, hdr.nextSibling);
+      else {
+        let mv = document.getElementById("mainView");
+        mv && mv.parentElement && mv.parentElement.insertBefore(bar, mv);
+      }
+    }
+  }
+  function renderAnnouncementBar() {
+    ensureAnnouncementDom();
+    let btn = document.getElementById("btnAnnouncement"), bar = document.getElementById("globalAnnouncementBar"), ann = ui.announcement;
+    if (!ann) {
+      btn && btn.classList.add("hidden"), bar && (bar.classList.add("hidden"), bar.innerHTML = "");
+      return;
+    }
+    if (btn && (btn.classList.remove("hidden"), setTextIfChanged(btn, locText("\u{1F4E2} \u516C\u544A"))), !bar) return;
+    let dismissedVer = "";
+    try {
+      dismissedVer = localStorage.getItem(ANN_DISMISSED_KEY) || "";
+    } catch {
+    }
+    if (dismissedVer === String(ann.version)) {
+      bar.classList.add("hidden");
+      return;
+    }
+    let isEn = getLang() === "en", title = isEn ? ann.titleEn || ann.titleZh : ann.titleZh || ann.titleEn;
+    bar.className = `ann-banner tone-${escapeHtml(ann.tone || "good")}`, bar.innerHTML = `
+    <div class="ann-banner-title">${escapeHtml(title)}</div>
+    <div class="ann-banner-actions">
+      <button type="button" class="ghost" id="btnAnnDetails">${isEn ? "Details" : "\u67E5\u770B\u8BE6\u60C5"}</button>
+      <button type="button" class="ghost" id="btnAnnDismiss">${isEn ? "Dismiss" : "\u6536\u8D77"}</button>
+    </div>
+  `;
+    let btnDetails = bar.querySelector("#btnAnnDetails");
+    btnDetails && (btnDetails.onclick = () => {
+      sfx.click(), openAnnouncementModal();
+    });
+    let btnDismiss = bar.querySelector("#btnAnnDismiss");
+    btnDismiss && (btnDismiss.onclick = () => {
+      sfx.click();
+      try {
+        localStorage.setItem(ANN_DISMISSED_KEY, String(ann.version));
+      } catch {
+      }
+      bar.classList.add("hidden");
+    });
+  }
+  function openAnnouncementModal() {
+    let ann = ui.announcement;
+    if (!ann) return;
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    if (!overlay || !box) return;
+    let isEn = getLang() === "en", title = isEn ? ann.titleEn || ann.titleZh : ann.titleZh || ann.titleEn, body = isEn ? ann.bodyEn || ann.bodyZh : ann.bodyZh || ann.bodyEn;
+    box.className = "box", box.style.maxWidth = "540px", box.style.width = "100%", box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h3 style="margin:0;font-size:18px">\u{1F4E2} ${isEn ? "Announcement" : "\u5168\u670D\u516C\u544A"}</h3>
+      <button type="button" class="ghost" id="btnCloseAnnModal">\u2715</button>
+    </div>
+    <div style="font-weight:800;font-size:15px;margin-bottom:10px;line-height:1.45">${escapeHtml(title)}</div>
+    <div class="ann-body-text">${escapeHtml(body)}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button type="button" class="primary" id="btnAnnGotIt">${isEn ? "Got It" : "\u6211\u77E5\u9053\u4E86"}</button>
+    </div>
+  `, overlay.classList.remove("hidden");
+    let close = () => overlay.classList.add("hidden"), b1 = box.querySelector("#btnCloseAnnModal"), b2 = box.querySelector("#btnAnnGotIt");
+    b1 && (b1.onclick = close), b2 && (b2.onclick = close);
+  }
+  function setGameChromeVisible(visible) {
+    let nav = document.querySelector(".nav-tabs");
+    nav && nav.classList.toggle("hidden", !visible);
+    let resBar = document.getElementById("resBar");
+    resBar && resBar.classList.toggle("hidden", !visible);
+    let btnTut = document.getElementById("btnTutorial");
+    btnTut && btnTut.classList.toggle("hidden", !visible);
+    let tutDock = document.getElementById("tutorialDockHost");
+    tutDock && tutDock.classList.toggle("hidden", !visible);
+    let tabTip = document.getElementById("tabTipHost");
+    tabTip && tabTip.classList.toggle("hidden", !visible);
+  }
+  function showSeasonCompModal(banner) {
+    if (!banner) return;
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    if (!overlay || !box) return;
+    let qty = Number(banner.qty) || 100;
+    box.className = "box", box.style.maxWidth = "480px", box.style.width = "100%", box.innerHTML = `
+    <div style="text-align:center;padding:8px 4px">
+      <div style="font-size:42px;margin-bottom:8px">\u{1F381}</div>
+      <h3 style="margin:0 0 8px;font-size:20px">\u{1F381} S1 \u65B0\u8D5B\u5B63\u8865\u507F\u5DF2\u5230\u8D26</h3>
+      <div class="muted" style="font-size:13.5px;line-height:1.65;margin-bottom:16px">
+        \u5DF2\u4E3A\u4F60\u53D1\u653E\u3010\u591A\u7EC6\u80DE\u5361\u5305\u5238 \xD7${qty}\u3011\uFF0C\u524D\u5F80\u300C\u5F00\u5361\u5305\u300D\u5373\u53EF\u5355\u62BD\u6216\u4E00\u952E\u5341\u8FDE\u4F7F\u7528\uFF01
+      </div>
+      <button type="button" class="gold" id="btnCompGoPacks" style="width:100%">\u524D\u5F80\u5F00\u5305\u4F7F\u7528</button>
+    </div>
+  `, overlay.classList.remove("hidden");
+    let goBtn = box.querySelector("#btnCompGoPacks");
+    goBtn && (goBtn.onclick = () => {
+      sfx.milestone(), engine?.state?.seasonCompBanner && (engine.state.seasonCompBanner.seen = !0, engine.save(), maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      })), overlay.classList.add("hidden"), switchTab("packs");
+    });
+  }
+  function renderAuthGateView() {
+    setGameChromeVisible(!1);
+    let resBar = document.getElementById("resBar");
+    resBar && (resBar.innerHTML = "");
+    let main = document.getElementById("mainView");
+    if (!main) return;
+    ui.accountMode !== "login" && ui.accountMode !== "register" && (ui.accountMode = "login");
+    let showGoogle = !!ui.googleAuth?.available, alertHtml = ui.gateAlert ? `<div class="auth-gate-alert">${escapeHtml(ui.gateAlert)}</div>` : "";
+    main.innerHTML = `
+    <div class="auth-gate">
+      <div class="auth-gate-head">
+        <div class="auth-gate-badge">S1 \u516C\u5E73\u65B0\u8D5B\u5B63</div>
+        <h2>${getLang() === "en" ? "Card Evolution Game" : "\u8FDB\u5316\u5361\u5305"}</h2>
+        <div class="muted" style="font-size:12.5px;line-height:1.6">
+          \u4EC5\u9650\u6CE8\u518C\u8D26\u53F7\u6E38\u73A9\uFF08\u5DF2\u5173\u95ED\u6E38\u5BA2\u8BD5\u73A9\u4E0E\u672C\u5730\u5B58\u6863\uFF09\xB7 \u8FDB\u5EA6\u5168\u670D\u52A1\u7AEF\u5B9E\u65F6\u6258\u7BA1 \xB7 \u5355\u8D26\u53F7\u540C\u65F6\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF
+        </div>
+      </div>
+      ${alertHtml}
+      ${showGoogle ? `
+        <button type="button" class="btn-google" id="btnGateGoogle">
+          <span>G</span><span>\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55</span>
+        </button>
+        <div class="auth-divider">\u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801</div>
+      ` : ""}
+      <div class="nav-tabs" style="margin-bottom:14px">
+        <button type="button" class="nav-tab ${ui.accountMode === "login" ? "active" : ""}" data-gate-mode="login">\u767B\u5F55\u8D26\u53F7</button>
+        <button type="button" class="nav-tab ${ui.accountMode === "register" ? "active" : ""}" data-gate-mode="register">\u6CE8\u518C\u65B0\u8D26\u53F7</button>
+      </div>
+      ${ui.accountMode === "login" ? `
+        <form id="gateLoginForm">
+          <div class="form-field"><label for="gateLoginUser">\u7528\u6237\u540D</label><input class="form-input" id="gateLoginUser" autocomplete="username" placeholder="\u8F93\u5165\u6CE8\u518C\u7528\u6237\u540D" required></div>
+          <div class="form-field"><label for="gateLoginPass">\u5BC6\u7801</label><input class="form-input" id="gateLoginPass" type="password" autocomplete="current-password" placeholder="\u8F93\u5165\u5BC6\u7801" required></div>
+          <button class="primary" type="submit" style="width:100%">\u767B\u5F55\u8FDB\u5165\u6E38\u620F</button>
+        </form>
+      ` : `
+        <form id="gateRegForm">
+          <div class="form-field"><label for="gateRegUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="gateRegUser" autocomplete="username" placeholder="\u4F8B\u5982 evo_player" required></div>
+          <div class="form-field"><label for="gateRegNick">\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09</label><input class="form-input" id="gateRegNick" autocomplete="nickname" placeholder="\u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4"></div>
+          <div class="form-field"><label for="gateRegPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09</label><input class="form-input" id="gateRegPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
+          <div class="form-field">
+            <label>\u9009\u62E9\u5934\u50CF</label>
+            <div class="avatar-grid">
+              ${AVATAR_CHOICES.map((av) => `<button type="button" class="avatar-btn ${ui.selectedAvatar === av ? "active" : ""}" data-gate-av="${av}">${av}</button>`).join("")}
+            </div>
+          </div>
+          <button class="good" type="submit" style="width:100%">\u521B\u5EFA\u8D26\u53F7\u5E76\u8FDB\u5165\u6E38\u620F</button>
+        </form>
+      `}
+    </div>
+  `;
+    let btnGoogle = document.getElementById("btnGateGoogle");
+    btnGoogle && (btnGoogle.onclick = () => {
+      try {
+        sessionStorage.removeItem("evo_skip_auto_google");
+      } catch {
+      }
+      toast("\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026", ""), triggerGoogleLogin();
+    }), main.querySelectorAll("[data-gate-mode]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.accountMode = btn.dataset.gateMode, renderAuthGateView();
+      };
+    }), main.querySelectorAll("[data-gate-av]").forEach((btn) => {
+      btn.onclick = () => {
+        ui.selectedAvatar = btn.dataset.gateAv, main.querySelectorAll("[data-gate-av]").forEach((b) => b.classList.toggle("active", b === btn));
+      };
+    });
+    let loginForm = document.getElementById("gateLoginForm");
+    loginForm && (loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      let submitBtn = loginForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let orig = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u767B\u5F55\u2026"));
+      try {
+        let res = await accountMgr.login({
+          username: document.getElementById("gateLoginUser").value,
+          password: document.getElementById("gateLoginPass").value
+        });
+        res?.announcement && (ui.announcement = res.announcement, renderAnnouncementBar());
+        let u = res?.user || res;
+        toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), enterGameSession({ cloudSave: res?.cloudSave || null, serverNow: res?.serverNow || Date.now() });
+      } catch (err) {
+        ui.gateAlert = err.message || "\u767B\u5F55\u5931\u8D25", toast(ui.gateAlert, "warn"), renderAuthGateView();
+      } finally {
+        submitBtn?.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = orig);
+      }
+    });
+    let regForm = document.getElementById("gateRegForm");
+    regForm && (regForm.onsubmit = async (e) => {
+      e.preventDefault();
+      let submitBtn = regForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let orig = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u6CE8\u518C\u2026"));
+      try {
+        let res = await accountMgr.register({
+          username: document.getElementById("gateRegUser").value,
+          nickname: document.getElementById("gateRegNick").value,
+          password: document.getElementById("gateRegPass").value,
+          avatar: ui.selectedAvatar,
+          bindGuestSave: !1
+        });
+        res?.announcement && (ui.announcement = res.announcement, renderAnnouncementBar());
+        let u = res?.user || res;
+        toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), enterGameSession({ cloudSave: null, serverNow: res?.serverNow || Date.now() });
+      } catch (err) {
+        ui.gateAlert = err.message || "\u6CE8\u518C\u5931\u8D25", toast(ui.gateAlert, "warn"), renderAuthGateView();
+      } finally {
+        submitBtn?.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = orig);
+      }
+    });
+  }
+  function enterGameSession({ cloudSave: cs = null, serverNow = 0 } = {}) {
+    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), ui.gateAlert = "", ui.saveTampered = !1, ui.stageSession = null, destroyTear(), clearAllFx(), engine = new GameEngine(cardsData, null, {
+      memoryOnly: !0,
+      initialState: cs?.save || null,
+      serverNow: Number(serverNow) || Date.now(),
+      onDirty: scheduleCloudSave
+    });
+    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
+    urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
+    let btnSound = document.getElementById("btnSound");
+    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), ui.lastCloudPullMs = Date.now(), cs?.save || maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+    }), setGameChromeVisible(!0), renderAnnouncementBar(), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 });
+    let u = accountMgr?.getCurrentUser();
+    u && syncNickname(u.nickname || u.username).catch(() => {
+    }), syncServerReferralOnBoot(urlRef).then(() => {
+      engine && updateLiveMetrics(), engine && ui.tab === "packs" && renderPacksView();
+    }).catch(() => {
+    });
+    let last = performance.now(), cloudAcc = 0, sessAcc = 0;
+    ui.loopTimer = setInterval(() => {
+      if (document.hidden || !engine) return;
+      let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
+      })), cloudAcc += dt, cloudAcc >= 120 && (cloudAcc = 0, maybeCloudSave(!1).catch(() => {
+      }));
+    }, 500), engine.state.seasonCompBanner && !engine.state.seasonCompBanner.seen ? showSeasonCompModal(engine.state.seasonCompBanner) : engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0);
+  }
+  function exitToAuthGate(alertMsg = "") {
+    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), stopBattleReplay(), destroyTear(), clearAllFx(), ui.stageSession = null;
+    let stageOv = document.getElementById("stageOverlay");
+    stageOv && stageOv.classList.add("hidden");
+    let detailOv = document.getElementById("detailOverlay");
+    detailOv && detailOv.classList.add("hidden"), ui.tutorialModal.open = !1, engine = null, ui.lastCloudSaveSig = "", ui.gateAlert = alertMsg || "", ui.accountMode = "login", syncAccountButton(), renderAnnouncementBar(), renderAuthGateView();
+  }
   async function maybeCloudSave(force = !1, opts = {}) {
     if (!hasGfs() || !engine) return { ok: !1, skipped: !0 };
     let now = Date.now(), immediate = !!opts?.immediate, overwrite = !!opts?.overwrite;
     if (accountMgr?.isCloudLoggedIn()) {
       let sig = getCloudSaveSig(engine.state);
+      if (!overwrite && sig === ui.lastCloudSaveSig && !force)
+        return syncGlobalRanks(!1).catch(() => {
+        }), { ok: !1, skipped: !0 };
+      if (!overwrite && sig === ui.lastCloudSaveSig && immediate && ui.lastCloudSaveMs > 0)
+        return { ok: !1, skipped: !0 };
       if (!immediate)
         if (force) {
           if (now - (ui.lastCloudSaveMs || 0) < 4e3)
@@ -8342,7 +8786,7 @@
           engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
         } catch {
         }
-      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : r2?.expired && syncAccountButton();
+      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : (r2?.expired || r2?.seasonReset) && syncAccountButton();
       return syncGlobalRanks(!1).catch(() => {
       }), r2;
     }
@@ -8431,7 +8875,7 @@
     let btn = document.getElementById("btnAccount");
     if (!btn || !accountMgr) return;
     let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
-    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
+    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : hasAccountCloud() ? (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText("\u{1F464} \u767B\u5F55 / \u6CE8\u518C"))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
   }
   function reloadEngineForCurrentAccount() {
     engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
@@ -8769,6 +9213,7 @@
           <div class="pack-actions">
             ${tickets > 0 ? `
               <button class="gold" data-buy-pack="${p.id}" data-ticket="1" data-times="1">\u{1F39F}\uFE0F \u7528\u5238\u514D\u8D39\u5F00 (${tickets})</button>
+              ${tickets >= 10 ? `<button class="gold" data-buy-pack="${p.id}" data-ticket="1" data-times="10">\u{1F39F}\uFE0F \u7528\u5238\u5F00 10 \u5305 (${tickets})</button>` : ""}
             ` : p.free_every_hours && freeRem === 0 ? `
               <button class="good" data-buy-pack="${p.id}" data-free="1" data-times="1">\u514D\u8D39\u6495\u5F00</button>
             ` : `
@@ -10290,6 +10735,121 @@
       </div>
     </div>
   `;
+    if (hasAccountCloud() && !user) {
+      overlay.classList.add("hidden"), renderAuthGateView(), setTimeout(() => {
+        try {
+          document.getElementById("gateLoginUser")?.focus();
+        } catch {
+        }
+      }, 10);
+      return;
+    }
+    if (user && hasAccountCloud()) {
+      let summary = engine ? engine.getCollectionSummary() : { discovered: 0, total: 122 }, syncMeta = accountMgr.getCloudSyncMeta(), syncTimeText = syncMeta?.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString(getLang() === "en" ? "en-US" : "zh-CN", { hour12: !1 }) : "", googleAvailable = !!ui.googleAuth?.available, googleSectionHtml = user.googleLinked ? `<div style="color:var(--good);font-weight:700;font-size:13px">\u2705 \u5DF2\u7ED1\u5B9A Google \u8D26\u53F7${user.googleEmail ? ` <span class="muted mono" style="font-weight:400">(${escapeHtml(user.googleEmail)})</span>` : ""}</div>` : googleAvailable ? '<button type="button" class="btn-google" id="btnAccBindGoogle"><span>G</span><span>\u7ED1\u5B9A Google \u8D26\u53F7\uFF08\u4E92\u901A\u5171\u4EAB\u8FDB\u5EA6\uFF09</span></button>' : '<div class="muted" style="font-size:12px">Google \u767B\u5F55\u4E92\u901A\u5C06\u5728\u7AD9\u70B9\u5B8C\u6210 OAuth \u914D\u7F6E\u540E\u81EA\u52A8\u5F00\u542F</div>', pwdBindHtml = user.hasPassword ? "" : `
+      <form id="accBindCredsForm" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px">\u8865\u5145\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801\uFF08\u8D26\u53F7\u5BC6\u7801\u767B\u5F55\u4E92\u901A\uFF09</div>
+        <div class="form-field"><label for="bindUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="bindUser" autocomplete="username" placeholder="\u8BBE\u7F6E\u767B\u5F55\u7528\u6237\u540D" required></div>
+        <div class="form-field"><label for="bindPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF09</label><input class="form-input" id="bindPass" type="password" autocomplete="new-password" minlength="6" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" required></div>
+        <button class="primary" type="submit" style="width:100%">\u7ED1\u5B9A\u7528\u6237\u540D\u4E0E\u5BC6\u7801</button>
+      </form>
+    `;
+      box.innerHTML = `
+      ${headerHtml}
+      <div class="box" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <div><b>${escapeHtml(user.nickname)}</b> <span class="muted mono" style="font-size:12px">@${escapeHtml(user.username)}</span></div>
+            <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine?.state?.stats?.packsOpened || 0} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine?.state?.stats?.evolutions || 0} \u6B21</div>
+            <div class="muted" style="font-size:12px;margin-top:2px">\u2601\uFE0F ${syncMeta?.rev ? `\u5DF2\u540C\u6B65\u81F3 S1 \u4E91\u7AEF \xB7 v${syncMeta.rev}` : "\u4E91\u7AEF\u8FDE\u63A5\u4E2D"}${syncTimeText ? ` \xB7 ${escapeHtml(syncTimeText)}` : ""}</div>
+          </div>
+          <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u767B\u5F55</button>
+        </div>
+        <div style="margin-top:12px">
+          <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input class="form-input" id="editNick" value="${escapeHtml(user.nickname)}" maxlength="20">
+            <button class="primary" id="btnSaveProfile" style="flex-shrink:0">\u4FDD\u5B58</button>
+          </div>
+          <div class="avatar-grid">
+            ${AVATAR_CHOICES.map((av) => `<button class="avatar-btn ${user.avatar === av ? "active" : ""}" data-pick-av="${av}">${av}</button>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h4 style="margin:0 0 8px;font-size:14px">\u{1F517} \u767B\u5F55\u65B9\u5F0F\u4E92\u901A\uFF08\u540C\u4E00\u8D26\u53F7\u6570\u636E\u5171\u4EAB\uFF09</h4>
+        <div class="muted" style="font-size:12px;margin-bottom:10px;line-height:1.55">\u8FDB\u5EA6\u7531\u670D\u52A1\u7AEF\u5B9E\u65F6\u9759\u9ED8\u6258\u7BA1\uFF0C\u5DF2\u5168\u9762\u79FB\u9664\u672C\u5730\u5B58\u6863\u4E0E\u624B\u52A8\u5BFC\u5165\u5BFC\u51FA\uFF08\u5355\u8D26\u53F7\u540C\u65F6\u4EC5\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF\uFF09\u3002</div>
+        ${googleSectionHtml}
+        ${pwdBindHtml}
+      </div>
+    `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
+        sfx.click(), openShareModal();
+      }, document.getElementById("btnLogoutAcc").onclick = async () => {
+        try {
+          engine && await maybeCloudSave(!0, { immediate: !0 });
+        } catch {
+        }
+        accountMgr.logout(), overlay.classList.add("hidden"), toast("\u5DF2\u9000\u51FA\u767B\u5F55", ""), exitToAuthGate("\u5DF2\u9000\u51FA\u767B\u5F55");
+      };
+      let btnBindGoogle = document.getElementById("btnAccBindGoogle");
+      btnBindGoogle && (btnBindGoogle.onclick = async () => {
+        if (ui.googleAuth?.member) {
+          btnBindGoogle.disabled = !0;
+          try {
+            await accountMgr.bindGoogleAccount({ email: ui.googleAuth.member.email || "" }), toast("Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002", "good"), openAccountModal();
+          } catch (err) {
+            toast(err.message, "warn");
+          } finally {
+            btnBindGoogle.isConnected && (btnBindGoogle.disabled = !1);
+          }
+        } else {
+          try {
+            sessionStorage.setItem("evo_pending_google_bind", "1");
+          } catch {
+          }
+          toast("\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026", ""), triggerGoogleLogin();
+        }
+      });
+      let bindCredsForm = document.getElementById("accBindCredsForm");
+      bindCredsForm && (bindCredsForm.onsubmit = async (e) => {
+        e.preventDefault();
+        let sb = bindCredsForm.querySelector('button[type="submit"]');
+        if (!sb?.disabled) {
+          sb && (sb.disabled = !0);
+          try {
+            await accountMgr.bindCredentials({
+              username: document.getElementById("bindUser").value,
+              password: document.getElementById("bindPass").value
+            }), toast("\u7528\u6237\u540D\u4E0E\u5BC6\u7801\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002", "good"), syncAccountButton(), openAccountModal();
+          } catch (err) {
+            toast(err.message, "warn");
+          } finally {
+            sb?.isConnected && (sb.disabled = !1);
+          }
+        }
+      }), box.querySelectorAll("[data-pick-av]").forEach((b) => {
+        b.onclick = async () => {
+          try {
+            await accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+        };
+      }), document.getElementById("btnSaveProfile").onclick = async () => {
+        let btn = document.getElementById("btnSaveProfile");
+        btn.disabled = !0;
+        try {
+          let updated = await accountMgr.updateProfile({ nickname: document.getElementById("editNick").value });
+          syncNickname(updated.nickname || updated.username).catch(() => {
+          }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
+        } catch (err) {
+          toast(err.message, "warn");
+        } finally {
+          btn.isConnected && (btn.disabled = !1);
+        }
+      };
+      return;
+    }
     if (user) {
       let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary(), isCloud = accountMgr.isCloudLoggedIn(), syncMeta = accountMgr.getCloudSyncMeta(), syncTimeText = syncMeta?.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString(getLang() === "en" ? "en-US" : "zh-CN", { hour12: !1 }) : "";
       box.innerHTML = `
@@ -10696,8 +11256,9 @@
         </div>
 
         <div class="box" style="grid-column: 1 / -1">
-          <h3 style="margin:0 0 10px;font-size:15px">\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09</h3>
+          <h3 style="margin:0 0 10px;font-size:15px">${hasAccountCloud() ? "\u6218\u6597\u504F\u597D\u4E0E\u5B9E\u65F6\u4E91\u7AEF\u72B6\u6001" : `\u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E\uFF08\u5F53\u524D\uFF1A${user ? escapeHtml(user.nickname) : "\u6E38\u5BA2"} \xB7 \u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09`}</h3>
           <div class="muted" style="font-size:12px;margin-bottom:10px">
+            ${hasAccountCloud() ? "\u8FDB\u5EA6\u7531\u670D\u52A1\u7AEF\u5B9E\u65F6\u9759\u9ED8\u6258\u7BA1\uFF0C\u5DF2\u5168\u9762\u79FB\u9664\u672C\u5730\u5B58\u6863\u4E0E\u624B\u52A8\u5BFC\u5165\u5BFC\u51FA\uFF08\u5355\u8D26\u53F7\u540C\u65F6\u4EC5\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF\uFF09\u3002<br>" : ""}
             \u5DF2\u5F00\u5305 ${engine.state.stats.packsOpened} \u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361 ${engine.state.stats.cardsPulled} \u5F20 \xB7 \u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21 \xB7 \u63D0\u7EAF ${engine.state.stats.recycled || 0} \u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 ${12 + (engine.getBoardEvaluation().offlineExtraHours || 0) + (engine.getPrestigeBonuses().offlineExtraHours || 0)} \u5C0F\u65F6
           </div>
           <div class="muted" style="font-size:12px;margin-bottom:10px">
@@ -10705,9 +11266,11 @@
           </div>
           <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
-            ${hasAccountCloud() ? "" : '<button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>'}
-            <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
+            ${hasAccountCloud() ? '<button class="primary" id="btnStatsManageAcc">\u7BA1\u7406\u8D26\u53F7</button>' : `
+              <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
+              <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
+              <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
+            `}
           </div>
         </div>
       </div>
@@ -10781,6 +11344,8 @@
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
     });
+    let btnStatsManageAcc = document.getElementById("btnStatsManageAcc");
+    btnStatsManageAcc && (btnStatsManageAcc.onclick = () => openAccountModal());
     let btnExp = document.getElementById("btnExport");
     btnExp && (btnExp.onclick = async () => {
       try {
@@ -11779,10 +12344,14 @@
     }), bindTutorialActions(box));
   }
   function renderCurrentTab() {
+    if (!engine) {
+      renderAuthGateView();
+      return;
+    }
     ui.tab === "packs" ? renderPacksView() : ui.tab === "eco" ? renderEcoView() : ui.tab === "trials" ? renderTrialsView() : ui.tab === "roadmap" ? renderRoadmapView() : ui.tab === "evolve" ? renderEvolveView() : ui.tab === "codex" ? renderCodexView() : ui.tab === "stats" && renderStatsView(), mountTutorialChrome();
   }
   function switchTab(tab) {
-    ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 });
+    engine && (ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
   }
   function bindHotkeys() {
     window.addEventListener("keydown", (e) => {
@@ -11818,7 +12387,152 @@
   }
   async function boot(embeddedCardsFallback = null) {
     if (!document.getElementById("mainView")) return;
-    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), accountMgr.onSessionLost = ({ replaced }) => {
+    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), ensureAnnouncementDom(), attachCardTilt(document), bindHotkeys();
+    let btnLang = document.getElementById("btnLang");
+    btnLang && (btnLang.textContent = getLang() === "en" ? "\u{1F310} \u4E2D\u6587" : "\u{1F310} EN", btnLang.onclick = () => {
+      let next = getLang() === "en" ? "zh" : "en";
+      setLang(next);
+      try {
+        engine && engine.save();
+      } catch {
+      }
+      let u = new URL(location.href);
+      u.pathname === "/" || u.pathname === "/zh" ? (u.pathname = next === "zh" ? "/zh" : "/", u.searchParams.delete("lang")) : u.searchParams.set("lang", next), location.href = u.toString();
+    });
+    let btnSound = document.getElementById("btnSound"), syncSoundBtn = () => {
+      btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3");
+    };
+    btnSound && (syncSoundBtn(), btnSound.onclick = () => {
+      sfx.enabled = !sfx.enabled, engine && (engine.state.sound = sfx.enabled, engine.save()), syncSoundBtn(), sfx.enabled && sfx.click();
+    });
+    let btnTheme = document.getElementById("btnTheme");
+    if (btnTheme) {
+      let syncThemeBtn = () => {
+        let isLight = document.documentElement.dataset.theme === "light";
+        btnTheme.textContent = isLight ? "\u{1F319} \u6DF1\u8272" : "\u2600\uFE0F \u660E\u4EAE";
+      };
+      syncThemeBtn(), btnTheme.onclick = () => {
+        let nextLight = document.documentElement.dataset.theme !== "light";
+        nextLight ? document.documentElement.dataset.theme = "light" : delete document.documentElement.dataset.theme;
+        try {
+          localStorage.setItem(THEME_KEY, nextLight ? "light" : "dark");
+        } catch {
+        }
+        syncThemeBtn(), sfx.click();
+      };
+    }
+    let btnTextMode = document.getElementById("btnTextMode");
+    if (btnTextMode) {
+      let syncTextModeBtn = () => {
+        btnTextMode.textContent = isTextMode2() ? "\u{1F3A8} \u5B8C\u6574\u7248" : "\u{1F4DD} \u7EAF\u6587\u5B57";
+      };
+      syncTextModeBtn(), btnTextMode.onclick = () => {
+        let nextText = !isTextMode2();
+        nextText ? document.documentElement.dataset.textMode = "1" : delete document.documentElement.dataset.textMode;
+        try {
+          localStorage.setItem(TEXT_MODE_KEY, nextText ? "1" : "0");
+        } catch {
+        }
+        destroyTear(), nextText && clearAllFx(), syncTextModeBtn(), engine && ui.stageSession && (nextText && ui.stageSession.type === "pack" && (ui.stageSession.torn = !0, ui.stageSession.flipped = ui.stageSession.pulls.map(() => !0)), renderStageModal()), engine ? (renderCurrentTab(), updateLiveMetrics()) : (renderAnnouncementBar(), renderAuthGateView()), sfx.click(), toast(nextText ? "\u5DF2\u5207\u6362\u81F3\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7279\u6548\uFF09" : "\u5DF2\u5207\u56DE\u5B8C\u6574\u89C6\u89C9\u6A21\u5F0F", "");
+      };
+    }
+    let btnTutorial = document.getElementById("btnTutorial");
+    if (btnTutorial) {
+      let badgeHtml = '<span class="tab-badge gold hidden" id="badgeTut"></span>';
+      btnTutorial.innerHTML = `${getLang() === "en" ? "\u{1F4D6} Guide" : "\u{1F4D6} \u6559\u7A0B"} ${badgeHtml}`, btnTutorial.onclick = () => {
+        engine && (sfx.click(), openTutorialModal((engine.state.stats?.packsOpened || 0) === 0 ? "quickstart" : "quests", 0));
+      };
+    }
+    let btnAcc = document.getElementById("btnAccount");
+    btnAcc && (btnAcc.onclick = () => {
+      sfx.click(), openAccountModal();
+    }), document.querySelectorAll(".nav-tab[data-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        engine && (sfx.click(), switchTab(btn.dataset.tab));
+      };
+    });
+    let detailOv = document.getElementById("detailOverlay");
+    if (detailOv && (detailOv.onclick = (e) => {
+      e.target.id === "detailOverlay" && (ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), e.currentTarget.classList.add("hidden")));
+    }), hasAccountCloud()) {
+      accountMgr.purgeLegacyLocalSaves(), accountMgr.onSessionLost = ({ replaced, seasonReset }) => {
+        let msg = seasonReset ? "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55" : replaced ? "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF" : "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
+        toast(msg, "warn"), exitToAuthGate(msg);
+      };
+      let [bootRes, gState] = await Promise.all([
+        accountMgr.bootstrap().catch(() => ({ ok: !1 })),
+        getGoogleAuthState().catch(() => ({ available: !1, member: null, loginUrl: "" }))
+      ]);
+      if (ui.announcement = bootRes?.announcement || null, ui.googleAuth = gState || { available: !1, member: null, loginUrl: "" }, renderAnnouncementBar(), gState?.member && accountMgr.isCloudLoggedIn()) {
+        let pendingBind = !1;
+        try {
+          pendingBind = sessionStorage.getItem("evo_pending_google_bind") === "1";
+        } catch {
+        }
+        if (pendingBind) {
+          try {
+            sessionStorage.removeItem("evo_pending_google_bind");
+          } catch {
+          }
+          try {
+            await accountMgr.bindGoogleAccount({ email: gState.member.email || "" }), toast("Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002", "good");
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+        }
+      }
+      let entered = !1;
+      if (!accountMgr.isCloudLoggedIn() && gState?.member) {
+        let skipAuto = !1;
+        try {
+          skipAuto = sessionStorage.getItem("evo_skip_auto_google") === "1";
+        } catch {
+        }
+        if (!skipAuto)
+          try {
+            toast("Google \u8D26\u53F7\u5DF2\u6388\u6743\uFF01\u6B63\u5728\u81EA\u52A8\u540C\u6B65\u2026", "");
+            let gr = await accountMgr.loginWithGoogle({
+              name: gState.member.name || "",
+              email: gState.member.email || ""
+            });
+            gr?.announcement && (ui.announcement = gr.announcement, renderAnnouncementBar()), enterGameSession({ cloudSave: gr.cloudSave || null, serverNow: gr.serverNow || Date.now() }), entered = !0;
+          } catch (err) {
+            ui.gateAlert = err.message || "Google \u767B\u5F55\u5931\u8D25";
+          }
+      }
+      entered || (accountMgr.isCloudLoggedIn() && bootRes?.user ? enterGameSession({ cloudSave: bootRes.cloudSave || null, serverNow: bootRes.serverNow || Date.now() }) : (bootRes?.sessionError === "season_mismatch" ? ui.gateAlert = "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55" : bootRes?.sessionError === "session_replaced" && (ui.gateAlert = "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF"), syncAccountButton(), renderAuthGateView())), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang(), season: 1 });
+      let hiddenLast = performance.now();
+      document.addEventListener("visibilitychange", () => {
+        if (engine)
+          if (document.hidden)
+            ui.hiddenAtMs = Date.now(), hiddenLast = performance.now(), maybeCloudSave(!0, { immediate: !0 }).catch(() => {
+            });
+          else {
+            let now = performance.now(), dt = Math.min(Math.max(0, (now - hiddenLast) / 1e3), 3600);
+            hiddenLast = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
+            let awayMs = ui.hiddenAtMs ? Date.now() - ui.hiddenAtMs : 0;
+            if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
+              let localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0;
+              ui.lastCloudPullMs = Date.now(), accountMgr.pullSaveFromCloud().then((r) => {
+                if (engine && r?.ok && r.cloudSave?.save && (Number(r.cloudSave.rev) || 0) > localRev)
+                  try {
+                    engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
+                  } catch {
+                  }
+              }).catch(() => {
+              });
+            } else accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e4 }).catch(() => {
+            });
+          }
+      });
+      let flushOnExit = () => {
+        engine && maybeCloudSave(!0, { immediate: !0 }).catch(() => {
+        });
+      };
+      window.addEventListener("pagehide", flushOnExit), window.addEventListener("beforeunload", flushOnExit);
+      return;
+    }
+    accountMgr.onSessionLost = ({ replaced }) => {
       ui.lastCloudSaveSig = null;
       try {
         syncAccountButton();
@@ -11832,26 +12546,7 @@
       }, 0);
     }, engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
-    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasAccountCloud()) {
-      let mig = await accountMgr.migrateLegacyLocalAccounts(saveProgressScore);
-      mig?.activeUpgraded ? (engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey()), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01", "good")) : (mig?.migrated || 0) > 0 && toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55", "good");
-    }
-    if (accountMgr.isCloudLoggedIn()) {
-      let u = accountMgr.getCurrentUser(), localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0, localScore = saveProgressScore(engine.state), res = await accountMgr.pullSaveFromCloud();
-      if (ui.lastCloudPullMs = Date.now(), res?.ok && res.cloudSave?.save) {
-        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save), wasLocalTampered = !!engine._localTampered;
-        if (wasLocalTampered || cloudRev > localRev || cloudScore > localScore)
-          try {
-            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast(wasLocalTampered ? "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863" : "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", wasLocalTampered ? "warn" : "good");
-          } catch {
-          }
-        else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
-        });
-      } else res?.ok && !res.cloudSave ? maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
-      }) : res?.expired;
-      u && syncNickname(u.nickname || u.username).catch(() => {
-      });
-    } else if (hasGfs()) {
+    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasGfs()) {
       let cloudData = await cloudLoad();
       if (cloudData && cloudData.res && cloudData.cards && saveProgressScore(cloudData) > saveProgressScore(engine.state))
         try {
@@ -11859,98 +12554,25 @@
         } catch {
         }
     }
-    sfx.enabled = engine.state.sound !== !1, attachCardTilt(document), bindHotkeys();
-    let btnLang = document.getElementById("btnLang");
-    btnLang && (btnLang.textContent = getLang() === "en" ? "\u{1F310} \u4E2D\u6587" : "\u{1F310} EN", btnLang.onclick = () => {
-      let next = getLang() === "en" ? "zh" : "en";
-      setLang(next);
-      try {
-        engine?.save?.();
-      } catch {
-      }
-      let u = new URL(location.href);
-      u.pathname === "/" || u.pathname === "/zh" ? (u.pathname = next === "zh" ? "/zh" : "/", u.searchParams.delete("lang")) : u.searchParams.set("lang", next), location.href = u.toString();
-    });
-    let btnSound = document.getElementById("btnSound"), syncSoundBtn = () => {
-      btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3";
-    };
-    syncSoundBtn(), btnSound.onclick = () => {
-      sfx.enabled = !sfx.enabled, engine.state.sound = sfx.enabled, engine.save(), syncSoundBtn(), sfx.enabled && sfx.click();
-    };
-    let btnTheme = document.getElementById("btnTheme"), syncThemeBtn = () => {
-      let isLight = document.documentElement.dataset.theme === "light";
-      btnTheme.textContent = isLight ? "\u{1F319} \u6DF1\u8272" : "\u2600\uFE0F \u660E\u4EAE";
-    };
-    syncThemeBtn(), btnTheme.onclick = () => {
-      let nextLight = document.documentElement.dataset.theme !== "light";
-      nextLight ? document.documentElement.dataset.theme = "light" : delete document.documentElement.dataset.theme;
-      try {
-        localStorage.setItem(THEME_KEY, nextLight ? "light" : "dark");
-      } catch {
-      }
-      syncThemeBtn(), sfx.click();
-    };
-    let btnTextMode = document.getElementById("btnTextMode"), syncTextModeBtn = () => {
-      btnTextMode.textContent = isTextMode2() ? "\u{1F3A8} \u5B8C\u6574\u7248" : "\u{1F4DD} \u7EAF\u6587\u5B57";
-    };
-    syncTextModeBtn(), btnTextMode.onclick = () => {
-      let nextText = !isTextMode2();
-      nextText ? document.documentElement.dataset.textMode = "1" : delete document.documentElement.dataset.textMode;
-      try {
-        localStorage.setItem(TEXT_MODE_KEY, nextText ? "1" : "0");
-      } catch {
-      }
-      destroyTear(), nextText && clearAllFx(), syncTextModeBtn(), ui.stageSession && (nextText && ui.stageSession.type === "pack" && (ui.stageSession.torn = !0, ui.stageSession.flipped = ui.stageSession.pulls.map(() => !0)), renderStageModal()), renderCurrentTab(), updateLiveMetrics(), sfx.click(), toast(nextText ? "\u5DF2\u5207\u6362\u81F3\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7279\u6548\uFF09" : "\u5DF2\u5207\u56DE\u5B8C\u6574\u89C6\u89C9\u6A21\u5F0F", "");
-    };
-    let btnTutorial = document.getElementById("btnTutorial");
-    if (btnTutorial) {
-      let badgeHtml = '<span class="tab-badge gold hidden" id="badgeTut"></span>';
-      btnTutorial.innerHTML = `${getLang() === "en" ? "\u{1F4D6} Guide" : "\u{1F4D6} \u6559\u7A0B"} ${badgeHtml}`, btnTutorial.onclick = () => {
-        sfx.click(), openTutorialModal((engine.state.stats?.packsOpened || 0) === 0 ? "quickstart" : "quests", 0);
-      };
-    }
-    document.getElementById("btnAccount").onclick = () => {
-      sfx.click(), openAccountModal();
-    }, document.querySelectorAll(".nav-tab[data-tab]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), switchTab(btn.dataset.tab);
-      };
-    }), document.getElementById("detailOverlay").onclick = (e) => {
-      e.target.id === "detailOverlay" && (ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), e.currentTarget.classList.add("hidden")));
-    }, syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang() }), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
-      updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
+    sfx.enabled = engine.state.sound !== !1, syncSoundBtn(), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics(), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang() }), engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0), syncServerReferralOnBoot(urlRef).then(() => {
+      engine && updateLiveMetrics(), engine && ui.tab === "packs" && renderPacksView();
     }).catch(() => {
     });
-    let last = performance.now(), saveAcc = 0, cloudAcc = 0, sessAcc = 0;
-    setInterval(() => {
-      if (document.hidden) return;
+    let last = performance.now(), saveAcc = 0, cloudAcc = 0;
+    ui.loopTimer = setInterval(() => {
+      if (document.hidden || !engine) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
-      })), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.persist());
-      let cloudThreshold = accountMgr?.isCloudLoggedIn() ? 90 : 30;
-      cloudAcc >= cloudThreshold && (cloudAcc = 0, maybeCloudSave(!1));
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.persist()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
     }, 500), document.addEventListener("visibilitychange", () => {
-      if (document.hidden)
-        ui.hiddenAtMs = Date.now(), engine.persist(), maybeCloudSave(!0, { immediate: !0 });
-      else {
-        let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
-        last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
-        let awayMs = ui.hiddenAtMs ? Date.now() - ui.hiddenAtMs : 0;
-        if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
-          let localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0;
-          ui.lastCloudPullMs = Date.now(), accountMgr.pullSaveFromCloud().then((r) => {
-            if (r?.ok && r.cloudSave?.save && (Number(r.cloudSave.rev) || 0) > localRev)
-              try {
-                engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
-              } catch {
-              }
-          }).catch(() => {
-          });
-        } else accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e4 }).catch(() => {
-        });
-      }
+      if (engine)
+        if (document.hidden)
+          ui.hiddenAtMs = Date.now(), engine.persist(), maybeCloudSave(!0, { immediate: !0 });
+        else {
+          let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
+          last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
+        }
     }), window.addEventListener("beforeunload", () => {
-      engine.persist(), maybeCloudSave(!0, { immediate: !0 });
+      engine && (engine.persist(), maybeCloudSave(!0, { immediate: !0 }));
     });
   }
   typeof document < "u" && document.getElementById("mainView") && !document.getElementById("evolveGameRoot") && !document.body.classList.contains("is-site-body") && !window.__EVOLVE_MANUAL_BOOT__ && boot().catch((err) => {
