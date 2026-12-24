@@ -3926,6 +3926,22 @@
         relicDoubleBonus: relicB.doubleChanceBonus
       };
     }
+    willRecipeConsumeRare(cardId, times = 1) {
+      let card = this.cardById[cardId];
+      if (!card?.recipe) return { willConsume: !1, details: [] };
+      let t = Math.max(1, Math.floor(Number(times) || 1)), details = [];
+      for (let p of card.recipe.parents) {
+        let totalNeed = p.copies * t, normalHave = this.getEntry(p.id)?.normal || 0, avail = this.getAvailableCopiesForAction(p.id);
+        normalHave < totalNeed && avail >= totalNeed && details.push({
+          id: p.id,
+          zh: this.cardById[p.id]?.zh || p.id,
+          totalNeed,
+          normalHave,
+          rareNeed: totalNeed - normalHave
+        });
+      }
+      return { willConsume: details.length > 0, details };
+    }
     getCraftableCount() {
       let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), pb = this.getPrestigeBonuses(), discount = Math.min(MAX_SYNTH_DISCOUNT, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus + (pb.synthDiscountBonus || 0)), busyMap = this._getBusyMap(), res = this.state.res, high = this.getHighestUnlockedStage(), incQueueFull = (this.state.incubations || []).length >= this.getIncubationCapacity(), n = 0;
       for (let i = 0; i < this._recipeCards.length; i++) {
@@ -3960,7 +3976,7 @@
       }
       return highestConsumed;
     }
-    evolveCard(cardId, times = 1) {
+    evolveCard(cardId, times = 1, opts = {}) {
       let st = this.getRecipeStatus(cardId);
       if (!st) throw new Error("\u672A\u77E5\u5408\u6210\u914D\u65B9");
       if (!st.gate.ok)
@@ -3969,6 +3985,9 @@
         throw new Error(`\u6F14\u5316\u5B75\u5316\u69FD\u5DF2\u6EE1\uFF08${this.state.incubations.length}/${this.getIncubationCapacity()}\uFF09\uFF0C\u8BF7\u7B49\u5F85\u5B8C\u6210\u6216\u5347\u7EA7\u300C\u6052\u6E29\u5B75\u5316\u8231\u300D`);
       if (!st.canCraft || times < 1 || times > st.maxTimes)
         throw new Error("\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210");
+      let actualTimes = st.incubateSec > 0 ? 1 : times, allowRareVariant = !!opts?.allowRareVariant;
+      if (this.willRecipeConsumeRare(cardId, actualTimes).willConsume && !allowRareVariant)
+        throw new Error("\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u5DF2\u4E2D\u6B62\u5408\u6210\u4EE5\u4FDD\u62A4\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53");
       let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), doubleChance = Math.min(MAX_DOUBLE_CHANCE, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
       for (let c of st.costs) discountedCost[c.res] = c.need;
       if (st.incubateSec > 0) {
@@ -6063,7 +6082,12 @@
     [/^(\d+)\s*位好友$/g, "$1 friends"],
     [/^(\d+)\s*位有效好友$/g, "$1 verified friends"],
     [/^(\d+)\s*个可领$/g, "$1 claimable"],
-    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"]
+    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"],
+    [/🎟️\s*用券再来一包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open Again with Ticket ($1)"],
+    [/·\s*今日([\d.]+)([×x])/g, "\xB7 Today $1\xD7"],
+    [/「([^」]+)」需要\s*(\d+)\s*张，普通卡仅\s*(\d+)\s*张（将消耗\s*(\d+)\s*张稀有变体）/g, '"$1" needs $2 copies, only $3 Common (uses $4 rare variant)'],
+    [/预计提纯\s*(\d+)\s*张多余普通卡，返还：/g, "Recycle $1 surplus Common cards for: "],
+    [/将获得\s*\+(\d+)\s*暗物质\s*\(DM\)/g, "Gain +$1 Dark Matter (DM)"]
   ], EXTRA_PHRASES = {
     // === 标点与片段前后缀 ===
     "%\uFF08\u9884\u8BA1": "% (Est. ",
@@ -6923,7 +6947,29 @@
     "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01": "\u2601\uFE0F Legacy local account auto-migrated to cloud! You can now sign in on mobile/other devices.",
     "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55": "\u2601\uFE0F Legacy local account auto-migrated to cloud.",
     "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6": "\u2601\uFE0F Synced latest progress from cloud account.",
-    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Auto-synced newer cloud save from another device."
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Auto-synced newer cloud save from another device.",
+    // === v17 自研确认弹窗 & 再来一包阶梯价 & 稀有变体保护 ===
+    \u8BF7\u786E\u8BA4\u64CD\u4F5C: "Confirm Action",
+    \u786E\u8BA4\u7EE7\u7EED: "Confirm",
+    \u514D\u8D39\u518D\u6765\u4E00\u5305: "Open Another Free",
+    "\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u5DF2\u4E2D\u6B62\u5408\u6210\u4EE5\u4FDD\u62A4\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53": "Not enough Common copies \u2014 cancelled to protect rare variants.",
+    "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F": "Recall Expedition?",
+    "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002": "This forfeits current progress/rewards and unlocks all assigned cards.",
+    \u786E\u8BA4\u53EC\u56DE: "Recall",
+    "\u26A0\uFE0F \u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3": "\u26A0\uFE0F Not Enough Common Copies",
+    "\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F": "Evolving will consume rare variants (Shiny/Mutant/Primal), greatly boosting output variant odds. Continue?",
+    \u786E\u8BA4\u6D88\u8017\u5E76\u5408\u6210: "Consume & Evolve",
+    "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F": "Recycle Surplus Common Cards?",
+    \u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570: "Active board copies and recipe demands are protected",
+    "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53": "Never consumes Shiny / Mutant / Primal variants",
+    \u786E\u8BA4\u63D0\u7EAF: "Recycle",
+    "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F": "\u{1F30C} Trigger Cosmic Rebirth?",
+    "\u6C38\u4E45\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488 \u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238": "Keeps all Tech, Stars, 488 Codex, Relics, Badges, Mutagens & Tickets",
+    "\u91CD\u7F6E\u5F53\u524D\u8F6E\u6B21\u8D44\u6E90\u3001\u666E\u901A\u5361\u5E93\u5B58\u3001\u751F\u6001\u76D8\u4E0E\u5E38\u89C4\u91CC\u7A0B\u7891": "Resets current run resources, normal copies, board & milestones",
+    \u786E\u8BA4\u8F6E\u56DE: "Rebirth",
+    "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F": "\u26A0\uFE0F Reset Current Save?",
+    "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01": "This permanently wipes all cards, resources and progress for this save!",
+    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save"
   };
 
   // i18n.js
@@ -7826,10 +7872,69 @@
     lastCloudSaveMs: 0,
     lastCloudSaveSig: "",
     lastCloudPullMs: 0,
-    hiddenAtMs: 0
+    hiddenAtMs: 0,
+    confirmOpen: !1
   }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
   function destroyTear() {
     tearHandle && (tearHandle.destroy(), tearHandle = null);
+  }
+  function openConfirmModal({
+    title = "\u8BF7\u786E\u8BA4\u64CD\u4F5C",
+    message = "",
+    details = [],
+    confirmText = "\u786E\u8BA4\u7EE7\u7EED",
+    cancelText = "\u53D6\u6D88",
+    danger = !1
+  } = {}) {
+    return ui.confirmOpen ? Promise.resolve(!1) : (ui.confirmOpen = !0, new Promise((resolve) => {
+      let overlay = document.getElementById("confirmOverlay");
+      overlay || (overlay = document.createElement("div"), overlay.id = "confirmOverlay", overlay.className = "confirm-overlay", document.body.appendChild(overlay));
+      let detailHtml = Array.isArray(details) && details.length ? `<ul class="confirm-list">${details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>` : "";
+      overlay.innerHTML = `
+      <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-title" id="confirmTitle">${escapeHtml(title)}</div>
+        ${message ? `<div class="confirm-msg">${escapeHtml(message)}</div>` : ""}
+        ${detailHtml}
+        <div class="confirm-actions">
+          <button type="button" class="ghost" id="btnConfirmCancel">${escapeHtml(cancelText)}</button>
+          <button type="button" class="${danger ? "danger" : "primary"}" id="btnConfirmOk">${escapeHtml(confirmText)}</button>
+        </div>
+      </div>
+    `, overlay.classList.remove("hidden");
+      let done = !1, finish = (result) => {
+        done || (done = !0, window.removeEventListener("keydown", onKey, !0), overlay.classList.add("hidden"), overlay.innerHTML = "", ui.confirmOpen = !1, resolve(!!result));
+      }, onKey = (e) => {
+        e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), finish(!1));
+      };
+      window.addEventListener("keydown", onKey, !0), overlay.onclick = (e) => {
+        e.target === overlay && finish(!1);
+      };
+      let btnCancel = overlay.querySelector("#btnConfirmCancel"), btnOk = overlay.querySelector("#btnConfirmOk");
+      btnCancel && (btnCancel.onclick = () => finish(!1), setTimeout(() => {
+        try {
+          btnCancel.focus();
+        } catch {
+        }
+      }, 10)), btnOk && (btnOk.onclick = () => finish(!0));
+    }));
+  }
+  function getOpenAgainSpec(packId) {
+    let pack = engine.packById[packId];
+    if (!pack) return { canAgain: !1, useTicket: !1, useFree: !1, label: "" };
+    let tickets = engine.getTicketCount(packId);
+    if (tickets > 0)
+      return { canAgain: !0, useTicket: !0, useFree: !1, label: `\u{1F39F}\uFE0F \u7528\u5238\u518D\u6765\u4E00\u5305 (${tickets})` };
+    if (pack.free_every_hours && engine.getFreePackCooldownMs(packId) === 0)
+      return { canAgain: !0, useTicket: !1, useFree: !0, label: "\u514D\u8D39\u518D\u6765\u4E00\u5305" };
+    let effCost = engine.getPackEffectiveCost(packId, 1), daily = engine.getPackDailyInfo(packId), costEntry = Object.entries(effCost)[0], canAgain = engine.isPackUnlocked(packId) && engine.canAffordCost(effCost, 1), multTag = daily.escalated ? ` \xB7 \u4ECA\u65E5${daily.mult.toFixed(2).replace(/\.00$/, "")}\xD7` : "";
+    return {
+      canAgain,
+      useTicket: !1,
+      useFree: !1,
+      effCost,
+      daily,
+      label: `\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}${multTag})`
+    };
   }
   function escapeHtml(s) {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -8732,8 +8837,14 @@
         }
       };
     }), main.querySelectorAll("[data-recall-exp]").forEach((b) => {
-      b.onclick = () => {
-        if (confirm("\u786E\u8BA4\u53EC\u56DE\uFF1F\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002"))
+      b.onclick = async () => {
+        if (await openConfirmModal({
+          title: "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F",
+          message: "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002",
+          confirmText: "\u786E\u8BA4\u53EC\u56DE",
+          cancelText: "\u53D6\u6D88",
+          danger: !0
+        }))
           try {
             engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
           } catch (err) {
@@ -8986,13 +9097,13 @@
     titleEl && (titleEl.textContent = allFlipped ? `${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09` : `${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09`);
     let actionsEl = modal.querySelector("#stageHeadActions");
     if (actionsEl && allFlipped) {
-      let costEntry = Object.entries(s.pack.cost)[0], canAgain = engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1);
+      let again = getOpenAgainSpec(s.pack.id);
       actionsEl.innerHTML = `
-      ${canAgain ? `<button class="gold" id="btnOpenAgain">\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh})</button>` : ""}
+      ${again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
       <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
     `;
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
     }
   }
   function triggerFlipAll() {
@@ -9028,12 +9139,12 @@
     if (overlay.classList.remove("hidden"), s.type === "pack") {
       let meta = PACK_META[s.pack.id] || { icon: "\u{1F3B4}", color: "#38bdf8" };
       if (isTextMode2()) {
-        let costEntry2 = Object.entries(s.pack.cost)[0], canAgain2 = engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1);
+        let again2 = getOpenAgainSpec(s.pack.id);
         modal.innerHTML = `
         <div class="stage-head">
           <h3>${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${canAgain2 ? `<button class="gold" id="btnOpenAgain">\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry2[1])} ${engine.resById[costEntry2[0]].zh})</button>` : ""}
+            ${again2.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again2.label)}</button>` : ""}
             <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
           </div>
         </div>
@@ -9062,7 +9173,7 @@
           el.onclick = () => openCardDetail(el.dataset.cardId);
         });
         let btnAgain2 = document.getElementById("btnOpenAgain");
-        btnAgain2 && (btnAgain2.onclick = () => startPackOpening(s.pack.id, { count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+        btnAgain2 && (btnAgain2.onclick = () => startPackOpening(s.pack.id, { useFree: again2.useFree, useTicket: again2.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
         return;
       }
       if (!s.torn) {
@@ -9087,13 +9198,13 @@
         }), document.getElementById("btnCloseStage").onclick = closeStage;
         return;
       }
-      let allFlipped = s.flipped.every(Boolean), costEntry = Object.entries(s.pack.cost)[0], canAgain = engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1), shouldDeal = !!s.justTorn;
+      let allFlipped = s.flipped.every(Boolean), again = getOpenAgainSpec(s.pack.id), shouldDeal = !!s.justTorn;
       s.justTorn = !1, modal.innerHTML = `
       <div class="stage-head">
         <h3 id="stageHeadTitle">${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09</h3>
         <div id="stageHeadActions" style="display:flex;gap:8px;flex-wrap:wrap">
           ${allFlipped ? "" : '<button class="primary" id="btnFlipAll">\u5168\u90E8\u7FFB\u5F00</button>'}
-          ${allFlipped && canAgain ? `<button class="gold" id="btnOpenAgain">\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh})</button>` : ""}
+          ${allFlipped && again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
           <button id="btnCloseStage">${allFlipped ? "\u6536\u8FDB\u56FE\u9274" : "\u5168\u90E8\u6536\u4E0B"}</button>
         </div>
       </div>
@@ -9132,7 +9243,7 @@
       let btnAll = document.getElementById("btnFlipAll");
       btnAll && (btnAll.onclick = triggerFlipAll);
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
       return;
     }
     if (s.type === "x10") {
@@ -9430,24 +9541,39 @@
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
     }), main.querySelectorAll("[data-craft]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         let id = btn.dataset.craft, times = Number(btn.dataset.times || 1), st = engine.getRecipeStatus(id);
-        if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
-          try {
-            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
-            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
-              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
-              return;
-            }
-            ui.stageSession = {
-              type: "evolve",
-              phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
-              parents: parentCards,
-              results: res
-            }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
-          } catch (err) {
-            toast(err.message, "warn");
+        if (!st) return;
+        let actualTimes = st.incubateSec > 0 ? 1 : times, rareCheck = engine.willRecipeConsumeRare(id, actualTimes), allowRare = !1;
+        if (rareCheck.willConsume) {
+          let details = rareCheck.details.map(
+            (d) => `\u300C${d.zh}\u300D\u9700\u8981 ${d.totalNeed} \u5F20\uFF0C\u666E\u901A\u5361\u4EC5 ${d.normalHave} \u5F20\uFF08\u5C06\u6D88\u8017 ${d.rareNeed} \u5F20\u7A00\u6709\u53D8\u4F53\uFF09`
+          );
+          if (!await openConfirmModal({
+            title: "\u26A0\uFE0F \u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3",
+            message: "\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F",
+            details,
+            confirmText: "\u786E\u8BA4\u6D88\u8017\u5E76\u5408\u6210",
+            cancelText: "\u53D6\u6D88",
+            danger: !0
+          })) return;
+          allowRare = !0;
+        }
+        try {
+          let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times, { allowRareVariant: allowRare });
+          if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
+            sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+            return;
           }
+          ui.stageSession = {
+            type: "evolve",
+            phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
+            parents: parentCards,
+            results: res
+          }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     });
   }
@@ -9476,18 +9602,20 @@
       ui.codexSearch = e.target.value, renderCodexGrid();
     }), document.getElementById("codexSort").addEventListener("change", (e) => {
       ui.codexSort = e.target.value, sfx.click(), renderCodexGrid();
-    }), document.getElementById("btnBatchRecycle").addEventListener("click", () => {
+    }), document.getElementById("btnBatchRecycle").addEventListener("click", async () => {
       let preview = engine.getBatchRecyclePreview();
       if (preview.totalCards <= 0) {
         toast("\u5F53\u524D\u6CA1\u6709\u53EF\u5B89\u5168\u63D0\u7EAF\u7684\u591A\u4F59\u666E\u901A\u5361", "warn");
         return;
       }
       let gainedStr = formatRewardText(preview.gained);
-      if (!confirm(`\u786E\u8BA4\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1F
-\u9884\u8BA1\u8FD4\u8FD8\uFF1A${gainedStr}
-
-\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09`))
-        return;
+      if (!await openConfirmModal({
+        title: "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F",
+        message: `\u9884\u8BA1\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF0C\u8FD4\u8FD8\uFF1A${gainedStr}`,
+        details: ["\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570", "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53"],
+        confirmText: "\u786E\u8BA4\u63D0\u7EAF",
+        cancelText: "\u53D6\u6D88"
+      })) return;
       let res = engine.batchRecycleSurplus();
       sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
     }), renderCodexGrid();
@@ -10371,9 +10499,18 @@
       };
     });
     let btnTrigPrestige = document.getElementById("btnTriggerPrestige");
-    btnTrigPrestige && (btnTrigPrestige.onclick = () => {
-      if (confirm(`\u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F
-\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)\uFF0C\u5E76\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488\u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238\uFF01`))
+    btnTrigPrestige && (btnTrigPrestige.onclick = async () => {
+      if (await openConfirmModal({
+        title: "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F",
+        message: `\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)`,
+        details: [
+          "\u6C38\u4E45\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488 \u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238",
+          "\u91CD\u7F6E\u5F53\u524D\u8F6E\u6B21\u8D44\u6E90\u3001\u666E\u901A\u5361\u5E93\u5B58\u3001\u751F\u6001\u76D8\u4E0E\u5E38\u89C4\u91CC\u7A0B\u7891"
+        ],
+        confirmText: "\u786E\u8BA4\u8F6E\u56DE",
+        cancelText: "\u53D6\u6D88",
+        danger: !0
+      }))
         try {
           let res = engine.triggerPrestige();
           trackGameEvent("cosmic_rebirth", { count: res.count, dm: res.gainedDM }), sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
@@ -10417,8 +10554,14 @@
         }
     });
     let btnRst = document.getElementById("btnResetSave");
-    btnRst && (btnRst.onclick = () => {
-      confirm("\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F") && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
+    btnRst && (btnRst.onclick = async () => {
+      await openConfirmModal({
+        title: "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F",
+        message: "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01",
+        confirmText: "\u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E",
+        cancelText: "\u53D6\u6D88",
+        danger: !0
+      }) && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
     });
   }
   function showOfflineModal(rep) {
@@ -11395,20 +11538,30 @@
       let tag = (e.target?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       let detailOverlay = document.getElementById("detailOverlay"), detailOpen = detailOverlay && !detailOverlay.classList.contains("hidden");
-      if (e.key === "Escape") {
-        if (detailOpen) {
-          ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), detailOverlay.classList.add("hidden"));
+      if (!ui.confirmOpen) {
+        if (e.key === "Escape") {
+          if (detailOpen) {
+            ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), detailOverlay.classList.add("hidden"));
+            return;
+          }
+          if (ui.stageSession) {
+            let s = ui.stageSession;
+            (s.type === "x10" || s.type === "evolve" && s.phase === "reveal" || s.type === "pack" && s.torn && s.flipped.every(Boolean)) && closeStage();
+          }
           return;
         }
-        if (ui.stageSession) {
+        if (e.key === " " && !detailOpen && ui.stageSession) {
           let s = ui.stageSession;
-          (s.type === "x10" || s.type === "evolve" && s.phase === "reveal" || s.type === "pack" && s.torn && s.flipped.every(Boolean)) && closeStage();
+          if (s.type === "pack")
+            if (e.preventDefault(), !s.torn)
+              tearHandle?.triggerAutoTear();
+            else if (!s.flipped.every(Boolean))
+              triggerFlipAll();
+            else {
+              let again = getOpenAgainSpec(s.pack.id);
+              again.canAgain && startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 });
+            }
         }
-        return;
-      }
-      if (e.key === " " && !detailOpen && ui.stageSession) {
-        let s = ui.stageSession;
-        s.type === "pack" && (e.preventDefault(), s.torn ? s.flipped.every(Boolean) ? engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1) && startPackOpening(s.pack.id, { count: 1 }) : triggerFlipAll() : tearHandle?.triggerAutoTear());
       }
     });
   }

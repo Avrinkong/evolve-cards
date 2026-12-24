@@ -1,3 +1,132 @@
+        return vb !== 0 ? vb : b.card.stage !== a.card.stage ? b.card.stage - a.card.stage : (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+      }), newCnt = sorted.filter((x) => x.isNew).length, varCnt = sorted.filter((x) => x.variant !== "normal").length, highCnt = sorted.filter((x) => x.card.stage >= 4).length;
+      if (modal.innerHTML = `
+      <div class="stage-head">
+        <div>
+          <h3>${s.pack.zh} \xD710 \u901F\u5F00\u7ED3\u679C\uFF08\u5171 ${sorted.length} \u5F20\uFF09</h3>
+          <div class="muted" style="font-size:12px">\u65B0\u7269\u79CD ${newCnt} \xB7 \u7A00\u6709\u53D8\u4F53 ${varCnt} \xB7 SSR \u53CA\u4EE5\u4E0A ${highCnt}\uFF08\u5DF2\u6309\u7A00\u6709\u5EA6\u6392\u5E8F\uFF09</div>
+        </div>
+        <button class="primary" id="btnCloseStage">\u5168\u90E8\u6536\u4E0B</button>
+      </div>
+      ${isTextMode2() ? `
+        <div class="text-pull-list">
+          ${sorted.map((p) => {
+        let vObj = engine.variantById[p.variant];
+        return `
+              <div class="text-pull-row" style="--rc:${p.card.color}" data-card-id="${p.card.id}">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span class="badge rarity">${p.card.rarity}</span>
+                  <b>${escapeHtml(p.card.zh)}</b>
+                  ${p.isNew ? '<span class="badge new">NEW</span>' : ""}
+                  ${p.variant !== "normal" ? `<span class="badge v-${p.variant}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
+                </div>
+                <div class="text-pull-meta">
+                  <span>${p.card.eraZh}</span>
+                  <span>${p.card.affZh.join("/")}</span>
+                  <span>${p.card.traitZh}</span>
+                </div>
+              </div>
+            `;
+      }).join("")}
+        </div>
+      ` : `
+        <div class="x10-grid">
+          ${sorted.map((p) => `
+            <div class="x10-slot">
+              ${renderTcgCardHtml(p.card, { variant: p.variant, isNew: p.isNew, clickable: !0, showRate: !1 })}
+            </div>
+          `).join("")}
+        </div>
+      `}
+    `, modal.querySelectorAll("[data-card-id]").forEach((el) => {
+        el.onclick = () => openCardDetail(el.dataset.cardId);
+      }), !isTextMode2() && sorted.length) {
+        let top = sorted[0], topTier = getPullTier(top.card.stage, top.variant);
+        topTier >= 2 && setTimeout(() => {
+          celebrateRarePull(modal, {
+            stage: top.card.stage,
+            variant: top.variant,
+            color: top.card.color,
+            onBurst: () => sfx.firework(topTier >= 5 ? 1.45 : topTier >= 4 ? 1.25 : 1),
+            onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
+          }), showRareBanner(top.card, top.variant);
+        }, 120);
+      }
+      document.getElementById("btnCloseStage").onclick = closeStage;
+      return;
+    }
+    if (s.type === "evolve") {
+      let last = s.results[s.results.length - 1], bestRes = [...s.results].sort((a, b) => VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant))[0];
+      if (s.phase === "merging" && s.parents && s.parents.length >= 2) {
+        let [p1, p2] = s.parents;
+        modal.innerHTML = `
+        <div class="stage-head"><h3>\u{1F9EC} \u57FA\u56E0\u878D\u5408\u4E2D\u2026</h3></div>
+        <div class="fusion-arena" id="fusionArena">
+          <div class="fusion-core" id="fusionCore"></div>
+          <div class="fusion-card left">${renderTcgCardHtml(p1, { clickable: !1, eager: !0, showRate: !1, tiltable: !1 })}</div>
+          <div class="fusion-card right">${renderTcgCardHtml(p2, { clickable: !1, eager: !0, showRate: !1, tiltable: !1 })}</div>
+        </div>
+        <div class="muted" style="font-size:13px">\u6B63\u5728\u878D\u5408\u4EB2\u4EE3\u57FA\u56E0\u5E8F\u5217\u4E0E\u6F14\u5316\u80FD\u91CF\u2026</div>
+      `, requestAnimationFrame(() => {
+          let arena = document.getElementById("fusionArena"), core = document.getElementById("fusionCore");
+          arena && arena.classList.add("merging"), setTimeout(() => {
+            core && ui.stageSession === s && burstElement(core, { color: [bestRes.card.color, "#fde68a", "#38bdf8", "#ffffff"], count: 60, speed: 7.2, size: 5 });
+          }, 280), setTimeout(() => {
+            ui.stageSession === s && (s.phase = "reveal", sfx.evolve(bestRes.card.stage), renderStageModal());
+          }, 540);
+        });
+        return;
+      }
+      if (isTextMode2()) {
+        let vObj = engine.variantById[bestRes.variant], doubledAny2 = s.results.some((r) => r.doubled);
+        modal.innerHTML = `
+        <div class="stage-head">
+          <h3>\u8FDB\u5316\u5408\u6210\u6210\u529F${s.results.length > 1 ? `\uFF08\xD7${s.results.length}\uFF09` : ""}${doubledAny2 ? " \xB7 \u661F\u8F89\u53CC\u4EA7\uFF01" : ""}</h3>
+          <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
+        </div>
+        <div class="text-evo-summary" style="--rc:${bestRes.card.color}">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge rarity">${bestRes.card.rarity}</span>
+            <b style="font-size:17px">${escapeHtml(last.card.zh)}</b>
+            <span class="muted">${escapeHtml(last.card.name)}</span>
+            ${s.results.some((r) => r.isNew) ? '<span class="badge new">NEW</span>' : ""}
+            ${doubledAny2 ? '<span class="badge new">\u661F\u8F89\u53CC\u4EA7 \xD72</span>' : ""}
+            ${bestRes.variant !== "normal" ? `<span class="badge v-${bestRes.variant}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
+          </div>
+          <div class="muted" style="font-size:13px;margin-top:8px">
+            \u7B2C ${last.card.stage} \u9636 \xB7 ${last.card.eraZh} \xB7 ${last.card.affZh.join("/")} \xB7 ${last.card.traitZh} \xB7 \u5F53\u524D\u4EA7\u51FA <b style="color:var(--good)">+${fmtNum(engine.getCardRate(last.card.id))} ${last.card.resZh}/\u79D2</b>
+          </div>
+        </div>
+      `, document.getElementById("btnCloseStage").onclick = closeStage;
+        return;
+      }
+      let doubledAny = s.results.some((r) => r.doubled);
+      modal.innerHTML = `
+      <div class="stage-head">
+        <h3>\u2728 \u8FDB\u5316\u5408\u6210\u6210\u529F\uFF01${s.results.length > 1 ? `\uFF08\u5171\u5408\u6210 \xD7${s.results.length}\uFF09` : ""}${doubledAny ? " \xB7 \u2726 \u661F\u8F89\u53CC\u4EA7 \xD72\uFF01" : ""}</h3>
+        <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
+      </div>
+      <div class="evo-stage-row">
+        <div class="evo-result-card" id="evoResultCard">
+          ${renderTcgCardHtml(bestRes.card, { variant: bestRes.variant, isNew: s.results.some((r) => r.isNew), clickable: !1, eager: !0 })}
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:17px;font-weight:800">${escapeHtml(last.card.zh)} <span class="muted" style="font-weight:500">${escapeHtml(last.card.name)}</span></div>
+        <div class="muted" style="font-size:13px;margin-top:4px">
+          \u7B2C ${last.card.stage} \u9636 \xB7 ${last.card.eraZh} \xB7 \u5F53\u524D\u4EA7\u51FA <b style="color:var(--good)">+${fmtNum(engine.getCardRate(last.card.id))} ${last.card.resZh}/\u79D2</b>
+        </div>
+      </div>
+    `;
+      let resEl = document.getElementById("evoResultCard");
+      resEl && !isTextMode2() && setTimeout(() => {
+        let evoTier = getPullTier(Math.max(4, bestRes.card.stage), bestRes.variant);
+        resEl.classList.add(`pulled-t${Math.max(2, evoTier)}`), celebrateRarePull(resEl, {
+          stage: Math.max(4, bestRes.card.stage),
+          variant: bestRes.variant,
+          color: bestRes.card.color,
+          onBurst: () => sfx.firework(evoTier >= 5 ? 1.45 : bestRes.card.stage >= 6 ? 1.25 : 0.9),
+          onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
         }), evoTier >= 4 && showRareBanner(bestRes.card, bestRes.variant);
       }, 90), document.getElementById("btnCloseStage").onclick = closeStage;
     }
@@ -161,24 +290,39 @@
     }), main.querySelectorAll("[data-inspect]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.inspect);
     }), main.querySelectorAll("[data-craft]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         let id = btn.dataset.craft, times = Number(btn.dataset.times || 1), st = engine.getRecipeStatus(id);
-        if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
-          try {
-            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
-            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
-              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
-              return;
-            }
-            ui.stageSession = {
-              type: "evolve",
-              phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
-              parents: parentCards,
-              results: res
-            }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
-          } catch (err) {
-            toast(err.message, "warn");
+        if (!st) return;
+        let actualTimes = st.incubateSec > 0 ? 1 : times, rareCheck = engine.willRecipeConsumeRare(id, actualTimes), allowRare = !1;
+        if (rareCheck.willConsume) {
+          let details = rareCheck.details.map(
+            (d) => `\u300C${d.zh}\u300D\u9700\u8981 ${d.totalNeed} \u5F20\uFF0C\u666E\u901A\u5361\u4EC5 ${d.normalHave} \u5F20\uFF08\u5C06\u6D88\u8017 ${d.rareNeed} \u5F20\u7A00\u6709\u53D8\u4F53\uFF09`
+          );
+          if (!await openConfirmModal({
+            title: "\u26A0\uFE0F \u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3",
+            message: "\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F",
+            details,
+            confirmText: "\u786E\u8BA4\u6D88\u8017\u5E76\u5408\u6210",
+            cancelText: "\u53D6\u6D88",
+            danger: !0
+          })) return;
+          allowRare = !0;
+        }
+        try {
+          let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times, { allowRareVariant: allowRare });
+          if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
+            sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+            return;
           }
+          ui.stageSession = {
+            type: "evolve",
+            phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
+            parents: parentCards,
+            results: res
+          }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
       };
     });
   }
@@ -207,18 +351,20 @@
       ui.codexSearch = e.target.value, renderCodexGrid();
     }), document.getElementById("codexSort").addEventListener("change", (e) => {
       ui.codexSort = e.target.value, sfx.click(), renderCodexGrid();
-    }), document.getElementById("btnBatchRecycle").addEventListener("click", () => {
+    }), document.getElementById("btnBatchRecycle").addEventListener("click", async () => {
       let preview = engine.getBatchRecyclePreview();
       if (preview.totalCards <= 0) {
         toast("\u5F53\u524D\u6CA1\u6709\u53EF\u5B89\u5168\u63D0\u7EAF\u7684\u591A\u4F59\u666E\u901A\u5361", "warn");
         return;
       }
       let gainedStr = formatRewardText(preview.gained);
-      if (!confirm(`\u786E\u8BA4\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1F
-\u9884\u8BA1\u8FD4\u8FD8\uFF1A${gainedStr}
-
-\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09`))
-        return;
+      if (!await openConfirmModal({
+        title: "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F",
+        message: `\u9884\u8BA1\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF0C\u8FD4\u8FD8\uFF1A${gainedStr}`,
+        details: ["\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570", "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53"],
+        confirmText: "\u786E\u8BA4\u63D0\u7EAF",
+        cancelText: "\u53D6\u6D88"
+      })) return;
       let res = engine.batchRecycleSurplus();
       sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
     }), renderCodexGrid();
@@ -1102,9 +1248,18 @@
       };
     });
     let btnTrigPrestige = document.getElementById("btnTriggerPrestige");
-    btnTrigPrestige && (btnTrigPrestige.onclick = () => {
-      if (confirm(`\u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F
-\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)\uFF0C\u5E76\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488\u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238\uFF01`))
+    btnTrigPrestige && (btnTrigPrestige.onclick = async () => {
+      if (await openConfirmModal({
+        title: "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F",
+        message: `\u5C06\u83B7\u5F97 +${prestigePreview.total} \u6697\u7269\u8D28 (DM)`,
+        details: [
+          "\u6C38\u4E45\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488 \u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238",
+          "\u91CD\u7F6E\u5F53\u524D\u8F6E\u6B21\u8D44\u6E90\u3001\u666E\u901A\u5361\u5E93\u5B58\u3001\u751F\u6001\u76D8\u4E0E\u5E38\u89C4\u91CC\u7A0B\u7891"
+        ],
+        confirmText: "\u786E\u8BA4\u8F6E\u56DE",
+        cancelText: "\u53D6\u6D88",
+        danger: !0
+      }))
         try {
           let res = engine.triggerPrestige();
           trackGameEvent("cosmic_rebirth", { count: res.count, dm: res.gainedDM }), sfx.evolve(10), toast(`\u{1F30C} \u8FDB\u5165 \u03A9${res.count} \u7EAA\u5143\uFF01\u83B7\u5F97 +${res.gainedDM} \u6697\u7269\u8D28`, "gold"), buildResBar(), updateLiveMetrics(), renderStatsView();
@@ -1148,8 +1303,14 @@
         }
     });
     let btnRst = document.getElementById("btnResetSave");
-    btnRst && (btnRst.onclick = () => {
-      confirm("\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F") && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
+    btnRst && (btnRst.onclick = async () => {
+      await openConfirmModal({
+        title: "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F",
+        message: "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01",
+        confirmText: "\u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E",
+        cancelText: "\u53D6\u6D88",
+        danger: !0
+      }) && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
     });
   }
   function showOfflineModal(rep) {
@@ -2126,20 +2287,30 @@
       let tag = (e.target?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       let detailOverlay = document.getElementById("detailOverlay"), detailOpen = detailOverlay && !detailOverlay.classList.contains("hidden");
-      if (e.key === "Escape") {
-        if (detailOpen) {
-          ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), detailOverlay.classList.add("hidden"));
+      if (!ui.confirmOpen) {
+        if (e.key === "Escape") {
+          if (detailOpen) {
+            ui.tutorialModal.open ? closeTutorialModal() : (stopBattleReplay(), detailOverlay.classList.add("hidden"));
+            return;
+          }
+          if (ui.stageSession) {
+            let s = ui.stageSession;
+            (s.type === "x10" || s.type === "evolve" && s.phase === "reveal" || s.type === "pack" && s.torn && s.flipped.every(Boolean)) && closeStage();
+          }
           return;
         }
-        if (ui.stageSession) {
+        if (e.key === " " && !detailOpen && ui.stageSession) {
           let s = ui.stageSession;
-          (s.type === "x10" || s.type === "evolve" && s.phase === "reveal" || s.type === "pack" && s.torn && s.flipped.every(Boolean)) && closeStage();
+          if (s.type === "pack")
+            if (e.preventDefault(), !s.torn)
+              tearHandle?.triggerAutoTear();
+            else if (!s.flipped.every(Boolean))
+              triggerFlipAll();
+            else {
+              let again = getOpenAgainSpec(s.pack.id);
+              again.canAgain && startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 });
+            }
         }
-        return;
-      }
-      if (e.key === " " && !detailOpen && ui.stageSession) {
-        let s = ui.stageSession;
-        s.type === "pack" && (e.preventDefault(), s.torn ? s.flipped.every(Boolean) ? engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1) && startPackOpening(s.pack.id, { count: 1 }) : triggerFlipAll() : tearHandle?.triggerAutoTear());
       }
     });
   }

@@ -4966,6 +4966,81 @@ button.ghost:hover:not(:disabled) {
   }
 }
 
+/* =====================================================================
+   v17 自研页内高对比确认弹窗（彻底替换原生 window.confirm）
+   ===================================================================== */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--bg-0);
+  background: rgba(4, 7, 15, 0.78);
+  backdrop-filter: blur(4px);
+}
+.confirm-overlay.hidden {
+  display: none !important;
+}
+.confirm-dialog {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-1);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.confirm-title {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.confirm-msg {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  white-space: pre-line;
+}
+.confirm-list {
+  margin: 0;
+  padding: 10px 12px 10px 26px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.confirm-actions button {
+  min-width: 96px;
+}
+:root[data-theme="light"] .confirm-overlay {
+  background: rgba(15, 23, 42, 0.45);
+}
+:root[data-theme="light"] .confirm-dialog {
+  background: var(--bg-1);
+}
+:root[data-text-mode="1"] .confirm-overlay {
+  backdrop-filter: none;
+}
+:root[data-text-mode="1"] .confirm-dialog {
+  box-shadow: none;
+}
+
 
 /* 外层站点夜游主题样式（仅作用于 body.is-site-body，避免影响嵌入游戏页） */
 :root {

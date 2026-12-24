@@ -1468,6 +1468,22 @@
         relicDoubleBonus: relicB.doubleChanceBonus
       };
     }
+    willRecipeConsumeRare(cardId, times = 1) {
+      let card = this.cardById[cardId];
+      if (!card?.recipe) return { willConsume: !1, details: [] };
+      let t = Math.max(1, Math.floor(Number(times) || 1)), details = [];
+      for (let p of card.recipe.parents) {
+        let totalNeed = p.copies * t, normalHave = this.getEntry(p.id)?.normal || 0, avail = this.getAvailableCopiesForAction(p.id);
+        normalHave < totalNeed && avail >= totalNeed && details.push({
+          id: p.id,
+          zh: this.cardById[p.id]?.zh || p.id,
+          totalNeed,
+          normalHave,
+          rareNeed: totalNeed - normalHave
+        });
+      }
+      return { willConsume: details.length > 0, details };
+    }
     getCraftableCount() {
       let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), pb = this.getPrestigeBonuses(), discount = Math.min(MAX_SYNTH_DISCOUNT, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus + (pb.synthDiscountBonus || 0)), busyMap = this._getBusyMap(), res = this.state.res, high = this.getHighestUnlockedStage(), incQueueFull = (this.state.incubations || []).length >= this.getIncubationCapacity(), n = 0;
       for (let i = 0; i < this._recipeCards.length; i++) {
@@ -1502,7 +1518,7 @@
       }
       return highestConsumed;
     }
-    evolveCard(cardId, times = 1) {
+    evolveCard(cardId, times = 1, opts = {}) {
       let st = this.getRecipeStatus(cardId);
       if (!st) throw new Error("\u672A\u77E5\u5408\u6210\u914D\u65B9");
       if (!st.gate.ok)
@@ -1511,6 +1527,9 @@
         throw new Error(`\u6F14\u5316\u5B75\u5316\u69FD\u5DF2\u6EE1\uFF08${this.state.incubations.length}/${this.getIncubationCapacity()}\uFF09\uFF0C\u8BF7\u7B49\u5F85\u5B8C\u6210\u6216\u5347\u7EA7\u300C\u6052\u6E29\u5B75\u5316\u8231\u300D`);
       if (!st.canCraft || times < 1 || times > st.maxTimes)
         throw new Error("\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210");
+      let actualTimes = st.incubateSec > 0 ? 1 : times, allowRareVariant = !!opts?.allowRareVariant;
+      if (this.willRecipeConsumeRare(cardId, actualTimes).willConsume && !allowRareVariant)
+        throw new Error("\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u5DF2\u4E2D\u6B62\u5408\u6210\u4EE5\u4FDD\u62A4\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53");
       let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), rb = this.getResearchBonuses(), pb = this.getPrestigeBonuses(), doubleChance = Math.min(MAX_DOUBLE_CHANCE, (ev.astralDoubleChance || 0) + relicB.doubleChanceBonus), discountedCost = {};
       for (let c of st.costs) discountedCost[c.res] = c.need;
       if (st.incubateSec > 0) {
@@ -3605,7 +3624,12 @@
     [/^(\d+)\s*位好友$/g, "$1 friends"],
     [/^(\d+)\s*位有效好友$/g, "$1 verified friends"],
     [/^(\d+)\s*个可领$/g, "$1 claimable"],
-    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"]
+    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"],
+    [/🎟️\s*用券再来一包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open Again with Ticket ($1)"],
+    [/·\s*今日([\d.]+)([×x])/g, "\xB7 Today $1\xD7"],
+    [/「([^」]+)」需要\s*(\d+)\s*张，普通卡仅\s*(\d+)\s*张（将消耗\s*(\d+)\s*张稀有变体）/g, '"$1" needs $2 copies, only $3 Common (uses $4 rare variant)'],
+    [/预计提纯\s*(\d+)\s*张多余普通卡，返还：/g, "Recycle $1 surplus Common cards for: "],
+    [/将获得\s*\+(\d+)\s*暗物质\s*\(DM\)/g, "Gain +$1 Dark Matter (DM)"]
   ], EXTRA_PHRASES = {
     // === 标点与片段前后缀 ===
     "%\uFF08\u9884\u8BA1": "% (Est. ",
@@ -3693,19 +3717,3 @@
     "\u4ECA\u65E5\u5168\u670D\u699C\u6682\u65E0\u8BB0\u5F55\uFF0C\u5B8C\u6210\u4E00\u6B21\u6BCF\u65E5\u6311\u6218\u5373\u53EF\u62A2\u5360\u699C\u9996\uFF01": "No global scores yet today \u2014 finish a Daily Challenge to claim #1!",
     "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09": "Daily share reward already claimed (resets UTC+8)",
     "\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002": "Daily reward already claimed; this run still counts for best score, board & badges.",
-    "\u4ECA\u65E5\u5DF2\u9886\u5B8C \xB7 \u7EC3\u4E60\u6A21\u5F0F": "Daily limit hit \xB7 Practice",
-    "\u4ECA\u65E5\u626B\u8361\u8BF1\u53D8\u5242\uFF1A": "Daily sweep mutagen: ",
-    "\u4ECA\u65E5\u707E\u5384\uFF1A": "Today\u2019s Boss: ",
-    "\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002": "Daily sweeps exhausted for this Boss; this is a free practice run.",
-    \u4ECA\u65E5\u9996\u626B\u5168\u5956: "First Sweep Full Reward",
-    \u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6: "Restore from Code",
-    \u4ED3\u5E93: "Bench",
-    "\u4F18\u5148\u6D3E\u51FA\u95F2\u7F6E\u5361\u4E0E\u591A\u4F59\u526F\u672C\uFF08\u81EA\u52A8\u4FDD\u62A4\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\uFF09\uFF1B\u6D3E\u300C\u8FDF\u7F13\u300D\u7279\u6027\u53EF\u5927\u5E45\u52A0\u901F\uFF0C\u5339\u914D\u8C31\u7CFB/\u7279\u6027\u63D0\u5347\u5927\u6210\u529F\u7387\uFF01": "Sends idle & spare copies first (protects 1 core copy on board). Sluggish speeds up trips; matching affinity/trait boosts great success!",
-    \u4F24\u5BB3: "DMG",
-    \u4F3D\u9A6C\u66B4: "Gamma Burst",
-    "\u4F3D\u9A6C\u66B4\u7A7F\u900F\u91CD\u51FB\u300C": 'Gamma Burst pierced "',
-    "\u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7": " friend(s) joined via your link! Granted Pack Ticket \xD7",
-    "\u4F4D\u597D\u53CB\uFF09": " friends)",
-    \u4F4D\u597D\u53CB: " friends",
-    \u4F4D\u6709\u6548\u597D\u53CB: " verified friends",
-    \u4F4D\u73A9\u5BB6\u4E0A\u699C: " ranked players",

@@ -1,3 +1,19 @@
+    "\u4ECA\u65E5\u5DF2\u9886\u5B8C \xB7 \u7EC3\u4E60\u6A21\u5F0F": "Daily limit hit \xB7 Practice",
+    "\u4ECA\u65E5\u626B\u8361\u8BF1\u53D8\u5242\uFF1A": "Daily sweep mutagen: ",
+    "\u4ECA\u65E5\u707E\u5384\uFF1A": "Today\u2019s Boss: ",
+    "\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002": "Daily sweeps exhausted for this Boss; this is a free practice run.",
+    \u4ECA\u65E5\u9996\u626B\u5168\u5956: "First Sweep Full Reward",
+    \u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6: "Restore from Code",
+    \u4ED3\u5E93: "Bench",
+    "\u4F18\u5148\u6D3E\u51FA\u95F2\u7F6E\u5361\u4E0E\u591A\u4F59\u526F\u672C\uFF08\u81EA\u52A8\u4FDD\u62A4\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\uFF09\uFF1B\u6D3E\u300C\u8FDF\u7F13\u300D\u7279\u6027\u53EF\u5927\u5E45\u52A0\u901F\uFF0C\u5339\u914D\u8C31\u7CFB/\u7279\u6027\u63D0\u5347\u5927\u6210\u529F\u7387\uFF01": "Sends idle & spare copies first (protects 1 core copy on board). Sluggish speeds up trips; matching affinity/trait boosts great success!",
+    \u4F24\u5BB3: "DMG",
+    \u4F3D\u9A6C\u66B4: "Gamma Burst",
+    "\u4F3D\u9A6C\u66B4\u7A7F\u900F\u91CD\u51FB\u300C": 'Gamma Burst pierced "',
+    "\u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7": " friend(s) joined via your link! Granted Pack Ticket \xD7",
+    "\u4F4D\u597D\u53CB\uFF09": " friends)",
+    \u4F4D\u597D\u53CB: " friends",
+    \u4F4D\u6709\u6548\u597D\u53CB: " verified friends",
+    \u4F4D\u73A9\u5BB6\u4E0A\u699C: " ranked players",
     \u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801: "You have already bound an invite code",
     \u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u9080\u8BF7\u7801: "You have already bound an invite code",
     \u4F60\u5DF2\u8FDB\u5165\u7B2C: "Entered Floor ",
@@ -754,7 +770,29 @@
     "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01": "\u2601\uFE0F Legacy local account auto-migrated to cloud! You can now sign in on mobile/other devices.",
     "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55": "\u2601\uFE0F Legacy local account auto-migrated to cloud.",
     "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6": "\u2601\uFE0F Synced latest progress from cloud account.",
-    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Auto-synced newer cloud save from another device."
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Auto-synced newer cloud save from another device.",
+    // === v17 自研确认弹窗 & 再来一包阶梯价 & 稀有变体保护 ===
+    \u8BF7\u786E\u8BA4\u64CD\u4F5C: "Confirm Action",
+    \u786E\u8BA4\u7EE7\u7EED: "Confirm",
+    \u514D\u8D39\u518D\u6765\u4E00\u5305: "Open Another Free",
+    "\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u5DF2\u4E2D\u6B62\u5408\u6210\u4EE5\u4FDD\u62A4\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53": "Not enough Common copies \u2014 cancelled to protect rare variants.",
+    "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F": "Recall Expedition?",
+    "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002": "This forfeits current progress/rewards and unlocks all assigned cards.",
+    \u786E\u8BA4\u53EC\u56DE: "Recall",
+    "\u26A0\uFE0F \u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3": "\u26A0\uFE0F Not Enough Common Copies",
+    "\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F": "Evolving will consume rare variants (Shiny/Mutant/Primal), greatly boosting output variant odds. Continue?",
+    \u786E\u8BA4\u6D88\u8017\u5E76\u5408\u6210: "Consume & Evolve",
+    "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F": "Recycle Surplus Common Cards?",
+    \u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570: "Active board copies and recipe demands are protected",
+    "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53": "Never consumes Shiny / Mutant / Primal variants",
+    \u786E\u8BA4\u63D0\u7EAF: "Recycle",
+    "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F": "\u{1F30C} Trigger Cosmic Rebirth?",
+    "\u6C38\u4E45\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488 \u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238": "Keeps all Tech, Stars, 488 Codex, Relics, Badges, Mutagens & Tickets",
+    "\u91CD\u7F6E\u5F53\u524D\u8F6E\u6B21\u8D44\u6E90\u3001\u666E\u901A\u5361\u5E93\u5B58\u3001\u751F\u6001\u76D8\u4E0E\u5E38\u89C4\u91CC\u7A0B\u7891": "Resets current run resources, normal copies, board & milestones",
+    \u786E\u8BA4\u8F6E\u56DE: "Rebirth",
+    "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F": "\u26A0\uFE0F Reset Current Save?",
+    "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01": "This permanently wipes all cards, resources and progress for this save!",
+    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save"
   };
 
   // i18n.js
@@ -1657,10 +1695,69 @@
     lastCloudSaveMs: 0,
     lastCloudSaveSig: "",
     lastCloudPullMs: 0,
-    hiddenAtMs: 0
+    hiddenAtMs: 0,
+    confirmOpen: !1
   }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
   function destroyTear() {
     tearHandle && (tearHandle.destroy(), tearHandle = null);
+  }
+  function openConfirmModal({
+    title = "\u8BF7\u786E\u8BA4\u64CD\u4F5C",
+    message = "",
+    details = [],
+    confirmText = "\u786E\u8BA4\u7EE7\u7EED",
+    cancelText = "\u53D6\u6D88",
+    danger = !1
+  } = {}) {
+    return ui.confirmOpen ? Promise.resolve(!1) : (ui.confirmOpen = !0, new Promise((resolve) => {
+      let overlay = document.getElementById("confirmOverlay");
+      overlay || (overlay = document.createElement("div"), overlay.id = "confirmOverlay", overlay.className = "confirm-overlay", document.body.appendChild(overlay));
+      let detailHtml = Array.isArray(details) && details.length ? `<ul class="confirm-list">${details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>` : "";
+      overlay.innerHTML = `
+      <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-title" id="confirmTitle">${escapeHtml(title)}</div>
+        ${message ? `<div class="confirm-msg">${escapeHtml(message)}</div>` : ""}
+        ${detailHtml}
+        <div class="confirm-actions">
+          <button type="button" class="ghost" id="btnConfirmCancel">${escapeHtml(cancelText)}</button>
+          <button type="button" class="${danger ? "danger" : "primary"}" id="btnConfirmOk">${escapeHtml(confirmText)}</button>
+        </div>
+      </div>
+    `, overlay.classList.remove("hidden");
+      let done = !1, finish = (result) => {
+        done || (done = !0, window.removeEventListener("keydown", onKey, !0), overlay.classList.add("hidden"), overlay.innerHTML = "", ui.confirmOpen = !1, resolve(!!result));
+      }, onKey = (e) => {
+        e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), finish(!1));
+      };
+      window.addEventListener("keydown", onKey, !0), overlay.onclick = (e) => {
+        e.target === overlay && finish(!1);
+      };
+      let btnCancel = overlay.querySelector("#btnConfirmCancel"), btnOk = overlay.querySelector("#btnConfirmOk");
+      btnCancel && (btnCancel.onclick = () => finish(!1), setTimeout(() => {
+        try {
+          btnCancel.focus();
+        } catch {
+        }
+      }, 10)), btnOk && (btnOk.onclick = () => finish(!0));
+    }));
+  }
+  function getOpenAgainSpec(packId) {
+    let pack = engine.packById[packId];
+    if (!pack) return { canAgain: !1, useTicket: !1, useFree: !1, label: "" };
+    let tickets = engine.getTicketCount(packId);
+    if (tickets > 0)
+      return { canAgain: !0, useTicket: !0, useFree: !1, label: `\u{1F39F}\uFE0F \u7528\u5238\u518D\u6765\u4E00\u5305 (${tickets})` };
+    if (pack.free_every_hours && engine.getFreePackCooldownMs(packId) === 0)
+      return { canAgain: !0, useTicket: !1, useFree: !0, label: "\u514D\u8D39\u518D\u6765\u4E00\u5305" };
+    let effCost = engine.getPackEffectiveCost(packId, 1), daily = engine.getPackDailyInfo(packId), costEntry = Object.entries(effCost)[0], canAgain = engine.isPackUnlocked(packId) && engine.canAffordCost(effCost, 1), multTag = daily.escalated ? ` \xB7 \u4ECA\u65E5${daily.mult.toFixed(2).replace(/\.00$/, "")}\xD7` : "";
+    return {
+      canAgain,
+      useTicket: !1,
+      useFree: !1,
+      effCost,
+      daily,
+      label: `\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}${multTag})`
+    };
   }
   function escapeHtml(s) {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -2563,8 +2660,14 @@
         }
       };
     }), main.querySelectorAll("[data-recall-exp]").forEach((b) => {
-      b.onclick = () => {
-        if (confirm("\u786E\u8BA4\u53EC\u56DE\uFF1F\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002"))
+      b.onclick = async () => {
+        if (await openConfirmModal({
+          title: "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F",
+          message: "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002",
+          confirmText: "\u786E\u8BA4\u53EC\u56DE",
+          cancelText: "\u53D6\u6D88",
+          danger: !0
+        }))
           try {
             engine.recallExpedition(b.dataset.recallExp), sfx.click(), toast("\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A", ""), renderEcoView(), updateLiveMetrics();
           } catch (err) {
@@ -2817,13 +2920,13 @@
     titleEl && (titleEl.textContent = allFlipped ? `${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09` : `${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09`);
     let actionsEl = modal.querySelector("#stageHeadActions");
     if (actionsEl && allFlipped) {
-      let costEntry = Object.entries(s.pack.cost)[0], canAgain = engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1);
+      let again = getOpenAgainSpec(s.pack.id);
       actionsEl.innerHTML = `
-      ${canAgain ? `<button class="gold" id="btnOpenAgain">\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh})</button>` : ""}
+      ${again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
       <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
     `;
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
     }
   }
   function triggerFlipAll() {
@@ -2859,12 +2962,12 @@
     if (overlay.classList.remove("hidden"), s.type === "pack") {
       let meta = PACK_META[s.pack.id] || { icon: "\u{1F3B4}", color: "#38bdf8" };
       if (isTextMode2()) {
-        let costEntry2 = Object.entries(s.pack.cost)[0], canAgain2 = engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1);
+        let again2 = getOpenAgainSpec(s.pack.id);
         modal.innerHTML = `
         <div class="stage-head">
           <h3>${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${canAgain2 ? `<button class="gold" id="btnOpenAgain">\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry2[1])} ${engine.resById[costEntry2[0]].zh})</button>` : ""}
+            ${again2.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again2.label)}</button>` : ""}
             <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
           </div>
         </div>
@@ -2893,7 +2996,7 @@
           el.onclick = () => openCardDetail(el.dataset.cardId);
         });
         let btnAgain2 = document.getElementById("btnOpenAgain");
-        btnAgain2 && (btnAgain2.onclick = () => startPackOpening(s.pack.id, { count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+        btnAgain2 && (btnAgain2.onclick = () => startPackOpening(s.pack.id, { useFree: again2.useFree, useTicket: again2.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
         return;
       }
       if (!s.torn) {
@@ -2918,13 +3021,13 @@
         }), document.getElementById("btnCloseStage").onclick = closeStage;
         return;
       }
-      let allFlipped = s.flipped.every(Boolean), costEntry = Object.entries(s.pack.cost)[0], canAgain = engine.isPackUnlocked(s.pack.id) && engine.canAffordCost(s.pack.cost, 1), shouldDeal = !!s.justTorn;
+      let allFlipped = s.flipped.every(Boolean), again = getOpenAgainSpec(s.pack.id), shouldDeal = !!s.justTorn;
       s.justTorn = !1, modal.innerHTML = `
       <div class="stage-head">
         <h3 id="stageHeadTitle">${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09</h3>
         <div id="stageHeadActions" style="display:flex;gap:8px;flex-wrap:wrap">
           ${allFlipped ? "" : '<button class="primary" id="btnFlipAll">\u5168\u90E8\u7FFB\u5F00</button>'}
-          ${allFlipped && canAgain ? `<button class="gold" id="btnOpenAgain">\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh})</button>` : ""}
+          ${allFlipped && again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
           <button id="btnCloseStage">${allFlipped ? "\u6536\u8FDB\u56FE\u9274" : "\u5168\u90E8\u6536\u4E0B"}</button>
         </div>
       </div>
@@ -2963,138 +3066,9 @@
       let btnAll = document.getElementById("btnFlipAll");
       btnAll && (btnAll.onclick = triggerFlipAll);
       let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
       return;
     }
     if (s.type === "x10") {
       let sorted = [...s.pulls].sort((a, b) => {
         let vb = VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant);
-        return vb !== 0 ? vb : b.card.stage !== a.card.stage ? b.card.stage - a.card.stage : (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
-      }), newCnt = sorted.filter((x) => x.isNew).length, varCnt = sorted.filter((x) => x.variant !== "normal").length, highCnt = sorted.filter((x) => x.card.stage >= 4).length;
-      if (modal.innerHTML = `
-      <div class="stage-head">
-        <div>
-          <h3>${s.pack.zh} \xD710 \u901F\u5F00\u7ED3\u679C\uFF08\u5171 ${sorted.length} \u5F20\uFF09</h3>
-          <div class="muted" style="font-size:12px">\u65B0\u7269\u79CD ${newCnt} \xB7 \u7A00\u6709\u53D8\u4F53 ${varCnt} \xB7 SSR \u53CA\u4EE5\u4E0A ${highCnt}\uFF08\u5DF2\u6309\u7A00\u6709\u5EA6\u6392\u5E8F\uFF09</div>
-        </div>
-        <button class="primary" id="btnCloseStage">\u5168\u90E8\u6536\u4E0B</button>
-      </div>
-      ${isTextMode2() ? `
-        <div class="text-pull-list">
-          ${sorted.map((p) => {
-        let vObj = engine.variantById[p.variant];
-        return `
-              <div class="text-pull-row" style="--rc:${p.card.color}" data-card-id="${p.card.id}">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="badge rarity">${p.card.rarity}</span>
-                  <b>${escapeHtml(p.card.zh)}</b>
-                  ${p.isNew ? '<span class="badge new">NEW</span>' : ""}
-                  ${p.variant !== "normal" ? `<span class="badge v-${p.variant}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
-                </div>
-                <div class="text-pull-meta">
-                  <span>${p.card.eraZh}</span>
-                  <span>${p.card.affZh.join("/")}</span>
-                  <span>${p.card.traitZh}</span>
-                </div>
-              </div>
-            `;
-      }).join("")}
-        </div>
-      ` : `
-        <div class="x10-grid">
-          ${sorted.map((p) => `
-            <div class="x10-slot">
-              ${renderTcgCardHtml(p.card, { variant: p.variant, isNew: p.isNew, clickable: !0, showRate: !1 })}
-            </div>
-          `).join("")}
-        </div>
-      `}
-    `, modal.querySelectorAll("[data-card-id]").forEach((el) => {
-        el.onclick = () => openCardDetail(el.dataset.cardId);
-      }), !isTextMode2() && sorted.length) {
-        let top = sorted[0], topTier = getPullTier(top.card.stage, top.variant);
-        topTier >= 2 && setTimeout(() => {
-          celebrateRarePull(modal, {
-            stage: top.card.stage,
-            variant: top.variant,
-            color: top.card.color,
-            onBurst: () => sfx.firework(topTier >= 5 ? 1.45 : topTier >= 4 ? 1.25 : 1),
-            onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
-          }), showRareBanner(top.card, top.variant);
-        }, 120);
-      }
-      document.getElementById("btnCloseStage").onclick = closeStage;
-      return;
-    }
-    if (s.type === "evolve") {
-      let last = s.results[s.results.length - 1], bestRes = [...s.results].sort((a, b) => VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant))[0];
-      if (s.phase === "merging" && s.parents && s.parents.length >= 2) {
-        let [p1, p2] = s.parents;
-        modal.innerHTML = `
-        <div class="stage-head"><h3>\u{1F9EC} \u57FA\u56E0\u878D\u5408\u4E2D\u2026</h3></div>
-        <div class="fusion-arena" id="fusionArena">
-          <div class="fusion-core" id="fusionCore"></div>
-          <div class="fusion-card left">${renderTcgCardHtml(p1, { clickable: !1, eager: !0, showRate: !1, tiltable: !1 })}</div>
-          <div class="fusion-card right">${renderTcgCardHtml(p2, { clickable: !1, eager: !0, showRate: !1, tiltable: !1 })}</div>
-        </div>
-        <div class="muted" style="font-size:13px">\u6B63\u5728\u878D\u5408\u4EB2\u4EE3\u57FA\u56E0\u5E8F\u5217\u4E0E\u6F14\u5316\u80FD\u91CF\u2026</div>
-      `, requestAnimationFrame(() => {
-          let arena = document.getElementById("fusionArena"), core = document.getElementById("fusionCore");
-          arena && arena.classList.add("merging"), setTimeout(() => {
-            core && ui.stageSession === s && burstElement(core, { color: [bestRes.card.color, "#fde68a", "#38bdf8", "#ffffff"], count: 60, speed: 7.2, size: 5 });
-          }, 280), setTimeout(() => {
-            ui.stageSession === s && (s.phase = "reveal", sfx.evolve(bestRes.card.stage), renderStageModal());
-          }, 540);
-        });
-        return;
-      }
-      if (isTextMode2()) {
-        let vObj = engine.variantById[bestRes.variant], doubledAny2 = s.results.some((r) => r.doubled);
-        modal.innerHTML = `
-        <div class="stage-head">
-          <h3>\u8FDB\u5316\u5408\u6210\u6210\u529F${s.results.length > 1 ? `\uFF08\xD7${s.results.length}\uFF09` : ""}${doubledAny2 ? " \xB7 \u661F\u8F89\u53CC\u4EA7\uFF01" : ""}</h3>
-          <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
-        </div>
-        <div class="text-evo-summary" style="--rc:${bestRes.card.color}">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="badge rarity">${bestRes.card.rarity}</span>
-            <b style="font-size:17px">${escapeHtml(last.card.zh)}</b>
-            <span class="muted">${escapeHtml(last.card.name)}</span>
-            ${s.results.some((r) => r.isNew) ? '<span class="badge new">NEW</span>' : ""}
-            ${doubledAny2 ? '<span class="badge new">\u661F\u8F89\u53CC\u4EA7 \xD72</span>' : ""}
-            ${bestRes.variant !== "normal" ? `<span class="badge v-${bestRes.variant}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
-          </div>
-          <div class="muted" style="font-size:13px;margin-top:8px">
-            \u7B2C ${last.card.stage} \u9636 \xB7 ${last.card.eraZh} \xB7 ${last.card.affZh.join("/")} \xB7 ${last.card.traitZh} \xB7 \u5F53\u524D\u4EA7\u51FA <b style="color:var(--good)">+${fmtNum(engine.getCardRate(last.card.id))} ${last.card.resZh}/\u79D2</b>
-          </div>
-        </div>
-      `, document.getElementById("btnCloseStage").onclick = closeStage;
-        return;
-      }
-      let doubledAny = s.results.some((r) => r.doubled);
-      modal.innerHTML = `
-      <div class="stage-head">
-        <h3>\u2728 \u8FDB\u5316\u5408\u6210\u6210\u529F\uFF01${s.results.length > 1 ? `\uFF08\u5171\u5408\u6210 \xD7${s.results.length}\uFF09` : ""}${doubledAny ? " \xB7 \u2726 \u661F\u8F89\u53CC\u4EA7 \xD72\uFF01" : ""}</h3>
-        <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
-      </div>
-      <div class="evo-stage-row">
-        <div class="evo-result-card" id="evoResultCard">
-          ${renderTcgCardHtml(bestRes.card, { variant: bestRes.variant, isNew: s.results.some((r) => r.isNew), clickable: !1, eager: !0 })}
-        </div>
-      </div>
-      <div style="text-align:center">
-        <div style="font-size:17px;font-weight:800">${escapeHtml(last.card.zh)} <span class="muted" style="font-weight:500">${escapeHtml(last.card.name)}</span></div>
-        <div class="muted" style="font-size:13px;margin-top:4px">
-          \u7B2C ${last.card.stage} \u9636 \xB7 ${last.card.eraZh} \xB7 \u5F53\u524D\u4EA7\u51FA <b style="color:var(--good)">+${fmtNum(engine.getCardRate(last.card.id))} ${last.card.resZh}/\u79D2</b>
-        </div>
-      </div>
-    `;
-      let resEl = document.getElementById("evoResultCard");
-      resEl && !isTextMode2() && setTimeout(() => {
-        let evoTier = getPullTier(Math.max(4, bestRes.card.stage), bestRes.variant);
-        resEl.classList.add(`pulled-t${Math.max(2, evoTier)}`), celebrateRarePull(resEl, {
-          stage: Math.max(4, bestRes.card.stage),
-          variant: bestRes.variant,
-          color: bestRes.card.color,
-          onBurst: () => sfx.firework(evoTier >= 5 ? 1.45 : bestRes.card.stage >= 6 ? 1.25 : 0.9),
-          onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
