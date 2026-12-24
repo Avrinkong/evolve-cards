@@ -1,8 +1,139 @@
+        let res = await syncGlobalRanks(!0);
+        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : !res?.tampered && engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
+      } catch {
+        ui.rankLoading = !1;
+      }
+      ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    });
+    let btnAutoSq = document.getElementById("btnAutoSquad");
+    btnAutoSq && (btnAutoSq.onclick = () => {
+      try {
+        engine.autoBuildSquad(), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), toast("\u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F", "good"), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    });
+    let btnEditSq = document.getElementById("btnEditSquad");
+    btnEditSq && (btnEditSq.onclick = () => openSquadPickerModal());
+    let btnClearSq = document.getElementById("btnClearSquad");
+    btnClearSq && (btnClearSq.onclick = () => {
+      try {
+        engine.setSquad([]), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), renderTrialsView();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }), main.querySelectorAll("[data-open-squad-picker]").forEach((el) => {
+      el.onclick = () => openSquadPickerModal();
+    }), main.querySelectorAll("[data-remove-squad]").forEach((el) => {
+      el.onclick = () => {
+        let id = el.dataset.removeSquad, next = engine.state.squad.filter((x) => x !== id);
+        try {
+          engine.setSquad(next), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), renderTrialsView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), main.querySelectorAll("[data-counter-boss]").forEach((btn) => {
+      btn.onclick = () => {
+        let b = BOSS_BY_ID[btn.dataset.counterBoss];
+        if (b)
+          try {
+            engine.autoBuildSquad(b.counterAffs), isServerAuthMode() && queueOptimisticSquad(), sfx.click(), toast(`\u5DF2\u9488\u5BF9\u300C${b.name}\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F`, "good"), renderTrialsView();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+      };
+    }), main.querySelectorAll("[data-fight-boss]").forEach((btn) => {
+      btn.onclick = () => withBusyButton(btn, async () => {
+        let bossId = btn.dataset.fightBoss, bMeta = BOSS_BY_ID[bossId];
+        try {
+          let res;
+          if (isServerAuthMode()) {
+            openBattleLoadingModal(`${bMeta?.icon || "\u2694\uFE0F"} ${bMeta?.name || "\u5927\u706D\u7EDD Boss"}`);
+            let raw = await sendTrialOp({ op: "challenge_boss", bossId }), rewards = raw.rewards ? { ...raw.rewards } : null;
+            rewards?.relic?.id && (rewards.relic = RELIC_DEFS[rewards.relic.id] || rewards.relic), res = { ...raw, boss: BOSS_BY_ID[raw.bossId] || bMeta, rewards };
+          } else
+            res = engine.challengeExtinctionBoss(bossId);
+          trackGameEvent("trial_battle", { mode: "boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
+            title: `${res.boss.icon} ${res.boss.name}`,
+            enemyName: res.boss.name,
+            battle: res.battle,
+            rewards: res.rewards,
+            isTower: !1
+          }), renderTrialsView(), updateLiveMetrics();
+        } catch (err) {
+          isServerAuthMode() && document.getElementById("detailOverlay")?.classList.add("hidden"), toast(err.message, "warn");
+        }
+      });
+    });
+    let btnStartTower = document.getElementById("btnStartTower");
+    btnStartTower && (btnStartTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !1 }) : engine.startTowerRun(null, { abyss: !1 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnStartAbyss = document.getElementById("btnStartAbyss");
+    btnStartAbyss && (btnStartAbyss.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !0 }) : engine.startTowerRun(null, { abyss: !0 }), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnRestartTower = document.getElementById("btnRestartTower");
+    btnRestartTower && (btnRestartTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_start", abyss: !!engine.state.tower?.isAbyss }) : engine.startTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnCloseSum = document.getElementById("btnCloseTowerSummary");
+    btnCloseSum && (btnCloseSum.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        isServerAuthMode() ? await sendTrialOp({ op: "tower_abandon" }) : engine.abandonTowerRun(), sfx.click(), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnAbandon = document.getElementById("btnAbandonTower");
+    btnAbandon && (btnAbandon.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        let sum = isServerAuthMode() ? await sendTrialOp({ op: "tower_abandon" }) : engine.abandonTowerRun();
+        sfx.click(), toast(`\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173 ${sum.clearedFloors} \u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09`, "gold"), renderTrialsView(), updateLiveMetrics();
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+    }));
+    let btnFightFloor = document.getElementById("btnFightTowerFloor");
+    btnFightFloor && (btnFightFloor.onclick = (e) => withBusyButton(e.currentTarget, async () => {
+      try {
+        let res;
+        if (isServerAuthMode()) {
+          let fNum = engine.state.tower?.floor || 1;
+          openBattleLoadingModal(`\u{1F5FC} \u8FCE\u6218\u7B2C ${fNum} \u5C42`);
+          let raw = await sendTrialOp({ op: "tower_fight" }), rewards = raw.rewards ? {
+            ...raw.rewards,
+            bonusCards: (raw.rewards.bonusCards || []).map((bc) => ({
+              ...bc,
+              card: bc.card || engine.cardById[bc.cardId]
+            })).filter((bc) => bc.card)
+          } : null;
+          res = { ...raw, rewards };
+        } else
+          res = engine.fightTowerFloor();
+        trackGameEvent("trial_battle", { mode: res.enemy?.isAbyss ? "abyss" : "tower", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
+          title: `\u{1F5FC} ${res.enemy.name}`,
+          enemyName: res.enemy.shortName || res.enemy.name,
+          battle: res.battle,
+          rewards: res.rewards,
           isTower: !0,
           towerChoicesPending: !!res.pendingChoices?.length
         }), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
-        toast(err.message, "warn");
+        isServerAuthMode() && document.getElementById("detailOverlay")?.classList.add("hidden"), toast(err.message, "warn");
       }
     }));
     let btnRerollBuff = document.getElementById("btnRerollTowerBuff");
@@ -25,7 +156,22 @@
     }), main.querySelectorAll("[data-pick-daily]").forEach((btn) => {
       btn.onclick = () => {
         let id = btn.dataset.pickDaily, idx = ui.dailySquad.indexOf(id);
-        idx >= 0 ? ui.dailySquad.splice(idx, 1) : ui.dailySquad.length < MAX_SQUAD_SIZE ? ui.dailySquad.push(id) : toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn"), renderTrialsView();
+        if (idx >= 0) {
+          ui.dailySquad.splice(idx, 1), btn.classList.remove("selected");
+          let mark = btn.querySelector(":scope > span.mono");
+          mark && (mark.textContent = "\uFF0B", mark.style.color = "var(--text-mute)");
+        } else if (ui.dailySquad.length < MAX_SQUAD_SIZE) {
+          ui.dailySquad.push(id), btn.classList.add("selected");
+          let mark = btn.querySelector(":scope > span.mono");
+          mark && (mark.textContent = "\u2713", mark.style.color = "var(--good)");
+        } else {
+          toast(`\u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165 ${MAX_SQUAD_SIZE} \u5F20\u5361\u724C`, "warn");
+          return;
+        }
+        let lbl = document.getElementById("dailySquadCountLabel");
+        lbl && setTextIfChanged(lbl, locText(`\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A${ui.dailySquad.length}/5\uFF09`));
+        let empty = ui.dailySquad.length === 0, b1 = document.getElementById("btnPlayDailyBoss"), b2 = document.getElementById("btnPlayDailyTower");
+        b1 && b1.disabled !== empty && (b1.disabled = empty), b2 && b2.disabled !== empty && (b2.disabled = empty);
       };
     });
     let btnDailyAuto = document.getElementById("btnDailyAutoPick");
@@ -59,6 +205,7 @@
     }, btnDailyBoss = document.getElementById("btnPlayDailyBoss");
     btnDailyBoss && (btnDailyBoss.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
+        isServerAuthMode() && openBattleLoadingModal("\u{1F3C6} \u6311\u6218\u6BCF\u65E5 Boss");
         let res = isServerAuthMode() ? await sendDailyOp({ op: "daily_boss", squadIds: [...ui.dailySquad] }) : engine.playDailyBoss(ui.dailySquad, getPlayerMeta());
         trackGameEvent("trial_battle", { mode: "daily_boss", won: !!res.battle?.won }), toastNewBadges(res.newBadges), openBattleModal({
           title: `\u{1F3C6} ${res.challenge.boss.name}\uFF08\u5F97\u5206 ${res.score}\uFF09`,
@@ -69,12 +216,13 @@
           scoreSummary: `\u6BCF\u65E5 Boss \u5F97\u5206\uFF1A${res.score}\uFF08${getScoreGrade(res.score).grade}\uFF09`
         }), submitCurrentDailyToCloud(), isServerAuthMode() || maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
-        toast(err.message, "warn");
+        isServerAuthMode() && document.getElementById("detailOverlay")?.classList.add("hidden"), toast(err.message, "warn");
       }
     }));
     let btnDailyTower = document.getElementById("btnPlayDailyTower");
     btnDailyTower && (btnDailyTower.onclick = (e) => withBusyButton(e.currentTarget, async () => {
       try {
+        isServerAuthMode() && openBattleLoadingModal("\u{1F5FC} \u6BCF\u65E5 3 \u5C42\u901F\u901A\u5854");
         let res = isServerAuthMode() ? await sendDailyOp({ op: "daily_tower", squadIds: [...ui.dailySquad] }) : engine.playDailyTower(ui.dailySquad, getPlayerMeta());
         trackGameEvent("trial_battle", { mode: "daily_tower", won: !!res.wonAll }), toastNewBadges(res.newBadges);
         let lastFloor = res.floorResults[res.floorResults.length - 1], mergedLog = [];
@@ -91,7 +239,7 @@
           scoreSummary: `\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A${res.score}\uFF08\u5DF2\u901A\u5173 ${res.clearedFloors}/3 \u5C42\uFF09`
         }), submitCurrentDailyToCloud(), isServerAuthMode() || maybeCloudSave(!0), renderTrialsView(), updateLiveMetrics();
       } catch (err) {
-        toast(err.message, "warn");
+        isServerAuthMode() && document.getElementById("detailOverlay")?.classList.add("hidden"), toast(err.message, "warn");
       }
     }));
     let btnCopyRec = document.getElementById("btnCopyReceipt");
@@ -195,6 +343,22 @@
       });
     };
     renderBody(), overlay.classList.remove("hidden");
+  }
+  function openBattleLoadingModal(title) {
+    stopBattleReplay();
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    if (!overlay || !box) return;
+    box.className = "battle-modal", box.style.maxWidth = "", box.style.width = "", box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h3 style="margin:0">${escapeHtml(title)}</h3>
+      <button class="ghost" id="btnCloseBattleLoading">\u2715</button>
+    </div>
+    <div style="padding:46px 16px;text-align:center">
+      <div class="btn-busy" style="display:inline-block;padding:10px 18px;font-weight:700;border-radius:10px;border:1px solid var(--border)">\u2694\uFE0F \u6B63\u5728\u63A5\u5165\u670D\u52A1\u7AEF\u6F14\u7B97\u6218\u62A5\u2026</div>
+    </div>
+  `;
+    let btn = document.getElementById("btnCloseBattleLoading");
+    btn && (btn.onclick = () => overlay.classList.add("hidden")), overlay.classList.remove("hidden");
   }
   function openBattleModal({ title, enemyName, battle, rewards, isTower, towerChoicesPending = !1, scoreSummary = "" }) {
     stopBattleReplay();
@@ -313,13 +477,23 @@
   }
   async function handleClaimTutorialStep(stepId, sourceEl = null) {
     let lang = getLang(), isEn = lang === "en";
+    if (isServerAuthMode()) {
+      try {
+        let res = engine.claimTutorialStep(stepId);
+        sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
+        let rText = formatTutorialReward(res.reward, lang);
+        toast(isEn ? `Guide reward claimed: ${rText}` : `\u5DF2\u9886\u53D6\u5F15\u5BFC\u5956\u52B1\uFF1A${rText}`, "gold"), res.allClaimed && toast(isEn ? "\u{1F389} Tutorial complete! Enjoy evolving toward Singularity!" : "\u{1F389} \u606D\u559C\u5B8C\u6210\u5168\u90E8 8 \u6B65\u65B0\u624B\u5F15\u5BFC\uFF01\u7EE7\u7EED\u5411\u5947\u70B9\u8FDB\u5316\u5427\uFF01", "good"), ui.lastTutKey = "", ui.tutorialModal.open && renderTutorialModal(), ui.tab === "packs" || ui.tab === "eco" ? renderCurrentTab() : (refreshTutorialDock(), refreshTabTip()), updateLiveMetrics({ full: !0 }), sendMetaOp({ op: "claim_reward", kind: "tutorial", id: stepId }).then(() => {
+          engine && updateLiveMetrics({ full: !1 });
+        }).catch((err) => toast(err.message, "warn"));
+      } catch (err) {
+        toast(err.message, "warn");
+      }
+      return;
+    }
     await withBusyButton(sourceEl, async () => {
       try {
-        let res;
-        isServerAuthMode() ? res = {
-          ...await sendMetaOp({ op: "claim_reward", kind: "tutorial", id: stepId }),
-          allClaimed: (engine.state.tutorial?.claimedSteps?.length || 0) >= TUTORIAL_STEPS.length
-        } : res = engine.claimTutorialStep(stepId), sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
+        let res = engine.claimTutorialStep(stepId);
+        sfx.milestone(), sourceEl && !isTextMode2() && burstElement(sourceEl, { color: ["#fbbf24", "#34d399", "#38bdf8", "#fde68a", "#ffffff"], count: 32, speed: 5.2 });
         let rText = formatTutorialReward(res.reward, lang);
         toast(isEn ? `Guide reward claimed: ${rText}` : `\u5DF2\u9886\u53D6\u5F15\u5BFC\u5956\u52B1\uFF1A${rText}`, "gold"), res.allClaimed && toast(isEn ? "\u{1F389} Tutorial complete! Enjoy evolving toward Singularity!" : "\u{1F389} \u606D\u559C\u5B8C\u6210\u5168\u90E8 8 \u6B65\u65B0\u624B\u5F15\u5BFC\uFF01\u7EE7\u7EED\u5411\u5947\u70B9\u8FDB\u5316\u5427\uFF01", "good"), ui.lastTutKey = "", ui.tutorialModal.open && renderTutorialModal(), ui.tab === "packs" || ui.tab === "eco" ? renderCurrentTab() : (refreshTutorialDock(), refreshTabTip()), updateLiveMetrics();
       } catch (err) {
@@ -586,12 +760,12 @@
               name: gState.member.name || "",
               email: gState.member.email || ""
             });
-            gr?.announcement && (ui.announcement = gr.announcement, renderAnnouncementBar()), enterGameSession({ cloudSave: gr.cloudSave || null, serverNow: gr.serverNow || Date.now() }), entered = !0;
+            gr?.saveError === "save_corrupt" ? ui.gateAlert = "\u4E91\u7AEF\u5B58\u6863\u8BFB\u53D6\u5F02\u5E38\uFF0C\u8BF7\u7A0D\u540E\u5237\u65B0\u91CD\u8BD5\uFF08\u60A8\u7684\u5B58\u6863\u672A\u88AB\u8986\u76D6\uFF09" : (gr?.announcement && (ui.announcement = gr.announcement, renderAnnouncementBar()), enterGameSession({ cloudSave: gr.cloudSave || null, serverNow: gr.serverNow || Date.now() }), entered = !0);
           } catch (err) {
             ui.gateAlert = err.message || "Google \u767B\u5F55\u5931\u8D25";
           }
       }
-      entered || (accountMgr.isCloudLoggedIn() && bootRes?.user ? enterGameSession({ cloudSave: bootRes.cloudSave || null, serverNow: bootRes.serverNow || Date.now() }) : (bootRes?.sessionError === "season_mismatch" ? ui.gateAlert = "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55" : bootRes?.sessionError === "session_replaced" && (ui.gateAlert = "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF"), syncAccountButton(), renderAuthGateView())), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang(), season: 1 });
+      entered || (accountMgr.isCloudLoggedIn() && bootRes?.user ? bootRes?.saveError === "save_corrupt" ? (ui.gateAlert = "\u4E91\u7AEF\u5B58\u6863\u8BFB\u53D6\u5F02\u5E38\uFF0C\u8BF7\u7A0D\u540E\u5237\u65B0\u91CD\u8BD5\uFF08\u60A8\u7684\u5B58\u6863\u672A\u88AB\u8986\u76D6\uFF09", syncAccountButton(), renderAuthGateView()) : enterGameSession({ cloudSave: bootRes.cloudSave || null, serverNow: bootRes.serverNow || Date.now() }) : (bootRes?.sessionError === "season_mismatch" ? ui.gateAlert = "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55" : bootRes?.sessionError === "session_replaced" && (ui.gateAlert = "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF"), syncAccountButton(), renderAuthGateView())), getLang() === "en" && startI18nObserver(document.body), trackGameEvent("game_loaded", { mode: isTextMode2() ? "text" : "visual", lang: getLang(), season: 1 });
       let hiddenLast = performance.now();
       document.addEventListener("visibilitychange", () => {
         if (engine)
@@ -604,12 +778,12 @@
             let now = performance.now(), dt = Math.min(Math.max(0, (now - hiddenLast) / 1e3), 3600);
             hiddenLast = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
             let awayMs = ui.hiddenAtMs ? Date.now() - ui.hiddenAtMs : 0;
-            if (isServerAuthMode() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4)
+            if (isServerAuthMode() && awayMs >= 45e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 45e3)
               ui.lastCloudPullMs = Date.now(), sendCoreOp({ op: "sync" }).then(() => {
                 engine && (buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
               }).catch(() => {
               });
-            else if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
+            else if (accountMgr?.isCloudLoggedIn() && awayMs >= 45e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 45e3) {
               let localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0;
               ui.lastCloudPullMs = Date.now(), accountMgr.pullSaveFromCloud().then((r) => {
                 if (engine && r?.ok && r.cloudSave?.save && (Number(r.cloudSave.rev) || 0) > localRev)
@@ -663,7 +837,7 @@
       if (document.hidden || !engine) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
       last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.persist()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
-    }, 500), document.addEventListener("visibilitychange", () => {
+    }, 1e3), document.addEventListener("visibilitychange", () => {
       if (engine)
         if (document.hidden)
           ui.hiddenAtMs = Date.now(), engine.persist(), maybeCloudSave(!0, { immediate: !0 });

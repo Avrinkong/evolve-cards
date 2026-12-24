@@ -13,7 +13,7 @@
       let sheenT = `translate3d(${(curNx * 19).toFixed(2)}%, ${(curNy * 19 - 5).toFixed(2)}%, 0)`;
       for (let sh of sheens) sh.style.transform = sheenT;
       shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
-      let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
+      let prevTear = tearCur, ease = tearing ? 0.17 : 0.28;
       if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
         let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
         cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
@@ -1848,12 +1848,10 @@
       if (currentLang === "en")
         for (let m of mutations)
           if (m.type === "characterData") {
-            if (isProtectedFromI18n(m.target)) continue;
             let val = m.target.nodeValue;
-            if (val && /[\u4e00-\u9fff]/.test(val)) {
-              let next = tr(val);
-              next !== val && (m.target.nodeValue = next);
-            }
+            if (!val || !/[\u4e00-\u9fff]/.test(val) || isProtectedFromI18n(m.target)) continue;
+            let next = tr(val);
+            next !== val && (m.target.nodeValue = next);
           } else m.type === "childList" && m.addedNodes.forEach((n) => {
             if (!isProtectedFromI18n(n)) {
               if (n.nodeType === 1) translateTreeToEn(n);
@@ -1981,6 +1979,10 @@
     flushTimer: null,
     boardFlushTimer: null,
     squadFlushTimer: null,
+    refBootTimer: null,
+    lastServerOpOkMs: 0,
+    packBuyBtns: [],
+    evoCardRefs: [],
     clientOptGen: 0,
     packOpeningBusy: !1
   }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
@@ -2130,19 +2132,19 @@
     }
     return ui.pendingMutagen !== void 0 && (ops.push({ op: "set_active_mutagen", id: ui.pendingMutagen }), ui.pendingMutagen = void 0), ui.pendingBoard && (ops.push({ op: "set_board", cardIds: [...ui.pendingBoard.cardIds], activePreset: ui.pendingBoard.activePreset }), ui.pendingBoard = null), ui.pendingPrefs && Object.keys(ui.pendingPrefs).length > 0 && (ops.push({ op: "set_pref", ...ui.pendingPrefs }), ui.pendingPrefs = null), ops;
   }
-  function scheduleFlushBatch(delayMs = 2500) {
+  function scheduleFlushBatch(delayMs = 4e3) {
     ui.flushTimer && clearTimeout(ui.flushTimer), ui.flushTimer = setTimeout(() => {
       ui.flushTimer = null, flushPendingBatch().catch(() => {
       });
     }, delayMs);
   }
-  function scheduleBoardFlush(delayMs = 450) {
+  function scheduleBoardFlush(delayMs = 1500) {
     ui.boardFlushTimer && clearTimeout(ui.boardFlushTimer), ui.boardFlushTimer = setTimeout(() => {
       ui.boardFlushTimer = null, flushPendingBatch().catch(() => {
       });
     }, delayMs);
   }
-  function scheduleSquadFlush(delayMs = 450) {
+  function scheduleSquadFlush(delayMs = 1500) {
     ui.squadFlushTimer && clearTimeout(ui.squadFlushTimer), ui.squadFlushTimer = setTimeout(() => {
       ui.squadFlushTimer = null, flushSquadPending().catch(() => {
       });
@@ -2152,15 +2154,15 @@
     !isServerAuthMode() || !engine || (ui.clientOptGen += 1, ui.pendingBoard = {
       cardIds: [...engine.state.board || []],
       activePreset: Number(engine.state.activePreset) || 0
-    }, scheduleBoardFlush(450));
+    }, scheduleBoardFlush(1500));
   }
   function queueOptimisticMutagen(nextId) {
-    isServerAuthMode() && (ui.clientOptGen += 1, ui.pendingMutagen = nextId ?? null, scheduleBoardFlush(350));
+    isServerAuthMode() && (ui.clientOptGen += 1, ui.pendingMutagen = nextId ?? null, scheduleBoardFlush(1e3));
   }
   function queueOptimisticSquad() {
     !isServerAuthMode() || !engine || (ui.clientOptGen += 1, ui.pendingSquad = {
       cardIds: [...engine.state.squad || []]
-    }, scheduleSquadFlush(450));
+    }, scheduleSquadFlush(1500));
   }
   function applyDirtyOverlays(serverState) {
     if (!serverState || typeof serverState != "object" || !(ui.pendingBoard || ui.pendingMutagen !== void 0 || ui.pendingSquad || ui.pendingPrefs)) return serverState;
@@ -2195,7 +2197,7 @@
     }
   }
   function queueServerCatalyze(n = 1) {
-    isServerAuthMode() && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + Math.max(1, Math.floor(Number(n) || 1))), scheduleFlushBatch(2500));
+    isServerAuthMode() && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + Math.max(1, Math.floor(Number(n) || 1))), scheduleFlushBatch(4e3));
   }
   function queueServerPref(patch) {
     if (!isServerAuthMode() || !patch || typeof patch != "object") return;
@@ -2203,7 +2205,7 @@
     let cur = ui.pendingPrefs ? { ...ui.pendingPrefs } : {};
     for (let [k, v] of Object.entries(patch))
       k === "tabTip" && v && typeof v == "object" ? cur.tabTip = { ...cur.tabTip || {}, ...v } : cur[k] = v;
-    ui.pendingPrefs = cur, scheduleFlushBatch(2500);
+    ui.pendingPrefs = cur, scheduleFlushBatch(1e4);
   }
   async function runServerOp(apiFn, payload, { isSync = !1 } = {}) {
     let token = accountMgr?.getSessionToken?.() || "";
@@ -2214,7 +2216,12 @@
     let authErr = accountMgr?.handleServerAuthError?.(res);
     if (authErr)
       throw exitToAuthGate(authErr), new Error(authErr);
-    if (res?.ok && res.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(res.state), res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow)), !res?.ok)
+    if (res?.ok) {
+      if (ui.lastServerOpOkMs = Date.now(), res.unchanged && !res.state)
+        return accountMgr?.updateCloudRev?.(res.rev, res.serverNow), res;
+      res.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(res.state), res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow));
+    }
+    if (!res?.ok)
       throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && callGameCore({ token, ops: [{ op: "sync" }] }).then((syncRes) => {
         syncRes?.ok && syncRes.state && engine && (engine.hydrateFromServer(applyDirtyOverlays(syncRes.state), syncRes.serverNow), accountMgr?.updateCloudRev?.(syncRes.rev, syncRes.serverNow), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
       }).catch(() => {
@@ -2592,7 +2599,10 @@
           username: document.getElementById("gateLoginUser").value,
           password: document.getElementById("gateLoginPass").value
         });
-        res?.announcement && (ui.announcement = res.announcement, renderAnnouncementBar());
+        if (res?.announcement && (ui.announcement = res.announcement, renderAnnouncementBar()), res?.saveError === "save_corrupt") {
+          ui.gateAlert = "\u4E91\u7AEF\u5B58\u6863\u8BFB\u53D6\u5F02\u5E38\uFF0C\u8BF7\u7A0D\u540E\u5237\u65B0\u91CD\u8BD5\uFF08\u60A8\u7684\u5B58\u6863\u672A\u88AB\u8986\u76D6\uFF09", toast(ui.gateAlert, "warn"), renderAuthGateView();
+          return;
+        }
         let u = res?.user || res;
         toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), enterGameSession({ cloudSave: res?.cloudSave || null, serverNow: res?.serverNow || Date.now() });
       } catch (err) {
@@ -2642,25 +2652,27 @@
     }) : cs?.save || maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
     }), setGameChromeVisible(!0), renderAnnouncementBar(), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 });
     let u = accountMgr?.getCurrentUser();
-    u && syncNickname(u.nickname || u.username).catch(() => {
-    }), syncServerReferralOnBoot(urlRef).then(() => {
-      engine && updateLiveMetrics(), engine && ui.tab === "packs" && renderPacksView();
-    }).catch(() => {
-    });
+    u && !isServerAuthMode() && syncNickname(u.nickname || u.username).catch(() => {
+    }), ui.refBootTimer && (clearTimeout(ui.refBootTimer), ui.refBootTimer = null), ui.refBootTimer = setTimeout(() => {
+      ui.refBootTimer = null, engine && syncServerReferralOnBoot(urlRef).then(() => {
+        engine && updateLiveMetrics({ full: !1 }), engine && ui.tab === "packs" && urlRef && renderPacksView();
+      }).catch(() => {
+      });
+    }, urlRef ? 1200 : 8e3);
     let last = performance.now(), cloudAcc = 0, sessAcc = 0;
     ui.loopTimer = setInterval(() => {
       if (document.hidden || !engine) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
       last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
-      })), cloudAcc += dt, cloudAcc >= 180 && (cloudAcc = 0, isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
+      })), cloudAcc += dt, cloudAcc >= 300 && (cloudAcc = 0, isServerAuthMode() ? Date.now() - (ui.lastServerOpOkMs || 0) >= 12e4 && sendCoreOp({ op: "sync" }).then(() => {
         engine && updateLiveMetrics({ full: !1 });
       }).catch(() => {
       }) : maybeCloudSave(!1).catch(() => {
       }));
-    }, 500), engine.state.seasonCompBanner && !engine.state.seasonCompBanner.seen ? showSeasonCompModal(engine.state.seasonCompBanner) : engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0);
+    }, 1e3), engine.state.seasonCompBanner && !engine.state.seasonCompBanner.seen ? showSeasonCompModal(engine.state.seasonCompBanner) : engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0);
   }
   function exitToAuthGate(alertMsg = "") {
-    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), stopBattleReplay(), destroyTear(), clearAllFx(), ui.stageSession = null;
+    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), ui.refBootTimer && (clearTimeout(ui.refBootTimer), ui.refBootTimer = null), stopBattleReplay(), destroyTear(), clearAllFx(), ui.stageSession = null;
     let stageOv = document.getElementById("stageOverlay");
     stageOv && stageOv.classList.add("hidden");
     let detailOv = document.getElementById("detailOverlay");
@@ -2952,18 +2964,3 @@
     let bred = engine.drainBreedEvents();
     if (bred.length === 1) {
       let ev = bred[0];
-      toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C${ev.card.zh}\u300D${ev.variant === "shiny" ? "\uFF08\u2728\u95EA\u5149\uFF01\uFF09" : ""}`, "good");
-    } else if (bred.length > 1) {
-      let shinyCnt = bred.filter((x) => x.variant === "shiny").length;
-      toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86 ${bred.length} \u5F20\u7269\u79CD\u5361${shinyCnt ? `\uFF08\u542B ${shinyCnt} \u5F20\u95EA\u5149\uFF01\uFF09` : ""}`, "good");
-    }
-    let doneRes = engine.drainResearchEvents();
-    for (let ev of doneRes)
-      toast(`\u{1F52C} \u57FA\u56E0\u79D1\u6280\u300C${ev.name}\u300D\u5DF2\u5347\u7EA7\u81F3 Lv.${ev.level}\uFF01`, "good");
-    if (doneRes.length && ui.tab === "stats" && ui.statsSub === "research") {
-      renderStatsView();
-      return;
-    }
-    if (ui.tab === "evolve") {
-      let incSpeed = engine.getIncubationSpeedMult();
-      for (let job of engine.state.incubations || []) {

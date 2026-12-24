@@ -3408,6 +3408,7 @@
       return this._saveCloudSession(res.user, res.token, rev, savedAt), {
         user: res.user,
         cloudSave: res.cloudSave || null,
+        saveError: res.saveError || "",
         isNew: !!res.isNew,
         serverNow: Number(res.serverNow) || Date.now(),
         announcement: res.announcement || null
@@ -3597,6 +3598,7 @@
           return this._saveCloudSession(res.user, res.token, rev, savedAt), {
             user: res.user,
             cloudSave: res.cloudSave || null,
+            saveError: res.saveError || "",
             serverNow: Number(res.serverNow) || Date.now(),
             announcement: res.announcement || null
           };
@@ -3834,7 +3836,7 @@
     };
     window.addEventListener("resize", onViewportChange, { passive: !0 }), window.addEventListener("scroll", onViewportChange, { passive: !0, capture: !0 });
     let targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
-      let r = booster.getBoundingClientRect(), xRatio = tearDir > 0 ? progress : 1 - progress, x = r.left + r.width * Math.max(0.05, Math.min(0.95, xRatio)), y = r.top + 56;
+      let r = getRect(), xRatio = tearDir > 0 ? progress : 1 - progress, x = r.left + r.width * Math.max(0.05, Math.min(0.95, xRatio)), y = r.top + 56;
       burstParticles(x, y, {
         color: [peekColor, accentColor, "#fde68a", "#ffffff"],
         count,
@@ -3848,7 +3850,7 @@
     }, finalizeTear = () => {
       if (completed || destroyed) return;
       completed = !0;
-      let r = booster.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + 56;
+      let r = getRect(), cx = r.left + r.width / 2, cy = r.top + 56;
       burstParticles(cx, cy, {
         color: [peekColor, accentColor, "#ffffff", "#fde68a"],
         count: maxTier >= 3 ? 84 : 58,
@@ -3859,7 +3861,7 @@
         decay: 0.016
       }), vibratePattern(maxTier >= 4 ? [35, 25, 65] : [25, 20, 40]), booster.classList.add("cap-fly"), setTimeout(() => {
         destroyed || onComplete();
-      }, 300);
+      }, 360);
     }, ensureLoop2 = () => {
       !destroyed && !rafId2 && (rafId2 = requestAnimationFrame(loop));
     }, triggerAutoTear = () => {
