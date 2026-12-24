@@ -996,6 +996,7 @@
     \u5168\u670D\u516C\u544A: "Announcement",
     \u6211\u77E5\u9053\u4E86: "Got It",
     "S1 \u516C\u5E73\u65B0\u8D5B\u5B63": "Season 1 Fair Launch",
+    \u767B\u5F55\u8D26\u53F7: "Sign In",
     "\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Continue with Google",
     \u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801: "Or use username & password",
     \u767B\u5F55\u8FDB\u5165\u6E38\u620F: "Sign In & Play",
@@ -2098,9 +2099,9 @@
     }
     let cached = ui.rankCache[key];
     if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
-    ui.rankLoading = !0, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    ui.rankLoading = !0, engine && ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
     let res = hasAccountCloud() ? await accountMgr.fetchAuthoritativeRankBoard(key, 50) : await fetchGlobalRankBoard(key, 50);
-    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, engine && ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
   }
   function renderGlobalRanksSectionHtml() {
     let isEn = getLang() === "en", prof = engine.getGlobalRankProfile(), curKey = ui.rankBoard || "score", boardData = ui.rankCache[curKey]?.data || null, boards = [
@@ -2463,6 +2464,7 @@
         force: overwrite,
         progressScore: saveProgressScore(engine.state)
       });
+      if (!engine) return r2;
       if (r2?.ok)
         ui.lastCloudSaveSig = sig;
       else if (r2?.conflict && r2.cloudSave?.save)
@@ -2483,7 +2485,7 @@
   async function refreshGlobalDailyBoard(dateKey) {
     if (!hasGfs()) return;
     let res = await fetchGlobalDailyBoard(dateKey, 50);
-    res && (ui.globalBoard = res, ui.globalBoardDate = dateKey, ui.tab === "trials" && ui.trialsSub === "daily" && renderTrialsView());
+    res && (ui.globalBoard = res, ui.globalBoardDate = dateKey, engine && ui.tab === "trials" && ui.trialsSub === "daily" && renderTrialsView());
   }
   async function syncServerReferralOnBoot(urlRefCode) {
     if (!hasGfs() || !engine) return;
@@ -2813,6 +2815,7 @@
     }
   }
   function renderPacksView() {
+    if (!engine) return;
     let main = document.getElementById("mainView"), summary = engine.getCollectionSummary(), freeRem = engine.getFreePackCooldownMs("soup");
     ui.soupFreeReady = freeRem === 0;
     let highestStage = engine.getHighestUnlockedStage(), guide = engine.getNextStepGuide(), tutSum = getTutorialSummary(engine, getLang()), coachHtml = tutSum.allClaimed || tutSum.dismissed ? `
@@ -2926,4 +2929,3 @@
       <span class="muted" style="font-size:11px;margin-left:auto">${engine.state.activeMutagen ? `\u4E0B\u6B21\u5F00\u5305\u5C06\u6D88\u8017 1 \u652F\u300C${MUTAGEN_DEFS[engine.state.activeMutagen]?.name || ""}\u300D\uFF1A${MUTAGEN_DEFS[engine.state.activeMutagen]?.short || ""}` : "\u70B9\u9009\u6FC0\u6D3B\u540E\u5F00\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F"}</span>
     </div>
   ` : `
-    <div class="mutagen-bar">

@@ -7312,6 +7312,7 @@
     \u5168\u670D\u516C\u544A: "Announcement",
     \u6211\u77E5\u9053\u4E86: "Got It",
     "S1 \u516C\u5E73\u65B0\u8D5B\u5B63": "Season 1 Fair Launch",
+    \u767B\u5F55\u8D26\u53F7: "Sign In",
     "\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Continue with Google",
     \u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801: "Or use username & password",
     \u767B\u5F55\u8FDB\u5165\u6E38\u620F: "Sign In & Play",
@@ -8414,9 +8415,9 @@
     }
     let cached = ui.rankCache[key];
     if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
-    ui.rankLoading = !0, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    ui.rankLoading = !0, engine && ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
     let res = hasAccountCloud() ? await accountMgr.fetchAuthoritativeRankBoard(key, 50) : await fetchGlobalRankBoard(key, 50);
-    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, engine && ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
   }
   function renderGlobalRanksSectionHtml() {
     let isEn = getLang() === "en", prof = engine.getGlobalRankProfile(), curKey = ui.rankBoard || "score", boardData = ui.rankCache[curKey]?.data || null, boards = [
@@ -8779,6 +8780,7 @@
         force: overwrite,
         progressScore: saveProgressScore(engine.state)
       });
+      if (!engine) return r2;
       if (r2?.ok)
         ui.lastCloudSaveSig = sig;
       else if (r2?.conflict && r2.cloudSave?.save)
@@ -8799,7 +8801,7 @@
   async function refreshGlobalDailyBoard(dateKey) {
     if (!hasGfs()) return;
     let res = await fetchGlobalDailyBoard(dateKey, 50);
-    res && (ui.globalBoard = res, ui.globalBoardDate = dateKey, ui.tab === "trials" && ui.trialsSub === "daily" && renderTrialsView());
+    res && (ui.globalBoard = res, ui.globalBoardDate = dateKey, engine && ui.tab === "trials" && ui.trialsSub === "daily" && renderTrialsView());
   }
   async function syncServerReferralOnBoot(urlRefCode) {
     if (!hasGfs() || !engine) return;
@@ -9129,6 +9131,7 @@
     }
   }
   function renderPacksView() {
+    if (!engine) return;
     let main = document.getElementById("mainView"), summary = engine.getCollectionSummary(), freeRem = engine.getFreePackCooldownMs("soup");
     ui.soupFreeReady = freeRem === 0;
     let highestStage = engine.getHighestUnlockedStage(), guide = engine.getNextStepGuide(), tutSum = getTutorialSummary(engine, getLang()), coachHtml = tutSum.allClaimed || tutSum.dismissed ? `
@@ -9353,6 +9356,7 @@
     }
   }
   function renderEcoView() {
+    if (!engine) return;
     let main = document.getElementById("mainView"), sum = engine.getBoardRateSummary(), ev = sum.eval, exps = engine.getExpeditions(), refreshCd = engine.getExpeditionRefreshCooldownMs(), slotsHtml = [];
     for (let i = 0; i < sum.capacity; i++) {
       let sl = ev.slots[i];
@@ -11089,6 +11093,7 @@
     });
   }
   function renderStatsView() {
+    if (!engine) return;
     let main = document.getElementById("mainView"), affCounts = engine.getAffinityCounts(), affTotals = Object.fromEntries(engine.data.affinities.map((a) => [a.id, 0]));
     for (let c of engine.data.cards)
       for (let a of c.aff) affTotals[a]++;
@@ -11409,6 +11414,7 @@
     return Object.entries(mutMap || {}).filter(([, n]) => n > 0).map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.icon || "\u{1F9EA}"} ${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join(" \xB7 ");
   }
   function renderTrialsView() {
+    if (!engine) return;
     let main = document.getElementById("mainView"), ownedRelics = new Set(engine.state.relics || []), squadStats = engine.getSquadStats(), squadAffs = new Set(squadStats.flatMap((u) => u.aff)), squadSynergies = getSquadSynergies(squadStats), squadPower = squadStats.reduce((s, u) => s + u.power, 0), tw = engine.getTowerSnapshot(), relicBarHtml = `
     <div class="relic-bar">
       ${RELIC_LIST.map((rel) => {
