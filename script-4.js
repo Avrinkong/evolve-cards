@@ -1,3 +1,81 @@
+      let btnAgain = document.getElementById("btnOpenAgain");
+      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+    }
+  }
+  function triggerFlipAll() {
+    let s = ui.stageSession;
+    if (!s || s.type !== "pack" || !s.torn) return;
+    let modal = document.getElementById("stageModal"), btnAll = document.getElementById("btnFlipAll");
+    btnAll && (btnAll.disabled = !0);
+    let delay = 0;
+    s.pulls.forEach((p, idx) => {
+      if (!s.flipped[idx]) {
+        let tier = getPullTier(p.card.stage, p.variant);
+        tier >= 3 && delay > 0 && (delay += 180), setTimeout(() => {
+          if (ui.stageSession !== s) return;
+          s.flipped[idx] = !0, sfx.flip(p.card.stage, p.variant);
+          let el = modal.querySelector(`[data-flip-idx="${idx}"]`);
+          if (el) {
+            el.classList.add("flipped");
+            let frontCard = el.querySelector(".flip-front .tcg-card");
+            frontCard && frontCard.classList.add("tiltable"), celebrateFlip(el, p);
+          }
+          syncPackRevealHeader(modal, s);
+        }, delay), delay += tier >= 4 ? 260 : 120;
+      }
+    });
+  }
+  function renderStageModal() {
+    destroyTear();
+    let overlay = document.getElementById("stageOverlay"), modal = document.getElementById("stageModal"), s = ui.stageSession;
+    if (!s) {
+      overlay.classList.add("hidden");
+      return;
+    }
+    if (overlay.classList.remove("hidden"), s.type === "pack") {
+      let meta = PACK_META[s.pack.id] || { icon: "\u{1F3B4}", color: "#38bdf8" };
+      if (isTextMode2()) {
+        let again2 = getOpenAgainSpec(s.pack.id);
+        modal.innerHTML = `
+        <div class="stage-head">
+          <h3>${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${again2.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again2.label)}</button>` : ""}
+            <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
+          </div>
+        </div>
+        <div class="text-pull-list">
+          ${s.pulls.map((p) => {
+          let vObj = engine.variantById[p.variant], rateVal = p.card.rate * (vObj?.mult || 1);
+          return `
+              <div class="text-pull-row" style="--rc:${p.card.color}" data-card-id="${p.card.id}">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span class="badge rarity">${p.card.rarity}</span>
+                  <b>${escapeHtml(p.card.zh)}</b>
+                  ${p.isNew ? '<span class="badge new">NEW</span>' : ""}
+                  ${p.variant !== "normal" ? `<span class="badge v-${p.variant}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
+                </div>
+                <div class="text-pull-meta">
+                  <span>${p.card.eraZh}</span>
+                  <span>${p.card.affZh.join("/")}</span>
+                  <span>${p.card.traitZh}</span>
+                  <span class="mono" style="color:var(--good)">+${fmtNum(rateVal)} ${p.card.resZh}/s</span>
+                </div>
+              </div>
+            `;
+        }).join("")}
+        </div>
+      `, modal.querySelectorAll("[data-card-id]").forEach((el) => {
+          el.onclick = () => openCardDetail(el.dataset.cardId);
+        });
+        let btnAgain2 = document.getElementById("btnOpenAgain");
+        btnAgain2 && (btnAgain2.onclick = () => startPackOpening(s.pack.id, { useFree: again2.useFree, useTicket: again2.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
+        return;
+      }
+      if (!s.torn) {
+        modal.innerHTML = `
+        <div class="stage-head">
+          <h3>\u6495\u5F00\u300C${s.pack.zh}\u300D</h3>
           <button class="ghost" id="btnCloseStage">\u8DF3\u8FC7\u5E76\u6536\u4E0B</button>
         </div>
         <div id="tearMount" style="width:100%"></div>
@@ -533,7 +611,7 @@
     let grid = document.getElementById("codexGrid");
     grid.innerHTML = list.length ? list.map((c) => {
       let locked = !engine.isDiscovered(c.id);
-      return isTextMode2() ? `<div>${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>` : `<div style="aspect-ratio:0.72">${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>`;
+      return isTextMode2() ? `<div>${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>` : `<div class="codex-cell" style="aspect-ratio:0.72">${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>`;
     }).join("") : '<div class="box muted" style="grid-column:1/-1;text-align:center;padding:36px">\u6CA1\u6709\u5339\u914D\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u7684\u7269\u79CD\u3002</div>', grid.querySelectorAll("[data-card-id]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.cardId);
     });
@@ -939,7 +1017,7 @@
         btnPull.disabled = !0, btnPull.textContent = locText("\u6B63\u5728\u62C9\u53D6\u2026");
         try {
           let r = await accountMgr.pullSaveFromCloud();
-          r?.ok && r.cloudSave?.save ? (engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01", "good"), openAccountModal()) : r?.ok && !r.cloudSave ? toast("\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D", "") : r?.expired ? (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7", "warn"), openAccountModal("login")) : toast("\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn");
+          r?.ok && r.cloudSave?.save ? (engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01", "good"), openAccountModal()) : r?.ok && !r.cloudSave ? toast("\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D", "") : r?.expired ? syncAccountButton() : toast("\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn");
         } finally {
           btnPull.isConnected && (btnPull.disabled = !1, btnPull.textContent = locText("\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863"));
         }
@@ -2385,7 +2463,19 @@
   }
   async function boot(embeddedCardsFallback = null) {
     if (!document.getElementById("mainView")) return;
-    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
+    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), accountMgr.onSessionLost = ({ replaced }) => {
+      ui.lastCloudSaveSig = null;
+      try {
+        syncAccountButton();
+      } catch {
+      }
+      toast(replaced ? "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u4FDD\u7559\uFF09" : "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn"), setTimeout(() => {
+        try {
+          openAccountModal("login");
+        } catch {
+        }
+      }, 0);
+    }, engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
     if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasAccountCloud()) {
       let mig = await accountMgr.migrateLegacyLocalAccounts(saveProgressScore);
@@ -2403,7 +2493,7 @@
         else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
         });
       } else res?.ok && !res.cloudSave ? maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
-      }) : res?.expired && toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn");
+      }) : res?.expired;
       u && syncNickname(u.nickname || u.username).catch(() => {
       });
     } else if (hasGfs()) {
@@ -2476,16 +2566,17 @@
       updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
     }).catch(() => {
     });
-    let last = performance.now(), saveAcc = 0, cloudAcc = 0;
+    let last = performance.now(), saveAcc = 0, cloudAcc = 0, sessAcc = 0;
     setInterval(() => {
       if (document.hidden) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save());
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
+      })), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.persist());
       let cloudThreshold = accountMgr?.isCloudLoggedIn() ? 90 : 30;
       cloudAcc >= cloudThreshold && (cloudAcc = 0, maybeCloudSave(!1));
     }, 500), document.addEventListener("visibilitychange", () => {
       if (document.hidden)
-        ui.hiddenAtMs = Date.now(), engine.save(), maybeCloudSave(!0, { immediate: !0 });
+        ui.hiddenAtMs = Date.now(), engine.persist(), maybeCloudSave(!0, { immediate: !0 });
       else {
         let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
         last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
@@ -2500,10 +2591,11 @@
               }
           }).catch(() => {
           });
-        }
+        } else accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e4 }).catch(() => {
+        });
       }
     }), window.addEventListener("beforeunload", () => {
-      engine.save(), maybeCloudSave(!0, { immediate: !0 });
+      engine.persist(), maybeCloudSave(!0, { immediate: !0 });
     });
   }
   typeof document < "u" && document.getElementById("mainView") && !document.getElementById("evolveGameRoot") && !document.body.classList.contains("is-site-body") && !window.__EVOLVE_MANUAL_BOOT__ && boot().catch((err) => {

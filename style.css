@@ -438,14 +438,13 @@ button.ghost:hover:not(:disabled) {
 .booster-3d {
   --tear: 0;
   --dir: 1;
-  --mx: 50%;
-  --my: 38%;
   --peek: #fde68a;
   position: relative;
   width: 264px;
   height: 368px;
   border-radius: 18px;
   transform-style: preserve-3d;
+  will-change: transform;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -456,7 +455,7 @@ button.ghost:hover:not(:disabled) {
   inset: 56px 0 0 0;
   border-radius: 4px 4px 18px 18px;
   background:
-    radial-gradient(240px 260px at var(--mx) var(--my), color-mix(in srgb, var(--pc) 48%, rgba(255, 255, 255, 0.2)), transparent 68%),
+    radial-gradient(240px 260px at 50% 34%, color-mix(in srgb, var(--pc) 40%, rgba(255, 255, 255, 0.16)), transparent 68%),
     linear-gradient(155deg, color-mix(in srgb, var(--pc) 46%, #141c2c), #090e18 58%, color-mix(in srgb, var(--pc) 34%, #080c14));
   border: 2px solid color-mix(in srgb, var(--pc) 78%, #fff 20%);
   border-top: none;
@@ -475,13 +474,14 @@ button.ghost:hover:not(:disabled) {
 }
 .booster-foil-sheen {
   position: absolute;
-  inset: 0;
+  inset: -60%;
   pointer-events: none;
   mix-blend-mode: screen;
   background:
-    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 34%, transparent 65%),
-    linear-gradient(120deg, transparent 22%, rgba(255, 255, 255, 0.14) 48%, color-mix(in srgb, var(--peek) 18%, transparent) 54%, transparent 74%);
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 16%, transparent 30%),
+    linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.14) 49%, color-mix(in srgb, var(--peek) 18%, transparent) 52%, transparent 62%);
   opacity: 0.85;
+  will-change: transform;
 }
 .booster-icon {
   position: relative;
@@ -511,7 +511,7 @@ button.ghost:hover:not(:disabled) {
   height: 58px;
   border-radius: 18px 18px 2px 2px;
   background:
-    radial-gradient(200px 100px at var(--mx) var(--my), rgba(255, 255, 255, 0.3), transparent 70%),
+    radial-gradient(200px 100px at 50% 30%, rgba(255, 255, 255, 0.24), transparent 70%),
     linear-gradient(145deg, color-mix(in srgb, var(--pc) 72%, #fff 18%), color-mix(in srgb, var(--pc) 44%, #0b101b));
   border: 2px solid color-mix(in srgb, var(--pc) 84%, #fff 24%);
   border-bottom: 2px dashed rgba(255, 255, 255, 0.78);
@@ -573,9 +573,11 @@ button.ghost:hover:not(:disabled) {
   top: 48px;
   left: 6px;
   right: 6px;
-  height: calc(6px + var(--tear) * 26px);
+  height: 32px;
+  margin-top: -13px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, #ffffff, var(--peek) 42%, transparent 75%);
+  transform: scaleY(calc(0.19 + var(--tear) * 0.81));
   opacity: calc(0.08 + var(--tear) * 0.92);
   z-index: 4;
   pointer-events: none;
@@ -583,8 +585,11 @@ button.ghost:hover:not(:disabled) {
 .tear-seam-line {
   position: absolute;
   top: 55px;
-  width: 0;
+  left: 0;
+  width: 100%;
   height: 4px;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: linear-gradient(90deg, #fff, var(--peek), var(--pc));
   box-shadow: 0 0 14px var(--peek), 0 0 28px var(--pc);
   z-index: 7;
@@ -5252,6 +5257,24 @@ html.fx-lite .fx-screen-flash {
 }
 html.fx-lite .tcg-card {
   transition: none;
+}
+
+/* =====================================================================
+   v19 长列表渲染优化：图鉴 122 格 / 合成 94 条只渲染视口附近内容
+   （屏外条目跳过样式、布局与绘制；overflow-clip-margin 保留卡牌外发光不被裁切）
+   ===================================================================== */
+.codex-cell {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+  overflow-clip-margin: 28px;
+}
+.evo-list > .evo-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 250px;
+  overflow-clip-margin: 18px;
+}
+.res-chip {
+  contain: layout style;
 }
 
 

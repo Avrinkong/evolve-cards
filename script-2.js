@@ -456,6 +456,14 @@
       } catch {
       }
     }
+    // 定时自动存档专用：只写盘，不作废计算缓存（避免每 8 秒全量重算产出/羁绊/配方）
+    persist() {
+      this.state.lastTick = Date.now();
+      try {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+      } catch {
+      }
+    }
     reset() {
       this.state = createInitialState(this.data), this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
     }
@@ -3165,6 +3173,8 @@
         return "\u4E91\u7AEF\u672A\u627E\u5230\u8BE5\u8D26\u53F7\uFF1A\u82E5\u8FD9\u662F\u6B64\u524D\u5728\u7535\u8111\u4E0A\u6CE8\u518C\u7684\u65E7\u672C\u5730\u8D26\u53F7\uFF0C\u8BF7\u5148\u5728\u539F\u7535\u8111\u5237\u65B0\u4E00\u6B21\u6E38\u620F\u9875\u9762\u5373\u53EF\u81EA\u52A8\u540C\u6B65\u4E0A\u4E91\uFF0C\u7136\u540E\u56DE\u624B\u673A\u76F4\u63A5\u767B\u5F55\uFF1B\u65B0\u73A9\u5BB6\u8BF7\u5207\u6362\u300C\u6CE8\u518C\u65B0\u8D26\u53F7\u300D\u3002";
       case "unauthorized":
         return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
+      case "session_replaced":
+        return "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
       default:
@@ -3194,6 +3204,30 @@
     }
     isCloudLoggedIn() {
       return !!(hasAccountCloud() && this._session?.cloud && this._session?.token);
+    }
+    // 会话失效（过期或被其他设备顶掉）时清除本机云会话，并通知界面
+    _handleAuthError(res) {
+      let code = res?.error;
+      if (code !== "unauthorized" && code !== "session_replaced") return null;
+      let replaced = code === "session_replaced";
+      if (this._session?.cloud) {
+        this._session = null, this._writeJson(SESSION_KEY, null);
+        try {
+          typeof this.onSessionLost == "function" && this.onSessionLost({ replaced });
+        } catch {
+        }
+      }
+      return { ok: !1, expired: !0, replaced };
+    }
+    async _call(payload) {
+      return this._lastCallMs = Date.now(), await callAccountApi(payload);
+    }
+    // 轻量校验当前会话是否仍是该账号唯一在线的会话
+    async checkSession({ minIntervalMs = 0 } = {}) {
+      if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
+      if (minIntervalMs && Date.now() - (this._lastCallMs || 0) < minIntervalMs) return { ok: !0, skipped: !0 };
+      let res = await this._call({ action: "me", token: this._session.token });
+      return res?.ok ? { ok: !0 } : this._handleAuthError(res) || { ok: !1, error: res?.error || "check_failed" };
     }
     getCloudSyncMeta() {
       return this.isCloudLoggedIn() ? {
@@ -3371,8 +3405,9 @@
           payload.nickname = cleanNick;
         }
         avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (payload.avatar = avatar);
-        let res = await callAccountApi(payload);
-        if (!res?.ok) throw new Error(cloudErrorMessage(res?.error));
+        let res = await this._call(payload);
+        if (!res?.ok)
+          throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
         return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
       }
       let lower = this._session?.usernameLower;
@@ -3389,7 +3424,7 @@
       if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
       let save = compactSaveForCloud(rawState, 24e3);
       if (!save) return { ok: !1, error: "save_too_large" };
-      let res = await callAccountApi({
+      let res = await this._call({
         action: "save_put",
         token: this._session.token,
         save,
@@ -3397,15 +3432,29 @@
         force: !!force,
         progressScore: Number(progressScore) || 0
       });
-      return res?.ok ? (this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res) : res?.conflict && res.cloudSave?.rev ? (this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "sync_failed" };
+      if (res?.ok)
+        return this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res;
+      if (res?.conflict && res.cloudSave?.rev)
+        return this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res;
+      {
+        let lost = this._handleAuthError(res);
+        if (lost) return lost;
+      }
+      return res || { ok: !1, error: "sync_failed" };
     }
     async pullSaveFromCloud() {
       if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
-      let res = await callAccountApi({
+      let res = await this._call({
         action: "save_get",
         token: this._session.token
       });
-      return res?.ok ? (res.cloudSave?.rev && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(res.cloudSave.rev) || 0), this._session.lastSyncedAt = Number(res.cloudSave.savedAt) || this._session.lastSyncedAt, this._writeJson(SESSION_KEY, this._session)), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "pull_failed" };
+      if (res?.ok)
+        return res.cloudSave?.rev && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(res.cloudSave.rev) || 0), this._session.lastSyncedAt = Number(res.cloudSave.savedAt) || this._session.lastSyncedAt, this._writeJson(SESSION_KEY, this._session)), res;
+      {
+        let lost = this._handleAuthError(res);
+        if (lost) return lost;
+      }
+      return res || { ok: !1, error: "pull_failed" };
     }
     async migrateLegacyLocalAccounts(scoreFn = () => 0) {
       if (!hasAccountCloud()) return { migrated: 0, activeUpgraded: !1 };
@@ -3516,7 +3565,7 @@
     containerEl.innerHTML = `
     <div class="booster-stage" id="boosterStage">
       <div class="booster-shadow" id="boosterShadow"></div>
-      <div class="booster-3d" id="booster3d" style="--pc:${accentColor};--peek:${peekColor};--tear:0;--mx:50%;--my:38%">
+      <div class="booster-3d" id="booster3d" style="--pc:${accentColor};--peek:${peekColor};--tear:0">
         <div class="booster-card-peek" aria-hidden="true"></div>
         <div class="booster-glow-slit" aria-hidden="true"></div>
         <div class="booster-body">
@@ -3540,7 +3589,13 @@
       <div class="booster-tip">\u79FB\u52A8\u9F20\u6807\u8F6C\u52A8\u5361\u5305\u5149\u5F71 \xB7 \u5212\u5F00\u5C01\u53E3\u6216\u8F7B\u70B9\u76F4\u63A5\u6495\u5F00 \xB7 \u6309 <span class="mono">Space</span> \u5FEB\u6377\u6495\u5F00</div>
     </div>
   `;
-    let booster = containerEl.querySelector("#booster3d"), shadow = containerEl.querySelector("#boosterShadow"), cap = containerEl.querySelector("#boosterCap"), seamLine = containerEl.querySelector("#tearSeamLine"), targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
+    let booster = containerEl.querySelector("#booster3d"), shadow = containerEl.querySelector("#boosterShadow"), cap = containerEl.querySelector("#boosterCap"), seamLine = containerEl.querySelector("#tearSeamLine"), sheens = [...containerEl.querySelectorAll(".booster-foil-sheen")], cachedRect = null, refreshRect = () => {
+      cachedRect = booster.getBoundingClientRect();
+    }, getRect = () => cachedRect || (refreshRect(), cachedRect), onViewportChange = () => {
+      cachedRect = null;
+    };
+    window.addEventListener("resize", onViewportChange, { passive: !0 }), window.addEventListener("scroll", onViewportChange, { passive: !0, capture: !0 });
+    let targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
       let r = booster.getBoundingClientRect(), xRatio = tearDir > 0 ? progress : 1 - progress, x = r.left + r.width * Math.max(0.05, Math.min(0.95, xRatio)), y = r.top + 56;
       burstParticles(x, y, {
         color: [peekColor, accentColor, "#fde68a", "#ffffff"],
@@ -3572,7 +3627,7 @@
     }, triggerAutoTear = () => {
       tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"), ensureLoop2());
     }, onWindowPointerMove = (e) => {
-      let r = booster.getBoundingClientRect();
+      let r = getRect();
       if (!r.width || !r.height) return;
       let cx = r.left + r.width / 2, cy = r.top + r.height / 2, spanX = Math.max(220, window.innerWidth * 0.42), spanY = Math.max(220, window.innerHeight * 0.42);
       targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now(), ensureLoop2();
@@ -3590,7 +3645,7 @@
       let dx = e.clientX - dragStartX;
       if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
         tearDir = dx >= 0 ? 1 : -1;
-        let r = booster.getBoundingClientRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
+        let r = getRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
         tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
       }
     }, onBoosterPointerUp = () => {
@@ -3602,13 +3657,16 @@
       let goalX = targetNx, goalY = targetNy;
       curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14, Math.abs(goalX - curNx) < 4e-3 && (curNx = goalX), Math.abs(goalY - curNy) < 4e-3 && (curNy = goalY);
       let rotY = curNx * 24, rotX = -curNy * 18, tx = curNx * 10, ty = curNy * 8 + (tearing ? 10 * tearCur : 0), scale = completed ? 0.96 : dragging ? 1.03 : 1;
-      booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`, booster.style.setProperty("--mx", `${(50 + curNx * 42).toFixed(1)}%`), booster.style.setProperty("--my", `${(50 + curNy * 42).toFixed(1)}%`), shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
+      booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`;
+      let sheenT = `translate3d(${(curNx * 19).toFixed(2)}%, ${(curNy * 19 - 5).toFixed(2)}%, 0)`;
+      for (let sh of sheens) sh.style.transform = sheenT;
+      shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
       let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
       if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
         let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
         cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
         let clipPct = Math.min(100, tearCur * 88);
-        tearDir > 0 ? (cap.style.clipPath = `polygon(${clipPct.toFixed(1)}% 0%, 100% 0%, 100% 100%, ${Math.max(0, clipPct - 8).toFixed(1)}% 100%)`, seamLine.style.left = "0", seamLine.style.right = "auto") : (cap.style.clipPath = `polygon(0% 0%, ${(100 - clipPct).toFixed(1)}% 0%, ${Math.min(100, 100 - clipPct + 8).toFixed(1)}% 100%, 0% 100%)`, seamLine.style.left = "auto", seamLine.style.right = "0"), seamLine.style.width = `${(tearCur * 100).toFixed(1)}%`;
+        tearDir > 0 ? (cap.style.clipPath = `polygon(${clipPct.toFixed(1)}% 0%, 100% 0%, 100% 100%, ${Math.max(0, clipPct - 8).toFixed(1)}% 100%)`, seamLine.style.transformOrigin = "left center") : (cap.style.clipPath = `polygon(0% 0%, ${(100 - clipPct).toFixed(1)}% 0%, ${Math.min(100, 100 - clipPct + 8).toFixed(1)}% 100%, 0% 100%)`, seamLine.style.transformOrigin = "right center"), seamLine.style.transform = `scaleX(${tearCur.toFixed(3)})`;
       }
       if (tearCur > prevTear + 4e-3 && tearCur > 0.04) {
         onCrinkle(tearCur);
@@ -3620,7 +3678,7 @@
     return ensureLoop2(), {
       triggerAutoTear,
       destroy() {
-        destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
+        destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), window.removeEventListener("resize", onViewportChange), window.removeEventListener("scroll", onViewportChange, { capture: !0 }), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
       }
     };
   }
@@ -3730,31 +3788,3 @@
     "6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +3%\uFF09": "6 Affinity Collection Bonuses (+3% per species)",
     "EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK": "EVO2-SCORE- code copied! Share with friends for verified PK.",
     "S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60": "S4 Normalized Relic-Free Trial Pool",
-    "\\n\\n\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09": "\\n\\n(Keeps active & recipe copies; never consumes Shiny/Mutant/Primal)",
-    "\xB7 SSR \u53CA\u4EE5\u4E0A": "\xB7 SSR+",
-    "\xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A": "\xB7 \u2604\uFE0F Trial Wins",
-    "\xB7 \u57FA\u7840\u4EA7\u51FA": "\xB7 Base Output",
-    "\xB7 \u5DF2\u5F00": "\xB7 Opened ",
-    "\xB7 \u5F00\u5305\u7ED3\u679C\uFF08": "\xB7 Pull Results (",
-    "\xB7 \u5F53\u524D\u4EA7\u51FA": "\xB7 Current Output",
-    "\xB7 \u65E5\u8BF1\u53D8\u5242\u5DF2\u6EE1": "\xB7 Daily mutagen cap hit",
-    "\xB7 \u6700\u9AD8\u722C\u5854\u7B2C": "\xB7 Best Tower Floor ",
-    "\xB7 \u6BCF 5 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09": "\xB7 auto-saves every 5s)",
-    "\xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08": "\xB7 Click card backs to flip (",
-    "\xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8": "\xB7 \u{1F5FC} Best Tower",
-    "\xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58": "\xB7 \u{1F9EA} Mutagens",
-    "\xD710 \u901F\u5F00": "Open \xD710",
-    "\xD710 \u901F\u5F00\u7ED3\u679C\uFF08\u5171": "\xD710 Quick Open Results (",
-    "\xD7\u901F\uFF09": "\xD7 SPD)",
-    "\u23F3 \u6B22\u8FCE\u56DE\u6765\uFF01\u79BB\u7EBF\u6302\u673A\u6536\u76CA": "\u23F3 Welcome Back! Offline Earnings",
-    "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u540C\u6B65\u66F4\u9AD8\u8FDB\u5EA6\u7684\u5B58\u6863": "\u2601\uFE0F Synced higher-progress save from cloud",
-    "\u267B \u4E00\u952E\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361": "\u267B Recycle Surplus Commons",
-    "\u267B \u4E00\u952E\u63D0\u7EAF": "\u267B Recycle All",
-    "\u267B \u63D0\u7EAF 1 \u5F20\u591A\u4F59\u666E\u901A\u5361 (+": "\u267B Recycle 1 surplus Common (+",
-    "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361": "\u267B No surplus Commons",
-    "\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08": "\u2694\uFE0F Trial Squad (",
-    "\u2694\uFE0F \u8FCE\u6218\u7B2C": "\u2694\uFE0F Entering Floor ",
-    "\u26A1\u96F7\u7535\u4F20\u5BFC+": "\u26A1 Spark Arc +",
-    "\u2726\u661F\u8F89\u53CC\u4EA7": "\u2726 Astral 2\xD7",
-    "\u2728 \u667A\u80FD\u914D\u961F": "\u2728 Auto-Squad",
-    "\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1": "\u2728 Redeem Friend Receipt & Tier Rewards",

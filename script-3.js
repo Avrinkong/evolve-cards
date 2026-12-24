@@ -1,3 +1,31 @@
+    "\\n\\n\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09": "\\n\\n(Keeps active & recipe copies; never consumes Shiny/Mutant/Primal)",
+    "\xB7 SSR \u53CA\u4EE5\u4E0A": "\xB7 SSR+",
+    "\xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A": "\xB7 \u2604\uFE0F Trial Wins",
+    "\xB7 \u57FA\u7840\u4EA7\u51FA": "\xB7 Base Output",
+    "\xB7 \u5DF2\u5F00": "\xB7 Opened ",
+    "\xB7 \u5F00\u5305\u7ED3\u679C\uFF08": "\xB7 Pull Results (",
+    "\xB7 \u5F53\u524D\u4EA7\u51FA": "\xB7 Current Output",
+    "\xB7 \u65E5\u8BF1\u53D8\u5242\u5DF2\u6EE1": "\xB7 Daily mutagen cap hit",
+    "\xB7 \u6700\u9AD8\u722C\u5854\u7B2C": "\xB7 Best Tower Floor ",
+    "\xB7 \u6BCF 5 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09": "\xB7 auto-saves every 5s)",
+    "\xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08": "\xB7 Click card backs to flip (",
+    "\xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8": "\xB7 \u{1F5FC} Best Tower",
+    "\xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58": "\xB7 \u{1F9EA} Mutagens",
+    "\xD710 \u901F\u5F00": "Open \xD710",
+    "\xD710 \u901F\u5F00\u7ED3\u679C\uFF08\u5171": "\xD710 Quick Open Results (",
+    "\xD7\u901F\uFF09": "\xD7 SPD)",
+    "\u23F3 \u6B22\u8FCE\u56DE\u6765\uFF01\u79BB\u7EBF\u6302\u673A\u6536\u76CA": "\u23F3 Welcome Back! Offline Earnings",
+    "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u540C\u6B65\u66F4\u9AD8\u8FDB\u5EA6\u7684\u5B58\u6863": "\u2601\uFE0F Synced higher-progress save from cloud",
+    "\u267B \u4E00\u952E\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361": "\u267B Recycle Surplus Commons",
+    "\u267B \u4E00\u952E\u63D0\u7EAF": "\u267B Recycle All",
+    "\u267B \u63D0\u7EAF 1 \u5F20\u591A\u4F59\u666E\u901A\u5361 (+": "\u267B Recycle 1 surplus Common (+",
+    "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361": "\u267B No surplus Commons",
+    "\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08": "\u2694\uFE0F Trial Squad (",
+    "\u2694\uFE0F \u8FCE\u6218\u7B2C": "\u2694\uFE0F Entering Floor ",
+    "\u26A1\u96F7\u7535\u4F20\u5BFC+": "\u26A1 Spark Arc +",
+    "\u2726\u661F\u8F89\u53CC\u4EA7": "\u2726 Astral 2\xD7",
+    "\u2728 \u667A\u80FD\u914D\u961F": "\u2728 Auto-Squad",
+    "\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1": "\u2728 Redeem Friend Receipt & Tier Rewards",
     "\u2728 \u8FDB\u5316\u5408\u6210\u6210\u529F\uFF01": "\u2728 Evolution Complete!",
     "\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A": ". Send this receipt code to your inviter so they can claim their pack:",
     "\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01": '" deployed to Ecosystem Board!',
@@ -794,6 +822,8 @@
     "\u5BC6\u7801\u8FDE\u7EED\u9519\u8BEF\u8FC7\u591A\uFF0C\u8BF7 5 \u5206\u949F\u540E\u518D\u8BD5": "Too many failed attempts. Please wait 5 minutes.",
     "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7": "Session expired. Please sign in again.",
     "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Session expired. Please sign in again (local progress preserved).",
+    "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u4FDD\u7559\uFF09": "This account signed in on another device, so this device was signed out (local progress kept).",
+    "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF": "This account signed in on another device, so this device was signed out.",
     \u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650: "Save exceeds cloud size limit.",
     "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Network or service busy. Please try again.",
     "\u2601\uFE0F \u5DF2\u6210\u529F\u4E0A\u4F20\u6700\u65B0\u8FDB\u5EA6\u81F3\u4E91\u7AEF\uFF01": "\u2601\uFE0F Latest progress uploaded to cloud!",
@@ -1553,7 +1583,7 @@
     let out = raw, wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
     if (wsMatch && exactMap.has(wsMatch[2])) {
       let exactRes = wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
-      return trCache.size > 2500 && trCache.clear(), trCache.set(raw, exactRes), exactRes;
+      return cacheTr(raw, exactRes), exactRes;
     }
     for (let [re, rep] of SENTENCE_REGEX_RULES)
       re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
@@ -1565,7 +1595,15 @@
         re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
     out = out.replace(/：/g, ": ").replace(/，/g, ", ").replace(/。/g, ". ").replace(/；/g, "; ").replace(/！/g, "! ").replace(/（/g, " (").replace(/）/g, ")").replace(/「/g, '"').replace(/」/g, '"').replace(/、/g, ", ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
     let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "", finalRes = leadWs + out.trim() + trailWs;
-    return trCache.size > 2500 && trCache.clear(), trCache.set(raw, finalRes), finalRes;
+    return cacheTr(raw, finalRes), finalRes;
+  }
+  function cacheTr(raw, val) {
+    if (trCache.size >= 6e3) {
+      let n = 0;
+      for (let k of trCache.keys())
+        if (trCache.delete(k), ++n >= 3e3) break;
+    }
+    trCache.set(raw, val);
   }
   function translateShareText(shareLink, inviteCode, discoveredCount = 0) {
     return currentLang === "zh" ? [
@@ -1590,9 +1628,9 @@
   }
   function translateTreeToEn(root) {
     if (currentLang !== "en" || !root || isProtectedFromI18n(root)) return;
-    let walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
+    let mayHaveProtected = typeof root.querySelector == "function" && !!root.querySelector("#btnLang, [data-no-i18n]"), walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
     for (; node = walker.nextNode(); ) {
-      if (isProtectedFromI18n(node)) continue;
+      if (mayHaveProtected && isProtectedFromI18n(node)) continue;
       let val = node.nodeValue;
       if (val && /[\u4e00-\u9fff]/.test(val)) {
         let parentTag = node.parentNode?.nodeName;
@@ -1805,7 +1843,19 @@
   function imgTag(card, { eager = !1, alt = "" } = {}) {
     if (isTextMode2()) return "";
     let src = artUrl(card), label = getLang() === "en" && card.name || card.zh, safeAlt = escapeHtml(alt || label), isRemote = src.startsWith("/") || src.startsWith("https://"), dims = card.w && card.h ? `width="${card.w}" height="${card.h}"` : 'width="640" height="700"', fallbackAttr = isRemote ? "" : ` onerror="this.onerror=null;this.src='art/${card.id}.png'"`;
-    return `<img src="${src}" alt="${safeAlt}" ${dims} ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
+    return `<img src="${src}" alt="${safeAlt}" ${dims} decoding="async" ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
+  }
+  var artPreloadCache = /* @__PURE__ */ new Map();
+  function preloadCardArt(cards) {
+    if (!(isTextMode2() || typeof Image > "u"))
+      for (let card of cards) {
+        if (!card) continue;
+        let src = artUrl(card);
+        if (artPreloadCache.has(src)) continue;
+        let im = new Image();
+        im.decoding = "async", im.src = src, typeof im.decode == "function" && im.decode().catch(() => {
+        }), artPreloadCache.set(src, im), artPreloadCache.size > 160 && artPreloadCache.delete(artPreloadCache.keys().next().value);
+      }
   }
   function formatRewardText(reward) {
     return Object.entries(reward).map(([k, v]) => `+${fmtNum(v)} ${engine.resById[k]?.zh || k}`).join(" \xB7 ");
@@ -1970,7 +2020,7 @@
           engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
         } catch {
         }
-      else r2?.expired && (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn"));
+      else r2?.expired && syncAccountButton();
       return syncGlobalRanks(!1).catch(() => {
       }), r2;
     }
@@ -2156,7 +2206,10 @@
     </button>
   ` : "");
     let btn = document.getElementById("btnToggleRes");
-    btn && (btn.onclick = () => {
+    ui.resEls = {}, bar.querySelectorAll("[data-res-chip]").forEach((chip) => {
+      let id = chip.dataset.resChip;
+      ui.resEls[id] = { val: chip.querySelector("[data-res-val]"), rate: chip.querySelector("[data-res-rate]") };
+    }), ui.resChipCount = visible.length, btn && (btn.onclick = () => {
       ui.showAllRes = !ui.showAllRes, buildResBar();
     });
   }
@@ -2165,17 +2218,17 @@
     ui.metricsTick = (ui.metricsTick || 0) + 1;
     let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
     doHeavy && (ui.lastMetricsRev = engine._rev);
-    let rates = engine.getProductionRates(), shown = document.querySelectorAll("[data-res-chip]").length, shouldShow = engine.resList.filter(
-      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
-    ).length;
+    let rates = engine.getProductionRates(), shown = ui.resEls && document.getElementById("resBar")?.contains(Object.values(ui.resEls)[0]?.val || null) ? ui.resChipCount || 0 : -1, shouldShow = 0;
+    for (let r of engine.resList)
+      (ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0) && shouldShow++;
     if (shown !== shouldShow)
       buildResBar();
     else
       for (let r of engine.resList) {
-        let valEl = document.querySelector(`[data-res-val="${r.id}"]`), rateEl = document.querySelector(`[data-res-rate="${r.id}"]`);
-        if (setTextIfChanged(valEl, fmtNum(engine.state.res[r.id] || 0)), rateEl) {
+        let refs = ui.resEls[r.id];
+        if (refs && (setTextIfChanged(refs.val, fmtNum(engine.state.res[r.id] || 0)), refs.rate)) {
           let v = rates[r.id] || 0;
-          setTextIfChanged(rateEl, `+${fmtNum(v)}/s`), rateEl.classList.toggle("zero", v <= 0);
+          setTextIfChanged(refs.rate, `+${fmtNum(v)}/s`), refs.rate.classList.contains("zero") !== v <= 0 && refs.rate.classList.toggle("zero", v <= 0);
         }
       }
     let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
@@ -2285,7 +2338,7 @@
         dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(effCost, 1);
       }
       btn.disabled !== dis && (btn.disabled = dis);
-    }), syncTutorialBadgeAndDock(), ui.tab === "evolve") {
+    }), syncTutorialBadgeAndDock(), ui.tab === "evolve" && !ui.stageSession && (revChanged || full || ui.metricsTick % 4 === 0)) {
       let craftableNow = 0;
       document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
         let id = cardEl.dataset.evoId, st = engine.getRecipeStatus(id);
@@ -2912,7 +2965,7 @@
         toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
       }
       let pack = engine.packById[packId];
-      count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
+      preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
         type: "pack",
         pack,
         pulls,
@@ -2925,7 +2978,7 @@
         pulls,
         torn: !1,
         flipped: pulls.map(() => !1)
-      }), renderStageModal(), updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
+      }), renderStageModal(), updateLiveMetrics();
     } catch (err) {
       toast(err.message, "warn");
     }
@@ -2961,81 +3014,3 @@
       ${again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
       <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
     `;
-      let btnAgain = document.getElementById("btnOpenAgain");
-      btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
-    }
-  }
-  function triggerFlipAll() {
-    let s = ui.stageSession;
-    if (!s || s.type !== "pack" || !s.torn) return;
-    let modal = document.getElementById("stageModal"), btnAll = document.getElementById("btnFlipAll");
-    btnAll && (btnAll.disabled = !0);
-    let delay = 0;
-    s.pulls.forEach((p, idx) => {
-      if (!s.flipped[idx]) {
-        let tier = getPullTier(p.card.stage, p.variant);
-        tier >= 3 && delay > 0 && (delay += 180), setTimeout(() => {
-          if (ui.stageSession !== s) return;
-          s.flipped[idx] = !0, sfx.flip(p.card.stage, p.variant);
-          let el = modal.querySelector(`[data-flip-idx="${idx}"]`);
-          if (el) {
-            el.classList.add("flipped");
-            let frontCard = el.querySelector(".flip-front .tcg-card");
-            frontCard && frontCard.classList.add("tiltable"), celebrateFlip(el, p);
-          }
-          syncPackRevealHeader(modal, s);
-        }, delay), delay += tier >= 4 ? 260 : 120;
-      }
-    });
-  }
-  function renderStageModal() {
-    destroyTear();
-    let overlay = document.getElementById("stageOverlay"), modal = document.getElementById("stageModal"), s = ui.stageSession;
-    if (!s) {
-      overlay.classList.add("hidden");
-      return;
-    }
-    if (overlay.classList.remove("hidden"), s.type === "pack") {
-      let meta = PACK_META[s.pack.id] || { icon: "\u{1F3B4}", color: "#38bdf8" };
-      if (isTextMode2()) {
-        let again2 = getOpenAgainSpec(s.pack.id);
-        modal.innerHTML = `
-        <div class="stage-head">
-          <h3>${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${again2.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again2.label)}</button>` : ""}
-            <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
-          </div>
-        </div>
-        <div class="text-pull-list">
-          ${s.pulls.map((p) => {
-          let vObj = engine.variantById[p.variant], rateVal = p.card.rate * (vObj?.mult || 1);
-          return `
-              <div class="text-pull-row" style="--rc:${p.card.color}" data-card-id="${p.card.id}">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="badge rarity">${p.card.rarity}</span>
-                  <b>${escapeHtml(p.card.zh)}</b>
-                  ${p.isNew ? '<span class="badge new">NEW</span>' : ""}
-                  ${p.variant !== "normal" ? `<span class="badge v-${p.variant}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
-                </div>
-                <div class="text-pull-meta">
-                  <span>${p.card.eraZh}</span>
-                  <span>${p.card.affZh.join("/")}</span>
-                  <span>${p.card.traitZh}</span>
-                  <span class="mono" style="color:var(--good)">+${fmtNum(rateVal)} ${p.card.resZh}/s</span>
-                </div>
-              </div>
-            `;
-        }).join("")}
-        </div>
-      `, modal.querySelectorAll("[data-card-id]").forEach((el) => {
-          el.onclick = () => openCardDetail(el.dataset.cardId);
-        });
-        let btnAgain2 = document.getElementById("btnOpenAgain");
-        btnAgain2 && (btnAgain2.onclick = () => startPackOpening(s.pack.id, { useFree: again2.useFree, useTicket: again2.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
-        return;
-      }
-      if (!s.torn) {
-        modal.innerHTML = `
-        <div class="stage-head">
-          <h3>\u6495\u5F00\u300C${s.pack.zh}\u300D</h3>

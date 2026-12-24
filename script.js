@@ -2914,6 +2914,14 @@
       } catch {
       }
     }
+    // 定时自动存档专用：只写盘，不作废计算缓存（避免每 8 秒全量重算产出/羁绊/配方）
+    persist() {
+      this.state.lastTick = Date.now();
+      try {
+        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+      } catch {
+      }
+    }
     reset() {
       this.state = createInitialState(this.data), this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
     }
@@ -5623,6 +5631,8 @@
         return "\u4E91\u7AEF\u672A\u627E\u5230\u8BE5\u8D26\u53F7\uFF1A\u82E5\u8FD9\u662F\u6B64\u524D\u5728\u7535\u8111\u4E0A\u6CE8\u518C\u7684\u65E7\u672C\u5730\u8D26\u53F7\uFF0C\u8BF7\u5148\u5728\u539F\u7535\u8111\u5237\u65B0\u4E00\u6B21\u6E38\u620F\u9875\u9762\u5373\u53EF\u81EA\u52A8\u540C\u6B65\u4E0A\u4E91\uFF0C\u7136\u540E\u56DE\u624B\u673A\u76F4\u63A5\u767B\u5F55\uFF1B\u65B0\u73A9\u5BB6\u8BF7\u5207\u6362\u300C\u6CE8\u518C\u65B0\u8D26\u53F7\u300D\u3002";
       case "unauthorized":
         return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
+      case "session_replaced":
+        return "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
       default:
@@ -5652,6 +5662,30 @@
     }
     isCloudLoggedIn() {
       return !!(hasAccountCloud() && this._session?.cloud && this._session?.token);
+    }
+    // 会话失效（过期或被其他设备顶掉）时清除本机云会话，并通知界面
+    _handleAuthError(res) {
+      let code = res?.error;
+      if (code !== "unauthorized" && code !== "session_replaced") return null;
+      let replaced = code === "session_replaced";
+      if (this._session?.cloud) {
+        this._session = null, this._writeJson(SESSION_KEY, null);
+        try {
+          typeof this.onSessionLost == "function" && this.onSessionLost({ replaced });
+        } catch {
+        }
+      }
+      return { ok: !1, expired: !0, replaced };
+    }
+    async _call(payload) {
+      return this._lastCallMs = Date.now(), await callAccountApi(payload);
+    }
+    // 轻量校验当前会话是否仍是该账号唯一在线的会话
+    async checkSession({ minIntervalMs = 0 } = {}) {
+      if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
+      if (minIntervalMs && Date.now() - (this._lastCallMs || 0) < minIntervalMs) return { ok: !0, skipped: !0 };
+      let res = await this._call({ action: "me", token: this._session.token });
+      return res?.ok ? { ok: !0 } : this._handleAuthError(res) || { ok: !1, error: res?.error || "check_failed" };
     }
     getCloudSyncMeta() {
       return this.isCloudLoggedIn() ? {
@@ -5829,8 +5863,9 @@
           payload.nickname = cleanNick;
         }
         avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (payload.avatar = avatar);
-        let res = await callAccountApi(payload);
-        if (!res?.ok) throw new Error(cloudErrorMessage(res?.error));
+        let res = await this._call(payload);
+        if (!res?.ok)
+          throw this._handleAuthError(res), new Error(cloudErrorMessage(res?.error));
         return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
       }
       let lower = this._session?.usernameLower;
@@ -5847,7 +5882,7 @@
       if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
       let save = compactSaveForCloud(rawState, 24e3);
       if (!save) return { ok: !1, error: "save_too_large" };
-      let res = await callAccountApi({
+      let res = await this._call({
         action: "save_put",
         token: this._session.token,
         save,
@@ -5855,15 +5890,29 @@
         force: !!force,
         progressScore: Number(progressScore) || 0
       });
-      return res?.ok ? (this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res) : res?.conflict && res.cloudSave?.rev ? (this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "sync_failed" };
+      if (res?.ok)
+        return this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res;
+      if (res?.conflict && res.cloudSave?.rev)
+        return this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res;
+      {
+        let lost = this._handleAuthError(res);
+        if (lost) return lost;
+      }
+      return res || { ok: !1, error: "sync_failed" };
     }
     async pullSaveFromCloud() {
       if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
-      let res = await callAccountApi({
+      let res = await this._call({
         action: "save_get",
         token: this._session.token
       });
-      return res?.ok ? (res.cloudSave?.rev && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(res.cloudSave.rev) || 0), this._session.lastSyncedAt = Number(res.cloudSave.savedAt) || this._session.lastSyncedAt, this._writeJson(SESSION_KEY, this._session)), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "pull_failed" };
+      if (res?.ok)
+        return res.cloudSave?.rev && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(res.cloudSave.rev) || 0), this._session.lastSyncedAt = Number(res.cloudSave.savedAt) || this._session.lastSyncedAt, this._writeJson(SESSION_KEY, this._session)), res;
+      {
+        let lost = this._handleAuthError(res);
+        if (lost) return lost;
+      }
+      return res || { ok: !1, error: "pull_failed" };
     }
     async migrateLegacyLocalAccounts(scoreFn = () => 0) {
       if (!hasAccountCloud()) return { migrated: 0, activeUpgraded: !1 };
@@ -5974,7 +6023,7 @@
     containerEl.innerHTML = `
     <div class="booster-stage" id="boosterStage">
       <div class="booster-shadow" id="boosterShadow"></div>
-      <div class="booster-3d" id="booster3d" style="--pc:${accentColor};--peek:${peekColor};--tear:0;--mx:50%;--my:38%">
+      <div class="booster-3d" id="booster3d" style="--pc:${accentColor};--peek:${peekColor};--tear:0">
         <div class="booster-card-peek" aria-hidden="true"></div>
         <div class="booster-glow-slit" aria-hidden="true"></div>
         <div class="booster-body">
@@ -5998,7 +6047,13 @@
       <div class="booster-tip">\u79FB\u52A8\u9F20\u6807\u8F6C\u52A8\u5361\u5305\u5149\u5F71 \xB7 \u5212\u5F00\u5C01\u53E3\u6216\u8F7B\u70B9\u76F4\u63A5\u6495\u5F00 \xB7 \u6309 <span class="mono">Space</span> \u5FEB\u6377\u6495\u5F00</div>
     </div>
   `;
-    let booster = containerEl.querySelector("#booster3d"), shadow = containerEl.querySelector("#boosterShadow"), cap = containerEl.querySelector("#boosterCap"), seamLine = containerEl.querySelector("#tearSeamLine"), targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
+    let booster = containerEl.querySelector("#booster3d"), shadow = containerEl.querySelector("#boosterShadow"), cap = containerEl.querySelector("#boosterCap"), seamLine = containerEl.querySelector("#tearSeamLine"), sheens = [...containerEl.querySelectorAll(".booster-foil-sheen")], cachedRect = null, refreshRect = () => {
+      cachedRect = booster.getBoundingClientRect();
+    }, getRect = () => cachedRect || (refreshRect(), cachedRect), onViewportChange = () => {
+      cachedRect = null;
+    };
+    window.addEventListener("resize", onViewportChange, { passive: !0 }), window.addEventListener("scroll", onViewportChange, { passive: !0, capture: !0 });
+    let targetNx = 0, targetNy = 0, curNx = 0, curNy = 0, pointerMovedAt = 0, tearTarget = 0, tearCur = 0, tearDir = 1, lastSparkStep = 0, dragging = !1, dragStartX = 0, dragMoved = !1, tearing = !1, completed = !1, destroyed = !1, rafId2 = null, emitSlitSparks = (progress, count = 6, speed = 3.6) => {
       let r = booster.getBoundingClientRect(), xRatio = tearDir > 0 ? progress : 1 - progress, x = r.left + r.width * Math.max(0.05, Math.min(0.95, xRatio)), y = r.top + 56;
       burstParticles(x, y, {
         color: [peekColor, accentColor, "#fde68a", "#ffffff"],
@@ -6030,7 +6085,7 @@
     }, triggerAutoTear = () => {
       tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"), ensureLoop2());
     }, onWindowPointerMove = (e) => {
-      let r = booster.getBoundingClientRect();
+      let r = getRect();
       if (!r.width || !r.height) return;
       let cx = r.left + r.width / 2, cy = r.top + r.height / 2, spanX = Math.max(220, window.innerWidth * 0.42), spanY = Math.max(220, window.innerHeight * 0.42);
       targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now(), ensureLoop2();
@@ -6048,7 +6103,7 @@
       let dx = e.clientX - dragStartX;
       if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
         tearDir = dx >= 0 ? 1 : -1;
-        let r = booster.getBoundingClientRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
+        let r = getRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
         tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
       }
     }, onBoosterPointerUp = () => {
@@ -6060,13 +6115,16 @@
       let goalX = targetNx, goalY = targetNy;
       curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14, Math.abs(goalX - curNx) < 4e-3 && (curNx = goalX), Math.abs(goalY - curNy) < 4e-3 && (curNy = goalY);
       let rotY = curNx * 24, rotX = -curNy * 18, tx = curNx * 10, ty = curNy * 8 + (tearing ? 10 * tearCur : 0), scale = completed ? 0.96 : dragging ? 1.03 : 1;
-      booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`, booster.style.setProperty("--mx", `${(50 + curNx * 42).toFixed(1)}%`), booster.style.setProperty("--my", `${(50 + curNy * 42).toFixed(1)}%`), shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
+      booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`;
+      let sheenT = `translate3d(${(curNx * 19).toFixed(2)}%, ${(curNy * 19 - 5).toFixed(2)}%, 0)`;
+      for (let sh of sheens) sh.style.transform = sheenT;
+      shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
       let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
       if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
         let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
         cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
         let clipPct = Math.min(100, tearCur * 88);
-        tearDir > 0 ? (cap.style.clipPath = `polygon(${clipPct.toFixed(1)}% 0%, 100% 0%, 100% 100%, ${Math.max(0, clipPct - 8).toFixed(1)}% 100%)`, seamLine.style.left = "0", seamLine.style.right = "auto") : (cap.style.clipPath = `polygon(0% 0%, ${(100 - clipPct).toFixed(1)}% 0%, ${Math.min(100, 100 - clipPct + 8).toFixed(1)}% 100%, 0% 100%)`, seamLine.style.left = "auto", seamLine.style.right = "0"), seamLine.style.width = `${(tearCur * 100).toFixed(1)}%`;
+        tearDir > 0 ? (cap.style.clipPath = `polygon(${clipPct.toFixed(1)}% 0%, 100% 0%, 100% 100%, ${Math.max(0, clipPct - 8).toFixed(1)}% 100%)`, seamLine.style.transformOrigin = "left center") : (cap.style.clipPath = `polygon(0% 0%, ${(100 - clipPct).toFixed(1)}% 0%, ${Math.min(100, 100 - clipPct + 8).toFixed(1)}% 100%, 0% 100%)`, seamLine.style.transformOrigin = "right center"), seamLine.style.transform = `scaleX(${tearCur.toFixed(3)})`;
       }
       if (tearCur > prevTear + 4e-3 && tearCur > 0.04) {
         onCrinkle(tearCur);
@@ -6078,7 +6136,7 @@
     return ensureLoop2(), {
       triggerAutoTear,
       destroy() {
-        destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
+        destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), window.removeEventListener("resize", onViewportChange), window.removeEventListener("scroll", onViewportChange, { capture: !0 }), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
       }
     };
   }
@@ -7012,6 +7070,8 @@
     "\u5BC6\u7801\u8FDE\u7EED\u9519\u8BEF\u8FC7\u591A\uFF0C\u8BF7 5 \u5206\u949F\u540E\u518D\u8BD5": "Too many failed attempts. Please wait 5 minutes.",
     "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7": "Session expired. Please sign in again.",
     "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Session expired. Please sign in again (local progress preserved).",
+    "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u4FDD\u7559\uFF09": "This account signed in on another device, so this device was signed out (local progress kept).",
+    "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF": "This account signed in on another device, so this device was signed out.",
     \u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650: "Save exceeds cloud size limit.",
     "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Network or service busy. Please try again.",
     "\u2601\uFE0F \u5DF2\u6210\u529F\u4E0A\u4F20\u6700\u65B0\u8FDB\u5EA6\u81F3\u4E91\u7AEF\uFF01": "\u2601\uFE0F Latest progress uploaded to cloud!",
@@ -7771,7 +7831,7 @@
     let out = raw, wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
     if (wsMatch && exactMap.has(wsMatch[2])) {
       let exactRes = wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
-      return trCache.size > 2500 && trCache.clear(), trCache.set(raw, exactRes), exactRes;
+      return cacheTr(raw, exactRes), exactRes;
     }
     for (let [re, rep] of SENTENCE_REGEX_RULES)
       re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
@@ -7783,7 +7843,15 @@
         re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
     out = out.replace(/：/g, ": ").replace(/，/g, ", ").replace(/。/g, ". ").replace(/；/g, "; ").replace(/！/g, "! ").replace(/（/g, " (").replace(/）/g, ")").replace(/「/g, '"').replace(/」/g, '"').replace(/、/g, ", ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
     let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "", finalRes = leadWs + out.trim() + trailWs;
-    return trCache.size > 2500 && trCache.clear(), trCache.set(raw, finalRes), finalRes;
+    return cacheTr(raw, finalRes), finalRes;
+  }
+  function cacheTr(raw, val) {
+    if (trCache.size >= 6e3) {
+      let n = 0;
+      for (let k of trCache.keys())
+        if (trCache.delete(k), ++n >= 3e3) break;
+    }
+    trCache.set(raw, val);
   }
   function translateShareText(shareLink, inviteCode, discoveredCount = 0) {
     return currentLang === "zh" ? [
@@ -7808,9 +7876,9 @@
   }
   function translateTreeToEn(root) {
     if (currentLang !== "en" || !root || isProtectedFromI18n(root)) return;
-    let walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
+    let mayHaveProtected = typeof root.querySelector == "function" && !!root.querySelector("#btnLang, [data-no-i18n]"), walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
     for (; node = walker.nextNode(); ) {
-      if (isProtectedFromI18n(node)) continue;
+      if (mayHaveProtected && isProtectedFromI18n(node)) continue;
       let val = node.nodeValue;
       if (val && /[\u4e00-\u9fff]/.test(val)) {
         let parentTag = node.parentNode?.nodeName;
@@ -8023,7 +8091,19 @@
   function imgTag(card, { eager = !1, alt = "" } = {}) {
     if (isTextMode2()) return "";
     let src = artUrl(card), label = getLang() === "en" && card.name || card.zh, safeAlt = escapeHtml(alt || label), isRemote = src.startsWith("/") || src.startsWith("https://"), dims = card.w && card.h ? `width="${card.w}" height="${card.h}"` : 'width="640" height="700"', fallbackAttr = isRemote ? "" : ` onerror="this.onerror=null;this.src='art/${card.id}.png'"`;
-    return `<img src="${src}" alt="${safeAlt}" ${dims} ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
+    return `<img src="${src}" alt="${safeAlt}" ${dims} decoding="async" ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
+  }
+  var artPreloadCache = /* @__PURE__ */ new Map();
+  function preloadCardArt(cards) {
+    if (!(isTextMode2() || typeof Image > "u"))
+      for (let card of cards) {
+        if (!card) continue;
+        let src = artUrl(card);
+        if (artPreloadCache.has(src)) continue;
+        let im = new Image();
+        im.decoding = "async", im.src = src, typeof im.decode == "function" && im.decode().catch(() => {
+        }), artPreloadCache.set(src, im), artPreloadCache.size > 160 && artPreloadCache.delete(artPreloadCache.keys().next().value);
+      }
   }
   function formatRewardText(reward) {
     return Object.entries(reward).map(([k, v]) => `+${fmtNum(v)} ${engine.resById[k]?.zh || k}`).join(" \xB7 ");
@@ -8188,7 +8268,7 @@
           engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
         } catch {
         }
-      else r2?.expired && (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn"));
+      else r2?.expired && syncAccountButton();
       return syncGlobalRanks(!1).catch(() => {
       }), r2;
     }
@@ -8374,7 +8454,10 @@
     </button>
   ` : "");
     let btn = document.getElementById("btnToggleRes");
-    btn && (btn.onclick = () => {
+    ui.resEls = {}, bar.querySelectorAll("[data-res-chip]").forEach((chip) => {
+      let id = chip.dataset.resChip;
+      ui.resEls[id] = { val: chip.querySelector("[data-res-val]"), rate: chip.querySelector("[data-res-rate]") };
+    }), ui.resChipCount = visible.length, btn && (btn.onclick = () => {
       ui.showAllRes = !ui.showAllRes, buildResBar();
     });
   }
@@ -8383,17 +8466,17 @@
     ui.metricsTick = (ui.metricsTick || 0) + 1;
     let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
     doHeavy && (ui.lastMetricsRev = engine._rev);
-    let rates = engine.getProductionRates(), shown = document.querySelectorAll("[data-res-chip]").length, shouldShow = engine.resList.filter(
-      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
-    ).length;
+    let rates = engine.getProductionRates(), shown = ui.resEls && document.getElementById("resBar")?.contains(Object.values(ui.resEls)[0]?.val || null) ? ui.resChipCount || 0 : -1, shouldShow = 0;
+    for (let r of engine.resList)
+      (ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0) && shouldShow++;
     if (shown !== shouldShow)
       buildResBar();
     else
       for (let r of engine.resList) {
-        let valEl = document.querySelector(`[data-res-val="${r.id}"]`), rateEl = document.querySelector(`[data-res-rate="${r.id}"]`);
-        if (setTextIfChanged(valEl, fmtNum(engine.state.res[r.id] || 0)), rateEl) {
+        let refs = ui.resEls[r.id];
+        if (refs && (setTextIfChanged(refs.val, fmtNum(engine.state.res[r.id] || 0)), refs.rate)) {
           let v = rates[r.id] || 0;
-          setTextIfChanged(rateEl, `+${fmtNum(v)}/s`), rateEl.classList.toggle("zero", v <= 0);
+          setTextIfChanged(refs.rate, `+${fmtNum(v)}/s`), refs.rate.classList.contains("zero") !== v <= 0 && refs.rate.classList.toggle("zero", v <= 0);
         }
       }
     let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
@@ -8503,7 +8586,7 @@
         dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(effCost, 1);
       }
       btn.disabled !== dis && (btn.disabled = dis);
-    }), syncTutorialBadgeAndDock(), ui.tab === "evolve") {
+    }), syncTutorialBadgeAndDock(), ui.tab === "evolve" && !ui.stageSession && (revChanged || full || ui.metricsTick % 4 === 0)) {
       let craftableNow = 0;
       document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
         let id = cardEl.dataset.evoId, st = engine.getRecipeStatus(id);
@@ -9130,7 +9213,7 @@
         toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
       }
       let pack = engine.packById[packId];
-      count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
+      preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
         type: "pack",
         pack,
         pulls,
@@ -9143,7 +9226,7 @@
         pulls,
         torn: !1,
         flipped: pulls.map(() => !1)
-      }), renderStageModal(), updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
+      }), renderStageModal(), updateLiveMetrics();
     } catch (err) {
       toast(err.message, "warn");
     }
@@ -9792,7 +9875,7 @@
     let grid = document.getElementById("codexGrid");
     grid.innerHTML = list.length ? list.map((c) => {
       let locked = !engine.isDiscovered(c.id);
-      return isTextMode2() ? `<div>${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>` : `<div style="aspect-ratio:0.72">${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>`;
+      return isTextMode2() ? `<div>${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>` : `<div class="codex-cell" style="aspect-ratio:0.72">${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>`;
     }).join("") : '<div class="box muted" style="grid-column:1/-1;text-align:center;padding:36px">\u6CA1\u6709\u5339\u914D\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u7684\u7269\u79CD\u3002</div>', grid.querySelectorAll("[data-card-id]").forEach((el) => {
       el.onclick = () => openCardDetail(el.dataset.cardId);
     });
@@ -10198,7 +10281,7 @@
         btnPull.disabled = !0, btnPull.textContent = locText("\u6B63\u5728\u62C9\u53D6\u2026");
         try {
           let r = await accountMgr.pullSaveFromCloud();
-          r?.ok && r.cloudSave?.save ? (engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01", "good"), openAccountModal()) : r?.ok && !r.cloudSave ? toast("\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D", "") : r?.expired ? (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7", "warn"), openAccountModal("login")) : toast("\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn");
+          r?.ok && r.cloudSave?.save ? (engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01", "good"), openAccountModal()) : r?.ok && !r.cloudSave ? toast("\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D", "") : r?.expired ? syncAccountButton() : toast("\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn");
         } finally {
           btnPull.isConnected && (btnPull.disabled = !1, btnPull.textContent = locText("\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863"));
         }
@@ -11644,7 +11727,19 @@
   }
   async function boot(embeddedCardsFallback = null) {
     if (!document.getElementById("mainView")) return;
-    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
+    cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), accountMgr.onSessionLost = ({ replaced }) => {
+      ui.lastCloudSaveSig = null;
+      try {
+        syncAccountButton();
+      } catch {
+      }
+      toast(replaced ? "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u4FDD\u7559\uFF09" : "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn"), setTimeout(() => {
+        try {
+          openAccountModal("login");
+        } catch {
+        }
+      }, 0);
+    }, engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
     if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasAccountCloud()) {
       let mig = await accountMgr.migrateLegacyLocalAccounts(saveProgressScore);
@@ -11662,7 +11757,7 @@
         else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
         });
       } else res?.ok && !res.cloudSave ? maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
-      }) : res?.expired && toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn");
+      }) : res?.expired;
       u && syncNickname(u.nickname || u.username).catch(() => {
       });
     } else if (hasGfs()) {
@@ -11735,16 +11830,17 @@
       updateLiveMetrics(), ui.tab === "packs" && renderPacksView();
     }).catch(() => {
     });
-    let last = performance.now(), saveAcc = 0, cloudAcc = 0;
+    let last = performance.now(), saveAcc = 0, cloudAcc = 0, sessAcc = 0;
     setInterval(() => {
       if (document.hidden) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save());
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
+      })), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.persist());
       let cloudThreshold = accountMgr?.isCloudLoggedIn() ? 90 : 30;
       cloudAcc >= cloudThreshold && (cloudAcc = 0, maybeCloudSave(!1));
     }, 500), document.addEventListener("visibilitychange", () => {
       if (document.hidden)
-        ui.hiddenAtMs = Date.now(), engine.save(), maybeCloudSave(!0, { immediate: !0 });
+        ui.hiddenAtMs = Date.now(), engine.persist(), maybeCloudSave(!0, { immediate: !0 });
       else {
         let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
         last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
@@ -11759,10 +11855,11 @@
               }
           }).catch(() => {
           });
-        }
+        } else accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e4 }).catch(() => {
+        });
       }
     }), window.addEventListener("beforeunload", () => {
-      engine.save(), maybeCloudSave(!0, { immediate: !0 });
+      engine.persist(), maybeCloudSave(!0, { immediate: !0 });
     });
   }
   typeof document < "u" && document.getElementById("mainView") && !document.getElementById("evolveGameRoot") && !document.body.classList.contains("is-site-body") && !window.__EVOLVE_MANUAL_BOOT__ && boot().catch((err) => {
