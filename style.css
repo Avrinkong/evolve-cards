@@ -103,12 +103,11 @@ button.ghost:hover:not(:disabled) {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(7, 10, 16, 0.86);
-  backdrop-filter: blur(14px);
+  background: rgba(7, 10, 16, 0.96);
   border-bottom: 1px solid var(--border);
 }
 .topbar-inner {
-  max-width: 1440px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 10px 18px;
   display: flex;
@@ -380,8 +379,7 @@ button.ghost:hover:not(:disabled) {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(4, 6, 11, 0.86);
-  backdrop-filter: blur(12px);
+  background: rgba(4, 7, 14, 0.84);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -435,9 +433,7 @@ button.ghost:hover:not(:disabled) {
   height: 24px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, rgba(0, 0, 0, 0.72)), transparent 72%);
-  filter: blur(8px);
   pointer-events: none;
-  will-change: transform;
 }
 .booster-3d {
   --tear: 0;
@@ -450,7 +446,6 @@ button.ghost:hover:not(:disabled) {
   height: 368px;
   border-radius: 18px;
   transform-style: preserve-3d;
-  will-change: transform;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -524,7 +519,6 @@ button.ghost:hover:not(:disabled) {
   z-index: 6;
   overflow: hidden;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.38);
-  will-change: transform, clip-path;
 }
 .booster-guide-hint {
   position: absolute;
@@ -583,7 +577,6 @@ button.ghost:hover:not(:disabled) {
   border-radius: 50%;
   background: radial-gradient(ellipse at center, #ffffff, var(--peek) 42%, transparent 75%);
   opacity: calc(0.08 + var(--tear) * 0.92);
-  filter: blur(5px);
   z-index: 4;
   pointer-events: none;
 }
@@ -758,28 +751,121 @@ button.ghost:hover:not(:disabled) {
   display: block;
 }
 .tcg-card.locked {
-  background: linear-gradient(155deg, #2b3344, #1b2230);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(155deg, #2b3854, #141c2e 52%, #0e1424);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
-.tcg-card.locked .tcg-art-wrap img {
-  filter: brightness(0) saturate(0) contrast(1.2) opacity(0.32);
-  transform: scale(1.03);
+.tcg-card.tcg-card-back {
+  padding: 5px;
+  cursor: pointer;
 }
-.tcg-card.locked .tcg-art-wrap::after {
-  content: "?";
-  position: absolute;
-  inset: 0;
+.tcg-card.tcg-card-back:not(.clickable) {
+  cursor: default;
+}
+.card-back-inner {
+  position: relative;
+  flex: 1;
+  border-radius: 10px;
+  padding: 6px;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px),
+    linear-gradient(155deg, #1a2338, #0c1220 55%, #161d33);
+  display: flex;
+  overflow: hidden;
+}
+.card-back-frame {
+  flex: 1;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--rc) 38%, rgba(255, 255, 255, 0.16));
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--rc) 18%, transparent), transparent 68%);
+}
+.card-back-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.card-back-stage {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.card-back-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--rc) 55%, rgba(255, 255, 255, 0.25));
+  background: radial-gradient(circle, color-mix(in srgb, var(--rc) 24%, rgba(255, 255, 255, 0.08)), rgba(8, 12, 22, 0.85));
   display: grid;
   place-items: center;
-  font-size: 40px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--rc) 28%, transparent);
+}
+.card-back-star {
+  font-size: 20px;
+  color: color-mix(in srgb, var(--rc) 80%, #fff);
+  line-height: 1;
+}
+.card-back-foot {
+  text-align: center;
+  width: 100%;
+}
+.card-back-q {
+  font-size: 13px;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 1px;
+}
+.card-back-era {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.56);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-back-mini {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 7px),
+    linear-gradient(155deg, #1a2338, #0c1220 60%, #161d33);
+  border: 1px solid color-mix(in srgb, var(--rc) 42%, rgba(255, 255, 255, 0.16));
+  border-radius: inherit;
+  color: color-mix(in srgb, var(--rc) 82%, #fff);
+  font-size: 14px;
+  font-weight: 800;
+}
+.detail-unlock-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg-2));
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+.starter-banner.compact {
+  padding: 9px 14px;
+  margin-bottom: 12px;
+}
+:root[data-theme="light"] .tcg-card.tcg-card-back {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+}
+:root[data-theme="light"] .detail-unlock-box {
+  background: #f0f9ff;
+  border-color: color-mix(in srgb, var(--accent) 45%, #cbd5e1);
 }
 .tcg-card.zero-copy:not(.locked) .tcg-art-wrap img {
   filter: saturate(0.28) brightness(0.75);
 }
 
-/* 变体全息特效 */
+/* 变体全息特效：平时网格静态金属光泽（零待机重绘 CPU），仅舞台演出与悬停时动画 */
 .tcg-card.v-shiny::after,
 .tcg-card.v-mutant::after,
 .tcg-card.v-primal::after {
@@ -792,15 +878,24 @@ button.ghost:hover:not(:disabled) {
 .tcg-card.v-shiny::after {
   background: linear-gradient(125deg, transparent 22%, rgba(255, 255, 255, 0.35) 45%, rgba(56, 189, 248, 0.28) 55%, transparent 76%);
   background-size: 220% 220%;
-  animation: holoSweep 3.2s linear infinite;
 }
 .tcg-card.v-mutant::after {
   background: linear-gradient(125deg, transparent 15%, rgba(232, 121, 249, 0.45) 42%, rgba(52, 211, 153, 0.42) 58%, transparent 82%);
   background-size: 240% 240%;
-  animation: holoSweep 2.2s linear infinite;
 }
 .tcg-card.v-primal::after {
   background: conic-gradient(from 0deg, rgba(255, 215, 0, 0.38), rgba(255, 80, 180, 0.36), rgba(56, 189, 248, 0.4), rgba(52, 211, 153, 0.36), rgba(255, 215, 0, 0.38));
+}
+.stage-modal .tcg-card.v-shiny::after,
+.tcg-card.v-shiny:hover::after {
+  animation: holoSweep 3.2s linear infinite;
+}
+.stage-modal .tcg-card.v-mutant::after,
+.tcg-card.v-mutant:hover::after {
+  animation: holoSweep 2.2s linear infinite;
+}
+.stage-modal .tcg-card.v-primal::after,
+.tcg-card.v-primal:hover::after {
   animation: holoSpin 5s linear infinite;
 }
 @keyframes holoSweep {
@@ -1221,7 +1316,7 @@ button.ghost:hover:not(:disabled) {
 .milestone-bar.claimable {
   border-color: rgba(251, 191, 36, 0.8);
   background: linear-gradient(110deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.08));
-  animation: milePulse 1.8s ease-in-out infinite;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.24);
 }
 @keyframes milePulse {
   0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
@@ -4252,9 +4347,18 @@ button.ghost:hover:not(:disabled) {
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    position: static;
+  }
   .tut-chrome {
     margin-top: 8px;
     padding: 0 10px;
+  }
+  .tut-dots {
+    display: none;
+  }
+  .main {
+    padding-top: 10px;
   }
   .tut-dock {
     padding: 10px 12px;
@@ -5048,7 +5152,8 @@ body.is-direct-app .embed-game-root {
 body.is-direct-app #mainView {
   flex: 1 0 auto;
   width: 100%;
-  max-width: 100%;
+  max-width: min(1360px, 100%);
+  margin: 0 auto;
   min-width: 0;
   min-height: calc(100vh - 132px);
 }
@@ -5059,7 +5164,7 @@ body.is-direct-app #mainView {
   color: var(--text);
 }
 .app-below-inner {
-  max-width: 1440px;
+  max-width: 1360px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;

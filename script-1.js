@@ -1299,6 +1299,7 @@
       minimized: !1,
       dismissed: !1,
       roadmapVisited: !1,
+      ecoVisited: !1,
       claimedSteps: [],
       collapsedTips: {}
     };
@@ -1357,25 +1358,25 @@
         en: "Deploy Cards onto the Ecosystem Board"
       },
       actionHint: {
-        zh: "\u524D\u5F80\u300C\u751F\u6001\u6D3E\u9063\u300D\u9875\u7B7E\uFF0C\u70B9\u51FB\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\u628A\u4E3B\u529B\u5206\u5B50\u653E\u8FDB\u751F\u6001\u76D8\u69FD\u4F4D\u3002",
-        en: "Open the Ecosystem tab and click \u2728 Auto-Build Board to place your strongest molecules into active slots."
+        zh: "\u70B9\u51FB\u524D\u5F80\u300C\u751F\u6001\u6D3E\u9063\u300D\u9875\u7B7E\uFF0C\u67E5\u770B\u5DF2\u81EA\u52A8\u4E0A\u9635\u7684\u4E3B\u529B\u5361\u4E0E 2/4/6 \u8C31\u7CFB\u7F81\u7ECA\uFF0C\u4E5F\u53EF\u70B9\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\u4F18\u5316\u6392\u5E03\u3002",
+        en: "Open the Ecosystem tab to inspect your auto-deployed cards and 2/4/6 Affinity synergies, then tap \u2728 Auto-Build Board to optimize."
       },
       why: {
-        zh: "\u7559\u5728\u4ED3\u5E93\u91CC\u7684\u5361\u53EA\u6709 15%\u201335% \u4EA7\u51FA\uFF01\u653E\u4E0A\u751F\u6001\u76D8\u53EF\u62FF 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + 2/4/6 \u8C31\u7CFB\u7F81\u7ECA\u3002",
-        en: "Benched cards only produce 15\u201335% output! Deployed cards gain 100% rate, neighbor buffs, and 2/4/6 Affinity synergies."
+        zh: "\u7559\u5728\u4ED3\u5E93\u91CC\u7684\u5361\u53EA\u6709 15%\u201335% \u4EA7\u51FA\uFF01\u653E\u4E0A\u751F\u6001\u76D8\u53EF\u62FF 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + \u8C31\u7CFB\u7F81\u7ECA\uFF08\u65B0\u624B\u9996\u5305\u4F1A\u81EA\u52A8\u586B\u8865\u7A7A\u4F4D\uFF09\u3002",
+        en: "Benched cards only produce 15\u201335% output! Deployed cards get 100% rate, neighbor buffs & synergies (starter pulls auto-fill empty slots)."
       },
       ctaLabel: {
-        zh: "\u53BB\u751F\u6001\u76D8\u4E0A\u9635",
+        zh: "\u53BB\u751F\u6001\u76D8\u67E5\u770B",
         en: "Go to Ecosystem"
       },
       reward: { rna: 90 },
       check: (eng) => {
         let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng)));
-        return (eng.state.stats?.packsOpened || 0) >= 1 && (eng.state.board || []).length >= need;
+        return (eng.state.stats?.packsOpened || 0) >= 1 && !!eng.state.tutorial?.ecoVisited && (eng.state.board || []).length >= need;
       },
       progress: (eng, lang) => {
-        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng))), v = Math.min(need, (eng.state.board || []).length);
-        return lang === "en" ? `${v} / ${need} deployed` : `${v} / ${need} \u5F20\u4E0A\u9635`;
+        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng))), v = Math.min(need, (eng.state.board || []).length), vis = !!eng.state.tutorial?.ecoVisited;
+        return lang === "en" ? `${v}/${need} board \xB7 ${vis ? "visited" : "visit tab"}` : `${v}/${need} \u5F20 \xB7 ${vis ? "\u5DF2\u67E5\u770B" : "\u5F85\u524D\u5F80"}`;
       }
     },
     {
@@ -2190,7 +2191,7 @@
   function normalizeTutorialState(rawTut, stats) {
     let base = createEmptyTutorialState(), hasLegacyProgress = rawTut == null && (stats?.packsOpened || 0) > 0;
     if (!rawTut || typeof rawTut != "object")
-      return hasLegacyProgress && (base.welcomeSeen = !0), base;
+      return hasLegacyProgress && (base.welcomeSeen = !0, base.ecoVisited = !0), base;
     let claimedSet = new Set(TUTORIAL_STEPS.map((s) => s.id)), claimedSteps = Array.isArray(rawTut.claimedSteps) ? [...new Set(rawTut.claimedSteps.filter((id) => typeof id == "string" && claimedSet.has(id)))] : [], collapsedTips = {};
     if (rawTut.collapsedTips && typeof rawTut.collapsedTips == "object")
       for (let [k, v] of Object.entries(rawTut.collapsedTips))
@@ -2200,6 +2201,7 @@
       minimized: !!rawTut.minimized,
       dismissed: !!rawTut.dismissed,
       roadmapVisited: !!rawTut.roadmapVisited,
+      ecoVisited: !!rawTut.ecoVisited,
       claimedSteps,
       collapsedTips
     };
@@ -2388,7 +2390,10 @@
       let seenRes = /* @__PURE__ */ new Set();
       for (let t of data.tiers)
         seenRes.has(t.res) || (seenRes.add(t.res), this.resList.push({ id: t.res, zh: t.resZh, color: t.color, stage: t.stage }));
-      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+    }
+    _touch() {
+      this._rev++;
     }
     _sanitizeAndInitGameplay() {
       Array.isArray(this.state.board) || (this.state.board = []), (!Array.isArray(this.state.presets) || this.state.presets.length !== 3) && (this.state.presets = [[], [], []]), Array.isArray(this.state.expeditions) || (this.state.expeditions = []), (!this.state.tickets || typeof this.state.tickets != "object") && (this.state.tickets = {}), Number.isFinite(this.state.expeditionSeq) || (this.state.expeditionSeq = 1), Number.isFinite(this.state.breedTimer) || (this.state.breedTimer = 0), Array.isArray(this.state.squad) || (this.state.squad = []), Array.isArray(this.state.clearedBosses) || (this.state.clearedBosses = []), Array.isArray(this.state.relics) || (this.state.relics = []);
@@ -2461,7 +2466,7 @@
       }
     }
     save() {
-      this.state.lastTick = Date.now();
+      this.state.lastTick = Date.now(), this._touch();
       try {
         localStorage.setItem(this.storageKey, JSON.stringify(this.state));
       } catch {
@@ -2548,15 +2553,17 @@
     }
     addCard(id, variant = "normal", count = 1) {
       let e = this.state.cards[id], isNew = !e || !e.discovered;
-      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, isNew;
+      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, this._touch(), isNew;
     }
     // ---- 同谱系收集加成 ----
     getAffinityCounts() {
+      if (this._cache.affCounts?.rev === this._rev)
+        return this._cache.affCounts.val;
       let counts = Object.fromEntries(this.data.affinities.map((a) => [a.id, 0]));
       for (let c of this.data.cards)
         if (this.isDiscovered(c.id))
           for (let a of c.aff) counts[a] = (counts[a] || 0) + 1;
-      return counts;
+      return this._cache.affCounts = { rev: this._rev, val: counts }, counts;
     }
     getCardAffinityMultiplier(card, affCounts = null) {
       let counts = affCounts || this.getAffinityCounts(), bonusPer = this.data.rules.affinity_bonus_per_species || 0.03, totalSpecies = 0;
@@ -2565,7 +2572,10 @@
     }
     // ---- 永久基因遗物加成 ----
     getRelicBonuses() {
-      return computeRelicBonuses(this.state.relics);
+      if (this._cache.relicBonuses?.rev === this._rev)
+        return this._cache.relicBonuses.val;
+      let val = computeRelicBonuses(this.state.relics);
+      return this._cache.relicBonuses = { rev: this._rev, val }, val;
     }
     // ---- 生态盘与派遣可用份数管理 ----
     getBoardCapacity() {
@@ -2574,37 +2584,17 @@
     isOnBoard(id) {
       return this.state.board.includes(id);
     }
-    getBusyCount(id) {
-      let busy = 0;
+    _getBusyMap() {
+      if (this._cache.busyMap?.rev === this._rev)
+        return this._cache.busyMap.val;
+      let map = {};
       for (let exp of this.state.expeditions || [])
         if (exp.status === "running" || exp.status === "completed")
           for (let aid of exp.assigned || [])
-            aid === id && busy++;
-      return busy;
+            map[aid] = (map[aid] || 0) + 1;
+      return this._cache.busyMap = { rev: this._rev, val: map }, map;
+    }
+    getBusyCount(id) {
+      return this._getBusyMap()[id] || 0;
     }
     getAvailableCopiesForAction(id) {
-      return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id));
-    }
-    getAvailableForExpedition(id) {
-      let protectBoard = this.isOnBoard(id) ? 1 : 0;
-      return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id) - protectBoard);
-    }
-    getBoardEvaluation() {
-      let affCounts = this.getAffinityCounts();
-      return evaluateBoard(this.state.board, {
-        cardById: this.cardById,
-        getBestOwnedVariant: (id) => this.getBestOwnedVariant(id),
-        variantById: this.variantById,
-        getCardAffinityMultiplier: (card) => this.getCardAffinityMultiplier(card, affCounts),
-        highestUnlockedStage: Math.max(1, this.getHighestUnlockedStage())
-      });
-    }
-    _syncBoardPreset() {
-      this.state.presets[this.state.activePreset || 0] = [...this.state.board];
-    }
-    getCardRate(id, affCounts = null, boardEval = null) {
-      let best = this.getBestOwnedVariant(id);
-      if (!best || this.getAvailableCopiesForAction(id) <= 0) return 0;
-      let ev = boardEval || this.getBoardEvaluation();
-      if (ev.rateById[id] !== void 0)
-        return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus);

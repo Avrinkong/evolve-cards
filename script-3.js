@@ -1,3 +1,90 @@
+    "\u98DF\u7269\u94FE\u9876\u70B9\xB7\u539F\u521D\u9738\u4E3B": "Apex Sovereign",
+    \u751F\u547D\u8109\u51B2: "Vital Pulse",
+    \u7535\u5F27\u7A81\u523A: "Arc Thrust",
+    \u6F6E\u6C50\u5C4F\u969C: "Tide Barrier",
+    \u7194\u5CA9\u7206\u88C2: "Lava Burst",
+    \u6676\u7532\u91CD\u649E: "Crystal Slam",
+    \u661F\u8F89\u5760\u51FB: "Starfall",
+    \u57FA\u56E0\u5171\u9E23: "Gene Pulse",
+    "\u5E38\u89C4\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u707E\u5384\u673A\u5236\u3002": "Standard predator with no extra calamity.",
+    "\u4E2D\u5C42\u5B88\u536B\uFF1A\u6BCF 2 \u56DE\u5408\u653B\u51FB +10%\u3002": "Mid-floor guardian: +10% ATK every 2 turns.",
+    "\u5854\u9876\u9738\u4E3B\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u3002": "Apex sovereign: AoE sweep every 2 turns.",
+    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\u3002": "Elite floor: regenerates 5% HP every 2 turns.",
+    // === 常见里程碑与阶段描述 ===
+    \u521D\u6D89\u751F\u547D\u6C64: "First Soup Pull",
+    \u539F\u6838\u89C9\u9192: "Prokaryotic Dawn",
+    \u771F\u6838\u98DE\u8DC3: "Eukaryotic Leap",
+    \u591A\u7EC6\u80DE\u96C6\u7ED3: "Multicellular Surge",
+    \u5BD2\u6B66\u7EAA\u4E4B\u738B: "Cambrian Ruler",
+    \u767B\u9646\u5148\u950B: "Landfall Pioneer",
+    \u6587\u660E\u66D9\u5149: "Dawn of Civilization",
+    \u661F\u9645\u5F81\u9014: "Interstellar Voyage",
+    \u89E6\u53CA\u5947\u70B9: "Touch the Singularity",
+    \u5168\u7269\u79CD\u5927\u5E08: "Master Collector",
+    \u5B58\u6863\u7BA1\u7406: "Save Management",
+    \u9636\u6BB5\u91CC\u7A0B\u7891: "Era Milestones",
+    \u5168\u90E8\u9886\u53D6: "Claim All",
+    \u53EF\u9886\u53D6: "Ready",
+    \u6F14\u5316\u8DEF\u7EBF\u56FE: "Evolution Roadmap",
+    \u4EC5\u9650\u5408\u6210: "Craft Only",
+    \u5408\u6210\u914D\u65B9: "Recipe",
+    \u4E0B\u6E38\u8FDB\u5316: "Evolves Into",
+    \u4EA7\u51FA\u901F\u5EA6: "Output/s",
+    \u62E5\u6709\u6570\u91CF: "Copies Owned",
+    \u6700\u4F73\u53D8\u4F53: "Best Variant",
+    \u4E2A\u4F53\u7279\u6027: "Trait",
+    // === 从短词正则迁入 PHRASES 的多字词条（仅在长句之后执行） ===
+    \u70ED\u5BC2\u589E\u538B: "Entropy surge",
+    \u72C2\u66B4\u589E\u4F24: "Enrage",
+    \u5168\u961F\u56DE\u590D: "Team heal",
+    \u53EF\u91CD\u590D\u9009: "repeatable",
+    \u5148\u901A\u8FC7: "Unlock via ",
+    \u540E\u5F00\u653E: "",
+    \u5DF2\u6536\u96C6: "Collected",
+    \u5F53\u524D\u6301\u6709: "Owned",
+    \u5269\u4F59: "Left",
+    \u5B8C\u6210: "Done",
+    \u6682\u65E0: "None",
+    \u52A0\u8F7D\u4E2D: "Loading",
+    \u9700\u8981: "Requires",
+    \u6D88\u8017: "Cost",
+    \u4EA7\u51FA: "Output",
+    \u52A0\u6210: "Bonus",
+    \u500D\u7387: "Mult",
+    \u6982\u7387: "Odds",
+    \u786E\u5B9A: "OK",
+    \u63D0\u793A: "Tip",
+    \u8BF4\u660E: "Info",
+    \u5956\u52B1: "Reward",
+    \u51B7\u5374: "CD",
+    \u4ECA\u65E5: "Today",
+    \u6BCF\u65E5: "Daily",
+    \u6628\u5929: "Yesterday",
+    \u597D\u53CB: "Friend",
+    \u9080\u8BF7: "Invite",
+    \u5206\u4EAB: "Share",
+    \u5DF2\u590D\u5236: "Copied",
+    \u590D\u5236: "Copy",
+    \u5BFC\u51FA: "Export",
+    \u5BFC\u5165: "Import",
+    \u7C98\u8D34: "Paste",
+    \u4FDD\u5B58: "Save",
+    \u5220\u9664: "Delete",
+    \u5F00\u542F: "Open",
+    \u6D3E\u9063: "Expedition",
+    \u4E0A\u9635: "Deploy",
+    \u5F00\u59CB: "Start",
+    \u7ED3\u675F: "End",
+    \u4E0B\u4E00\u5C42: "Next Floor",
+    \u9000\u51FA: "Sign Out",
+    \u8D26\u53F7: "Account",
+    \u7528\u6237\u540D: "Username",
+    \u6635\u79F0: "Nickname",
+    \u5BC6\u7801: "Password",
+    \u5934\u50CF: "Avatar",
+    \u5B58\u6863: "Save",
+    \u5361\u5305: "Pack",
+    \u5361\u724C: "Card",
     \u7269\u79CD: "Species",
     \u56FE\u9274: "Codex",
     \u8C31\u7CFB: "Affinity",
@@ -106,7 +193,7 @@
     [/、/g, ", "]
   ];
   function initI18n(cardsData2, lang = null) {
-    currentLang = lang || detectLang(), typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en"), cardNameMap = /* @__PURE__ */ new Map();
+    currentLang = lang || detectLang(), trCache.clear(), typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en"), cardNameMap = /* @__PURE__ */ new Map();
     let dict = { ...PHRASES, ...EXTRA_PHRASES };
     if (cardsData2?.cards)
       for (let c of cardsData2.cards)
@@ -117,7 +204,7 @@
     return currentLang;
   }
   function setLang(lang) {
-    currentLang = lang === "zh" ? "zh" : "en";
+    currentLang = lang === "zh" ? "zh" : "en", trCache.clear();
     try {
       localStorage.setItem(LANG_STORAGE_KEY, currentLang);
     } catch {
@@ -126,11 +213,14 @@
   }
   function tr(text) {
     if (currentLang !== "en" || text == null) return String(text ?? "");
-    let out = String(text);
-    if (!/[\u4e00-\u9fff]/.test(out)) return out;
-    let wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    if (wsMatch && exactMap.has(wsMatch[2]))
-      return wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
+    let raw = String(text);
+    if (!/[\u4e00-\u9fff]/.test(raw)) return raw;
+    if (trCache.has(raw)) return trCache.get(raw);
+    let out = raw, wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (wsMatch && exactMap.has(wsMatch[2])) {
+      let exactRes = wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
+      return trCache.size > 2500 && trCache.clear(), trCache.set(raw, exactRes), exactRes;
+    }
     for (let [re, rep] of SENTENCE_REGEX_RULES)
       re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
     if (/[\u4e00-\u9fff]/.test(out))
@@ -140,8 +230,8 @@
       for (let [re, rep] of UNIT_AND_FALLBACK_REGEX_RULES)
         re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
     out = out.replace(/：/g, ": ").replace(/，/g, ", ").replace(/。/g, ". ").replace(/；/g, "; ").replace(/！/g, "! ").replace(/（/g, " (").replace(/）/g, ")").replace(/「/g, '"').replace(/」/g, '"').replace(/、/g, ", ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
-    let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "";
-    return leadWs + out.trim() + trailWs;
+    let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "", finalRes = leadWs + out.trim() + trailWs;
+    return trCache.size > 2500 && trCache.clear(), trCache.set(raw, finalRes), finalRes;
   }
   function translateShareText(shareLink, inviteCode, discoveredCount = 0) {
     return currentLang === "zh" ? [
@@ -246,6 +336,8 @@
     dailySquad: [],
     tutorialModal: { open: !1, tab: "quickstart", slide: 0 },
     lastTutKey: "",
+    lastMetricsRev: -1,
+    metricsTick: 0,
     dailySquadDate: "",
     pendingRefCode: "",
     globalBoard: null,
@@ -346,11 +438,42 @@
       for (let b of newBadges)
         toast(`\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A${b.icon}\u300C${b.name}\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09`, "gold");
   }
+  function setTextIfChanged(el, text) {
+    el && el.textContent !== text && (el.textContent = text);
+  }
+  function locText(zh) {
+    return getLang() === "en" ? tr(zh) : zh;
+  }
+  function renderLockedMiniBackHtml(card) {
+    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span>\u2726</span></div>`;
+  }
+  function renderLockedCardBackHtml(card, { clickable = !0 } = {}) {
+    let eraText = getLang() === "en" ? tr(card.eraZh) : card.eraZh;
+    return `
+    <div class="tcg-card locked tcg-card-back ${clickable ? "clickable" : ""}" style="--rc:${card.color}" data-card-id="${card.id}">
+      <div class="card-back-inner">
+        <div class="card-back-frame">
+          <div class="card-back-top">
+            <span class="badge rarity">${card.rarity}</span>
+            <span class="card-back-stage">S${card.stage}</span>
+          </div>
+          <div class="card-back-crest" aria-hidden="true">
+            <span class="card-back-star">\u2726</span>
+          </div>
+          <div class="card-back-foot">
+            <div class="card-back-q">\uFF1F\uFF1F\uFF1F</div>
+            <div class="card-back-era">${escapeHtml(eraText)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  }
   function syncAccountButton() {
     let btn = document.getElementById("btnAccount");
     if (!btn || !accountMgr) return;
     let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
-    user ? (btn.className = "account-pill logged", btn.textContent = `${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`) : (btn.className = "account-pill", btn.textContent = `\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`);
+    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
   }
   function reloadEngineForCurrentAccount() {
     engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
@@ -396,6 +519,8 @@
         </div>
       </div>
     `;
+    if (locked)
+      return renderLockedCardBackHtml(card, { clickable });
     let leftBadge = `<span class="badge rarity">${card.rarity}</span>`, rightBadges = [];
     return isNew && rightBadges.push('<span class="badge new">NEW</span>'), !locked && v !== "normal" && rightBadges.push(`<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>`), `
     <div class="${cls}" style="--rc:${card.color}" data-card-id="${card.id}">
@@ -447,8 +572,11 @@
       ui.showAllRes = !ui.showAllRes, buildResBar();
     });
   }
-  function updateLiveMetrics() {
+  function updateLiveMetrics({ full = !0 } = {}) {
     if (!engine) return;
+    ui.metricsTick = (ui.metricsTick || 0) + 1;
+    let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
+    doHeavy && (ui.lastMetricsRev = engine._rev);
     let rates = engine.getProductionRates(), shown = document.querySelectorAll("[data-res-chip]").length, shouldShow = engine.resList.filter(
       (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
     ).length;
@@ -457,26 +585,17 @@
     else
       for (let r of engine.resList) {
         let valEl = document.querySelector(`[data-res-val="${r.id}"]`), rateEl = document.querySelector(`[data-res-rate="${r.id}"]`);
-        if (valEl && (valEl.textContent = fmtNum(engine.state.res[r.id] || 0)), rateEl) {
+        if (setTextIfChanged(valEl, fmtNum(engine.state.res[r.id] || 0)), rateEl) {
           let v = rates[r.id] || 0;
-          rateEl.textContent = `+${fmtNum(v)}/s`, rateEl.classList.toggle("zero", v <= 0);
+          setTextIfChanged(rateEl, `+${fmtNum(v)}/s`), rateEl.classList.toggle("zero", v <= 0);
         }
       }
     let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
-    if (document.getElementById("badgeFree").classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
+    if (document.getElementById("badgeFree")?.classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
       ui.soupFreeReady = !0, renderPacksView();
       return;
     }
     ui.soupFreeReady = isFreeReady;
-    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
-    badgeCraft.textContent = craftable, badgeCraft.classList.toggle("hidden", craftable === 0);
-    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
-    badgeEco && (badgeEco.textContent = doneExp, badgeEco.classList.toggle("hidden", doneExp === 0));
-    let badgeTrials = document.getElementById("badgeTrials");
-    if (badgeTrials) {
-      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
-      badgeTrials.textContent = cnt, badgeTrials.classList.toggle("hidden", !cnt);
-    }
     let bred = engine.drainBreedEvents();
     if (bred.length === 1) {
       let ev = bred[0];
@@ -491,18 +610,21 @@
         let ev = engine.getBoardEvaluation();
         if (ev.verdantBreedInterval > 0) {
           let rem = Math.max(0, ev.verdantBreedInterval - (engine.state.breedTimer || 0));
-          breedEl.textContent = `\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`;
+          setTextIfChanged(breedEl, locText(`\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`));
         } else
-          breedEl.textContent = "";
+          setTextIfChanged(breedEl, "");
       }
       for (let exp of engine.getExpeditions()) {
         let cardEl = document.querySelector(`.exp-card[data-exp-uid="${exp.uid}"]`);
         if (cardEl) {
           if (exp.status === "running") {
             let remSec = Math.max(0, (exp.durationSec - exp.elapsedSec) / (exp.speedMult || 1)), pct = Math.min(100, exp.elapsedSec / exp.durationSec * 100), bar = cardEl.querySelector("[data-exp-bar]");
-            bar && (bar.style.width = `${pct.toFixed(1)}%`);
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
             let txt = cardEl.querySelector("[data-exp-timer]");
-            txt && (txt.textContent = `\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`);
+            setTextIfChanged(txt, locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`));
           } else if (exp.status === "completed" && !cardEl.classList.contains("done")) {
             renderEcoView();
             return;
@@ -510,16 +632,25 @@
         }
       }
     }
-    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
-    badgeMilestone && (badgeMilestone.textContent = claimableMilestones, badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
-    let summary = engine.getCollectionSummary();
-    document.getElementById("badgeCodex").textContent = `${summary.discovered}/${summary.total}`, syncAccountButton();
-    let btnCat = document.getElementById("btnCatalyze");
-    btnCat && (btnCat.textContent = `\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`);
     let timerEl = document.querySelector('[data-free-timer="soup"]');
-    if (timerEl && (timerEl.textContent = isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
-      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", pack = engine.packById[pid];
-      isTicket ? btn.disabled = engine.getTicketCount(pid) < 1 : isFree ? btn.disabled = engine.getFreePackCooldownMs(pid) !== 0 : btn.disabled = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times);
+    if (timerEl && setTextIfChanged(timerEl, locText(isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`)), !doHeavy) return;
+    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
+    badgeCraft && (setTextIfChanged(badgeCraft, String(craftable)), badgeCraft.classList.toggle("hidden", craftable === 0));
+    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
+    badgeEco && (setTextIfChanged(badgeEco, String(doneExp)), badgeEco.classList.toggle("hidden", doneExp === 0));
+    let badgeTrials = document.getElementById("badgeTrials");
+    if (badgeTrials) {
+      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
+      setTextIfChanged(badgeTrials, cnt), badgeTrials.classList.toggle("hidden", !cnt);
+    }
+    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
+    badgeMilestone && (setTextIfChanged(badgeMilestone, String(claimableMilestones)), badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
+    let summary = engine.getCollectionSummary();
+    setTextIfChanged(document.getElementById("badgeCodex"), `${summary.discovered}/${summary.total}`), syncAccountButton();
+    let btnCat = document.getElementById("btnCatalyze");
+    if (btnCat && setTextIfChanged(btnCat, locText(`\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`)), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
+      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", pack = engine.packById[pid], dis;
+      isTicket ? dis = engine.getTicketCount(pid) < 1 : isFree ? dis = engine.getFreePackCooldownMs(pid) !== 0 : dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times), btn.disabled !== dis && (btn.disabled = dis);
     }), syncTutorialBadgeAndDock(), ui.tab === "evolve") {
       let craftableNow = 0;
       document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
@@ -527,18 +658,21 @@
         if (!st) return;
         st.canCraft && craftableNow++, cardEl.classList.toggle("ready", st.canCraft);
         let progBar = cardEl.querySelector("[data-evo-prog]");
-        progBar && (progBar.style.width = `${Math.round(st.progress * 100)}%`);
+        if (progBar) {
+          let w = `${Math.round(st.progress * 100)}%`;
+          progBar.style.width !== w && (progBar.style.width = w);
+        }
         let progTxt = cardEl.querySelector("[data-evo-prog-txt]");
-        progTxt && (progTxt.textContent = `${Math.round(st.progress * 100)}%`);
+        setTextIfChanged(progTxt, `${Math.round(st.progress * 100)}%`);
         let cost = st.costs[0], costWrap = cardEl.querySelector("[data-evo-cost]");
         costWrap && (costWrap.classList.toggle("ok", cost.ok), costWrap.classList.toggle("lack", !cost.ok));
         let haveEl = cardEl.querySelector("[data-evo-have]");
-        haveEl && (haveEl.textContent = `\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09`);
+        setTextIfChanged(haveEl, locText(`\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09`));
         let craftBtn = cardEl.querySelector('[data-craft][data-times="1"]');
-        craftBtn && (craftBtn.disabled = !st.canCraft, craftBtn.classList.toggle("good", st.canCraft));
+        craftBtn && (craftBtn.disabled !== !st.canCraft && (craftBtn.disabled = !st.canCraft), craftBtn.classList.toggle("good", st.canCraft));
       });
       let onlyReadyBtn = document.getElementById("btnOnlyReady");
-      onlyReadyBtn && (onlyReadyBtn.textContent = `${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${craftable})`);
+      onlyReadyBtn && setTextIfChanged(onlyReadyBtn, locText(`${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${craftable})`));
     }
   }
   function renderPacksView() {
@@ -665,20 +799,18 @@
       </div>
       <button class="gold" id="btnQuickRedeemInvite">\u7ACB\u5373\u9886\u53D6\u65B0\u4EBA\u793C\u5305</button>
     </div>
-  ` : "";
+  ` : "", showCompactStarter = !tutSum.allClaimed && !tutSum.dismissed;
     main.innerHTML = `
     ${inviteBannerHtml}
     ${coachHtml}
     ${eraRibbonHtml}
     ${milestoneHtml}
-    <div class="starter-banner">
+    <div class="starter-banner ${showCompactStarter ? "compact" : ""}">
       <div>
-        <div style="font-weight:700;font-size:15px">
-          ${summary.discovered === 0 ? "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427" : `\u5F53\u524D\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21`}
+        <div style="font-weight:700;font-size:${showCompactStarter ? "13.5px" : "15px"}">
+          ${showCompactStarter ? `\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21` : summary.discovered === 0 ? "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427" : `\u5F53\u524D\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21`}
         </div>
-        <div class="muted" style="font-size:12px;margin-top:2px">
-          \u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002
-        </div>
+        ${showCompactStarter ? "" : '<div class="muted" style="font-size:12px;margin-top:2px">\u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002</div>'}
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="gold" id="btnCatalyze">\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA</button>
@@ -1079,7 +1211,7 @@
               <div class="roadmap-samples">
                 ${row.sampleCards.map(
         (sc) => isTextMode2() ? `<button class="text-sample-chip ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}">${sc.discovered ? escapeHtml(sc.zh) : "???"}</button>` : `<div class="roadmap-sample ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}" title="${sc.discovered ? sc.zh : "\u672A\u53D1\u73B0\u7269\u79CD"}">
-                      <img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">
+                      ${sc.discovered ? `<img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">` : renderLockedMiniBackHtml(sc)}
                     </div>`
       ).join("")}
               </div>
@@ -1482,7 +1614,7 @@
         let pLocked = !engine.isDiscovered(p.id);
         return `
         <div class="ing-slot ${p.ok ? "ok" : "lack"}" data-inspect="${p.id}" title="\u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F">
-          <div class="ing-thumb ${pLocked ? "locked" : ""}" style="--rc:${p.card.color}">${imgTag(p.card)}</div>
+          <div class="ing-thumb ${pLocked ? "locked" : ""}" style="--rc:${p.card.color}">${pLocked ? renderLockedMiniBackHtml(p.card) : imgTag(p.card)}</div>
           <div class="ing-info">
             <div class="ing-name">${pLocked ? `\uFF1F\uFF1F\uFF1F(${p.card.rarity})` : p.card.zh}</div>
             <div class="ing-cnt ${p.ok ? "ok" : "lack"}">${p.have} / ${p.need} \u5F20${p.busy > 0 ? ` <span class="muted">(\u6D3E${p.busy})</span>` : ""}</div>
@@ -1495,7 +1627,7 @@
       <div class="evo-card ${st.canCraft ? "ready" : ""}" data-evo-id="${c.id}">
         <div class="evo-top">
           <div class="evo-thumb ${locked ? "locked" : ""}" style="--rc:${c.color}" data-inspect="${c.id}">
-            ${imgTag(c)}
+            ${locked ? renderLockedMiniBackHtml(c) : imgTag(c)}
           </div>
           <div style="min-width:0;flex:1">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -1687,8 +1819,8 @@
     let locked = !engine.isDiscovered(cardId), entry = engine.getEntry(cardId), best = engine.getBestOwnedVariant(cardId), affMult = engine.getCardAffinityMultiplier(card), realRate = engine.getCardRate(cardId), overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
     box.style.maxWidth = "", box.style.width = "";
     let dropPacks = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => `${p.zh} (${(p.odds[card.rarity] * 100).toFixed(p.odds[card.rarity] < 0.01 ? 1 : 0)}%)`), nodeHtml = (c, extra = "", isCurrent = !1) => {
-      let cLocked = !engine.isDiscovered(c.id);
-      return isCurrent ? `<div class="lineage-node current ${cLocked ? "locked" : ""}" style="--rc:${c.color}">${imgTag(c)}<span><b>${cLocked ? "\uFF1F\uFF1F\uFF1F" : c.zh}</b></span></div>` : `<button class="lineage-node ${cLocked ? "locked" : ""}" style="--rc:${c.color}" data-jump-card="${c.id}">${imgTag(c)}<span>${cLocked ? `${c.rarity} ???` : c.zh}${extra}</span></button>`;
+      let cLocked = !engine.isDiscovered(c.id), thumb = cLocked ? renderLockedMiniBackHtml(c) : imgTag(c);
+      return isCurrent ? `<div class="lineage-node current ${cLocked ? "locked" : ""}" style="--rc:${c.color}">${thumb}<span><b>${cLocked ? "\uFF1F\uFF1F\uFF1F" : c.zh}</b></span></div>` : `<button class="lineage-node ${cLocked ? "locked" : ""}" style="--rc:${c.color}" data-jump-card="${c.id}">${thumb}<span>${cLocked ? `${c.rarity} ???` : c.zh}${extra}</span></button>`;
     }, parentsHtml = card.recipe ? card.recipe.parents.map((p) => {
       let pc = engine.cardById[p.id];
       return nodeHtml(pc, ` (${engine.getTotalCopies(p.id)}/${p.copies})`);
@@ -1716,6 +1848,19 @@
         <dt>\u5F00\u5305\u6765\u6E90</dt><dd style="font-size:12px">${dropPacks.length ? dropPacks.join("\u3001") : "\u4EC5\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u83B7\u5F97\uFF08\u4E0D\u53EF\u5F00\u5305\uFF09"}</dd>
       </dl>
 
+      ${locked ? `
+        <div class="detail-unlock-box" data-no-i18n="1">
+          <div style="font-weight:800;font-size:13px">${getLang() === "en" ? "\u{1F513} How to Unlock" : "\u{1F513} \u5982\u4F55\u89E3\u9501\u8FD9\u5F20\u5361"}</div>
+          <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5">
+            ${dropPacks.length ? getLang() === "en" ? `Drops from Packs: ${escapeHtml(tr(dropPacks.join(", ")))}` : `\u53EF\u901A\u8FC7\u4EE5\u4E0B\u5361\u5305\u62BD\u53D6\uFF1A${escapeHtml(dropPacks.join("\u3001"))}` : getLang() === "en" ? `Craft-Only species: fuse the 2 parent species below in Evolve (Stage ${card.stage}).` : `\u4EC5\u9650\u5408\u6210\u8FDB\u5316\uFF1A\u96C6\u9F50\u4E0B\u65B9 2 \u79CD\u4EB2\u4EE3\u7269\u79CD\u5E76\u5728\u300C\u5408\u6210\u8FDB\u5316\u300D\u7B2C ${card.stage} \u9636\u878D\u5408\u89E3\u9501\u3002`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            ${dropPacks.length ? `<button class="primary" type="button" id="btnDetailGoPacks">${getLang() === "en" ? "Go to Packs" : "\u524D\u5F80\u5F00\u5361\u5305"}</button>` : ""}
+            ${card.recipe ? `<button class="primary" type="button" id="btnGoEvolveTop">${getLang() === "en" ? `Go to Evolve S${card.stage}` : `\u524D\u5F80\u7B2C ${card.stage} \u9636\u5408\u6210`}</button>` : ""}
+          </div>
+        </div>
+      ` : ""}
+
       <div style="margin-top:10px">
         <div class="muted" style="font-size:12px">\u8FDB\u5316\u8C31\u7CFB\u94FE\uFF08\u70B9\u51FB\u8282\u70B9\u8DF3\u8F6C\uFF09\uFF1A</div>
         <div class="lineage-flow">
@@ -1735,6 +1880,14 @@
     </div>
   `, overlay.classList.remove("hidden"), document.getElementById("btnCloseDetail").onclick = () => overlay.classList.add("hidden"), box.querySelectorAll("[data-jump-card]").forEach((btn) => {
       btn.onclick = () => openCardDetail(btn.dataset.jumpCard);
+    });
+    let goPacks = document.getElementById("btnDetailGoPacks");
+    goPacks && (goPacks.onclick = () => {
+      overlay.classList.add("hidden"), switchTab("packs");
+    });
+    let goEvoTop = document.getElementById("btnGoEvolveTop");
+    goEvoTop && (goEvoTop.onclick = () => {
+      overlay.classList.add("hidden"), ui.evolveStage = card.stage, ui.evolveOnlyReady = !1, switchTab("evolve");
     });
     let goEvo = document.getElementById("btnGoEvolve");
     goEvo && (goEvo.onclick = () => {
@@ -3112,7 +3265,7 @@
     ui.tab === "packs" ? renderPacksView() : ui.tab === "eco" ? renderEcoView() : ui.tab === "trials" ? renderTrialsView() : ui.tab === "roadmap" ? renderRoadmapView() : ui.tab === "evolve" ? renderEvolveView() : ui.tab === "codex" ? renderCodexView() : ui.tab === "stats" && renderStatsView(), mountTutorialChrome();
   }
   function switchTab(tab) {
-    ui.tab = tab, tab === "roadmap" && engine?.markRoadmapVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics();
+    ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 });
   }
   function bindHotkeys() {
     window.addEventListener("keydown", (e) => {
@@ -3212,29 +3365,5 @@
     });
     let last = performance.now(), saveAcc = 0, cloudAcc = 0;
     setInterval(() => {
+      if (document.hidden) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics(), saveAcc += dt, cloudAcc += dt, saveAcc >= 5 && (saveAcc = 0, engine.save()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
-    }, 200), window.addEventListener("beforeunload", () => {
-      engine.save(), maybeCloudSave(!0);
-    });
-  }
-  typeof document < "u" && document.getElementById("mainView") && !document.getElementById("evolveGameRoot") && !document.body.classList.contains("is-site-body") && !window.__EVOLVE_MANUAL_BOOT__ && boot().catch((err) => {
-    let mv = document.getElementById("mainView");
-    mv && (mv.innerHTML = `<div class="box danger">${escapeHtml(tr("\u52A0\u8F7D\u5931\u8D25"))}\uFF1A${escapeHtml(err.message)}</div>`);
-  });
-
-  // gefei/entry.js
-  if (document.getElementById("evolveGameRoot")) {
-    try {
-      localStorage.getItem("evolve_cards_theme_v1") === "light" && (document.documentElement.dataset.theme = "light");
-      let p = new URLSearchParams(location.search), m = p.get("mode"), t = p.get("text");
-      (m === "text" || t === "1" || m !== "visual" && t !== "0" && localStorage.getItem("evolve_cards_text_mode_v1") === "1") && (document.documentElement.dataset.textMode = "1");
-    } catch {
-    }
-    boot(cards_gefei_default).catch((err) => {
-      let mv = document.getElementById("mainView");
-      mv && (mv.innerHTML = `<div class="box danger">Failed to load game: ${String(err?.message || err)}</div>`);
-    });
-  } else
-    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", initSiteShell) : initSiteShell();
-})();

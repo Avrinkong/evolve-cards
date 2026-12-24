@@ -1,7 +1,36 @@
+      return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id));
+    }
+    getAvailableForExpedition(id) {
+      let protectBoard = this.isOnBoard(id) ? 1 : 0;
+      return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id) - protectBoard);
+    }
+    getBoardEvaluation() {
+      if (this._cache.boardEval?.rev === this._rev)
+        return this._cache.boardEval.val;
+      let affCounts = this.getAffinityCounts(), val = evaluateBoard(this.state.board, {
+        cardById: this.cardById,
+        getBestOwnedVariant: (id) => this.getBestOwnedVariant(id),
+        variantById: this.variantById,
+        getCardAffinityMultiplier: (card) => this.getCardAffinityMultiplier(card, affCounts),
+        highestUnlockedStage: Math.max(1, this.getHighestUnlockedStage())
+      });
+      return this._cache.boardEval = { rev: this._rev, val }, val;
+    }
+    _syncBoardPreset() {
+      this.state.presets[this.state.activePreset || 0] = [...this.state.board];
+    }
+    getCardRate(id, affCounts = null, boardEval = null) {
+      let best = this.getBestOwnedVariant(id);
+      if (!best || this.getAvailableCopiesForAction(id) <= 0) return 0;
+      let ev = boardEval || this.getBoardEvaluation();
+      if (ev.rateById[id] !== void 0)
+        return ev.rateById[id] * (1 + this.getRelicBonuses().boardRateBonus);
       let card = this.cardById[id], vMult = this.variantById[best]?.mult || 1, affMult = this.getCardAffinityMultiplier(card, affCounts), high = this.getHighestUnlockedStage(), benchFactor = high >= 4 && card.stage <= high - 2 ? 0.35 : 0.15;
       return card.rate * vMult * affMult * benchFactor;
     }
     getProductionRates() {
+      if (this._cache.prodRates?.rev === this._rev)
+        return this._cache.prodRates.val;
       let rates = Object.fromEntries(this.resList.map((r) => [r.id, 0])), affCounts = this.getAffinityCounts(), ev = this.getBoardEvaluation();
       for (let c of this.data.cards) {
         let r = this.getCardRate(c.id, affCounts, ev);
@@ -14,7 +43,7 @@
           highRes && rates[highRes] !== void 0 && (rates[highRes] += ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * ev.astralOverflowRatio);
         }
       }
-      return rates;
+      return this._cache.prodRates = { rev: this._rev, val: rates }, rates;
     }
     getBoardRateSummary() {
       let ev = this.getBoardEvaluation(), relicBoardMult = 1 + this.getRelicBonuses().boardRateBonus, affCounts = this.getAffinityCounts(), benchTotal = 0;
@@ -205,6 +234,8 @@
       return this._breedEvents = [], out;
     }
     getCollectionSummary() {
+      if (this._cache.collectionSummary?.rev === this._rev)
+        return this._cache.collectionSummary.val;
       let discovered = 0, totalCopies = 0, variantHits = { shiny: 0, mutant: 0, primal: 0 }, byStage = {};
       for (let t of this.data.tiers) byStage[t.stage] = { discovered: 0, total: 0 };
       for (let c of this.data.cards) {
@@ -212,7 +243,8 @@
         let e = this.state.cards[c.id];
         e?.discovered && (discovered++, byStage[c.stage].discovered++), e && (totalCopies += this.getTotalCopies(c.id), variantHits.shiny += e.shiny || 0, variantHits.mutant += e.mutant || 0, variantHits.primal += e.primal || 0);
       }
-      return { discovered, total: this.data.cards.length, totalCopies, variantHits, byStage };
+      let val = { discovered, total: this.data.cards.length, totalCopies, variantHits, byStage };
+      return this._cache.collectionSummary = { rev: this._rev, val }, val;
     }
     // ---- 挂机、派遣计时、生机繁衍与离线收益 ----
     tick(dtSeconds) {
@@ -221,7 +253,7 @@
       for (let [k, v] of Object.entries(rates))
         v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v * eff);
       for (let exp of this.state.expeditions || [])
-        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed"));
+        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", this._touch()));
       let ev = this.getBoardEvaluation();
       if (ev.verdantBreedInterval > 0 && ev.slots.length > 0) {
         this.state.breedTimer = (this.state.breedTimer || 0) + eff;
@@ -257,10 +289,12 @@
       return this.state.lastTick = now, !any && completedOffline === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, gained });
     }
     getHighestUnlockedStage() {
+      if (this._cache.highestStage?.rev === this._rev)
+        return this._cache.highestStage.val;
       let maxStage = 0;
       for (let c of this.data.cards)
         this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
-      return maxStage;
+      return this._cache.highestStage = { rev: this._rev, val: maxStage }, maxStage;
     }
     getMilestonesStatus() {
       let claimedSet = new Set(this.state.claimedMilestones || []);
@@ -296,6 +330,9 @@
     }
     markRoadmapVisited() {
       this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), this.state.tutorial.roadmapVisited || (this.state.tutorial.roadmapVisited = !0, this.save());
+    }
+    markEcoVisited() {
+      this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), this.state.tutorial.ecoVisited || (this.state.tutorial.ecoVisited = !0, this.save());
     }
     setTutorialPref({ minimized, dismissed } = {}) {
       this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), typeof minimized == "boolean" && (this.state.tutorial.minimized = minimized), typeof dismissed == "boolean" && (this.state.tutorial.dismissed = dismissed), this.save();
@@ -638,9 +675,27 @@
       };
     }
     getCraftableCount() {
-      let n = 0;
-      for (let c of this.data.cards)
-        c.recipe && this.getRecipeStatus(c.id).canCraft && n++;
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), busyMap = this._getBusyMap(), res = this.state.res, n = 0;
+      for (let i = 0; i < this._recipeCards.length; i++) {
+        let rec = this._recipeCards[i].recipe, ok = !0;
+        for (let j = 0; j < rec.parents.length; j++) {
+          let p = rec.parents[j], e = this.state.cards[p.id];
+          if ((e ? (e.normal || 0) + (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) : 0) - (busyMap[p.id] || 0) < p.copies) {
+            ok = !1;
+            break;
+          }
+        }
+        if (ok) {
+          for (let rk in rec.cost) {
+            let need = Math.max(1, Math.round(rec.cost[rk] * (1 - discount)));
+            if ((res[rk] || 0) < need) {
+              ok = !1;
+              break;
+            }
+          }
+          ok && n++;
+        }
+      }
       return n;
     }
     consumeCopiesLowestFirst(id, need) {
@@ -1296,7 +1351,7 @@
     if (canvas && ctx) return !0;
     if (typeof document > "u" || (canvas = document.getElementById("fxCanvas"), !canvas) || (ctx = canvas.getContext("2d"), !ctx)) return !1;
     let resize = () => {
-      let dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = window.innerWidth, h = window.innerHeight;
       canvas.width = Math.max(1, Math.floor(w * dpr)), canvas.height = Math.max(1, Math.floor(h * dpr)), canvas.style.width = w + "px", canvas.style.height = h + "px", ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     return resize(), window.addEventListener("resize", resize), !0;
@@ -1658,23 +1713,34 @@
     card && (card.style.removeProperty("--rx"), card.style.removeProperty("--ry"), card.style.removeProperty("--mx"), card.style.removeProperty("--my"), card.classList.remove("tilting"));
   }
   function attachCardTilt(root = document) {
-    tiltBound || (tiltBound = !0, root.addEventListener("pointermove", (e) => {
+    if (tiltBound) return;
+    tiltBound = !0;
+    let tiltRaf = null, pendingTilt = null, flushTilt = () => {
+      if (tiltRaf = null, !pendingTilt) return;
+      let { card, clientX, clientY } = pendingTilt;
+      if (pendingTilt = null, activeTiltCard && activeTiltCard !== card && (resetTilt(activeTiltCard), activeTiltCard = null), !card || !card.isConnected) return;
+      activeTiltCard = card;
+      let rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      let px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)), py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)), rx = (0.5 - py) * 22, ry = (px - 0.5) * 26;
+      card.style.setProperty("--rx", `${rx.toFixed(2)}deg`), card.style.setProperty("--ry", `${ry.toFixed(2)}deg`), card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`), card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`), card.classList.add("tilting");
+    };
+    root.addEventListener("pointermove", (e) => {
       if (isTextMode()) {
         activeTiltCard && (resetTilt(activeTiltCard), activeTiltCard = null);
         return;
       }
       let card = e.target && e.target.closest ? e.target.closest(".tcg-card.tiltable") : null;
-      if (activeTiltCard && activeTiltCard !== card && (resetTilt(activeTiltCard), activeTiltCard = null), !card) return;
-      activeTiltCard = card;
-      let rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      let px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)), py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)), rx = (0.5 - py) * 22, ry = (px - 0.5) * 26;
-      card.style.setProperty("--rx", `${rx.toFixed(2)}deg`), card.style.setProperty("--ry", `${ry.toFixed(2)}deg`), card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`), card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`), card.classList.add("tilting");
+      if (!card) {
+        activeTiltCard && (resetTilt(activeTiltCard), activeTiltCard = null), pendingTilt = null;
+        return;
+      }
+      pendingTilt = { card, clientX: e.clientX, clientY: e.clientY }, tiltRaf || (tiltRaf = requestAnimationFrame(flushTilt));
     }, { passive: !0 }), root.addEventListener("pointerleave", () => {
       activeTiltCard && (resetTilt(activeTiltCard), activeTiltCard = null);
     }), root.addEventListener("pointerout", (e) => {
       activeTiltCard && (!e.relatedTarget || !activeTiltCard.contains(e.relatedTarget)) && (resetTilt(activeTiltCard), activeTiltCard = null);
-    }, { passive: !0 }));
+    }, { passive: !0 });
   }
   function spawnFloatText(x, y, text, color = "#fbbf24") {
     if (isTextMode()) return;
@@ -1939,13 +2005,15 @@
       }), vibratePattern(maxTier >= 4 ? [35, 25, 65] : [25, 20, 40]), booster.classList.add("cap-fly"), setTimeout(() => {
         destroyed || onComplete();
       }, 300);
+    }, ensureLoop2 = () => {
+      !destroyed && !rafId2 && (rafId2 = requestAnimationFrame(loop));
     }, triggerAutoTear = () => {
-      tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"));
+      tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"), ensureLoop2());
     }, onWindowPointerMove = (e) => {
       let r = booster.getBoundingClientRect();
       if (!r.width || !r.height) return;
       let cx = r.left + r.width / 2, cy = r.top + r.height / 2, spanX = Math.max(220, window.innerWidth * 0.42), spanY = Math.max(220, window.innerHeight * 0.42);
-      targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now();
+      targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now(), ensureLoop2();
     }, onBoosterPointerDown = (e) => {
       if (!(tearing || completed)) {
         dragging = !0, dragMoved = !1, dragStartX = e.clientX;
@@ -1953,7 +2021,7 @@
           booster.setPointerCapture?.(e.pointerId);
         } catch {
         }
-        booster.classList.add("dragging");
+        booster.classList.add("dragging"), ensureLoop2();
       }
     }, onBoosterPointerMove = (e) => {
       if (!dragging || tearing || completed) return;
@@ -1961,20 +2029,20 @@
       if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
         tearDir = dx >= 0 ? 1 : -1;
         let r = booster.getBoundingClientRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
-        tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1);
+        tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
       }
     }, onBoosterPointerUp = () => {
-      dragging && (dragging = !1, booster.classList.remove("dragging"), !(tearing || completed) && (dragMoved ? tearCur >= 0.65 || tearTarget >= 0.65 ? (tearing = !0, tearTarget = 1) : (tearTarget = 0, lastSparkStep = 0) : triggerAutoTear()));
+      dragging && (dragging = !1, booster.classList.remove("dragging"), !(tearing || completed) && (dragMoved ? tearCur >= 0.65 || tearTarget >= 0.65 ? (tearing = !0, tearTarget = 1) : (tearTarget = 0, lastSparkStep = 0) : triggerAutoTear(), ensureLoop2()));
     };
     window.addEventListener("pointermove", onWindowPointerMove, { passive: !0 }), booster.addEventListener("pointerdown", onBoosterPointerDown), booster.addEventListener("pointermove", onBoosterPointerMove), booster.addEventListener("pointerup", onBoosterPointerUp), booster.addEventListener("pointercancel", onBoosterPointerUp);
-    let loop = (now) => {
-      if (destroyed) return;
+    let loop = () => {
+      if (rafId2 = null, destroyed) return;
       let goalX = targetNx, goalY = targetNy;
-      now - pointerMovedAt > 2600 && !dragging && (goalX = Math.sin(now * 12e-4) * 0.16, goalY = Math.cos(now * 9e-4) * 0.12), curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14;
+      curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14, Math.abs(goalX - curNx) < 4e-3 && (curNx = goalX), Math.abs(goalY - curNy) < 4e-3 && (curNy = goalY);
       let rotY = curNx * 24, rotX = -curNy * 18, tx = curNx * 10, ty = curNy * 8 + (tearing ? 10 * tearCur : 0), scale = completed ? 0.96 : dragging ? 1.03 : 1;
       booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`, booster.style.setProperty("--mx", `${(50 + curNx * 42).toFixed(1)}%`), booster.style.setProperty("--my", `${(50 + curNy * 42).toFixed(1)}%`), shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
       let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
-      if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 2e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
+      if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
         let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
         cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
         let clipPct = Math.min(100, tearCur * 88);
@@ -1985,9 +2053,9 @@
         let step = Math.floor(tearCur / 0.07);
         step > lastSparkStep && (lastSparkStep = step, emitSlitSparks(tearCur, tearing ? 8 : 5, tearing ? 4.4 : 3.2), vibratePattern(10));
       }
-      tearing && !completed && tearCur >= 0.94 && finalizeTear(), rafId2 = requestAnimationFrame(loop);
+      tearing && !completed && tearCur >= 0.94 && finalizeTear(), (dragging || tearing || Math.abs(targetNx - curNx) > 4e-3 || Math.abs(targetNy - curNy) > 4e-3 || Math.abs(tearTarget - tearCur) > 3e-3) && ensureLoop2();
     };
-    return rafId2 = requestAnimationFrame(loop), {
+    return ensureLoop2(), {
       triggerAutoTear,
       destroy() {
         destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
@@ -2783,7 +2851,7 @@
     }
     return "en";
   }
-  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), PHRASES = {
+  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), trCache = /* @__PURE__ */ new Map(), PHRASES = {
     // === 开卡包页完整句式（防拆节点与短词误伤） ===
     "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D": "Step 1: Tear open your free Primordial Soup Pack",
     "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u8FDB\u5316\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 prebiotic molecules to start generating RNA/s and unlock higher packs and evolution tiers.",
@@ -3267,90 +3335,3 @@
     \u7194\u5CA9\u7FBD\u9CDE\u9F99: "Magma Wyvern",
     \u96F7\u66B4\u89D2\u9CC4\u7FA4: "Storm Crocs",
     \u8F68\u9053\u5B88\u536B\u6838: "Orbital Sentinel",
-    "\u98DF\u7269\u94FE\u9876\u70B9\xB7\u539F\u521D\u9738\u4E3B": "Apex Sovereign",
-    \u751F\u547D\u8109\u51B2: "Vital Pulse",
-    \u7535\u5F27\u7A81\u523A: "Arc Thrust",
-    \u6F6E\u6C50\u5C4F\u969C: "Tide Barrier",
-    \u7194\u5CA9\u7206\u88C2: "Lava Burst",
-    \u6676\u7532\u91CD\u649E: "Crystal Slam",
-    \u661F\u8F89\u5760\u51FB: "Starfall",
-    \u57FA\u56E0\u5171\u9E23: "Gene Pulse",
-    "\u5E38\u89C4\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u707E\u5384\u673A\u5236\u3002": "Standard predator with no extra calamity.",
-    "\u4E2D\u5C42\u5B88\u536B\uFF1A\u6BCF 2 \u56DE\u5408\u653B\u51FB +10%\u3002": "Mid-floor guardian: +10% ATK every 2 turns.",
-    "\u5854\u9876\u9738\u4E3B\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u3002": "Apex sovereign: AoE sweep every 2 turns.",
-    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\u3002": "Elite floor: regenerates 5% HP every 2 turns.",
-    // === 常见里程碑与阶段描述 ===
-    \u521D\u6D89\u751F\u547D\u6C64: "First Soup Pull",
-    \u539F\u6838\u89C9\u9192: "Prokaryotic Dawn",
-    \u771F\u6838\u98DE\u8DC3: "Eukaryotic Leap",
-    \u591A\u7EC6\u80DE\u96C6\u7ED3: "Multicellular Surge",
-    \u5BD2\u6B66\u7EAA\u4E4B\u738B: "Cambrian Ruler",
-    \u767B\u9646\u5148\u950B: "Landfall Pioneer",
-    \u6587\u660E\u66D9\u5149: "Dawn of Civilization",
-    \u661F\u9645\u5F81\u9014: "Interstellar Voyage",
-    \u89E6\u53CA\u5947\u70B9: "Touch the Singularity",
-    \u5168\u7269\u79CD\u5927\u5E08: "Master Collector",
-    \u5B58\u6863\u7BA1\u7406: "Save Management",
-    \u9636\u6BB5\u91CC\u7A0B\u7891: "Era Milestones",
-    \u5168\u90E8\u9886\u53D6: "Claim All",
-    \u53EF\u9886\u53D6: "Ready",
-    \u6F14\u5316\u8DEF\u7EBF\u56FE: "Evolution Roadmap",
-    \u4EC5\u9650\u5408\u6210: "Craft Only",
-    \u5408\u6210\u914D\u65B9: "Recipe",
-    \u4E0B\u6E38\u8FDB\u5316: "Evolves Into",
-    \u4EA7\u51FA\u901F\u5EA6: "Output/s",
-    \u62E5\u6709\u6570\u91CF: "Copies Owned",
-    \u6700\u4F73\u53D8\u4F53: "Best Variant",
-    \u4E2A\u4F53\u7279\u6027: "Trait",
-    // === 从短词正则迁入 PHRASES 的多字词条（仅在长句之后执行） ===
-    \u70ED\u5BC2\u589E\u538B: "Entropy surge",
-    \u72C2\u66B4\u589E\u4F24: "Enrage",
-    \u5168\u961F\u56DE\u590D: "Team heal",
-    \u53EF\u91CD\u590D\u9009: "repeatable",
-    \u5148\u901A\u8FC7: "Unlock via ",
-    \u540E\u5F00\u653E: "",
-    \u5DF2\u6536\u96C6: "Collected",
-    \u5F53\u524D\u6301\u6709: "Owned",
-    \u5269\u4F59: "Left",
-    \u5B8C\u6210: "Done",
-    \u6682\u65E0: "None",
-    \u52A0\u8F7D\u4E2D: "Loading",
-    \u9700\u8981: "Requires",
-    \u6D88\u8017: "Cost",
-    \u4EA7\u51FA: "Output",
-    \u52A0\u6210: "Bonus",
-    \u500D\u7387: "Mult",
-    \u6982\u7387: "Odds",
-    \u786E\u5B9A: "OK",
-    \u63D0\u793A: "Tip",
-    \u8BF4\u660E: "Info",
-    \u5956\u52B1: "Reward",
-    \u51B7\u5374: "CD",
-    \u4ECA\u65E5: "Today",
-    \u6BCF\u65E5: "Daily",
-    \u6628\u5929: "Yesterday",
-    \u597D\u53CB: "Friend",
-    \u9080\u8BF7: "Invite",
-    \u5206\u4EAB: "Share",
-    \u5DF2\u590D\u5236: "Copied",
-    \u590D\u5236: "Copy",
-    \u5BFC\u51FA: "Export",
-    \u5BFC\u5165: "Import",
-    \u7C98\u8D34: "Paste",
-    \u4FDD\u5B58: "Save",
-    \u5220\u9664: "Delete",
-    \u5F00\u542F: "Open",
-    \u6D3E\u9063: "Expedition",
-    \u4E0A\u9635: "Deploy",
-    \u5F00\u59CB: "Start",
-    \u7ED3\u675F: "End",
-    \u4E0B\u4E00\u5C42: "Next Floor",
-    \u9000\u51FA: "Sign Out",
-    \u8D26\u53F7: "Account",
-    \u7528\u6237\u540D: "Username",
-    \u6635\u79F0: "Nickname",
-    \u5BC6\u7801: "Password",
-    \u5934\u50CF: "Avatar",
-    \u5B58\u6863: "Save",
-    \u5361\u5305: "Pack",
-    \u5361\u724C: "Card",

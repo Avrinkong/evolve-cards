@@ -1299,6 +1299,7 @@
       minimized: !1,
       dismissed: !1,
       roadmapVisited: !1,
+      ecoVisited: !1,
       claimedSteps: [],
       collapsedTips: {}
     };
@@ -1357,25 +1358,25 @@
         en: "Deploy Cards onto the Ecosystem Board"
       },
       actionHint: {
-        zh: "\u524D\u5F80\u300C\u751F\u6001\u6D3E\u9063\u300D\u9875\u7B7E\uFF0C\u70B9\u51FB\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\u628A\u4E3B\u529B\u5206\u5B50\u653E\u8FDB\u751F\u6001\u76D8\u69FD\u4F4D\u3002",
-        en: "Open the Ecosystem tab and click \u2728 Auto-Build Board to place your strongest molecules into active slots."
+        zh: "\u70B9\u51FB\u524D\u5F80\u300C\u751F\u6001\u6D3E\u9063\u300D\u9875\u7B7E\uFF0C\u67E5\u770B\u5DF2\u81EA\u52A8\u4E0A\u9635\u7684\u4E3B\u529B\u5361\u4E0E 2/4/6 \u8C31\u7CFB\u7F81\u7ECA\uFF0C\u4E5F\u53EF\u70B9\u300C\u2728 \u4E00\u952E\u6700\u4F18\u4E0A\u9635\u300D\u4F18\u5316\u6392\u5E03\u3002",
+        en: "Open the Ecosystem tab to inspect your auto-deployed cards and 2/4/6 Affinity synergies, then tap \u2728 Auto-Build Board to optimize."
       },
       why: {
-        zh: "\u7559\u5728\u4ED3\u5E93\u91CC\u7684\u5361\u53EA\u6709 15%\u201335% \u4EA7\u51FA\uFF01\u653E\u4E0A\u751F\u6001\u76D8\u53EF\u62FF 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + 2/4/6 \u8C31\u7CFB\u7F81\u7ECA\u3002",
-        en: "Benched cards only produce 15\u201335% output! Deployed cards gain 100% rate, neighbor buffs, and 2/4/6 Affinity synergies."
+        zh: "\u7559\u5728\u4ED3\u5E93\u91CC\u7684\u5361\u53EA\u6709 15%\u201335% \u4EA7\u51FA\uFF01\u653E\u4E0A\u751F\u6001\u76D8\u53EF\u62FF 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + \u8C31\u7CFB\u7F81\u7ECA\uFF08\u65B0\u624B\u9996\u5305\u4F1A\u81EA\u52A8\u586B\u8865\u7A7A\u4F4D\uFF09\u3002",
+        en: "Benched cards only produce 15\u201335% output! Deployed cards get 100% rate, neighbor buffs & synergies (starter pulls auto-fill empty slots)."
       },
       ctaLabel: {
-        zh: "\u53BB\u751F\u6001\u76D8\u4E0A\u9635",
+        zh: "\u53BB\u751F\u6001\u76D8\u67E5\u770B",
         en: "Go to Ecosystem"
       },
       reward: { rna: 90 },
       check: (eng) => {
         let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng)));
-        return (eng.state.stats?.packsOpened || 0) >= 1 && (eng.state.board || []).length >= need;
+        return (eng.state.stats?.packsOpened || 0) >= 1 && !!eng.state.tutorial?.ecoVisited && (eng.state.board || []).length >= need;
       },
       progress: (eng, lang) => {
-        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng))), v = Math.min(need, (eng.state.board || []).length);
-        return lang === "en" ? `${v} / ${need} deployed` : `${v} / ${need} \u5F20\u4E0A\u9635`;
+        let need = Math.min(3, Math.max(1, safeDiscoveredCount(eng))), v = Math.min(need, (eng.state.board || []).length), vis = !!eng.state.tutorial?.ecoVisited;
+        return lang === "en" ? `${v}/${need} board \xB7 ${vis ? "visited" : "visit tab"}` : `${v}/${need} \u5F20 \xB7 ${vis ? "\u5DF2\u67E5\u770B" : "\u5F85\u524D\u5F80"}`;
       }
     },
     {
@@ -2190,7 +2191,7 @@
   function normalizeTutorialState(rawTut, stats) {
     let base = createEmptyTutorialState(), hasLegacyProgress = rawTut == null && (stats?.packsOpened || 0) > 0;
     if (!rawTut || typeof rawTut != "object")
-      return hasLegacyProgress && (base.welcomeSeen = !0), base;
+      return hasLegacyProgress && (base.welcomeSeen = !0, base.ecoVisited = !0), base;
     let claimedSet = new Set(TUTORIAL_STEPS.map((s) => s.id)), claimedSteps = Array.isArray(rawTut.claimedSteps) ? [...new Set(rawTut.claimedSteps.filter((id) => typeof id == "string" && claimedSet.has(id)))] : [], collapsedTips = {};
     if (rawTut.collapsedTips && typeof rawTut.collapsedTips == "object")
       for (let [k, v] of Object.entries(rawTut.collapsedTips))
@@ -2200,6 +2201,7 @@
       minimized: !!rawTut.minimized,
       dismissed: !!rawTut.dismissed,
       roadmapVisited: !!rawTut.roadmapVisited,
+      ecoVisited: !!rawTut.ecoVisited,
       claimedSteps,
       collapsedTips
     };
@@ -2388,7 +2390,10 @@
       let seenRes = /* @__PURE__ */ new Set();
       for (let t of data.tiers)
         seenRes.has(t.res) || (seenRes.add(t.res), this.resList.push({ id: t.res, zh: t.resZh, color: t.color, stage: t.stage }));
-      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+      this.resById = Object.fromEntries(this.resList.map((r) => [r.id, r])), this._breedEvents = [], this._rev = 1, this._cache = {}, this._recipeCards = data.cards.filter((c) => c.recipe), this.state = this.load(), this._sanitizeAndInitGameplay(), this.offlineReport = this.applyOfflineEarnings();
+    }
+    _touch() {
+      this._rev++;
     }
     _sanitizeAndInitGameplay() {
       Array.isArray(this.state.board) || (this.state.board = []), (!Array.isArray(this.state.presets) || this.state.presets.length !== 3) && (this.state.presets = [[], [], []]), Array.isArray(this.state.expeditions) || (this.state.expeditions = []), (!this.state.tickets || typeof this.state.tickets != "object") && (this.state.tickets = {}), Number.isFinite(this.state.expeditionSeq) || (this.state.expeditionSeq = 1), Number.isFinite(this.state.breedTimer) || (this.state.breedTimer = 0), Array.isArray(this.state.squad) || (this.state.squad = []), Array.isArray(this.state.clearedBosses) || (this.state.clearedBosses = []), Array.isArray(this.state.relics) || (this.state.relics = []);
@@ -2461,7 +2466,7 @@
       }
     }
     save() {
-      this.state.lastTick = Date.now();
+      this.state.lastTick = Date.now(), this._touch();
       try {
         localStorage.setItem(this.storageKey, JSON.stringify(this.state));
       } catch {
@@ -2548,15 +2553,17 @@
     }
     addCard(id, variant = "normal", count = 1) {
       let e = this.state.cards[id], isNew = !e || !e.discovered;
-      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, isNew;
+      return e || (e = { normal: 0, shiny: 0, mutant: 0, primal: 0, discovered: !0 }, this.state.cards[id] = e), e[variant] = (e[variant] || 0) + count, e.discovered = !0, this._touch(), isNew;
     }
     // ---- 同谱系收集加成 ----
     getAffinityCounts() {
+      if (this._cache.affCounts?.rev === this._rev)
+        return this._cache.affCounts.val;
       let counts = Object.fromEntries(this.data.affinities.map((a) => [a.id, 0]));
       for (let c of this.data.cards)
         if (this.isDiscovered(c.id))
           for (let a of c.aff) counts[a] = (counts[a] || 0) + 1;
-      return counts;
+      return this._cache.affCounts = { rev: this._rev, val: counts }, counts;
     }
     getCardAffinityMultiplier(card, affCounts = null) {
       let counts = affCounts || this.getAffinityCounts(), bonusPer = this.data.rules.affinity_bonus_per_species || 0.03, totalSpecies = 0;
@@ -2565,7 +2572,10 @@
     }
     // ---- 永久基因遗物加成 ----
     getRelicBonuses() {
-      return computeRelicBonuses(this.state.relics);
+      if (this._cache.relicBonuses?.rev === this._rev)
+        return this._cache.relicBonuses.val;
+      let val = computeRelicBonuses(this.state.relics);
+      return this._cache.relicBonuses = { rev: this._rev, val }, val;
     }
     // ---- 生态盘与派遣可用份数管理 ----
     getBoardCapacity() {
@@ -2574,13 +2584,18 @@
     isOnBoard(id) {
       return this.state.board.includes(id);
     }
-    getBusyCount(id) {
-      let busy = 0;
+    _getBusyMap() {
+      if (this._cache.busyMap?.rev === this._rev)
+        return this._cache.busyMap.val;
+      let map = {};
       for (let exp of this.state.expeditions || [])
         if (exp.status === "running" || exp.status === "completed")
           for (let aid of exp.assigned || [])
-            aid === id && busy++;
-      return busy;
+            map[aid] = (map[aid] || 0) + 1;
+      return this._cache.busyMap = { rev: this._rev, val: map }, map;
+    }
+    getBusyCount(id) {
+      return this._getBusyMap()[id] || 0;
     }
     getAvailableCopiesForAction(id) {
       return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id));
@@ -2590,14 +2605,16 @@
       return Math.max(0, this.getTotalCopies(id) - this.getBusyCount(id) - protectBoard);
     }
     getBoardEvaluation() {
-      let affCounts = this.getAffinityCounts();
-      return evaluateBoard(this.state.board, {
+      if (this._cache.boardEval?.rev === this._rev)
+        return this._cache.boardEval.val;
+      let affCounts = this.getAffinityCounts(), val = evaluateBoard(this.state.board, {
         cardById: this.cardById,
         getBestOwnedVariant: (id) => this.getBestOwnedVariant(id),
         variantById: this.variantById,
         getCardAffinityMultiplier: (card) => this.getCardAffinityMultiplier(card, affCounts),
         highestUnlockedStage: Math.max(1, this.getHighestUnlockedStage())
       });
+      return this._cache.boardEval = { rev: this._rev, val }, val;
     }
     _syncBoardPreset() {
       this.state.presets[this.state.activePreset || 0] = [...this.state.board];
@@ -2612,6 +2629,8 @@
       return card.rate * vMult * affMult * benchFactor;
     }
     getProductionRates() {
+      if (this._cache.prodRates?.rev === this._rev)
+        return this._cache.prodRates.val;
       let rates = Object.fromEntries(this.resList.map((r) => [r.id, 0])), affCounts = this.getAffinityCounts(), ev = this.getBoardEvaluation();
       for (let c of this.data.cards) {
         let r = this.getCardRate(c.id, affCounts, ev);
@@ -2624,7 +2643,7 @@
           highRes && rates[highRes] !== void 0 && (rates[highRes] += ev.totalBoardRate * (1 + this.getRelicBonuses().boardRateBonus) * ev.astralOverflowRatio);
         }
       }
-      return rates;
+      return this._cache.prodRates = { rev: this._rev, val: rates }, rates;
     }
     getBoardRateSummary() {
       let ev = this.getBoardEvaluation(), relicBoardMult = 1 + this.getRelicBonuses().boardRateBonus, affCounts = this.getAffinityCounts(), benchTotal = 0;
@@ -2815,6 +2834,8 @@
       return this._breedEvents = [], out;
     }
     getCollectionSummary() {
+      if (this._cache.collectionSummary?.rev === this._rev)
+        return this._cache.collectionSummary.val;
       let discovered = 0, totalCopies = 0, variantHits = { shiny: 0, mutant: 0, primal: 0 }, byStage = {};
       for (let t of this.data.tiers) byStage[t.stage] = { discovered: 0, total: 0 };
       for (let c of this.data.cards) {
@@ -2822,7 +2843,8 @@
         let e = this.state.cards[c.id];
         e?.discovered && (discovered++, byStage[c.stage].discovered++), e && (totalCopies += this.getTotalCopies(c.id), variantHits.shiny += e.shiny || 0, variantHits.mutant += e.mutant || 0, variantHits.primal += e.primal || 0);
       }
-      return { discovered, total: this.data.cards.length, totalCopies, variantHits, byStage };
+      let val = { discovered, total: this.data.cards.length, totalCopies, variantHits, byStage };
+      return this._cache.collectionSummary = { rev: this._rev, val }, val;
     }
     // ---- 挂机、派遣计时、生机繁衍与离线收益 ----
     tick(dtSeconds) {
@@ -2831,7 +2853,7 @@
       for (let [k, v] of Object.entries(rates))
         v > 0 && (this.state.res[k] = (this.state.res[k] || 0) + v * eff);
       for (let exp of this.state.expeditions || [])
-        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed"));
+        exp.status === "running" && (exp.elapsedSec = (exp.elapsedSec || 0) + eff * (exp.speedMult || 1), exp.elapsedSec >= exp.durationSec && (exp.elapsedSec = exp.durationSec, exp.status = "completed", this._touch()));
       let ev = this.getBoardEvaluation();
       if (ev.verdantBreedInterval > 0 && ev.slots.length > 0) {
         this.state.breedTimer = (this.state.breedTimer || 0) + eff;
@@ -2867,10 +2889,12 @@
       return this.state.lastTick = now, !any && completedOffline === 0 ? null : (this.save(), { seconds: sec, capped: rawSec > capSec, capHours, completedOffline, gained });
     }
     getHighestUnlockedStage() {
+      if (this._cache.highestStage?.rev === this._rev)
+        return this._cache.highestStage.val;
       let maxStage = 0;
       for (let c of this.data.cards)
         this.isDiscovered(c.id) && c.stage > maxStage && (maxStage = c.stage);
-      return maxStage;
+      return this._cache.highestStage = { rev: this._rev, val: maxStage }, maxStage;
     }
     getMilestonesStatus() {
       let claimedSet = new Set(this.state.claimedMilestones || []);
@@ -2906,6 +2930,9 @@
     }
     markRoadmapVisited() {
       this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), this.state.tutorial.roadmapVisited || (this.state.tutorial.roadmapVisited = !0, this.save());
+    }
+    markEcoVisited() {
+      this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), this.state.tutorial.ecoVisited || (this.state.tutorial.ecoVisited = !0, this.save());
     }
     setTutorialPref({ minimized, dismissed } = {}) {
       this.state.tutorial || (this.state.tutorial = createEmptyTutorialState()), typeof minimized == "boolean" && (this.state.tutorial.minimized = minimized), typeof dismissed == "boolean" && (this.state.tutorial.dismissed = dismissed), this.save();
@@ -3248,9 +3275,27 @@
       };
     }
     getCraftableCount() {
-      let n = 0;
-      for (let c of this.data.cards)
-        c.recipe && this.getRecipeStatus(c.id).canCraft && n++;
+      let ev = this.getBoardEvaluation(), relicB = this.getRelicBonuses(), discount = Math.min(0.6, (ev.synthCostDiscount || 0) + relicB.synthDiscountBonus), busyMap = this._getBusyMap(), res = this.state.res, n = 0;
+      for (let i = 0; i < this._recipeCards.length; i++) {
+        let rec = this._recipeCards[i].recipe, ok = !0;
+        for (let j = 0; j < rec.parents.length; j++) {
+          let p = rec.parents[j], e = this.state.cards[p.id];
+          if ((e ? (e.normal || 0) + (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) : 0) - (busyMap[p.id] || 0) < p.copies) {
+            ok = !1;
+            break;
+          }
+        }
+        if (ok) {
+          for (let rk in rec.cost) {
+            let need = Math.max(1, Math.round(rec.cost[rk] * (1 - discount)));
+            if ((res[rk] || 0) < need) {
+              ok = !1;
+              break;
+            }
+          }
+          ok && n++;
+        }
+      }
       return n;
     }
     consumeCopiesLowestFirst(id, need) {
@@ -3906,7 +3951,7 @@
     if (canvas && ctx) return !0;
     if (typeof document > "u" || (canvas = document.getElementById("fxCanvas"), !canvas) || (ctx = canvas.getContext("2d"), !ctx)) return !1;
     let resize = () => {
-      let dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = window.innerWidth, h = window.innerHeight;
       canvas.width = Math.max(1, Math.floor(w * dpr)), canvas.height = Math.max(1, Math.floor(h * dpr)), canvas.style.width = w + "px", canvas.style.height = h + "px", ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     return resize(), window.addEventListener("resize", resize), !0;
@@ -4268,23 +4313,34 @@
     card && (card.style.removeProperty("--rx"), card.style.removeProperty("--ry"), card.style.removeProperty("--mx"), card.style.removeProperty("--my"), card.classList.remove("tilting"));
   }
   function attachCardTilt(root = document) {
-    tiltBound || (tiltBound = !0, root.addEventListener("pointermove", (e) => {
+    if (tiltBound) return;
+    tiltBound = !0;
+    let tiltRaf = null, pendingTilt = null, flushTilt = () => {
+      if (tiltRaf = null, !pendingTilt) return;
+      let { card, clientX, clientY } = pendingTilt;
+      if (pendingTilt = null, activeTiltCard && activeTiltCard !== card && (resetTilt(activeTiltCard), activeTiltCard = null), !card || !card.isConnected) return;
+      activeTiltCard = card;
+      let rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      let px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)), py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)), rx = (0.5 - py) * 22, ry = (px - 0.5) * 26;
+      card.style.setProperty("--rx", `${rx.toFixed(2)}deg`), card.style.setProperty("--ry", `${ry.toFixed(2)}deg`), card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`), card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`), card.classList.add("tilting");
+    };
+    root.addEventListener("pointermove", (e) => {
       if (isTextMode()) {
         activeTiltCard && (resetTilt(activeTiltCard), activeTiltCard = null);
         return;
       }
       let card = e.target && e.target.closest ? e.target.closest(".tcg-card.tiltable") : null;
-      if (activeTiltCard && activeTiltCard !== card && (resetTilt(activeTiltCard), activeTiltCard = null), !card) return;
-      activeTiltCard = card;
-      let rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      let px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)), py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)), rx = (0.5 - py) * 22, ry = (px - 0.5) * 26;
-      card.style.setProperty("--rx", `${rx.toFixed(2)}deg`), card.style.setProperty("--ry", `${ry.toFixed(2)}deg`), card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`), card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`), card.classList.add("tilting");
+      if (!card) {
+        activeTiltCard && (resetTilt(activeTiltCard), activeTiltCard = null), pendingTilt = null;
+        return;
+      }
+      pendingTilt = { card, clientX: e.clientX, clientY: e.clientY }, tiltRaf || (tiltRaf = requestAnimationFrame(flushTilt));
     }, { passive: !0 }), root.addEventListener("pointerleave", () => {
       activeTiltCard && (resetTilt(activeTiltCard), activeTiltCard = null);
     }), root.addEventListener("pointerout", (e) => {
       activeTiltCard && (!e.relatedTarget || !activeTiltCard.contains(e.relatedTarget)) && (resetTilt(activeTiltCard), activeTiltCard = null);
-    }, { passive: !0 }));
+    }, { passive: !0 });
   }
   function spawnFloatText(x, y, text, color = "#fbbf24") {
     if (isTextMode()) return;
@@ -4549,13 +4605,15 @@
       }), vibratePattern(maxTier >= 4 ? [35, 25, 65] : [25, 20, 40]), booster.classList.add("cap-fly"), setTimeout(() => {
         destroyed || onComplete();
       }, 300);
+    }, ensureLoop2 = () => {
+      !destroyed && !rafId2 && (rafId2 = requestAnimationFrame(loop));
     }, triggerAutoTear = () => {
-      tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"));
+      tearing || destroyed || (tearing = !0, dragging = !1, tearDir = 1, tearTarget = 1, booster.classList.add("auto-tearing"), ensureLoop2());
     }, onWindowPointerMove = (e) => {
       let r = booster.getBoundingClientRect();
       if (!r.width || !r.height) return;
       let cx = r.left + r.width / 2, cy = r.top + r.height / 2, spanX = Math.max(220, window.innerWidth * 0.42), spanY = Math.max(220, window.innerHeight * 0.42);
-      targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now();
+      targetNx = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX)), targetNy = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY)), pointerMovedAt = performance.now(), ensureLoop2();
     }, onBoosterPointerDown = (e) => {
       if (!(tearing || completed)) {
         dragging = !0, dragMoved = !1, dragStartX = e.clientX;
@@ -4563,7 +4621,7 @@
           booster.setPointerCapture?.(e.pointerId);
         } catch {
         }
-        booster.classList.add("dragging");
+        booster.classList.add("dragging"), ensureLoop2();
       }
     }, onBoosterPointerMove = (e) => {
       if (!dragging || tearing || completed) return;
@@ -4571,20 +4629,20 @@
       if (Math.abs(dx) > 8 && (dragMoved = !0), dragMoved) {
         tearDir = dx >= 0 ? 1 : -1;
         let r = booster.getBoundingClientRect(), dragSpan = Math.max(110, r.width * (window.innerWidth <= 520 ? 0.62 : 0.78));
-        tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1);
+        tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
       }
     }, onBoosterPointerUp = () => {
-      dragging && (dragging = !1, booster.classList.remove("dragging"), !(tearing || completed) && (dragMoved ? tearCur >= 0.65 || tearTarget >= 0.65 ? (tearing = !0, tearTarget = 1) : (tearTarget = 0, lastSparkStep = 0) : triggerAutoTear()));
+      dragging && (dragging = !1, booster.classList.remove("dragging"), !(tearing || completed) && (dragMoved ? tearCur >= 0.65 || tearTarget >= 0.65 ? (tearing = !0, tearTarget = 1) : (tearTarget = 0, lastSparkStep = 0) : triggerAutoTear(), ensureLoop2()));
     };
     window.addEventListener("pointermove", onWindowPointerMove, { passive: !0 }), booster.addEventListener("pointerdown", onBoosterPointerDown), booster.addEventListener("pointermove", onBoosterPointerMove), booster.addEventListener("pointerup", onBoosterPointerUp), booster.addEventListener("pointercancel", onBoosterPointerUp);
-    let loop = (now) => {
-      if (destroyed) return;
+    let loop = () => {
+      if (rafId2 = null, destroyed) return;
       let goalX = targetNx, goalY = targetNy;
-      now - pointerMovedAt > 2600 && !dragging && (goalX = Math.sin(now * 12e-4) * 0.16, goalY = Math.cos(now * 9e-4) * 0.12), curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14;
+      curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14, Math.abs(goalX - curNx) < 4e-3 && (curNx = goalX), Math.abs(goalY - curNy) < 4e-3 && (curNy = goalY);
       let rotY = curNx * 24, rotX = -curNy * 18, tx = curNx * 10, ty = curNy * 8 + (tearing ? 10 * tearCur : 0), scale = completed ? 0.96 : dragging ? 1.03 : 1;
       booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`, booster.style.setProperty("--mx", `${(50 + curNx * 42).toFixed(1)}%`), booster.style.setProperty("--my", `${(50 + curNy * 42).toFixed(1)}%`), shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
       let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
-      if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 2e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
+      if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
         let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
         cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
         let clipPct = Math.min(100, tearCur * 88);
@@ -4595,9 +4653,9 @@
         let step = Math.floor(tearCur / 0.07);
         step > lastSparkStep && (lastSparkStep = step, emitSlitSparks(tearCur, tearing ? 8 : 5, tearing ? 4.4 : 3.2), vibratePattern(10));
       }
-      tearing && !completed && tearCur >= 0.94 && finalizeTear(), rafId2 = requestAnimationFrame(loop);
+      tearing && !completed && tearCur >= 0.94 && finalizeTear(), (dragging || tearing || Math.abs(targetNx - curNx) > 4e-3 || Math.abs(targetNy - curNy) > 4e-3 || Math.abs(tearTarget - tearCur) > 3e-3) && ensureLoop2();
     };
-    return rafId2 = requestAnimationFrame(loop), {
+    return ensureLoop2(), {
       triggerAutoTear,
       destroy() {
         destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
@@ -5393,7 +5451,7 @@
     }
     return "en";
   }
-  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), PHRASES = {
+  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), trCache = /* @__PURE__ */ new Map(), PHRASES = {
     // === 开卡包页完整句式（防拆节点与短词误伤） ===
     "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D": "Step 1: Tear open your free Primordial Soup Pack",
     "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u8FDB\u5316\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 prebiotic molecules to start generating RNA/s and unlock higher packs and evolution tiers.",
@@ -6072,7 +6130,7 @@
     [/、/g, ", "]
   ];
   function initI18n(cardsData2, lang = null) {
-    currentLang = lang || detectLang(), typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en"), cardNameMap = /* @__PURE__ */ new Map();
+    currentLang = lang || detectLang(), trCache.clear(), typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en"), cardNameMap = /* @__PURE__ */ new Map();
     let dict = { ...PHRASES, ...EXTRA_PHRASES };
     if (cardsData2?.cards)
       for (let c of cardsData2.cards)
@@ -6083,7 +6141,7 @@
     return currentLang;
   }
   function setLang(lang) {
-    currentLang = lang === "zh" ? "zh" : "en";
+    currentLang = lang === "zh" ? "zh" : "en", trCache.clear();
     try {
       localStorage.setItem(LANG_STORAGE_KEY, currentLang);
     } catch {
@@ -6092,11 +6150,14 @@
   }
   function tr(text) {
     if (currentLang !== "en" || text == null) return String(text ?? "");
-    let out = String(text);
-    if (!/[\u4e00-\u9fff]/.test(out)) return out;
-    let wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    if (wsMatch && exactMap.has(wsMatch[2]))
-      return wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
+    let raw = String(text);
+    if (!/[\u4e00-\u9fff]/.test(raw)) return raw;
+    if (trCache.has(raw)) return trCache.get(raw);
+    let out = raw, wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (wsMatch && exactMap.has(wsMatch[2])) {
+      let exactRes = wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
+      return trCache.size > 2500 && trCache.clear(), trCache.set(raw, exactRes), exactRes;
+    }
     for (let [re, rep] of SENTENCE_REGEX_RULES)
       re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
     if (/[\u4e00-\u9fff]/.test(out))
@@ -6106,8 +6167,8 @@
       for (let [re, rep] of UNIT_AND_FALLBACK_REGEX_RULES)
         re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
     out = out.replace(/：/g, ": ").replace(/，/g, ", ").replace(/。/g, ". ").replace(/；/g, "; ").replace(/！/g, "! ").replace(/（/g, " (").replace(/）/g, ")").replace(/「/g, '"').replace(/」/g, '"').replace(/、/g, ", ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
-    let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "";
-    return leadWs + out.trim() + trailWs;
+    let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "", finalRes = leadWs + out.trim() + trailWs;
+    return trCache.size > 2500 && trCache.clear(), trCache.set(raw, finalRes), finalRes;
   }
   function translateShareText(shareLink, inviteCode, discoveredCount = 0) {
     return currentLang === "zh" ? [
@@ -6212,6 +6273,8 @@
     dailySquad: [],
     tutorialModal: { open: !1, tab: "quickstart", slide: 0 },
     lastTutKey: "",
+    lastMetricsRev: -1,
+    metricsTick: 0,
     dailySquadDate: "",
     pendingRefCode: "",
     globalBoard: null,
@@ -6312,11 +6375,42 @@
       for (let b of newBadges)
         toast(`\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A${b.icon}\u300C${b.name}\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09`, "gold");
   }
+  function setTextIfChanged(el, text) {
+    el && el.textContent !== text && (el.textContent = text);
+  }
+  function locText(zh) {
+    return getLang() === "en" ? tr(zh) : zh;
+  }
+  function renderLockedMiniBackHtml(card) {
+    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span>\u2726</span></div>`;
+  }
+  function renderLockedCardBackHtml(card, { clickable = !0 } = {}) {
+    let eraText = getLang() === "en" ? tr(card.eraZh) : card.eraZh;
+    return `
+    <div class="tcg-card locked tcg-card-back ${clickable ? "clickable" : ""}" style="--rc:${card.color}" data-card-id="${card.id}">
+      <div class="card-back-inner">
+        <div class="card-back-frame">
+          <div class="card-back-top">
+            <span class="badge rarity">${card.rarity}</span>
+            <span class="card-back-stage">S${card.stage}</span>
+          </div>
+          <div class="card-back-crest" aria-hidden="true">
+            <span class="card-back-star">\u2726</span>
+          </div>
+          <div class="card-back-foot">
+            <div class="card-back-q">\uFF1F\uFF1F\uFF1F</div>
+            <div class="card-back-era">${escapeHtml(eraText)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  }
   function syncAccountButton() {
     let btn = document.getElementById("btnAccount");
     if (!btn || !accountMgr) return;
     let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
-    user ? (btn.className = "account-pill logged", btn.textContent = `${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`) : (btn.className = "account-pill", btn.textContent = `\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`);
+    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
   }
   function reloadEngineForCurrentAccount() {
     engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
@@ -6362,6 +6456,8 @@
         </div>
       </div>
     `;
+    if (locked)
+      return renderLockedCardBackHtml(card, { clickable });
     let leftBadge = `<span class="badge rarity">${card.rarity}</span>`, rightBadges = [];
     return isNew && rightBadges.push('<span class="badge new">NEW</span>'), !locked && v !== "normal" && rightBadges.push(`<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>`), `
     <div class="${cls}" style="--rc:${card.color}" data-card-id="${card.id}">
@@ -6413,8 +6509,11 @@
       ui.showAllRes = !ui.showAllRes, buildResBar();
     });
   }
-  function updateLiveMetrics() {
+  function updateLiveMetrics({ full = !0 } = {}) {
     if (!engine) return;
+    ui.metricsTick = (ui.metricsTick || 0) + 1;
+    let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
+    doHeavy && (ui.lastMetricsRev = engine._rev);
     let rates = engine.getProductionRates(), shown = document.querySelectorAll("[data-res-chip]").length, shouldShow = engine.resList.filter(
       (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
     ).length;
@@ -6423,26 +6522,17 @@
     else
       for (let r of engine.resList) {
         let valEl = document.querySelector(`[data-res-val="${r.id}"]`), rateEl = document.querySelector(`[data-res-rate="${r.id}"]`);
-        if (valEl && (valEl.textContent = fmtNum(engine.state.res[r.id] || 0)), rateEl) {
+        if (setTextIfChanged(valEl, fmtNum(engine.state.res[r.id] || 0)), rateEl) {
           let v = rates[r.id] || 0;
-          rateEl.textContent = `+${fmtNum(v)}/s`, rateEl.classList.toggle("zero", v <= 0);
+          setTextIfChanged(rateEl, `+${fmtNum(v)}/s`), rateEl.classList.toggle("zero", v <= 0);
         }
       }
     let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
-    if (document.getElementById("badgeFree").classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
+    if (document.getElementById("badgeFree")?.classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
       ui.soupFreeReady = !0, renderPacksView();
       return;
     }
     ui.soupFreeReady = isFreeReady;
-    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
-    badgeCraft.textContent = craftable, badgeCraft.classList.toggle("hidden", craftable === 0);
-    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
-    badgeEco && (badgeEco.textContent = doneExp, badgeEco.classList.toggle("hidden", doneExp === 0));
-    let badgeTrials = document.getElementById("badgeTrials");
-    if (badgeTrials) {
-      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
-      badgeTrials.textContent = cnt, badgeTrials.classList.toggle("hidden", !cnt);
-    }
     let bred = engine.drainBreedEvents();
     if (bred.length === 1) {
       let ev = bred[0];
@@ -6457,18 +6547,21 @@
         let ev = engine.getBoardEvaluation();
         if (ev.verdantBreedInterval > 0) {
           let rem = Math.max(0, ev.verdantBreedInterval - (engine.state.breedTimer || 0));
-          breedEl.textContent = `\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`;
+          setTextIfChanged(breedEl, locText(`\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`));
         } else
-          breedEl.textContent = "";
+          setTextIfChanged(breedEl, "");
       }
       for (let exp of engine.getExpeditions()) {
         let cardEl = document.querySelector(`.exp-card[data-exp-uid="${exp.uid}"]`);
         if (cardEl) {
           if (exp.status === "running") {
             let remSec = Math.max(0, (exp.durationSec - exp.elapsedSec) / (exp.speedMult || 1)), pct = Math.min(100, exp.elapsedSec / exp.durationSec * 100), bar = cardEl.querySelector("[data-exp-bar]");
-            bar && (bar.style.width = `${pct.toFixed(1)}%`);
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
             let txt = cardEl.querySelector("[data-exp-timer]");
-            txt && (txt.textContent = `\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`);
+            setTextIfChanged(txt, locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`));
           } else if (exp.status === "completed" && !cardEl.classList.contains("done")) {
             renderEcoView();
             return;
@@ -6476,16 +6569,25 @@
         }
       }
     }
-    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
-    badgeMilestone && (badgeMilestone.textContent = claimableMilestones, badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
-    let summary = engine.getCollectionSummary();
-    document.getElementById("badgeCodex").textContent = `${summary.discovered}/${summary.total}`, syncAccountButton();
-    let btnCat = document.getElementById("btnCatalyze");
-    btnCat && (btnCat.textContent = `\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`);
     let timerEl = document.querySelector('[data-free-timer="soup"]');
-    if (timerEl && (timerEl.textContent = isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
-      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", pack = engine.packById[pid];
-      isTicket ? btn.disabled = engine.getTicketCount(pid) < 1 : isFree ? btn.disabled = engine.getFreePackCooldownMs(pid) !== 0 : btn.disabled = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times);
+    if (timerEl && setTextIfChanged(timerEl, locText(isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`)), !doHeavy) return;
+    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
+    badgeCraft && (setTextIfChanged(badgeCraft, String(craftable)), badgeCraft.classList.toggle("hidden", craftable === 0));
+    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
+    badgeEco && (setTextIfChanged(badgeEco, String(doneExp)), badgeEco.classList.toggle("hidden", doneExp === 0));
+    let badgeTrials = document.getElementById("badgeTrials");
+    if (badgeTrials) {
+      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
+      setTextIfChanged(badgeTrials, cnt), badgeTrials.classList.toggle("hidden", !cnt);
+    }
+    let claimableMilestones = engine.getClaimableMilestoneCount(), badgeMilestone = document.getElementById("badgeMilestone");
+    badgeMilestone && (setTextIfChanged(badgeMilestone, String(claimableMilestones)), badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
+    let summary = engine.getCollectionSummary();
+    setTextIfChanged(document.getElementById("badgeCodex"), `${summary.discovered}/${summary.total}`), syncAccountButton();
+    let btnCat = document.getElementById("btnCatalyze");
+    if (btnCat && setTextIfChanged(btnCat, locText(`\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`)), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
+      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", pack = engine.packById[pid], dis;
+      isTicket ? dis = engine.getTicketCount(pid) < 1 : isFree ? dis = engine.getFreePackCooldownMs(pid) !== 0 : dis = !engine.isPackUnlocked(pid) || !engine.canAffordCost(pack.cost, times), btn.disabled !== dis && (btn.disabled = dis);
     }), syncTutorialBadgeAndDock(), ui.tab === "evolve") {
       let craftableNow = 0;
       document.querySelectorAll(".evo-card[data-evo-id]").forEach((cardEl) => {
@@ -6493,18 +6595,21 @@
         if (!st) return;
         st.canCraft && craftableNow++, cardEl.classList.toggle("ready", st.canCraft);
         let progBar = cardEl.querySelector("[data-evo-prog]");
-        progBar && (progBar.style.width = `${Math.round(st.progress * 100)}%`);
+        if (progBar) {
+          let w = `${Math.round(st.progress * 100)}%`;
+          progBar.style.width !== w && (progBar.style.width = w);
+        }
         let progTxt = cardEl.querySelector("[data-evo-prog-txt]");
-        progTxt && (progTxt.textContent = `${Math.round(st.progress * 100)}%`);
+        setTextIfChanged(progTxt, `${Math.round(st.progress * 100)}%`);
         let cost = st.costs[0], costWrap = cardEl.querySelector("[data-evo-cost]");
         costWrap && (costWrap.classList.toggle("ok", cost.ok), costWrap.classList.toggle("lack", !cost.ok));
         let haveEl = cardEl.querySelector("[data-evo-have]");
-        haveEl && (haveEl.textContent = `\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09`);
+        setTextIfChanged(haveEl, locText(`\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09`));
         let craftBtn = cardEl.querySelector('[data-craft][data-times="1"]');
-        craftBtn && (craftBtn.disabled = !st.canCraft, craftBtn.classList.toggle("good", st.canCraft));
+        craftBtn && (craftBtn.disabled !== !st.canCraft && (craftBtn.disabled = !st.canCraft), craftBtn.classList.toggle("good", st.canCraft));
       });
       let onlyReadyBtn = document.getElementById("btnOnlyReady");
-      onlyReadyBtn && (onlyReadyBtn.textContent = `${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${craftable})`);
+      onlyReadyBtn && setTextIfChanged(onlyReadyBtn, locText(`${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${craftable})`));
     }
   }
   function renderPacksView() {
@@ -6631,20 +6736,18 @@
       </div>
       <button class="gold" id="btnQuickRedeemInvite">\u7ACB\u5373\u9886\u53D6\u65B0\u4EBA\u793C\u5305</button>
     </div>
-  ` : "";
+  ` : "", showCompactStarter = !tutSum.allClaimed && !tutSum.dismissed;
     main.innerHTML = `
     ${inviteBannerHtml}
     ${coachHtml}
     ${eraRibbonHtml}
     ${milestoneHtml}
-    <div class="starter-banner">
+    <div class="starter-banner ${showCompactStarter ? "compact" : ""}">
       <div>
-        <div style="font-weight:700;font-size:15px">
-          ${summary.discovered === 0 ? "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427" : `\u5F53\u524D\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21`}
+        <div style="font-weight:700;font-size:${showCompactStarter ? "13.5px" : "15px"}">
+          ${showCompactStarter ? `\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21` : summary.discovered === 0 ? "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427" : `\u5F53\u524D\u5DF2\u6536\u96C6 ${summary.discovered} / ${summary.total} \u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21`}
         </div>
-        <div class="muted" style="font-size:12px;margin-top:2px">
-          \u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002
-        </div>
+        ${showCompactStarter ? "" : '<div class="muted" style="font-size:12px;margin-top:2px">\u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002</div>'}
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="gold" id="btnCatalyze">\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA</button>
@@ -7045,7 +7148,7 @@
               <div class="roadmap-samples">
                 ${row.sampleCards.map(
         (sc) => isTextMode2() ? `<button class="text-sample-chip ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}">${sc.discovered ? escapeHtml(sc.zh) : "???"}</button>` : `<div class="roadmap-sample ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}" title="${sc.discovered ? sc.zh : "\u672A\u53D1\u73B0\u7269\u79CD"}">
-                      <img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">
+                      ${sc.discovered ? `<img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">` : renderLockedMiniBackHtml(sc)}
                     </div>`
       ).join("")}
               </div>
@@ -7448,7 +7551,7 @@
         let pLocked = !engine.isDiscovered(p.id);
         return `
         <div class="ing-slot ${p.ok ? "ok" : "lack"}" data-inspect="${p.id}" title="\u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F">
-          <div class="ing-thumb ${pLocked ? "locked" : ""}" style="--rc:${p.card.color}">${imgTag(p.card)}</div>
+          <div class="ing-thumb ${pLocked ? "locked" : ""}" style="--rc:${p.card.color}">${pLocked ? renderLockedMiniBackHtml(p.card) : imgTag(p.card)}</div>
           <div class="ing-info">
             <div class="ing-name">${pLocked ? `\uFF1F\uFF1F\uFF1F(${p.card.rarity})` : p.card.zh}</div>
             <div class="ing-cnt ${p.ok ? "ok" : "lack"}">${p.have} / ${p.need} \u5F20${p.busy > 0 ? ` <span class="muted">(\u6D3E${p.busy})</span>` : ""}</div>
@@ -7461,7 +7564,7 @@
       <div class="evo-card ${st.canCraft ? "ready" : ""}" data-evo-id="${c.id}">
         <div class="evo-top">
           <div class="evo-thumb ${locked ? "locked" : ""}" style="--rc:${c.color}" data-inspect="${c.id}">
-            ${imgTag(c)}
+            ${locked ? renderLockedMiniBackHtml(c) : imgTag(c)}
           </div>
           <div style="min-width:0;flex:1">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -7653,8 +7756,8 @@
     let locked = !engine.isDiscovered(cardId), entry = engine.getEntry(cardId), best = engine.getBestOwnedVariant(cardId), affMult = engine.getCardAffinityMultiplier(card), realRate = engine.getCardRate(cardId), overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
     box.style.maxWidth = "", box.style.width = "";
     let dropPacks = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => `${p.zh} (${(p.odds[card.rarity] * 100).toFixed(p.odds[card.rarity] < 0.01 ? 1 : 0)}%)`), nodeHtml = (c, extra = "", isCurrent = !1) => {
-      let cLocked = !engine.isDiscovered(c.id);
-      return isCurrent ? `<div class="lineage-node current ${cLocked ? "locked" : ""}" style="--rc:${c.color}">${imgTag(c)}<span><b>${cLocked ? "\uFF1F\uFF1F\uFF1F" : c.zh}</b></span></div>` : `<button class="lineage-node ${cLocked ? "locked" : ""}" style="--rc:${c.color}" data-jump-card="${c.id}">${imgTag(c)}<span>${cLocked ? `${c.rarity} ???` : c.zh}${extra}</span></button>`;
+      let cLocked = !engine.isDiscovered(c.id), thumb = cLocked ? renderLockedMiniBackHtml(c) : imgTag(c);
+      return isCurrent ? `<div class="lineage-node current ${cLocked ? "locked" : ""}" style="--rc:${c.color}">${thumb}<span><b>${cLocked ? "\uFF1F\uFF1F\uFF1F" : c.zh}</b></span></div>` : `<button class="lineage-node ${cLocked ? "locked" : ""}" style="--rc:${c.color}" data-jump-card="${c.id}">${thumb}<span>${cLocked ? `${c.rarity} ???` : c.zh}${extra}</span></button>`;
     }, parentsHtml = card.recipe ? card.recipe.parents.map((p) => {
       let pc = engine.cardById[p.id];
       return nodeHtml(pc, ` (${engine.getTotalCopies(p.id)}/${p.copies})`);
@@ -7682,6 +7785,19 @@
         <dt>\u5F00\u5305\u6765\u6E90</dt><dd style="font-size:12px">${dropPacks.length ? dropPacks.join("\u3001") : "\u4EC5\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u83B7\u5F97\uFF08\u4E0D\u53EF\u5F00\u5305\uFF09"}</dd>
       </dl>
 
+      ${locked ? `
+        <div class="detail-unlock-box" data-no-i18n="1">
+          <div style="font-weight:800;font-size:13px">${getLang() === "en" ? "\u{1F513} How to Unlock" : "\u{1F513} \u5982\u4F55\u89E3\u9501\u8FD9\u5F20\u5361"}</div>
+          <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5">
+            ${dropPacks.length ? getLang() === "en" ? `Drops from Packs: ${escapeHtml(tr(dropPacks.join(", ")))}` : `\u53EF\u901A\u8FC7\u4EE5\u4E0B\u5361\u5305\u62BD\u53D6\uFF1A${escapeHtml(dropPacks.join("\u3001"))}` : getLang() === "en" ? `Craft-Only species: fuse the 2 parent species below in Evolve (Stage ${card.stage}).` : `\u4EC5\u9650\u5408\u6210\u8FDB\u5316\uFF1A\u96C6\u9F50\u4E0B\u65B9 2 \u79CD\u4EB2\u4EE3\u7269\u79CD\u5E76\u5728\u300C\u5408\u6210\u8FDB\u5316\u300D\u7B2C ${card.stage} \u9636\u878D\u5408\u89E3\u9501\u3002`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            ${dropPacks.length ? `<button class="primary" type="button" id="btnDetailGoPacks">${getLang() === "en" ? "Go to Packs" : "\u524D\u5F80\u5F00\u5361\u5305"}</button>` : ""}
+            ${card.recipe ? `<button class="primary" type="button" id="btnGoEvolveTop">${getLang() === "en" ? `Go to Evolve S${card.stage}` : `\u524D\u5F80\u7B2C ${card.stage} \u9636\u5408\u6210`}</button>` : ""}
+          </div>
+        </div>
+      ` : ""}
+
       <div style="margin-top:10px">
         <div class="muted" style="font-size:12px">\u8FDB\u5316\u8C31\u7CFB\u94FE\uFF08\u70B9\u51FB\u8282\u70B9\u8DF3\u8F6C\uFF09\uFF1A</div>
         <div class="lineage-flow">
@@ -7701,6 +7817,14 @@
     </div>
   `, overlay.classList.remove("hidden"), document.getElementById("btnCloseDetail").onclick = () => overlay.classList.add("hidden"), box.querySelectorAll("[data-jump-card]").forEach((btn) => {
       btn.onclick = () => openCardDetail(btn.dataset.jumpCard);
+    });
+    let goPacks = document.getElementById("btnDetailGoPacks");
+    goPacks && (goPacks.onclick = () => {
+      overlay.classList.add("hidden"), switchTab("packs");
+    });
+    let goEvoTop = document.getElementById("btnGoEvolveTop");
+    goEvoTop && (goEvoTop.onclick = () => {
+      overlay.classList.add("hidden"), ui.evolveStage = card.stage, ui.evolveOnlyReady = !1, switchTab("evolve");
     });
     let goEvo = document.getElementById("btnGoEvolve");
     goEvo && (goEvo.onclick = () => {
@@ -9078,7 +9202,7 @@
     ui.tab === "packs" ? renderPacksView() : ui.tab === "eco" ? renderEcoView() : ui.tab === "trials" ? renderTrialsView() : ui.tab === "roadmap" ? renderRoadmapView() : ui.tab === "evolve" ? renderEvolveView() : ui.tab === "codex" ? renderCodexView() : ui.tab === "stats" && renderStatsView(), mountTutorialChrome();
   }
   function switchTab(tab) {
-    ui.tab = tab, tab === "roadmap" && engine?.markRoadmapVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics();
+    ui.tab = tab, tab === "roadmap" ? engine?.markRoadmapVisited?.() : tab === "eco" && engine?.markEcoVisited?.(), document.querySelectorAll(".nav-tab[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)), renderCurrentTab(), updateLiveMetrics({ full: !0 });
   }
   function bindHotkeys() {
     window.addEventListener("keydown", (e) => {
@@ -9178,9 +9302,17 @@
     });
     let last = performance.now(), saveAcc = 0, cloudAcc = 0;
     setInterval(() => {
+      if (document.hidden) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics(), saveAcc += dt, cloudAcc += dt, saveAcc >= 5 && (saveAcc = 0, engine.save()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
-    }, 200), window.addEventListener("beforeunload", () => {
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
+    }, 500), document.addEventListener("visibilitychange", () => {
+      if (document.hidden)
+        engine.save();
+      else {
+        let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
+        last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
+      }
+    }), window.addEventListener("beforeunload", () => {
       engine.save(), maybeCloudSave(!0);
     });
   }
