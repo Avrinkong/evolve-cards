@@ -407,10 +407,16 @@
     }
     load() {
       let base = createInitialState(this.data);
+      this._localTampered = !1;
       try {
         let raw = localStorage.getItem(this.storageKey);
         if (!raw) return base;
-        let parsed = JSON.parse(raw), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, ...safeParsed } = parsed;
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed._sig == "string") {
+          let expected = this._computeSaveSig(parsed);
+          parsed._sig !== expected && (this._localTampered = !0);
+        }
+        let { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed;
         return {
           ...base,
           ...safeParsed,
@@ -449,10 +455,23 @@
         return base;
       }
     }
+    _computeSaveSig(obj) {
+      if (!obj || typeof obj != "object") return "";
+      let { _sig: _drop, ...rest } = obj, s = JSON.stringify(rest), h1 = 2166136261, h2 = 2654435769;
+      for (let i = 0; i < s.length; i++) {
+        let c = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619), h2 = Math.imul(h2 ^ c, 2246822507);
+      }
+      return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)).slice(0, 16);
+    }
+    _serializeSignedState() {
+      let sig = this._computeSaveSig(this.state), { _sig: _old, ...rest } = this.state;
+      return JSON.stringify({ ...rest, _sig: sig });
+    }
     save() {
       this.state.lastTick = Date.now(), this._touch();
       try {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
       }
     }
@@ -460,12 +479,12 @@
     persist() {
       this.state.lastTick = Date.now();
       try {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
       }
     }
     reset() {
-      this.state = createInitialState(this.data), this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
+      this.state = createInitialState(this.data), this._localTampered = !1, this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
     }
     exportSave() {
       return JSON.stringify(this.state, null, 2);
@@ -492,12 +511,29 @@
           discovered: !!entry.discovered
         };
       }
-      let base = createInitialState(this.data), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, ...safeParsed } = parsed;
+      let base = createInitialState(this.data), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed, minLaunchMs = Date.UTC(2026, 11, 20), rawStats = { ...base.stats, ...parsed.stats && typeof parsed.stats == "object" ? parsed.stats : {} };
+      rawStats.createdAt = Math.max(minLaunchMs, Math.min(Date.now(), Number(rawStats.createdAt) || Date.now()));
+      let rawPr = parsed.prestige && typeof parsed.prestige == "object" ? parsed.prestige : {}, cleanPrestige = {
+        count: Number.isInteger(rawPr.count) && rawPr.count >= 0 ? Math.min(999, rawPr.count) : 0,
+        darkMatter: Number.isFinite(Number(rawPr.darkMatter)) && Number(rawPr.darkMatter) >= 0 ? Math.min(1e9, Math.floor(Number(rawPr.darkMatter))) : 0,
+        totalDarkMatter: Number.isFinite(Number(rawPr.totalDarkMatter)) && Number(rawPr.totalDarkMatter) >= 0 ? Math.min(1e9, Math.floor(Number(rawPr.totalDarkMatter))) : 0,
+        talents: {},
+        bestEverStage: Number.isInteger(rawPr.bestEverStage) && rawPr.bestEverStage >= 0 ? Math.min(10, rawPr.bestEverStage) : 0,
+        bestEverAbyss: Number.isInteger(rawPr.bestEverAbyss) && rawPr.bestEverAbyss >= 0 ? Math.min(ABYSS_MAX_FLOOR, rawPr.bestEverAbyss) : 0,
+        permanentCodex: typeof rawPr.permanentCodex == "string" && /^[0-9a-f]{0,122}$/i.test(rawPr.permanentCodex) ? rawPr.permanentCodex.toLowerCase() : ""
+      };
+      if (rawPr.talents && typeof rawPr.talents == "object")
+        for (let def of PRESTIGE_TALENTS) {
+          let lv = Math.floor(Number(rawPr.talents[def.id]) || 0);
+          lv > 0 && (cleanPrestige.talents[def.id] = Math.min(def.maxLevel, lv));
+        }
       this.state = {
         ...base,
         ...safeParsed,
         res: { ...base.res, ...cleanRes },
         cards: cleanCards,
+        prestige: cleanPrestige,
+        bestAbyssFloor: Number.isInteger(parsed.bestAbyssFloor) && parsed.bestAbyssFloor >= 0 ? Math.min(ABYSS_MAX_FLOOR, parsed.bestAbyssFloor) : 0,
         claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
         board: Array.isArray(parsed.board) ? parsed.board : [],
         presets: Array.isArray(parsed.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
@@ -518,10 +554,10 @@
         claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
         equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
         referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
-        tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
-        stats: { ...base.stats, ...parsed.stats || {} },
+        tutorial: normalizeTutorialState(parsed.tutorial, rawStats),
+        stats: rawStats,
         lastTick: Date.now()
-      }, this._sanitizeAndInitGameplay(), this.save();
+      }, this._localTampered = !1, this._sanitizeAndInitGameplay(), this.save();
     }
     // ---- 拥有状态与变体 ----
     getEntry(id) {
@@ -2893,6 +2929,8 @@
     }
   }
   async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
+    if (hasAccountCloud())
+      return { ok: !0, submitted: 0, viaCloud: !0 };
     if (!hasGfs() || typeof GFS.score != "function" || !profile)
       return { ok: !1, offline: !0, submitted: 0 };
     let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
@@ -2969,7 +3007,13 @@
       results: settled
     };
   }
-  async function fetchGlobalRankBoard(boardKey, limit = 50) {
+  async function fetchGlobalRankBoard(boardKey, limit = 50, token = "") {
+    if (hasAccountCloud()) {
+      let payload = { action: "rank_board", board: boardKey, limit };
+      token && (payload.token = token);
+      let out = await callAccountApi(payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "board_failed" };
+    }
     let game = GLOBAL_RANK_BOARDS[boardKey];
     if (!game) return { ok: !1, error: "unknown_board" };
     if (!hasGfs() || typeof GFS.board != "function")
@@ -3175,6 +3219,8 @@
         return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
       case "session_replaced":
         return "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF";
+      case "tampered_save":
+        return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
       default:
@@ -3204,6 +3250,9 @@
     }
     isCloudLoggedIn() {
       return !!(hasAccountCloud() && this._session?.cloud && this._session?.token);
+    }
+    getSessionToken() {
+      return this.isCloudLoggedIn() ? String(this._session.token) : "";
     }
     // 会话失效（过期或被其他设备顶掉）时清除本机云会话，并通知界面
     _handleAuthError(res) {
@@ -3436,6 +3485,8 @@
         return this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res;
       if (res?.conflict && res.cloudSave?.rev)
         return this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res;
+      if (res?.error === "tampered_save")
+        return { ok: !1, tampered: !0, reasons: Array.isArray(res.reasons) ? res.reasons : [] };
       {
         let lost = this._handleAuthError(res);
         if (lost) return lost;
@@ -3455,6 +3506,13 @@
         if (lost) return lost;
       }
       return res || { ok: !1, error: "pull_failed" };
+    }
+    async fetchAuthoritativeRankBoard(boardKey = "score", limit = 50) {
+      if (!hasAccountCloud()) return { ok: !1, offline: !0 };
+      let payload = { action: "rank_board", board: boardKey, limit }, tok = this.getSessionToken();
+      tok && (payload.token = tok);
+      let res = await callAccountApi(payload);
+      return res?.sessionError && this._handleAuthError({ error: res.sessionError }), res && typeof res == "object" ? res : { ok: !1, error: "board_failed" };
     }
     async migrateLegacyLocalAccounts(scoreFn = () => 0) {
       if (!hasAccountCloud()) return { migrated: 0, activeUpgraded: !1 };
@@ -3734,57 +3792,3 @@
     [/^需\s*(\d+)$/g, "Need $1"],
     [/需\s*(\d+)\s*张/g, "Need $1"],
     [/释放灾厄横扫！全队承受\s*(\d+)\s*伤害/g, "unleashes AoE calamity! Squad took $1 DMG"],
-    [/希克苏鲁伯撞击！全队共承受\s*(\d+)\s*点开场冲击伤害/g, "Chicxulub impact! Squad took $1 opening AoE DMG"],
-    [/每日词缀「疾风突袭」！开场全队额外承受\s*(\d+)\s*点冲击伤害/g, 'Daily affix "Swift Storm"! Squad took $1 opening shock DMG'],
-    [/(\d+)\s*种生命形态\s*·\s*已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "$1 species \xB7 $2 packs opened \xB7 $3 evolutions"],
-    [/已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "$1 packs opened \xB7 $2 evolutions"],
-    [/当前目标：突破第\s*(\d+)\s*阶「([^」]+)」/g, 'Current Goal: Reach Stage $1 "$2"'],
-    [/历史最高：第\s*(\d+)\s*\/\s*10\s*层/g, "All-time Best: Floor $1/10"],
-    [/已撤离爬塔，共通关\s*(\d+)\s*层/g, "Extracted from Tower after clearing $1 floors"],
-    [/成功提纯\s*(\d+)\s*张多余普通卡：/g, "Recycled $1 surplus Common cards: "],
-    [/已达单账号核销上限（(\d+)\s*位好友）/g, "Max redemptions reached ($1 friends)"],
-    [/已有\s*(\d+)\s*位好友通过你的链接加入/g, "$1 friends joined via your link"],
-    [/^\/?\s*10\s*层$/g, "/ 10 Floors"],
-    [/^\/?\s*3\s*层）$/g, "/ 3 Floors)"],
-    [/^\/?\s*1\s*包$/g, "/ 1 Pack"],
-    [/^\/?\s*1\s*次$/g, "/ 1 Run"],
-    [/([\d.KMBT]+)\/秒/g, "$1/s"],
-    [/^([\d.]+)%（预计$/g, "$1% (Est. "],
-    [/^0\/秒（当前持有\s*0\s*张）$/g, "0/s (0 owned)"],
-    [/^第\s*(\d+)\s*阶以上）$/g, "Stage $1+)"],
-    [/^(\d+)\s*张\s*\/\s*包\s*·$/g, "$1 cards/pack \xB7"],
-    [/^(\d+)\s*张闪光！）$/g, "$1 Shiny!)"],
-    [/^(\d+)\s*枚试炼徽章$/g, "$1 trial badges"],
-    [/^(\d+)\s*位玩家上榜$/g, "$1 players ranked"],
-    [/^(\d+)\s*位好友$/g, "$1 friends"],
-    [/^(\d+)\s*位有效好友$/g, "$1 verified friends"],
-    [/^(\d+)\s*个可领$/g, "$1 claimable"],
-    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"],
-    [/🎟️\s*用券再来一包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open Again with Ticket ($1)"],
-    [/·\s*今日([\d.]+)([×x])/g, "\xB7 Today $1\xD7"],
-    [/「([^」]+)」需要\s*(\d+)\s*张，普通卡仅\s*(\d+)\s*张（将消耗\s*(\d+)\s*张稀有变体）/g, '"$1" needs $2 copies, only $3 Common (uses $4 rare variant)'],
-    [/预计提纯\s*(\d+)\s*张多余普通卡，返还：/g, "Recycle $1 surplus Common cards for: "],
-    [/将获得\s*\+(\d+)\s*暗物质\s*\(DM\)/g, "Gain +$1 Dark Matter (DM)"]
-  ], EXTRA_PHRASES = {
-    // === 标点与片段前后缀 ===
-    "%\uFF08\u9884\u8BA1": "% (Est. ",
-    "(\u7597+": "(Heal +",
-    "(\u76FE+": "(Shield +",
-    "+ \u8C31\u7CFB\u8BF1\u53D8\u5242\uFF01": "+ Affinity Mutagen!",
-    "/ 1 \u5305": "/ 1 pack",
-    "/ 1 \u6B21": "/ 1 run",
-    "/ 10 \u5C42": "/ 10 Floors",
-    "/10 \u5C42": "/10 Floors",
-    "/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0": "/10 Floors \xB7 Badges",
-    "/10 \u5C42\uFF1A": "/10 Floors: ",
-    "/3 \u5C42 \xB7 \u5F97\u5206": "/3 Floors \xB7 Score ",
-    "/3 \u5C42\uFF09": "/3 Floors)",
-    "/3 \u6B21 \xB7 20% \u8D44\u6E90": "/3 runs \xB7 20% yield",
-    "/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58": "/8 \xB7 Mutagens ",
-    "/\u79D2\uFF08": "/s (",
-    "/\u79D2": "/s",
-    "0/\u79D2\uFF08\u5F53\u524D\u6301\u6709 0 \u5F20\uFF09": "0/s (0 owned)",
-    "3 \u9879\u57FA\u56E0\u7A81\u53D8": "3 Gene Mutations",
-    "6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +3%\uFF09": "6 Affinity Collection Bonuses (+3% per species)",
-    "EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK": "EVO2-SCORE- code copied! Share with friends for verified PK.",
-    "S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60": "S4 Normalized Relic-Free Trial Pool",

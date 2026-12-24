@@ -1,3 +1,121 @@
+                <span class="badge rarity" style="--rc:${row.color}">${row.rarity}</span>
+                <b style="font-size:15px">${row.stage}. ${row.eraZh}</b>
+              </div>
+              <div class="muted mono" style="font-size:12px;margin-top:4px">
+                \u5DF2\u6536\u96C6 ${row.discovered} / ${row.total} \xB7 ${row.unlocked ? "\u5DF2\u89E3\u9501" : row.isNextFocus ? "\u4E0B\u4E00\u76EE\u6807" : "\u672A\u5230\u8FBE"}
+              </div>
+              <div class="roadmap-samples">
+                ${row.sampleCards.map(
+        (sc) => isTextMode2() ? `<button class="text-sample-chip ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}">${sc.discovered ? escapeHtml(sc.zh) : "???"}</button>` : `<div class="roadmap-sample ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}" title="${sc.discovered ? sc.zh : "\u672A\u53D1\u73B0\u7269\u79CD"}">
+                      ${sc.discovered ? `<img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">` : renderLockedMiniBackHtml(sc)}
+                    </div>`
+      ).join("")}
+              </div>
+            </div>
+
+            <div style="min-width:0">
+              <div style="margin-bottom:4px">
+                <span class="muted" style="font-size:12px">\u4EA7\u51FA\u8D44\u6E90\uFF1A</span>
+                <b style="color:${row.color}">${row.resZh}</b>
+                <span class="muted" style="font-size:12px">\uFF08${row.nextUsage}\uFF09</span>
+              </div>
+              <div style="margin-bottom:4px">
+                <span class="muted" style="font-size:12px">\u5F00\u5305\u6389\u843D\uFF1A</span>${dropHtml}
+              </div>
+              <div style="font-size:12px">
+                <span class="muted">\u5408\u6210\u516C\u5F0F\uFF1A</span><span>${escapeHtml(row.synthSummary)}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px;min-width:116px">
+              ${row.canDropFromPack ? '<button class="ghost" style="border-color:var(--border);font-size:12px" data-go-pack="1">\u53BB\u5F00\u5361\u5305</button>' : ""}
+              ${row.stage >= 2 ? `<button class="${row.isNextFocus ? "primary" : ""}" style="font-size:12px" data-go-evo="${row.stage}">\u53BB\u5408\u6210 ${row.stage} \u9636</button>` : ""}
+              <button class="ghost" style="font-size:12px" data-go-codex="${row.stage}">\u770B\u56FE\u9274 (${row.discovered}/${row.total})</button>
+            </div>
+          </div>
+        `;
+    }).join("")}
+    </div>
+  `, document.getElementById("btnGuideBack").onclick = () => {
+      sfx.click(), guide.actionType === "free_soup" ? (switchTab("packs"), startPackOpening("soup", { useFree: !0, count: 1 })) : guide.actionType === "evolve_stage" ? (ui.evolveStage = guide.actionPayload, ui.evolveOnlyReady = !1, switchTab("evolve")) : guide.actionType === "tab" && switchTab(guide.actionPayload);
+    }, main.querySelectorAll("[data-inspect]").forEach((el) => {
+      el.onclick = () => openCardDetail(el.dataset.inspect);
+    }), main.querySelectorAll("[data-go-pack]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), switchTab("packs");
+      };
+    }), main.querySelectorAll("[data-go-evo]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.evolveStage = Number(btn.dataset.goEvo), ui.evolveOnlyReady = !1, switchTab("evolve");
+      };
+    }), main.querySelectorAll("[data-go-codex]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.codexStage = Number(btn.dataset.goCodex), switchTab("codex");
+      };
+    }), ui.roadmapFocusStage) {
+      let target = document.getElementById(`rm-stage-${ui.roadmapFocusStage}`);
+      ui.roadmapFocusStage = null, target && target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1 }) {
+    try {
+      let pulls = engine.openPack(packId, { useFree, useTicket, count });
+      trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
+      let consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
+      if (mutEntries.length) {
+        let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
+        toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
+      }
+      let pack = engine.packById[packId];
+      preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
+        type: "pack",
+        pack,
+        pulls,
+        torn: !0,
+        justTorn: !1,
+        flipped: pulls.map(() => !0)
+      }) : (sfx.click(), ui.stageSession = {
+        type: "pack",
+        pack,
+        pulls,
+        torn: !1,
+        flipped: pulls.map(() => !1)
+      }), renderStageModal(), updateLiveMetrics();
+    } catch (err) {
+      toast(err.message, "warn");
+    }
+  }
+  function showRareBanner(card, variant) {
+    if (isTextMode2()) return;
+    let tier = getPullTier(card.stage, variant);
+    document.querySelectorAll(".rare-banner").forEach((b) => b.remove());
+    let el = document.createElement("div");
+    el.className = `rare-banner tier-${tier} ${variant === "primal" ? "primal" : ""}`, variant === "primal" ? el.textContent = `\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \xB7 \u5B87\u5B99\u89C9\u9192 \xB7 ${card.zh}` : tier >= 5 ? el.textContent = `\u{1F30C} ${card.rarity} ${card.rarityZh} \u964D\u4E16 \xB7 ${card.zh}` : variant === "mutant" ? el.textContent = `\u{1F52E} \u53D8\u5F02\u53D8\u4F53 \xD78 \u964D\u4E34 \xB7 ${card.zh}` : tier === 4 ? el.textContent = `\u{1F525} ${card.rarity} ${card.rarityZh} \u964D\u4E34 \xB7 ${card.zh}` : variant === "shiny" ? el.textContent = `\u2728 \u95EA\u5149\u53D8\u4F53 \xD72.5 \xB7 ${card.zh}` : el.textContent = `\u{1F386} ${card.rarity} ${card.rarityZh} \u964D\u4E34 \xB7 ${card.zh}`, document.body.appendChild(el);
+    let ttl = tier >= 5 ? 3200 : tier >= 4 ? 2750 : 2250;
+    setTimeout(() => el.remove(), ttl);
+  }
+  function celebrateFlip(slotEl, pull) {
+    if (isTextMode2()) return;
+    let { card, variant } = pull, tier = getPullTier(card.stage, variant);
+    tier <= 0 || (slotEl && tier >= 2 && slotEl.classList.add(`pulled-t${tier}`), celebrateRarePull(slotEl, {
+      stage: card.stage,
+      variant,
+      color: card.color,
+      onBurst: () => sfx.firework(tier >= 5 ? 1.45 : tier >= 4 ? 1.25 : 1),
+      onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
+    }), tier >= 2 && showRareBanner(card, variant));
+  }
+  function syncPackRevealHeader(modal, s) {
+    if (!modal || !s || s.type !== "pack") return;
+    let allFlipped = s.flipped.every(Boolean), titleEl = modal.querySelector("#stageHeadTitle");
+    titleEl && (titleEl.textContent = allFlipped ? `${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09` : `${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09`);
+    let actionsEl = modal.querySelector("#stageHeadActions");
+    if (actionsEl && allFlipped) {
+      let again = getOpenAgainSpec(s.pack.id);
+      actionsEl.innerHTML = `
+      ${again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
+      <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
+    `;
       let btnAgain = document.getElementById("btnOpenAgain");
       btnAgain && (btnAgain.onclick = () => startPackOpening(s.pack.id, { useFree: again.useFree, useTicket: again.useTicket, count: 1 })), document.getElementById("btnCloseStage").onclick = closeStage;
     }
@@ -984,17 +1102,26 @@
       </div>
 
       <div class="box">
-        <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
-        <div class="muted" style="font-size:12px;margin-bottom:8px">\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
-        <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
-        <div style="display:flex;gap:8px;margin:8px 0 14px">
-          <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
-        </div>
-        <div class="muted" style="font-size:12px;margin-bottom:6px">\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A</div>
-        <textarea class="sync-code-box" id="syncImportBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
-        <div style="margin-top:8px">
-          <button id="btnApplySync">\u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6</button>
-        </div>
+        ${isCloud ? `
+          <h4 style="margin:0 0 6px;font-size:14px">\u{1F6E1}\uFE0F \u4E91\u7AEF\u8D26\u53F7\u5B89\u5168\u540C\u6B65</h4>
+          <div class="muted" style="font-size:12px;line-height:1.6">\u5DF2\u542F\u7528\u4E91\u7AEF\u8D26\u53F7\u81EA\u52A8\u540C\u6B65\uFF08\u5355\u8D26\u53F7\u9650\u4E00\u53F0\u8BBE\u5907\u540C\u65F6\u5728\u7EBF\uFF0C\u6362\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\u540C\u8D26\u53F7\u5373\u53EF\uFF09\u3002\u4E3A\u4FDD\u969C\u5168\u670D\u6392\u884C\u699C\u516C\u5E73\uFF0C\u7EBF\u4E0A\u5DF2\u5173\u95ED\u660E\u6587\u53E3\u4EE4\u5BFC\u5165\uFF0C\u4EC5\u4FDD\u7559\u4EE5\u4E0B\u53EA\u8BFB\u5907\u4EFD\u5BFC\u51FA\uFF1A</div>
+          <textarea class="sync-code-box" id="syncExportBox" readonly style="margin-top:8px">${escapeHtml(syncCode)}</textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="good" id="btnCopySync">\u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4</button>
+          </div>
+        ` : `
+          <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
+          <div class="muted" style="font-size:12px;margin-bottom:8px">\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
+          <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
+          <div style="display:flex;gap:8px;margin:8px 0 14px">
+            <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px">\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A</div>
+          <textarea class="sync-code-box" id="syncImportBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
+          <div style="margin-top:8px">
+            <button id="btnApplySync">\u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6</button>
+          </div>
+        `}
       </div>
     `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
         sfx.click(), openShareModal();
@@ -1047,7 +1174,9 @@
         } catch {
           document.getElementById("syncExportBox").select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4", "");
         }
-      }, document.getElementById("btnApplySync").onclick = async () => {
+      };
+      let btnApplySync = document.getElementById("btnApplySync");
+      btnApplySync && (btnApplySync.onclick = async () => {
         let code = document.getElementById("syncImportBox").value;
         try {
           let res = accountMgr.importSyncPassport(code);
@@ -1055,15 +1184,16 @@
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
       return;
     }
-    box.innerHTML = `
+    let allowOfflineSync = !hasAccountCloud();
+    !allowOfflineSync && ui.accountMode === "sync" && (ui.accountMode = "login"), box.innerHTML = `
     ${headerHtml}
     <div class="nav-tabs" style="margin-bottom:14px">
       <button class="nav-tab ${ui.accountMode === "login" ? "active" : ""}" data-acc-mode="login">\u767B\u5F55\u8D26\u53F7</button>
       <button class="nav-tab ${ui.accountMode === "register" ? "active" : ""}" data-acc-mode="register">\u6CE8\u518C\u65B0\u8D26\u53F7</button>
-      <button class="nav-tab ${ui.accountMode === "sync" ? "active" : ""}" data-acc-mode="sync">\u53E3\u4EE4\u6062\u590D</button>
+      ${allowOfflineSync ? `<button class="nav-tab ${ui.accountMode === "sync" ? "active" : ""}" data-acc-mode="sync">\u53E3\u4EE4\u6062\u590D</button>` : ""}
     </div>
     ${ui.accountMode === "login" ? `
       <form id="accLoginForm">
@@ -1356,7 +1486,7 @@
           <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
-            <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
+            ${hasAccountCloud() ? "" : '<button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>'}
             <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
           </div>
         </div>
@@ -1457,7 +1587,8 @@
         confirmText: "\u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E",
         cancelText: "\u53D6\u6D88",
         danger: !0
-      }) && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
+      }) && (engine.reset(), ui.saveTampered = !1, toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), accountMgr?.isCloudLoggedIn() && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      }), buildResBar(), renderStatsView(), updateLiveMetrics());
     });
   }
   function showOfflineModal(rep) {
@@ -1929,8 +2060,12 @@
     btnSyncRanks && (btnSyncRanks.onclick = async () => {
       sfx.click(), ui.rankLoading = !0, renderTrialsView();
       try {
+        if (hasAccountCloud() && !accountMgr?.isCloudLoggedIn()) {
+          ui.rankLoading = !1, openAccountModal("login");
+          return;
+        }
         let res = await syncGlobalRanks(!0);
-        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
+        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : !res?.tampered && engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
       } catch {
         ui.rankLoading = !1;
       }
@@ -2484,10 +2619,10 @@
     if (accountMgr.isCloudLoggedIn()) {
       let u = accountMgr.getCurrentUser(), localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0, localScore = saveProgressScore(engine.state), res = await accountMgr.pullSaveFromCloud();
       if (ui.lastCloudPullMs = Date.now(), res?.ok && res.cloudSave?.save) {
-        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save);
-        if (cloudRev > localRev || cloudScore > localScore)
+        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save), wasLocalTampered = !!engine._localTampered;
+        if (wasLocalTampered || cloudRev > localRev || cloudScore > localScore)
           try {
-            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast("\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", "good");
+            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast(wasLocalTampered ? "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863" : "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", wasLocalTampered ? "warn" : "good");
           } catch {
           }
         else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {

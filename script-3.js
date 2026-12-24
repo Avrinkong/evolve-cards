@@ -1,3 +1,57 @@
+    [/希克苏鲁伯撞击！全队共承受\s*(\d+)\s*点开场冲击伤害/g, "Chicxulub impact! Squad took $1 opening AoE DMG"],
+    [/每日词缀「疾风突袭」！开场全队额外承受\s*(\d+)\s*点冲击伤害/g, 'Daily affix "Swift Storm"! Squad took $1 opening shock DMG'],
+    [/(\d+)\s*种生命形态\s*·\s*已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "$1 species \xB7 $2 packs opened \xB7 $3 evolutions"],
+    [/已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "$1 packs opened \xB7 $2 evolutions"],
+    [/当前目标：突破第\s*(\d+)\s*阶「([^」]+)」/g, 'Current Goal: Reach Stage $1 "$2"'],
+    [/历史最高：第\s*(\d+)\s*\/\s*10\s*层/g, "All-time Best: Floor $1/10"],
+    [/已撤离爬塔，共通关\s*(\d+)\s*层/g, "Extracted from Tower after clearing $1 floors"],
+    [/成功提纯\s*(\d+)\s*张多余普通卡：/g, "Recycled $1 surplus Common cards: "],
+    [/已达单账号核销上限（(\d+)\s*位好友）/g, "Max redemptions reached ($1 friends)"],
+    [/已有\s*(\d+)\s*位好友通过你的链接加入/g, "$1 friends joined via your link"],
+    [/^\/?\s*10\s*层$/g, "/ 10 Floors"],
+    [/^\/?\s*3\s*层）$/g, "/ 3 Floors)"],
+    [/^\/?\s*1\s*包$/g, "/ 1 Pack"],
+    [/^\/?\s*1\s*次$/g, "/ 1 Run"],
+    [/([\d.KMBT]+)\/秒/g, "$1/s"],
+    [/^([\d.]+)%（预计$/g, "$1% (Est. "],
+    [/^0\/秒（当前持有\s*0\s*张）$/g, "0/s (0 owned)"],
+    [/^第\s*(\d+)\s*阶以上）$/g, "Stage $1+)"],
+    [/^(\d+)\s*张\s*\/\s*包\s*·$/g, "$1 cards/pack \xB7"],
+    [/^(\d+)\s*张闪光！）$/g, "$1 Shiny!)"],
+    [/^(\d+)\s*枚试炼徽章$/g, "$1 trial badges"],
+    [/^(\d+)\s*位玩家上榜$/g, "$1 players ranked"],
+    [/^(\d+)\s*位好友$/g, "$1 friends"],
+    [/^(\d+)\s*位有效好友$/g, "$1 verified friends"],
+    [/^(\d+)\s*个可领$/g, "$1 claimable"],
+    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"],
+    [/🎟️\s*用券再来一包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open Again with Ticket ($1)"],
+    [/·\s*今日([\d.]+)([×x])/g, "\xB7 Today $1\xD7"],
+    [/「([^」]+)」需要\s*(\d+)\s*张，普通卡仅\s*(\d+)\s*张（将消耗\s*(\d+)\s*张稀有变体）/g, '"$1" needs $2 copies, only $3 Common (uses $4 rare variant)'],
+    [/预计提纯\s*(\d+)\s*张多余普通卡，返还：/g, "Recycle $1 surplus Common cards for: "],
+    [/将获得\s*\+(\d+)\s*暗物质\s*\(DM\)/g, "Gain +$1 Dark Matter (DM)"]
+  ], EXTRA_PHRASES = {
+    // === 标点与片段前后缀 ===
+    "%\uFF08\u9884\u8BA1": "% (Est. ",
+    "(\u7597+": "(Heal +",
+    "(\u76FE+": "(Shield +",
+    "+ \u8C31\u7CFB\u8BF1\u53D8\u5242\uFF01": "+ Affinity Mutagen!",
+    "/ 1 \u5305": "/ 1 pack",
+    "/ 1 \u6B21": "/ 1 run",
+    "/ 10 \u5C42": "/ 10 Floors",
+    "/10 \u5C42": "/10 Floors",
+    "/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0": "/10 Floors \xB7 Badges",
+    "/10 \u5C42\uFF1A": "/10 Floors: ",
+    "/3 \u5C42 \xB7 \u5F97\u5206": "/3 Floors \xB7 Score ",
+    "/3 \u5C42\uFF09": "/3 Floors)",
+    "/3 \u6B21 \xB7 20% \u8D44\u6E90": "/3 runs \xB7 20% yield",
+    "/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58": "/8 \xB7 Mutagens ",
+    "/\u79D2\uFF08": "/s (",
+    "/\u79D2": "/s",
+    "0/\u79D2\uFF08\u5F53\u524D\u6301\u6709 0 \u5F20\uFF09": "0/s (0 owned)",
+    "3 \u9879\u57FA\u56E0\u7A81\u53D8": "3 Gene Mutations",
+    "6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +3%\uFF09": "6 Affinity Collection Bonuses (+3% per species)",
+    "EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK": "EVO2-SCORE- code copied! Share with friends for verified PK.",
+    "S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60": "S4 Normalized Relic-Free Trial Pool",
     "\\n\\n\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09": "\\n\\n(Keeps active & recipe copies; never consumes Shiny/Mutant/Primal)",
     "\xB7 SSR \u53CA\u4EE5\u4E0A": "\xB7 SSR+",
     "\xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A": "\xB7 \u2604\uFE0F Trial Wins",
@@ -858,7 +912,14 @@
     \u786E\u8BA4\u8F6E\u56DE: "Rebirth",
     "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F": "\u26A0\uFE0F Reset Current Save?",
     "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01": "This permanently wipes all cards, resources and progress for this save!",
-    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save"
+    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save",
+    // === v19 服务端验真权威榜单与防篡改 ===
+    "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09": "Abnormal save values detected \u2014 cloud sync rejected (reset save and play normally to rejoin rankings).",
+    "\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863": "\u26A0\uFE0F Abnormal save values detected \u2014 cannot sync to cloud or leaderboards. Reset save to rejoin.",
+    "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863": "Local save tampering detected \u2014 restored verified cloud save.",
+    "\u{1F6E1}\uFE0F \u4E91\u7AEF\u8D26\u53F7\u5B89\u5168\u540C\u6B65": "\u{1F6E1}\uFE0F Verified Cloud Sync",
+    "\u5DF2\u542F\u7528\u4E91\u7AEF\u8D26\u53F7\u81EA\u52A8\u540C\u6B65\uFF08\u5355\u8D26\u53F7\u9650\u4E00\u53F0\u8BBE\u5907\u540C\u65F6\u5728\u7EBF\uFF0C\u6362\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\u540C\u8D26\u53F7\u5373\u53EF\uFF09\u3002\u4E3A\u4FDD\u969C\u5168\u670D\u6392\u884C\u699C\u516C\u5E73\uFF0C\u7EBF\u4E0A\u5DF2\u5173\u95ED\u660E\u6587\u53E3\u4EE4\u5BFC\u5165\uFF0C\u4EC5\u4FDD\u7559\u4EE5\u4E0B\u53EA\u8BFB\u5907\u4EFD\u5BFC\u51FA\uFF1A": "Automatic cloud sync enabled (1 active device per account; signing in elsewhere signs out the previous device). Plaintext import is disabled online to keep leaderboards fair \u2014 read-only backup export only:",
+    \u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4: "Copy Read-Only Backup Code"
   };
 
   // i18n.js
@@ -1902,6 +1963,12 @@
   }
   async function syncGlobalRanks(force = !1) {
     if (!hasGfs() || !engine) return null;
+    if (hasAccountCloud()) {
+      if (!accountMgr?.isCloudLoggedIn())
+        return { ok: !1, needLogin: !0, submitted: 0 };
+      let r = await maybeCloudSave(force, { immediate: !!force });
+      return r?.ok ? (trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), { ok: !0, submitted: 1 }) : r || { ok: !1, submitted: 0 };
+    }
     let now = Date.now();
     if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
     ui.lastRankSyncAt = now;
@@ -1917,14 +1984,14 @@
   }
   async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
     let key = boardKey || "score";
-    if (!hasGfs()) {
+    if (!hasGfs() && !hasAccountCloud()) {
       ui.rankCache[key] = { data: { ok: !1, offline: !0 }, fetchedAt: Date.now() };
       return;
     }
     let cached = ui.rankCache[key];
     if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
     ui.rankLoading = !0, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
-    let res = await fetchGlobalRankBoard(key, 50);
+    let res = hasAccountCloud() ? await accountMgr.fetchAuthoritativeRankBoard(key, 50) : await fetchGlobalRankBoard(key, 50);
     ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
   }
   function renderGlobalRanksSectionHtml() {
@@ -1933,13 +2000,14 @@
       { key: "power", icon: "\u2694\uFE0F", zh: "\u8BD5\u70BC\u6218\u529B\u699C", en: "Combat Power", unit: "PWR", val: prof.power },
       { key: "codex", icon: "\u{1F4DA}", zh: "\u56FE\u9274\u6536\u96C6\u699C", en: "Codex Collection", unit: "PTS", val: prof.codexScore },
       { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
-    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], myRankText = boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
+    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], isCloudMode = hasAccountCloud(), isCloudUser = !!accountMgr?.isCloudLoggedIn(), myRankText = boardData?.ok && boardData.me?.flagged ? isEn ? "Flagged (excluded)" : "\u5B58\u6863\u5F02\u5E38\u672A\u5165\u699C" : boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : isCloudMode && !isCloudUser ? isEn ? "Sign in to rank" : "\u767B\u5F55\u4E91\u8D26\u53F7\u4E0A\u699C" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
       let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
       if (curKey === "score")
         detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}`;
-      else if (curKey === "power")
-        detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
-      else if (curKey === "codex")
+      else if (curKey === "power") {
+        let leadName = isEn ? m.leadEn || m.lead || "\u2014" : m.lead || m.leadEn || "\u2014";
+        detail = isEn ? `Lead: ${escapeHtml(leadName)} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(leadName)} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
+      } else if (curKey === "codex")
         detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}`;
       else {
         let pTag = m.prestige > 0 ? ` \xB7 \u03A9${m.prestige}` : "";
@@ -1973,11 +2041,13 @@
         <div class="rank-my-status">
           <b>${activeMeta.icon} ${isEn ? activeMeta.en : activeMeta.zh}</b>
           <span class="rank-my-pill">${myRankText}${gapText}</span>
+          ${isCloudMode ? `<span class="rank-my-pill" style="opacity:0.9">${isEn ? "\u{1F6E1}\uFE0F Server-Verified \xB7 1 Slot / Account" : "\u{1F6E1}\uFE0F \u670D\u52A1\u7AEF\u9A8C\u771F \xB7 \u4E00\u8D26\u53F7\u4E00\u5E2D"}</span>` : ""}
         </div>
         <button type="button" class="gold" id="btnSyncGlobalRanks" ${ui.rankLoading ? "disabled" : ""}>
-          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
+          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isCloudMode && !isCloudUser ? isEn ? "\u{1F464} Sign In to Rank" : "\u{1F464} \u767B\u5F55\u4E91\u8D26\u53F7\u4E0A\u699C" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
         </button>
       </div>
+      ${boardData?.ok && boardData.me?.flagged ? `<div class="box danger" style="margin:0 0 10px;padding:10px 12px;font-size:12px">${isEn ? "\u26A0\uFE0F This account was excluded from the public leaderboard due to abnormal save values. Reset your save and play normally to re-enter." : "\u26A0\uFE0F \u5F53\u524D\u8D26\u53F7\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u6682\u672A\u5217\u5165\u516C\u5F00\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\uFF0C\u8BF7\u5728\u9762\u677F\u4E2D\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\u3002"}</div>` : ""}
 
       <div class="rank-formula">${escapeHtml(formulaText)}</div>
 
@@ -2020,7 +2090,7 @@
           engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
         } catch {
         }
-      else r2?.expired && syncAccountButton();
+      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : r2?.expired && syncAccountButton();
       return syncGlobalRanks(!1).catch(() => {
       }), r2;
     }
@@ -2896,121 +2966,3 @@
           <div class="roadmap-card ${row.isNextFocus ? "focus" : ""} ${row.unlocked ? "unlocked" : ""}" style="--rc:${row.color}" id="rm-stage-${row.stage}">
             <div>
               <div style="display:flex;align-items:center;gap:6px">
-                <span class="badge rarity" style="--rc:${row.color}">${row.rarity}</span>
-                <b style="font-size:15px">${row.stage}. ${row.eraZh}</b>
-              </div>
-              <div class="muted mono" style="font-size:12px;margin-top:4px">
-                \u5DF2\u6536\u96C6 ${row.discovered} / ${row.total} \xB7 ${row.unlocked ? "\u5DF2\u89E3\u9501" : row.isNextFocus ? "\u4E0B\u4E00\u76EE\u6807" : "\u672A\u5230\u8FBE"}
-              </div>
-              <div class="roadmap-samples">
-                ${row.sampleCards.map(
-        (sc) => isTextMode2() ? `<button class="text-sample-chip ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}">${sc.discovered ? escapeHtml(sc.zh) : "???"}</button>` : `<div class="roadmap-sample ${sc.discovered ? "" : "locked"}" style="--rc:${sc.color}" data-inspect="${sc.id}" title="${sc.discovered ? sc.zh : "\u672A\u53D1\u73B0\u7269\u79CD"}">
-                      ${sc.discovered ? `<img src="${artUrl(sc)}" alt="${escapeHtml(getLang() === "en" && sc.name || sc.zh)}" width="${sc.w || 640}" height="${sc.h || 700}" loading="lazy">` : renderLockedMiniBackHtml(sc)}
-                    </div>`
-      ).join("")}
-              </div>
-            </div>
-
-            <div style="min-width:0">
-              <div style="margin-bottom:4px">
-                <span class="muted" style="font-size:12px">\u4EA7\u51FA\u8D44\u6E90\uFF1A</span>
-                <b style="color:${row.color}">${row.resZh}</b>
-                <span class="muted" style="font-size:12px">\uFF08${row.nextUsage}\uFF09</span>
-              </div>
-              <div style="margin-bottom:4px">
-                <span class="muted" style="font-size:12px">\u5F00\u5305\u6389\u843D\uFF1A</span>${dropHtml}
-              </div>
-              <div style="font-size:12px">
-                <span class="muted">\u5408\u6210\u516C\u5F0F\uFF1A</span><span>${escapeHtml(row.synthSummary)}</span>
-              </div>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:6px;min-width:116px">
-              ${row.canDropFromPack ? '<button class="ghost" style="border-color:var(--border);font-size:12px" data-go-pack="1">\u53BB\u5F00\u5361\u5305</button>' : ""}
-              ${row.stage >= 2 ? `<button class="${row.isNextFocus ? "primary" : ""}" style="font-size:12px" data-go-evo="${row.stage}">\u53BB\u5408\u6210 ${row.stage} \u9636</button>` : ""}
-              <button class="ghost" style="font-size:12px" data-go-codex="${row.stage}">\u770B\u56FE\u9274 (${row.discovered}/${row.total})</button>
-            </div>
-          </div>
-        `;
-    }).join("")}
-    </div>
-  `, document.getElementById("btnGuideBack").onclick = () => {
-      sfx.click(), guide.actionType === "free_soup" ? (switchTab("packs"), startPackOpening("soup", { useFree: !0, count: 1 })) : guide.actionType === "evolve_stage" ? (ui.evolveStage = guide.actionPayload, ui.evolveOnlyReady = !1, switchTab("evolve")) : guide.actionType === "tab" && switchTab(guide.actionPayload);
-    }, main.querySelectorAll("[data-inspect]").forEach((el) => {
-      el.onclick = () => openCardDetail(el.dataset.inspect);
-    }), main.querySelectorAll("[data-go-pack]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), switchTab("packs");
-      };
-    }), main.querySelectorAll("[data-go-evo]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.evolveStage = Number(btn.dataset.goEvo), ui.evolveOnlyReady = !1, switchTab("evolve");
-      };
-    }), main.querySelectorAll("[data-go-codex]").forEach((btn) => {
-      btn.onclick = () => {
-        sfx.click(), ui.codexStage = Number(btn.dataset.goCodex), switchTab("codex");
-      };
-    }), ui.roadmapFocusStage) {
-      let target = document.getElementById(`rm-stage-${ui.roadmapFocusStage}`);
-      ui.roadmapFocusStage = null, target && target.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }
-  function startPackOpening(packId, { useFree = !1, useTicket = !1, count = 1 }) {
-    try {
-      let pulls = engine.openPack(packId, { useFree, useTicket, count });
-      trackGameEvent("pack_opened", { pack: packId, via: useTicket ? "ticket" : useFree ? "free" : "res", count });
-      let consumedMut = engine.drainLastMutagensConsumed(), mutEntries = Object.entries(consumedMut).filter(([, n]) => n > 0);
-      if (mutEntries.length) {
-        let msg = mutEntries.map(([mid, n]) => `${MUTAGEN_DEFS[mid]?.name || mid} \xD7${n}`).join("\u3001");
-        toast(`\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A${msg}`, "gold");
-      }
-      let pack = engine.packById[packId];
-      preloadCardArt(pulls.map((p) => p.card)), count > 1 ? (isTextMode2() || sfx.tear(), ui.stageSession = { type: "x10", pack, pulls }) : isTextMode2() ? (sfx.click(), ui.stageSession = {
-        type: "pack",
-        pack,
-        pulls,
-        torn: !0,
-        justTorn: !1,
-        flipped: pulls.map(() => !0)
-      }) : (sfx.click(), ui.stageSession = {
-        type: "pack",
-        pack,
-        pulls,
-        torn: !1,
-        flipped: pulls.map(() => !1)
-      }), renderStageModal(), updateLiveMetrics();
-    } catch (err) {
-      toast(err.message, "warn");
-    }
-  }
-  function showRareBanner(card, variant) {
-    if (isTextMode2()) return;
-    let tier = getPullTier(card.stage, variant);
-    document.querySelectorAll(".rare-banner").forEach((b) => b.remove());
-    let el = document.createElement("div");
-    el.className = `rare-banner tier-${tier} ${variant === "primal" ? "primal" : ""}`, variant === "primal" ? el.textContent = `\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \xB7 \u5B87\u5B99\u89C9\u9192 \xB7 ${card.zh}` : tier >= 5 ? el.textContent = `\u{1F30C} ${card.rarity} ${card.rarityZh} \u964D\u4E16 \xB7 ${card.zh}` : variant === "mutant" ? el.textContent = `\u{1F52E} \u53D8\u5F02\u53D8\u4F53 \xD78 \u964D\u4E34 \xB7 ${card.zh}` : tier === 4 ? el.textContent = `\u{1F525} ${card.rarity} ${card.rarityZh} \u964D\u4E34 \xB7 ${card.zh}` : variant === "shiny" ? el.textContent = `\u2728 \u95EA\u5149\u53D8\u4F53 \xD72.5 \xB7 ${card.zh}` : el.textContent = `\u{1F386} ${card.rarity} ${card.rarityZh} \u964D\u4E34 \xB7 ${card.zh}`, document.body.appendChild(el);
-    let ttl = tier >= 5 ? 3200 : tier >= 4 ? 2750 : 2250;
-    setTimeout(() => el.remove(), ttl);
-  }
-  function celebrateFlip(slotEl, pull) {
-    if (isTextMode2()) return;
-    let { card, variant } = pull, tier = getPullTier(card.stage, variant);
-    tier <= 0 || (slotEl && tier >= 2 && slotEl.classList.add(`pulled-t${tier}`), celebrateRarePull(slotEl, {
-      stage: card.stage,
-      variant,
-      color: card.color,
-      onBurst: () => sfx.firework(tier >= 5 ? 1.45 : tier >= 4 ? 1.25 : 1),
-      onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
-    }), tier >= 2 && showRareBanner(card, variant));
-  }
-  function syncPackRevealHeader(modal, s) {
-    if (!modal || !s || s.type !== "pack") return;
-    let allFlipped = s.flipped.every(Boolean), titleEl = modal.querySelector("#stageHeadTitle");
-    titleEl && (titleEl.textContent = allFlipped ? `${s.pack.zh} \xB7 \u5F00\u5305\u7ED3\u679C\uFF08${s.pulls.length} \u5F20\uFF09` : `${s.pack.zh} \xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08${s.flipped.filter(Boolean).length} / ${s.pulls.length}\uFF09`);
-    let actionsEl = modal.querySelector("#stageHeadActions");
-    if (actionsEl && allFlipped) {
-      let again = getOpenAgainSpec(s.pack.id);
-      actionsEl.innerHTML = `
-      ${again.canAgain ? `<button class="gold" id="btnOpenAgain">${escapeHtml(again.label)}</button>` : ""}
-      <button class="primary" id="btnCloseStage">\u6536\u8FDB\u56FE\u9274</button>
-    `;

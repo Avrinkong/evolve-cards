@@ -2865,10 +2865,16 @@
     }
     load() {
       let base = createInitialState(this.data);
+      this._localTampered = !1;
       try {
         let raw = localStorage.getItem(this.storageKey);
         if (!raw) return base;
-        let parsed = JSON.parse(raw), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, ...safeParsed } = parsed;
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed._sig == "string") {
+          let expected = this._computeSaveSig(parsed);
+          parsed._sig !== expected && (this._localTampered = !0);
+        }
+        let { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed;
         return {
           ...base,
           ...safeParsed,
@@ -2907,10 +2913,23 @@
         return base;
       }
     }
+    _computeSaveSig(obj) {
+      if (!obj || typeof obj != "object") return "";
+      let { _sig: _drop, ...rest } = obj, s = JSON.stringify(rest), h1 = 2166136261, h2 = 2654435769;
+      for (let i = 0; i < s.length; i++) {
+        let c = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619), h2 = Math.imul(h2 ^ c, 2246822507);
+      }
+      return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)).slice(0, 16);
+    }
+    _serializeSignedState() {
+      let sig = this._computeSaveSig(this.state), { _sig: _old, ...rest } = this.state;
+      return JSON.stringify({ ...rest, _sig: sig });
+    }
     save() {
       this.state.lastTick = Date.now(), this._touch();
       try {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
       }
     }
@@ -2918,12 +2937,12 @@
     persist() {
       this.state.lastTick = Date.now();
       try {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        localStorage.setItem(this.storageKey, this._serializeSignedState());
       } catch {
       }
     }
     reset() {
-      this.state = createInitialState(this.data), this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
+      this.state = createInitialState(this.data), this._localTampered = !1, this._breedEvents = [], this._sanitizeAndInitGameplay(), this.save();
     }
     exportSave() {
       return JSON.stringify(this.state, null, 2);
@@ -2950,12 +2969,29 @@
           discovered: !!entry.discovered
         };
       }
-      let base = createInitialState(this.data), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, ...safeParsed } = parsed;
+      let base = createInitialState(this.data), { speed: _legacySpeed, unlockAllPacks: _legacyUnlock, _sig: _oldSig, ...safeParsed } = parsed, minLaunchMs = Date.UTC(2026, 11, 20), rawStats = { ...base.stats, ...parsed.stats && typeof parsed.stats == "object" ? parsed.stats : {} };
+      rawStats.createdAt = Math.max(minLaunchMs, Math.min(Date.now(), Number(rawStats.createdAt) || Date.now()));
+      let rawPr = parsed.prestige && typeof parsed.prestige == "object" ? parsed.prestige : {}, cleanPrestige = {
+        count: Number.isInteger(rawPr.count) && rawPr.count >= 0 ? Math.min(999, rawPr.count) : 0,
+        darkMatter: Number.isFinite(Number(rawPr.darkMatter)) && Number(rawPr.darkMatter) >= 0 ? Math.min(1e9, Math.floor(Number(rawPr.darkMatter))) : 0,
+        totalDarkMatter: Number.isFinite(Number(rawPr.totalDarkMatter)) && Number(rawPr.totalDarkMatter) >= 0 ? Math.min(1e9, Math.floor(Number(rawPr.totalDarkMatter))) : 0,
+        talents: {},
+        bestEverStage: Number.isInteger(rawPr.bestEverStage) && rawPr.bestEverStage >= 0 ? Math.min(10, rawPr.bestEverStage) : 0,
+        bestEverAbyss: Number.isInteger(rawPr.bestEverAbyss) && rawPr.bestEverAbyss >= 0 ? Math.min(ABYSS_MAX_FLOOR, rawPr.bestEverAbyss) : 0,
+        permanentCodex: typeof rawPr.permanentCodex == "string" && /^[0-9a-f]{0,122}$/i.test(rawPr.permanentCodex) ? rawPr.permanentCodex.toLowerCase() : ""
+      };
+      if (rawPr.talents && typeof rawPr.talents == "object")
+        for (let def of PRESTIGE_TALENTS) {
+          let lv = Math.floor(Number(rawPr.talents[def.id]) || 0);
+          lv > 0 && (cleanPrestige.talents[def.id] = Math.min(def.maxLevel, lv));
+        }
       this.state = {
         ...base,
         ...safeParsed,
         res: { ...base.res, ...cleanRes },
         cards: cleanCards,
+        prestige: cleanPrestige,
+        bestAbyssFloor: Number.isInteger(parsed.bestAbyssFloor) && parsed.bestAbyssFloor >= 0 ? Math.min(ABYSS_MAX_FLOOR, parsed.bestAbyssFloor) : 0,
         claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
         board: Array.isArray(parsed.board) ? parsed.board : [],
         presets: Array.isArray(parsed.presets) && parsed.presets.length === 3 ? parsed.presets : [[], [], []],
@@ -2976,10 +3012,10 @@
         claimedBadgeTiers: Array.isArray(parsed.claimedBadgeTiers) ? parsed.claimedBadgeTiers : [],
         equippedBadge: typeof parsed.equippedBadge == "string" ? parsed.equippedBadge : null,
         referral: { ...createEmptyReferralState(), ...parsed.referral && typeof parsed.referral == "object" ? parsed.referral : {} },
-        tutorial: normalizeTutorialState(parsed.tutorial, { ...base.stats, ...parsed.stats || {} }),
-        stats: { ...base.stats, ...parsed.stats || {} },
+        tutorial: normalizeTutorialState(parsed.tutorial, rawStats),
+        stats: rawStats,
         lastTick: Date.now()
-      }, this._sanitizeAndInitGameplay(), this.save();
+      }, this._localTampered = !1, this._sanitizeAndInitGameplay(), this.save();
     }
     // ---- 拥有状态与变体 ----
     getEntry(id) {
@@ -5351,6 +5387,8 @@
     }
   }
   async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
+    if (hasAccountCloud())
+      return { ok: !0, submitted: 0, viaCloud: !0 };
     if (!hasGfs() || typeof GFS.score != "function" || !profile)
       return { ok: !1, offline: !0, submitted: 0 };
     let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
@@ -5427,7 +5465,13 @@
       results: settled
     };
   }
-  async function fetchGlobalRankBoard(boardKey, limit = 50) {
+  async function fetchGlobalRankBoard(boardKey, limit = 50, token = "") {
+    if (hasAccountCloud()) {
+      let payload = { action: "rank_board", board: boardKey, limit };
+      token && (payload.token = token);
+      let out = await callAccountApi(payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "board_failed" };
+    }
     let game = GLOBAL_RANK_BOARDS[boardKey];
     if (!game) return { ok: !1, error: "unknown_board" };
     if (!hasGfs() || typeof GFS.board != "function")
@@ -5633,6 +5677,8 @@
         return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
       case "session_replaced":
         return "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF";
+      case "tampered_save":
+        return "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09";
       case "save_too_large":
         return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
       default:
@@ -5662,6 +5708,9 @@
     }
     isCloudLoggedIn() {
       return !!(hasAccountCloud() && this._session?.cloud && this._session?.token);
+    }
+    getSessionToken() {
+      return this.isCloudLoggedIn() ? String(this._session.token) : "";
     }
     // 会话失效（过期或被其他设备顶掉）时清除本机云会话，并通知界面
     _handleAuthError(res) {
@@ -5894,6 +5943,8 @@
         return this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res;
       if (res?.conflict && res.cloudSave?.rev)
         return this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res;
+      if (res?.error === "tampered_save")
+        return { ok: !1, tampered: !0, reasons: Array.isArray(res.reasons) ? res.reasons : [] };
       {
         let lost = this._handleAuthError(res);
         if (lost) return lost;
@@ -5913,6 +5964,13 @@
         if (lost) return lost;
       }
       return res || { ok: !1, error: "pull_failed" };
+    }
+    async fetchAuthoritativeRankBoard(boardKey = "score", limit = 50) {
+      if (!hasAccountCloud()) return { ok: !1, offline: !0 };
+      let payload = { action: "rank_board", board: boardKey, limit }, tok = this.getSessionToken();
+      tok && (payload.token = tok);
+      let res = await callAccountApi(payload);
+      return res?.sessionError && this._handleAuthError({ error: res.sessionError }), res && typeof res == "object" ? res : { ok: !1, error: "board_failed" };
     }
     async migrateLegacyLocalAccounts(scoreFn = () => 0) {
       if (!hasAccountCloud()) return { migrated: 0, activeUpgraded: !1 };
@@ -7106,7 +7164,14 @@
     \u786E\u8BA4\u8F6E\u56DE: "Rebirth",
     "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F": "\u26A0\uFE0F Reset Current Save?",
     "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01": "This permanently wipes all cards, resources and progress for this save!",
-    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save"
+    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save",
+    // === v19 服务端验真权威榜单与防篡改 ===
+    "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09": "Abnormal save values detected \u2014 cloud sync rejected (reset save and play normally to rejoin rankings).",
+    "\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863": "\u26A0\uFE0F Abnormal save values detected \u2014 cannot sync to cloud or leaderboards. Reset save to rejoin.",
+    "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863": "Local save tampering detected \u2014 restored verified cloud save.",
+    "\u{1F6E1}\uFE0F \u4E91\u7AEF\u8D26\u53F7\u5B89\u5168\u540C\u6B65": "\u{1F6E1}\uFE0F Verified Cloud Sync",
+    "\u5DF2\u542F\u7528\u4E91\u7AEF\u8D26\u53F7\u81EA\u52A8\u540C\u6B65\uFF08\u5355\u8D26\u53F7\u9650\u4E00\u53F0\u8BBE\u5907\u540C\u65F6\u5728\u7EBF\uFF0C\u6362\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\u540C\u8D26\u53F7\u5373\u53EF\uFF09\u3002\u4E3A\u4FDD\u969C\u5168\u670D\u6392\u884C\u699C\u516C\u5E73\uFF0C\u7EBF\u4E0A\u5DF2\u5173\u95ED\u660E\u6587\u53E3\u4EE4\u5BFC\u5165\uFF0C\u4EC5\u4FDD\u7559\u4EE5\u4E0B\u53EA\u8BFB\u5907\u4EFD\u5BFC\u51FA\uFF1A": "Automatic cloud sync enabled (1 active device per account; signing in elsewhere signs out the previous device). Plaintext import is disabled online to keep leaderboards fair \u2014 read-only backup export only:",
+    \u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4: "Copy Read-Only Backup Code"
   };
 
   // i18n.js
@@ -8150,6 +8215,12 @@
   }
   async function syncGlobalRanks(force = !1) {
     if (!hasGfs() || !engine) return null;
+    if (hasAccountCloud()) {
+      if (!accountMgr?.isCloudLoggedIn())
+        return { ok: !1, needLogin: !0, submitted: 0 };
+      let r = await maybeCloudSave(force, { immediate: !!force });
+      return r?.ok ? (trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), { ok: !0, submitted: 1 }) : r || { ok: !1, submitted: 0 };
+    }
     let now = Date.now();
     if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
     ui.lastRankSyncAt = now;
@@ -8165,14 +8236,14 @@
   }
   async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
     let key = boardKey || "score";
-    if (!hasGfs()) {
+    if (!hasGfs() && !hasAccountCloud()) {
       ui.rankCache[key] = { data: { ok: !1, offline: !0 }, fetchedAt: Date.now() };
       return;
     }
     let cached = ui.rankCache[key];
     if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
     ui.rankLoading = !0, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
-    let res = await fetchGlobalRankBoard(key, 50);
+    let res = hasAccountCloud() ? await accountMgr.fetchAuthoritativeRankBoard(key, 50) : await fetchGlobalRankBoard(key, 50);
     ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
   }
   function renderGlobalRanksSectionHtml() {
@@ -8181,13 +8252,14 @@
       { key: "power", icon: "\u2694\uFE0F", zh: "\u8BD5\u70BC\u6218\u529B\u699C", en: "Combat Power", unit: "PWR", val: prof.power },
       { key: "codex", icon: "\u{1F4DA}", zh: "\u56FE\u9274\u6536\u96C6\u699C", en: "Codex Collection", unit: "PTS", val: prof.codexScore },
       { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
-    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], myRankText = boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
+    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], isCloudMode = hasAccountCloud(), isCloudUser = !!accountMgr?.isCloudLoggedIn(), myRankText = boardData?.ok && boardData.me?.flagged ? isEn ? "Flagged (excluded)" : "\u5B58\u6863\u5F02\u5E38\u672A\u5165\u699C" : boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : isCloudMode && !isCloudUser ? isEn ? "Sign in to rank" : "\u767B\u5F55\u4E91\u8D26\u53F7\u4E0A\u699C" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
       let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
       if (curKey === "score")
         detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}`;
-      else if (curKey === "power")
-        detail = isEn ? `Lead: ${escapeHtml(m.lead || "\u2014")} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(m.lead || "\u2014")} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
-      else if (curKey === "codex")
+      else if (curKey === "power") {
+        let leadName = isEn ? m.leadEn || m.lead || "\u2014" : m.lead || m.leadEn || "\u2014";
+        detail = isEn ? `Lead: ${escapeHtml(leadName)} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(leadName)} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
+      } else if (curKey === "codex")
         detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}`;
       else {
         let pTag = m.prestige > 0 ? ` \xB7 \u03A9${m.prestige}` : "";
@@ -8221,11 +8293,13 @@
         <div class="rank-my-status">
           <b>${activeMeta.icon} ${isEn ? activeMeta.en : activeMeta.zh}</b>
           <span class="rank-my-pill">${myRankText}${gapText}</span>
+          ${isCloudMode ? `<span class="rank-my-pill" style="opacity:0.9">${isEn ? "\u{1F6E1}\uFE0F Server-Verified \xB7 1 Slot / Account" : "\u{1F6E1}\uFE0F \u670D\u52A1\u7AEF\u9A8C\u771F \xB7 \u4E00\u8D26\u53F7\u4E00\u5E2D"}</span>` : ""}
         </div>
         <button type="button" class="gold" id="btnSyncGlobalRanks" ${ui.rankLoading ? "disabled" : ""}>
-          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
+          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isCloudMode && !isCloudUser ? isEn ? "\u{1F464} Sign In to Rank" : "\u{1F464} \u767B\u5F55\u4E91\u8D26\u53F7\u4E0A\u699C" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
         </button>
       </div>
+      ${boardData?.ok && boardData.me?.flagged ? `<div class="box danger" style="margin:0 0 10px;padding:10px 12px;font-size:12px">${isEn ? "\u26A0\uFE0F This account was excluded from the public leaderboard due to abnormal save values. Reset your save and play normally to re-enter." : "\u26A0\uFE0F \u5F53\u524D\u8D26\u53F7\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u6682\u672A\u5217\u5165\u516C\u5F00\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\uFF0C\u8BF7\u5728\u9762\u677F\u4E2D\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\u3002"}</div>` : ""}
 
       <div class="rank-formula">${escapeHtml(formulaText)}</div>
 
@@ -8268,7 +8342,7 @@
           engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
         } catch {
         }
-      else r2?.expired && syncAccountButton();
+      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : r2?.expired && syncAccountButton();
       return syncGlobalRanks(!1).catch(() => {
       }), r2;
     }
@@ -10248,17 +10322,26 @@
       </div>
 
       <div class="box">
-        <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
-        <div class="muted" style="font-size:12px;margin-bottom:8px">\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
-        <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
-        <div style="display:flex;gap:8px;margin:8px 0 14px">
-          <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
-        </div>
-        <div class="muted" style="font-size:12px;margin-bottom:6px">\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A</div>
-        <textarea class="sync-code-box" id="syncImportBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
-        <div style="margin-top:8px">
-          <button id="btnApplySync">\u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6</button>
-        </div>
+        ${isCloud ? `
+          <h4 style="margin:0 0 6px;font-size:14px">\u{1F6E1}\uFE0F \u4E91\u7AEF\u8D26\u53F7\u5B89\u5168\u540C\u6B65</h4>
+          <div class="muted" style="font-size:12px;line-height:1.6">\u5DF2\u542F\u7528\u4E91\u7AEF\u8D26\u53F7\u81EA\u52A8\u540C\u6B65\uFF08\u5355\u8D26\u53F7\u9650\u4E00\u53F0\u8BBE\u5907\u540C\u65F6\u5728\u7EBF\uFF0C\u6362\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\u540C\u8D26\u53F7\u5373\u53EF\uFF09\u3002\u4E3A\u4FDD\u969C\u5168\u670D\u6392\u884C\u699C\u516C\u5E73\uFF0C\u7EBF\u4E0A\u5DF2\u5173\u95ED\u660E\u6587\u53E3\u4EE4\u5BFC\u5165\uFF0C\u4EC5\u4FDD\u7559\u4EE5\u4E0B\u53EA\u8BFB\u5907\u4EFD\u5BFC\u51FA\uFF1A</div>
+          <textarea class="sync-code-box" id="syncExportBox" readonly style="margin-top:8px">${escapeHtml(syncCode)}</textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="good" id="btnCopySync">\u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4</button>
+          </div>
+        ` : `
+          <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
+          <div class="muted" style="font-size:12px;margin-bottom:8px">\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
+          <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
+          <div style="display:flex;gap:8px;margin:8px 0 14px">
+            <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px">\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A</div>
+          <textarea class="sync-code-box" id="syncImportBox" placeholder="\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026"></textarea>
+          <div style="margin-top:8px">
+            <button id="btnApplySync">\u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6</button>
+          </div>
+        `}
       </div>
     `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
         sfx.click(), openShareModal();
@@ -10311,7 +10394,9 @@
         } catch {
           document.getElementById("syncExportBox").select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4", "");
         }
-      }, document.getElementById("btnApplySync").onclick = async () => {
+      };
+      let btnApplySync = document.getElementById("btnApplySync");
+      btnApplySync && (btnApplySync.onclick = async () => {
         let code = document.getElementById("syncImportBox").value;
         try {
           let res = accountMgr.importSyncPassport(code);
@@ -10319,15 +10404,16 @@
         } catch (err) {
           toast(err.message, "warn");
         }
-      };
+      });
       return;
     }
-    box.innerHTML = `
+    let allowOfflineSync = !hasAccountCloud();
+    !allowOfflineSync && ui.accountMode === "sync" && (ui.accountMode = "login"), box.innerHTML = `
     ${headerHtml}
     <div class="nav-tabs" style="margin-bottom:14px">
       <button class="nav-tab ${ui.accountMode === "login" ? "active" : ""}" data-acc-mode="login">\u767B\u5F55\u8D26\u53F7</button>
       <button class="nav-tab ${ui.accountMode === "register" ? "active" : ""}" data-acc-mode="register">\u6CE8\u518C\u65B0\u8D26\u53F7</button>
-      <button class="nav-tab ${ui.accountMode === "sync" ? "active" : ""}" data-acc-mode="sync">\u53E3\u4EE4\u6062\u590D</button>
+      ${allowOfflineSync ? `<button class="nav-tab ${ui.accountMode === "sync" ? "active" : ""}" data-acc-mode="sync">\u53E3\u4EE4\u6062\u590D</button>` : ""}
     </div>
     ${ui.accountMode === "login" ? `
       <form id="accLoginForm">
@@ -10620,7 +10706,7 @@
           <div style="margin-bottom:12px">${renderBattleSpeedBarHtml()}</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button id="btnExport">\u590D\u5236\u5B58\u6863 JSON</button>
-            <button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>
+            ${hasAccountCloud() ? "" : '<button id="btnImport">\u5BFC\u5165\u5B58\u6863</button>'}
             <button class="danger" id="btnResetSave">\u6E05\u7A7A\u5F53\u524D\u5B58\u6863</button>
           </div>
         </div>
@@ -10721,7 +10807,8 @@
         confirmText: "\u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E",
         cancelText: "\u53D6\u6D88",
         danger: !0
-      }) && (engine.reset(), toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), buildResBar(), renderStatsView(), updateLiveMetrics());
+      }) && (engine.reset(), ui.saveTampered = !1, toast("\u5DF2\u91CD\u7F6E\u5B58\u6863", "warn"), accountMgr?.isCloudLoggedIn() && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      }), buildResBar(), renderStatsView(), updateLiveMetrics());
     });
   }
   function showOfflineModal(rep) {
@@ -11193,8 +11280,12 @@
     btnSyncRanks && (btnSyncRanks.onclick = async () => {
       sfx.click(), ui.rankLoading = !0, renderTrialsView();
       try {
+        if (hasAccountCloud() && !accountMgr?.isCloudLoggedIn()) {
+          ui.rankLoading = !1, openAccountModal("login");
+          return;
+        }
         let res = await syncGlobalRanks(!0);
-        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
+        await refreshGlobalRankBoardView(ui.rankBoard, { force: !0 }), res?.ok && res.submitted > 0 ? toast(getLang() === "en" ? `Synced ${res.submitted} global leaderboard(s)!` : `\u5DF2\u540C\u6B65 ${res.submitted} \u4E2A\u5168\u670D\u6392\u884C\u699C\u6218\u7EE9\uFF01`, "good") : res?.offline ? toast(getLang() === "en" ? "Global sync requires the live site." : "\u672C\u5730\u9884\u89C8\u6682\u672A\u8FDE\u63A5\u5168\u670D\u699C\u5355\u3002", "warn") : !res?.tampered && engine.getGlobalRankProfile().discovered === 0 && toast(getLang() === "en" ? "Open your first pack to qualify for leaderboards!" : "\u5148\u5F00\u7B2C 1 \u4E2A\u5361\u5305\u5373\u53EF\u4E0A\u699C\uFF01", "warn");
       } catch {
         ui.rankLoading = !1;
       }
@@ -11748,10 +11839,10 @@
     if (accountMgr.isCloudLoggedIn()) {
       let u = accountMgr.getCurrentUser(), localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0, localScore = saveProgressScore(engine.state), res = await accountMgr.pullSaveFromCloud();
       if (ui.lastCloudPullMs = Date.now(), res?.ok && res.cloudSave?.save) {
-        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save);
-        if (cloudRev > localRev || cloudScore > localScore)
+        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save), wasLocalTampered = !!engine._localTampered;
+        if (wasLocalTampered || cloudRev > localRev || cloudScore > localScore)
           try {
-            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast("\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", "good");
+            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast(wasLocalTampered ? "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863" : "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", wasLocalTampered ? "warn" : "good");
           } catch {
           }
         else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
