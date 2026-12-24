@@ -2760,6 +2760,245 @@
     el.className = "float-text", el.textContent = text, el.style.left = `${x}px`, el.style.top = `${y}px`, el.style.color = color, document.body.appendChild(el), setTimeout(() => el.remove(), 760);
   }
 
+  // gfs-bridge.js
+  var GFS_GAME_ID = "card-evolution", GLOBAL_RANK_BOARDS = {
+    score: "ce-score",
+    power: "ce-power",
+    codex: "ce-codex",
+    tower: "ce-tower"
+  }, RANK_SYNC_CACHE_KEY = "evolve_cards_rank_sync_v1";
+  function clampInt(v, min, max) {
+    let n = Math.round(Number(v) || 0);
+    return Math.max(min, Math.min(max, n));
+  }
+  function readRankSyncCache() {
+    try {
+      let raw = localStorage.getItem(RANK_SYNC_CACHE_KEY);
+      if (raw) {
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed == "object") return parsed;
+      }
+    } catch {
+    }
+    return {};
+  }
+  function writeRankSyncCache(obj) {
+    try {
+      localStorage.setItem(RANK_SYNC_CACHE_KEY, JSON.stringify(obj));
+    } catch {
+    }
+  }
+  async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
+    if (!hasGfs() || typeof GFS.score != "function" || !profile)
+      return { ok: !1, offline: !0, submitted: 0 };
+    let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
+      {
+        key: "score",
+        game: GLOBAL_RANK_BOARDS.score,
+        score: clampInt(profile.evoScore, 0, 1e8),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          relics: clampInt(profile.relics, 0, 8),
+          tower: clampInt(profile.towerFloor, 0, 999),
+          badges: clampInt(profile.badges, 0, 12),
+          power: clampInt(profile.power, 0, 5e8),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "power",
+        game: GLOBAL_RANK_BOARDS.power,
+        score: clampInt(profile.power, 0, 5e8),
+        meta: {
+          stage: clampInt(profile.stage, 0, 10),
+          discovered: clampInt(profile.discovered, 0, 122),
+          lead: safeLead,
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "codex",
+        game: GLOBAL_RANK_BOARDS.codex,
+        score: clampInt(profile.codexScore, 0, 5e6),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          copies: clampInt(profile.copies, 0, 1e7),
+          shiny: clampInt(profile.shiny, 0, 122),
+          mutant: clampInt(profile.mutant, 0, 122),
+          primal: clampInt(profile.primal, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "tower",
+        game: GLOBAL_RANK_BOARDS.tower,
+        score: clampInt(profile.towerScore, 0, 1e7),
+        meta: {
+          floor: clampInt(profile.towerFloor, 0, 999),
+          stage: clampInt(profile.stage, 0, 10),
+          bosses: clampInt(profile.bosses, 0, 8),
+          relics: clampInt(profile.relics, 0, 8),
+          prestige: clampInt(profile.prestigeCount, 0, 999),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      }
+    ], tasks = [], nextCache = { ...cache };
+    for (let sp of specs) {
+      if (sp.score <= 0) continue;
+      let prev = Number(cache[sp.key]) || 0;
+      !force && sp.score <= prev || tasks.push(
+        GFS.score(sp.game, sp.score, "all", { meta: sp.meta }).then((res) => (nextCache[sp.key] = Math.max(prev, sp.score), { key: sp.key, ok: !0, res })).catch((err) => ({ key: sp.key, ok: !1, error: err?.code || err?.message || "score_failed" }))
+      );
+    }
+    if (!tasks.length)
+      return { ok: !0, submitted: 0, skipped: !0, results: [] };
+    let settled = await Promise.all(tasks);
+    return writeRankSyncCache(nextCache), {
+      ok: settled.some((x) => x.ok),
+      submitted: settled.filter((x) => x.ok).length,
+      results: settled
+    };
+  }
+  async function fetchGlobalRankBoard(boardKey, limit = 50) {
+    let game = GLOBAL_RANK_BOARDS[boardKey];
+    if (!game) return { ok: !1, error: "unknown_board" };
+    if (!hasGfs() || typeof GFS.board != "function")
+      return { ok: !1, offline: !0 };
+    try {
+      let res = await GFS.board(game, "all", limit);
+      return !res || !Array.isArray(res.entries) ? { ok: !1, error: "bad_response" } : { ok: !0, ...res };
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "board_failed" };
+    }
+  }
+  function hasGfs() {
+    return typeof window < "u" && !!window.GFS;
+  }
+  function hasAccountCloud() {
+    return hasGfs() && typeof GFS.fn == "function";
+  }
+  async function callAccountApi(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("account_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  function trackGameEvent(name, props = {}) {
+    try {
+      typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
+    } catch {
+    }
+  }
+  async function loadCardsData(embeddedFallback = null) {
+    if (embeddedFallback && Array.isArray(embeddedFallback.cards) && embeddedFallback.cards.length > 0)
+      return embeddedFallback;
+    let res = await fetch("cards.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+  async function cloudLoad() {
+    if (!hasGfs() || typeof GFS.load != "function") return null;
+    try {
+      let res = await GFS.load(GFS_GAME_ID);
+      return res && typeof res == "object" ? res : null;
+    } catch {
+      return null;
+    }
+  }
+  function compactSaveForCloud(saveObj, maxBytes = 15e3) {
+    if (!saveObj || typeof saveObj != "object") return null;
+    let slim = { ...saveObj };
+    if (delete slim.battleLog, slim.cards && typeof slim.cards == "object") {
+      let cMin = {};
+      for (let [id, e] of Object.entries(slim.cards)) {
+        if (!e || typeof e != "object") continue;
+        let o = {};
+        e.normal && (o.normal = e.normal), e.shiny && (o.shiny = e.shiny), e.mutant && (o.mutant = e.mutant), e.primal && (o.primal = e.primal), e.discovered && (o.discovered = !0), cMin[id] = o;
+      }
+      slim.cards = cMin;
+    }
+    Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.map((e) => e && typeof e == "object" ? { ...e, desc: "" } : e)), slim.prestige && typeof slim.prestige == "object" && (slim.prestige = { ...slim.prestige });
+    let json = JSON.stringify(slim);
+    return json.length <= maxBytes || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= maxBytes) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 4).map(({ title, ...rest }) => rest)), JSON.stringify(slim).length <= maxBytes ? slim : null);
+  }
+  async function cloudSave(saveObj) {
+    if (!hasGfs() || typeof GFS.save != "function") return { ok: !1, skipped: !0 };
+    let payload = compactSaveForCloud(saveObj);
+    if (!payload) return { ok: !1, error: "too_large" };
+    try {
+      return await GFS.save(GFS_GAME_ID, payload), { ok: !0 };
+    } catch (err) {
+      return err && err.queued ? { ok: !1, queued: !0, key: err.key } : { ok: !1, error: err?.code || err?.message || "save_failed" };
+    }
+  }
+  async function syncNickname(name) {
+    if (!hasGfs() || typeof GFS.setName != "function") return null;
+    let clean = String(name || "").replace(/[\r\n\t<>]/g, "").trim().slice(0, 24);
+    if (!clean) return null;
+    try {
+      return await GFS.setName(clean);
+    } catch {
+      return null;
+    }
+  }
+  async function submitGlobalDailyScore({ dateKey, bossSquad = [], towerSquad = [], bossScore = 0, towerScore = 0, grade = "C", badge = "", avatar = "\u{1F464}" }) {
+    if (!hasGfs() || typeof GFS.run != "function" || typeof GFS.score != "function")
+      return { ok: !1, unavailable: !0 };
+    try {
+      let runInfo = await GFS.run(GFS_GAME_ID), total = Math.round((Number(bossScore) || 0) + (Number(towerScore) || 0)), moves = JSON.stringify({ d: dateKey, bs: bossSquad, ts: towerSquad }), meta = {
+        boss: Math.max(0, Math.min(3e3, Math.round(Number(bossScore) || 0))),
+        tower: Math.max(0, Math.min(3e3, Math.round(Number(towerScore) || 0))),
+        grade: String(grade || "C").slice(0, 4),
+        badge: String(badge || "").slice(0, 8),
+        avatar: String(avatar || "\u{1F464}").slice(0, 8)
+      };
+      return { ok: !0, ...await GFS.score(GFS_GAME_ID, total, dateKey, {
+        run: runInfo.run,
+        moves,
+        meta
+      }) };
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "submit_failed" };
+    }
+  }
+  async function fetchGlobalDailyBoard(dateKey, limit = 50) {
+    if (!hasGfs() || typeof GFS.board != "function") return null;
+    try {
+      let res = await GFS.board(GFS_GAME_ID, dateKey, limit);
+      return !res || !Array.isArray(res.entries) ? null : res;
+    } catch {
+      return null;
+    }
+  }
+  async function callReferralApi(payload) {
+    if (!hasGfs() || typeof GFS.fn != "function") return null;
+    try {
+      let out = await GFS.fn("referral_api", payload);
+      return out && typeof out == "object" ? out : null;
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  function buildPublicShareUrl(inviteCode, textMode = !1, lang = "en") {
+    let url = `${typeof location < "u" && location.origin ? location.origin : "https://cardevolutiongame.com"}${lang === "zh" ? "/zh" : "/"}`;
+    if (hasGfs() && typeof GFS.shareUrl == "function")
+      try {
+        url = GFS.shareUrl(url);
+      } catch {
+      }
+    let u = new URL(url);
+    return u.search = "", u.hash = "", textMode && u.searchParams.set("mode", "text"), inviteCode && u.searchParams.set("ref", inviteCode), u.toString();
+  }
+
   // account.js
   var ACCOUNTS_KEY = "evolve_cards_accounts_v1", SESSION_KEY = "evolve_cards_session_v1", GUEST_SAVE_KEY = "evolve_cards_save_v2", AVATAR_CHOICES = ["\u{1F9EA}", "\u{1F9A0}", "\u{1F52C}", "\u{1FAB8}", "\u{1F990}", "\u{1F996}", "\u{1F525}", "\u{1F3D9}\uFE0F", "\u{1F6F8}", "\u2726"], USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{3,16}$/;
   function randomHex(bytes = 12) {
@@ -2814,6 +3053,28 @@
     let { salt, passHash, ...safe } = acc;
     return safe;
   }
+  function cloudErrorMessage(code) {
+    switch (code) {
+      case "bad_username":
+        return "\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587";
+      case "bad_password":
+        return "\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D";
+      case "username_taken":
+        return "\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D";
+      case "wrong_password":
+        return "\u5BC6\u7801\u4E0D\u6B63\u786E";
+      case "locked":
+        return "\u5BC6\u7801\u8FDE\u7EED\u9519\u8BEF\u8FC7\u591A\uFF0C\u8BF7 5 \u5206\u949F\u540E\u518D\u8BD5";
+      case "not_found":
+        return "\u4E91\u7AEF\u672A\u627E\u5230\u8BE5\u8D26\u53F7\uFF1A\u82E5\u8FD9\u662F\u6B64\u524D\u5728\u7535\u8111\u4E0A\u6CE8\u518C\u7684\u65E7\u672C\u5730\u8D26\u53F7\uFF0C\u8BF7\u5148\u5728\u539F\u7535\u8111\u5237\u65B0\u4E00\u6B21\u6E38\u620F\u9875\u9762\u5373\u53EF\u81EA\u52A8\u540C\u6B65\u4E0A\u4E91\uFF0C\u7136\u540E\u56DE\u624B\u673A\u76F4\u63A5\u767B\u5F55\uFF1B\u65B0\u73A9\u5BB6\u8BF7\u5207\u6362\u300C\u6CE8\u518C\u65B0\u8D26\u53F7\u300D\u3002";
+      case "unauthorized":
+        return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
+      case "save_too_large":
+        return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
+      default:
+        return "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5";
+    }
+  }
   var AccountManager = class {
     constructor() {
       this._accounts = this._readJson(ACCOUNTS_KEY, {}), this._session = this._readJson(SESSION_KEY, null);
@@ -2833,12 +3094,29 @@
       }
     }
     getSyncMode() {
-      return typeof window < "u" && window.GF?.auth ? { mode: "cloud", label: "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528" } : { mode: "local", label: "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB" };
+      return hasAccountCloud() ? { mode: "cloud", label: "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528 \xB7 \u7535\u8111\u624B\u673A\u901A\u7528" } : { mode: "local", label: "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB" };
+    }
+    isCloudLoggedIn() {
+      return !!(hasAccountCloud() && this._session?.cloud && this._session?.token);
+    }
+    getCloudSyncMeta() {
+      return this.isCloudLoggedIn() ? {
+        rev: Number(this._session?.rev) || 0,
+        lastSyncedAt: Number(this._session?.lastSyncedAt) || 0
+      } : null;
     }
     listAccounts() {
       return Object.values(this._accounts).map(sanitizeAccount).sort((a, b) => (b.lastLoginAt || 0) - (a.lastLoginAt || 0));
     }
     getCurrentUser() {
+      if (this._session?.cloud && this._session?.token && this._session?.uid)
+        return {
+          uid: this._session.uid,
+          username: this._session.username,
+          nickname: this._session.nickname || this._session.username,
+          avatar: this._session.avatar || "\u{1F9EA}",
+          cloud: !0
+        };
       let key = this._session?.usernameLower;
       return !key || !this._accounts[key] ? null : sanitizeAccount(this._accounts[key]);
     }
@@ -2848,13 +3126,61 @@
     getActiveSaveKey() {
       return this.getSaveKeyForUser(this.getCurrentUser());
     }
-    async register({ username, nickname = "", password, avatar = "\u{1F9EA}", bindGuestSave = !0 }) {
+    _cacheSafeUser(user) {
+      if (!user?.username) return;
+      let lower = user.username.toLowerCase(), prev = this._accounts[lower] || {};
+      this._accounts[lower] = {
+        ...prev,
+        uid: user.uid,
+        username: user.username,
+        nickname: user.nickname || user.username,
+        avatar: user.avatar || "\u{1F9EA}",
+        lastLoginAt: Date.now(),
+        migratedToCloud: !0
+      }, this._writeJson(ACCOUNTS_KEY, this._accounts);
+    }
+    _saveCloudSession(user, token, rev = 0, lastSyncedAt = 0) {
+      let lower = user.username.toLowerCase();
+      this._session = {
+        usernameLower: lower,
+        token,
+        uid: user.uid,
+        username: user.username,
+        nickname: user.nickname || user.username,
+        avatar: user.avatar || "\u{1F9EA}",
+        cloud: !0,
+        rev: Number(rev) || 0,
+        lastSyncedAt: Number(lastSyncedAt) || 0
+      }, this._writeJson(SESSION_KEY, this._session), this._cacheSafeUser(user);
+    }
+    async register({ username, nickname = "", password, avatar = "\u{1F9EA}", bindGuestSave = !0, initialSave = null, progressScore = 0 }) {
       let cleanUser = String(username || "").trim();
       if (!USERNAME_RE.test(cleanUser))
         throw new Error("\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587");
       let cleanPass = String(password || "");
       if (cleanPass.length < 6)
         throw new Error("\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D");
+      let safeAv = AVATAR_CHOICES.includes(avatar) ? avatar : AVATAR_CHOICES[0];
+      if (hasAccountCloud()) {
+        let compactSave = bindGuestSave && initialSave ? compactSaveForCloud(initialSave, 24e3) : null, res = await callAccountApi({
+          action: "register",
+          username: cleanUser,
+          nickname: String(nickname || "").trim() || cleanUser,
+          password: cleanPass,
+          avatar: safeAv,
+          save: compactSave,
+          progressScore: Number(progressScore) || 0
+        });
+        if (!res?.ok)
+          throw new Error(cloudErrorMessage(res?.error));
+        if (this._saveCloudSession(res.user, res.token, res.rev || 0, res.savedAt || Date.now()), bindGuestSave)
+          try {
+            let guestRaw = localStorage.getItem(GUEST_SAVE_KEY);
+            guestRaw && localStorage.setItem(this.getSaveKeyForUser(res.user), guestRaw);
+          } catch {
+          }
+        return res.user;
+      }
       let lower = cleanUser.toLowerCase();
       if (this._accounts[lower])
         throw new Error("\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D");
@@ -2862,7 +3188,7 @@
         uid: `${now.toString(36)}_${randomHex(4)}`,
         username: cleanUser,
         nickname: String(nickname || "").trim() || cleanUser,
-        avatar: AVATAR_CHOICES.includes(avatar) ? avatar : AVATAR_CHOICES[0],
+        avatar: safeAv,
         salt,
         passHash,
         createdAt: now,
@@ -2876,18 +3202,83 @@
         }
       return this._session = { usernameLower: lower }, this._writeJson(SESSION_KEY, this._session), sanitizeAccount(record);
     }
+    async _tryMigrateLocalOnLogin(lower, record, cleanPass) {
+      if (!record?.salt || !record?.passHash || await hashPassword(record.salt, cleanPass) !== record.passHash) return null;
+      let parsedSave = null, oldSaveKey = this.getSaveKeyForUser(record);
+      try {
+        let raw = localStorage.getItem(oldSaveKey);
+        raw && (parsedSave = JSON.parse(raw));
+      } catch {
+      }
+      let compactSave = parsedSave ? compactSaveForCloud(parsedSave, 24e3) : null, mig = await callAccountApi({
+        action: "migrate_legacy",
+        username: record.username,
+        nickname: record.nickname,
+        avatar: record.avatar,
+        legacySalt: record.salt,
+        legacyHash: record.passHash,
+        save: compactSave,
+        progressScore: 0,
+        issueSession: !0
+      });
+      if (!mig?.ok || !mig.token || !mig.user) return null;
+      let newSaveKey = this.getSaveKeyForUser(mig.user);
+      if (parsedSave && newSaveKey !== oldSaveKey)
+        try {
+          localStorage.setItem(newSaveKey, JSON.stringify(parsedSave));
+        } catch {
+        }
+      return delete this._accounts[lower].salt, delete this._accounts[lower].passHash, this._accounts[lower].migratedToCloud = !0, this._saveCloudSession(mig.user, mig.token, mig.rev || 0, mig.savedAt || Date.now()), { user: mig.user, cloudSave: parsedSave ? { save: parsedSave, rev: mig.rev || 1, savedAt: mig.savedAt || Date.now() } : null };
+    }
     async login({ username, password }) {
-      let lower = String(username || "").trim().toLowerCase(), record = this._accounts[lower];
+      let cleanUser = String(username || "").trim(), cleanPass = String(password || ""), lower = cleanUser.toLowerCase();
+      if (hasAccountCloud()) {
+        let res = await callAccountApi({
+          action: "login",
+          username: cleanUser,
+          password: cleanPass
+        });
+        if (res?.ok && res.token && res.user) {
+          let rev = res.cloudSave?.rev || 0, savedAt = res.cloudSave?.savedAt || 0;
+          return this._saveCloudSession(res.user, res.token, rev, savedAt), { user: res.user, cloudSave: res.cloudSave || null };
+        }
+        if (res?.error === "not_found") {
+          let localRec = this._accounts[lower];
+          if (localRec?.salt && localRec?.passHash) {
+            let migrated = await this._tryMigrateLocalOnLogin(lower, localRec, cleanPass);
+            if (migrated) return migrated;
+          }
+        }
+        throw new Error(cloudErrorMessage(res?.error));
+      }
+      let record = this._accounts[lower];
       if (!record)
         throw new Error("\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C");
-      if (await hashPassword(record.salt, String(password || "")) !== record.passHash)
+      if (await hashPassword(record.salt, cleanPass) !== record.passHash)
         throw new Error("\u5BC6\u7801\u4E0D\u6B63\u786E");
-      return record.lastLoginAt = Date.now(), this._writeJson(ACCOUNTS_KEY, this._accounts), this._session = { usernameLower: lower }, this._writeJson(SESSION_KEY, this._session), sanitizeAccount(record);
+      return record.lastLoginAt = Date.now(), this._writeJson(ACCOUNTS_KEY, this._accounts), this._session = { usernameLower: lower }, this._writeJson(SESSION_KEY, this._session), { user: sanitizeAccount(record), cloudSave: null };
     }
     logout() {
+      if (this.isCloudLoggedIn()) {
+        let token = this._session.token;
+        callAccountApi({ action: "logout", token }).catch(() => {
+        });
+      }
       this._session = null, this._writeJson(SESSION_KEY, null);
     }
-    updateProfile({ nickname, avatar }) {
+    async updateProfile({ nickname, avatar }) {
+      if (this.isCloudLoggedIn()) {
+        let payload = { action: "profile_update", token: this._session.token };
+        if (nickname !== void 0) {
+          let cleanNick = String(nickname).trim();
+          if (!cleanNick || cleanNick.length > 20) throw new Error("\u6635\u79F0\u9700\u4E3A 1\u201320 \u4E2A\u5B57\u7B26");
+          payload.nickname = cleanNick;
+        }
+        avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (payload.avatar = avatar);
+        let res = await callAccountApi(payload);
+        if (!res?.ok) throw new Error(cloudErrorMessage(res?.error));
+        return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
+      }
       let lower = this._session?.usernameLower;
       if (!lower || !this._accounts[lower]) throw new Error("\u5F53\u524D\u4E3A\u6E38\u5BA2\u6A21\u5F0F\uFF0C\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
       let rec = this._accounts[lower];
@@ -2897,6 +3288,69 @@
         rec.nickname = cleanNick;
       }
       return avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (rec.avatar = avatar), this._writeJson(ACCOUNTS_KEY, this._accounts), sanitizeAccount(rec);
+    }
+    async syncSaveToCloud(rawState, { force = !1, progressScore = 0 } = {}) {
+      if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
+      let save = compactSaveForCloud(rawState, 24e3);
+      if (!save) return { ok: !1, error: "save_too_large" };
+      let res = await callAccountApi({
+        action: "save_put",
+        token: this._session.token,
+        save,
+        baseRev: Number(this._session.rev) || 0,
+        force: !!force,
+        progressScore: Number(progressScore) || 0
+      });
+      return res?.ok ? (this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res) : res?.conflict && res.cloudSave?.rev ? (this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "sync_failed" };
+    }
+    async pullSaveFromCloud() {
+      if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
+      let res = await callAccountApi({
+        action: "save_get",
+        token: this._session.token
+      });
+      return res?.ok ? (res.cloudSave?.rev && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(res.cloudSave.rev) || 0), this._session.lastSyncedAt = Number(res.cloudSave.savedAt) || this._session.lastSyncedAt, this._writeJson(SESSION_KEY, this._session)), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "pull_failed" };
+    }
+    async migrateLegacyLocalAccounts(scoreFn = () => 0) {
+      if (!hasAccountCloud()) return { migrated: 0, activeUpgraded: !1 };
+      let migrated = 0, activeUpgraded = !1, entries = Object.entries(this._accounts);
+      for (let [lower, rec] of entries) {
+        if (!rec || !rec.salt || !rec.passHash || rec.migratedToCloud) continue;
+        let isActive = !this._session?.cloud && this._session?.usernameLower === lower, oldSaveKey = this.getSaveKeyForUser(rec), parsedSave = null;
+        try {
+          let raw = localStorage.getItem(oldSaveKey);
+          raw && (parsedSave = JSON.parse(raw));
+        } catch {
+        }
+        let compactSave = parsedSave ? compactSaveForCloud(parsedSave, 24e3) : null, res = await callAccountApi({
+          action: "migrate_legacy",
+          username: rec.username,
+          nickname: rec.nickname || rec.username,
+          avatar: rec.avatar || "\u{1F9EA}",
+          legacySalt: rec.salt,
+          legacyHash: rec.passHash,
+          save: compactSave,
+          progressScore: parsedSave && Number(scoreFn(parsedSave)) || 0,
+          issueSession: isActive
+        });
+        if (res?.ok) {
+          if (res.alreadyExists) {
+            rec.migratedToCloud = !0, this._writeJson(ACCOUNTS_KEY, this._accounts);
+            continue;
+          }
+          if (migrated++, rec.migratedToCloud = !0, isActive && res.token && res.user) {
+            let newSaveKey = this.getSaveKeyForUser(res.user);
+            if (parsedSave && newSaveKey !== oldSaveKey)
+              try {
+                localStorage.setItem(newSaveKey, JSON.stringify(parsedSave));
+              } catch {
+              }
+            delete rec.salt, delete rec.passHash, this._saveCloudSession(res.user, res.token, res.rev || 0, res.savedAt || Date.now()), activeUpgraded = !0;
+          } else
+            delete rec.salt, delete rec.passHash, this._writeJson(ACCOUNTS_KEY, this._accounts);
+        }
+      }
+      return { migrated, activeUpgraded };
     }
     exportSyncPassport(engineState) {
       let user = this.getCurrentUser(), payload = {
@@ -3073,233 +3527,6 @@
         destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
       }
     };
-  }
-
-  // gfs-bridge.js
-  var GFS_GAME_ID = "card-evolution", GLOBAL_RANK_BOARDS = {
-    score: "ce-score",
-    power: "ce-power",
-    codex: "ce-codex",
-    tower: "ce-tower"
-  }, RANK_SYNC_CACHE_KEY = "evolve_cards_rank_sync_v1";
-  function clampInt(v, min, max) {
-    let n = Math.round(Number(v) || 0);
-    return Math.max(min, Math.min(max, n));
-  }
-  function readRankSyncCache() {
-    try {
-      let raw = localStorage.getItem(RANK_SYNC_CACHE_KEY);
-      if (raw) {
-        let parsed = JSON.parse(raw);
-        if (parsed && typeof parsed == "object") return parsed;
-      }
-    } catch {
-    }
-    return {};
-  }
-  function writeRankSyncCache(obj) {
-    try {
-      localStorage.setItem(RANK_SYNC_CACHE_KEY, JSON.stringify(obj));
-    } catch {
-    }
-  }
-  async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
-    if (!hasGfs() || typeof GFS.score != "function" || !profile)
-      return { ok: !1, offline: !0, submitted: 0 };
-    let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
-      {
-        key: "score",
-        game: GLOBAL_RANK_BOARDS.score,
-        score: clampInt(profile.evoScore, 0, 1e8),
-        meta: {
-          discovered: clampInt(profile.discovered, 0, 122),
-          stage: clampInt(profile.stage, 0, 10),
-          relics: clampInt(profile.relics, 0, 8),
-          tower: clampInt(profile.towerFloor, 0, 999),
-          badges: clampInt(profile.badges, 0, 12),
-          power: clampInt(profile.power, 0, 5e8),
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      },
-      {
-        key: "power",
-        game: GLOBAL_RANK_BOARDS.power,
-        score: clampInt(profile.power, 0, 5e8),
-        meta: {
-          stage: clampInt(profile.stage, 0, 10),
-          discovered: clampInt(profile.discovered, 0, 122),
-          lead: safeLead,
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      },
-      {
-        key: "codex",
-        game: GLOBAL_RANK_BOARDS.codex,
-        score: clampInt(profile.codexScore, 0, 5e6),
-        meta: {
-          discovered: clampInt(profile.discovered, 0, 122),
-          copies: clampInt(profile.copies, 0, 1e7),
-          shiny: clampInt(profile.shiny, 0, 122),
-          mutant: clampInt(profile.mutant, 0, 122),
-          primal: clampInt(profile.primal, 0, 122),
-          stage: clampInt(profile.stage, 0, 10),
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      },
-      {
-        key: "tower",
-        game: GLOBAL_RANK_BOARDS.tower,
-        score: clampInt(profile.towerScore, 0, 1e7),
-        meta: {
-          floor: clampInt(profile.towerFloor, 0, 999),
-          stage: clampInt(profile.stage, 0, 10),
-          bosses: clampInt(profile.bosses, 0, 8),
-          relics: clampInt(profile.relics, 0, 8),
-          prestige: clampInt(profile.prestigeCount, 0, 999),
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      }
-    ], tasks = [], nextCache = { ...cache };
-    for (let sp of specs) {
-      if (sp.score <= 0) continue;
-      let prev = Number(cache[sp.key]) || 0;
-      !force && sp.score <= prev || tasks.push(
-        GFS.score(sp.game, sp.score, "all", { meta: sp.meta }).then((res) => (nextCache[sp.key] = Math.max(prev, sp.score), { key: sp.key, ok: !0, res })).catch((err) => ({ key: sp.key, ok: !1, error: err?.code || err?.message || "score_failed" }))
-      );
-    }
-    if (!tasks.length)
-      return { ok: !0, submitted: 0, skipped: !0, results: [] };
-    let settled = await Promise.all(tasks);
-    return writeRankSyncCache(nextCache), {
-      ok: settled.some((x) => x.ok),
-      submitted: settled.filter((x) => x.ok).length,
-      results: settled
-    };
-  }
-  async function fetchGlobalRankBoard(boardKey, limit = 50) {
-    let game = GLOBAL_RANK_BOARDS[boardKey];
-    if (!game) return { ok: !1, error: "unknown_board" };
-    if (!hasGfs() || typeof GFS.board != "function")
-      return { ok: !1, offline: !0 };
-    try {
-      let res = await GFS.board(game, "all", limit);
-      return !res || !Array.isArray(res.entries) ? { ok: !1, error: "bad_response" } : { ok: !0, ...res };
-    } catch (err) {
-      return { ok: !1, error: err?.code || err?.message || "board_failed" };
-    }
-  }
-  function hasGfs() {
-    return typeof window < "u" && !!window.GFS;
-  }
-  function trackGameEvent(name, props = {}) {
-    try {
-      typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
-    } catch {
-    }
-  }
-  async function loadCardsData(embeddedFallback = null) {
-    if (embeddedFallback && Array.isArray(embeddedFallback.cards) && embeddedFallback.cards.length > 0)
-      return embeddedFallback;
-    let res = await fetch("cards.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  }
-  async function cloudLoad() {
-    if (!hasGfs() || typeof GFS.load != "function") return null;
-    try {
-      let res = await GFS.load(GFS_GAME_ID);
-      return res && typeof res == "object" ? res : null;
-    } catch {
-      return null;
-    }
-  }
-  function compactSaveForCloud(saveObj) {
-    if (!saveObj || typeof saveObj != "object") return null;
-    let slim = { ...saveObj };
-    if (delete slim.battleLog, slim.cards && typeof slim.cards == "object") {
-      let cMin = {};
-      for (let [id, e] of Object.entries(slim.cards)) {
-        if (!e || typeof e != "object") continue;
-        let o = {};
-        e.normal && (o.normal = e.normal), e.shiny && (o.shiny = e.shiny), e.mutant && (o.mutant = e.mutant), e.primal && (o.primal = e.primal), e.discovered && (o.discovered = !0), cMin[id] = o;
-      }
-      slim.cards = cMin;
-    }
-    Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.map((e) => e && typeof e == "object" ? { ...e, desc: "" } : e)), slim.prestige && typeof slim.prestige == "object" && (slim.prestige = { ...slim.prestige });
-    let json = JSON.stringify(slim);
-    return json.length <= 15e3 || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= 15e3) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 4).map(({ title, ...rest }) => rest)), JSON.stringify(slim).length <= 15e3 ? slim : null);
-  }
-  async function cloudSave(saveObj) {
-    if (!hasGfs() || typeof GFS.save != "function") return { ok: !1, skipped: !0 };
-    let payload = compactSaveForCloud(saveObj);
-    if (!payload) return { ok: !1, error: "too_large" };
-    try {
-      return await GFS.save(GFS_GAME_ID, payload), { ok: !0 };
-    } catch (err) {
-      return err && err.queued ? { ok: !1, queued: !0, key: err.key } : { ok: !1, error: err?.code || err?.message || "save_failed" };
-    }
-  }
-  async function syncNickname(name) {
-    if (!hasGfs() || typeof GFS.setName != "function") return null;
-    let clean = String(name || "").replace(/[\r\n\t<>]/g, "").trim().slice(0, 24);
-    if (!clean) return null;
-    try {
-      return await GFS.setName(clean);
-    } catch {
-      return null;
-    }
-  }
-  async function submitGlobalDailyScore({ dateKey, bossSquad = [], towerSquad = [], bossScore = 0, towerScore = 0, grade = "C", badge = "", avatar = "\u{1F464}" }) {
-    if (!hasGfs() || typeof GFS.run != "function" || typeof GFS.score != "function")
-      return { ok: !1, unavailable: !0 };
-    try {
-      let runInfo = await GFS.run(GFS_GAME_ID), total = Math.round((Number(bossScore) || 0) + (Number(towerScore) || 0)), moves = JSON.stringify({ d: dateKey, bs: bossSquad, ts: towerSquad }), meta = {
-        boss: Math.max(0, Math.min(3e3, Math.round(Number(bossScore) || 0))),
-        tower: Math.max(0, Math.min(3e3, Math.round(Number(towerScore) || 0))),
-        grade: String(grade || "C").slice(0, 4),
-        badge: String(badge || "").slice(0, 8),
-        avatar: String(avatar || "\u{1F464}").slice(0, 8)
-      };
-      return { ok: !0, ...await GFS.score(GFS_GAME_ID, total, dateKey, {
-        run: runInfo.run,
-        moves,
-        meta
-      }) };
-    } catch (err) {
-      return { ok: !1, error: err?.code || err?.message || "submit_failed" };
-    }
-  }
-  async function fetchGlobalDailyBoard(dateKey, limit = 50) {
-    if (!hasGfs() || typeof GFS.board != "function") return null;
-    try {
-      let res = await GFS.board(GFS_GAME_ID, dateKey, limit);
-      return !res || !Array.isArray(res.entries) ? null : res;
-    } catch {
-      return null;
-    }
-  }
-  async function callReferralApi(payload) {
-    if (!hasGfs() || typeof GFS.fn != "function") return null;
-    try {
-      let out = await GFS.fn("referral_api", payload);
-      return out && typeof out == "object" ? out : null;
-    } catch (err) {
-      return { ok: !1, error: err?.code || err?.message || "fn_failed" };
-    }
-  }
-  function buildPublicShareUrl(inviteCode, textMode = !1, lang = "en") {
-    let url = `${typeof location < "u" && location.origin ? location.origin : "https://cardevolutiongame.com"}${lang === "zh" ? "/zh" : "/"}`;
-    if (hasGfs() && typeof GFS.shareUrl == "function")
-      try {
-        url = GFS.shareUrl(url);
-      } catch {
-      }
-    let u = new URL(url);
-    return u.search = "", u.hash = "", textMode && u.searchParams.set("mode", "text"), inviteCode && u.searchParams.set("ref", inviteCode), u.toString();
   }
 
   // i18n-extra.js
@@ -3482,122 +3709,3 @@
     \u4F4D\u597D\u53CB: " friends",
     \u4F4D\u6709\u6548\u597D\u53CB: " verified friends",
     \u4F4D\u73A9\u5BB6\u4E0A\u699C: " ranked players",
-    \u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801: "You have already bound an invite code",
-    \u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u9080\u8BF7\u7801: "You have already bound an invite code",
-    \u4F60\u5DF2\u8FDB\u5165\u7B2C: "Entered Floor ",
-    "\u4F8B\u5982 evo_player": "e.g. evo_player",
-    \u4FDD\u5B58\u5C0F\u961F: "Save Squad",
-    "\u4FDD\u5E95\uFF1A\u672B\u5F20\u81F3\u5C11": "Pity: last card at least ",
-    "\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A": "Edit Nickname / Avatar:",
-    \u514D\u8D39\u5237\u65B0\u51B7\u5374\u4E2D: "Free refresh on cooldown",
-    "\u514D\u8D39\u5238 \xD71": "Free Ticket \xD71",
-    "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01": "Free pack ready!",
-    \u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210: "Free pack is still on cooldown",
-    "\u5168\u5458\u5171\u7528\u5F53\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u4E0E 12 \u5F20": "Everyone shares today\u2019s deterministic seed & 12-card ",
-    \u5168\u90E8\u6536\u4E0B: "Collect All",
-    \u518D\u6765\u4E00\u8F6E: "Play Again",
-    "\u518D\u751F +": "Regen +",
-    "\u5206\u4EAB\u6587\u6848\u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u53D1\u5FAE\u4FE1/QQ/Discord\uFF01": "Share message copied \u2014 ready for Discord or chat!",
-    \u5206\u5B50\u96FE\u52D8\u63A2: "Molecular Mist Survey",
-    "\u5206\uFF09": " pts)",
-    \u521B\u5EFA\u8D26\u53F7\u5E76\u767B\u5F55: "Create Account & Sign In",
-    "\u521D\u59CB\u5206\u5B50\uFF1A\u901A\u8FC7\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u76F4\u63A5\u83B7\u53D6": "Starter molecules: pull directly from Primordial Soup Packs",
-    \u5237\u65B0\u699C\u5355: "Refresh Board",
-    \u5237\u65B0\u9700\u8981: "Refresh costs ",
-    "\u5238 \xD71 +": " Ticket \xD71 +",
-    "\u5238 \xD71": " Ticket \xD71",
-    "\u5238 \xD7": " Ticket \xD7",
-    "\u5238\xD71 +": " Ticket \xD71 +",
-    "\u5238\xD71": " Ticket \xD71",
-    \u52D8\u63A2: "Survey",
-    "\u5305 \xB7 \u5DF2\u8FDB\u5316": " packs \xB7 Evolutions: ",
-    \u5305\u5FC5\u51FA: " packs to pity ",
-    "\u5339\u914D\u8C31\u7CFB\uFF1A": "Match affinity: ",
-    \u535A\u7269\u5B66\u8005: "Naturalist",
-    "\u5361\u5305\u9700\u6309\u6F14\u5316\u9636\u6BB5\u9010\u4E00\u89E3\u9501\uFF1B\u4EF7\u683C\u4E0E\u4EA7\u51FA\u66F2\u7EBF\u5DF2\u8C03\u4F18\uFF0C\u5F62\u6210\u7A33\u5B9A\u7684\u6302\u673A \u2192 \u5F00\u5305 \u2192 \u5408\u6210\u95ED\u73AF": "Packs unlock stage by stage with tuned production \u2192 pack \u2192 evolve loops.",
-    "\u5386\u53F2\u6700\u9AD8\uFF1A\u7B2C": "Best Ever: Floor ",
-    \u539F\u59CB\u5206\u5B50: "Starter Molecule",
-    "\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "Soup Pack Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
-    \u539F\u59CB\u6C64\u6536\u85CF\u5BB6: "Soup Collector",
-    \u53BB\u5408\u6210: "Craft",
-    \u53CD\u4F24: "Reflect",
-    \u53E3\u4EE4\u6062\u590D: "Restore Code",
-    \u53E4\u8001\u5316\u77F3\u6253\u635E: "Ancient Fossil Salvage",
-    \u53EC\u56DE: "Recall",
-    "\u53EF\u4EE5\u901A\u8FC7\u5DF2\u89E3\u9501\u7684\u300C\u539F\u6838\u5361\u5305\u300D\u5F00\u51FA\uFF0C\u6216\u51D1\u9F50 2 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\u5404 3 \u5F20 + 1.5K RNA \u5728\u5408\u6210\u9875\u8FDB\u5316\u3002": "Pull from the Prokaryote Pack or craft using 2 Soup molecules (\xD73 each) + 1.5K RNA.",
-    "\u53EF\u7528\u7A7A\u95F2\u5361\u724C\u6570\u91CF\u4E0D\u8DB3\uFF08\u6D3E\u9063\u4E2D\u5361\u724C\u5DF2\u9501\u5B9A\u4FDD\u62A4\uFF09": "Not enough idle cards (cards on expedition are locked)",
-    \u53EF\u968F\u65F6\u7EC3\u4E60\u914D\u961F\u4E0E\u51B2\u51FB\u6210\u5C31: "Practice squads & chase badges anytime",
-    "\u5408\u6210\u516C\u5F0F\uFF1A": "Recipe: ",
-    "\u5408\u6210\u7B2C 10 \u9636\u5B87\u5B99\u5947\u70B9\u300C\u6700\u521D\u7684\u706B\u82B1\u300D": 'Craft Stage 10 Singularity "The First Spark"',
-    \u540C\u65F6\u7EE7\u627F\u5F53\u524D\u6E38\u5BA2\u6A21\u5F0F\u4E0B\u7684\u5361\u724C\u548C\u8D44\u6E90\u8FDB\u5EA6: "Also keep current guest cards and resources",
-    \u540C\u6B65\u53E3\u4EE4\u5185\u7F3A\u5C11\u6709\u6548\u5B58\u6863\u6570\u636E: "Sync code missing valid save data",
-    "\u540C\u6B65\u53E3\u4EE4\u5185\u8D44\u6E90\u6570\u503C\u5F02\u5E38\uFF08": "Invalid resource value in sync code (",
-    "\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01": "Sync code imported \u2014 progress restored!",
-    \u540C\u6B65\u53E3\u4EE4\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F: "Sync code copied to clipboard",
-    "\u540C\u6B65\u53E3\u4EE4\u5DF2\u6210\u529F\u5BFC\u5165\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF01": "Sync code imported into guest save!",
-    \u540C\u6B65\u53E3\u4EE4\u6821\u9A8C\u4F4D\u7F3A\u5931: "Sync code checksum missing",
-    "\u540C\u6B65\u53E3\u4EE4\u6821\u9A8C\u5931\u8D25\uFF0C\u53EF\u80FD\u590D\u5236\u4E0D\u5B8C\u6574\u6216\u5DF2\u88AB\u4FEE\u6539": "Sync code checksum failed (incomplete or tampered)",
-    "\u540C\u6B65\u53E3\u4EE4\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u9700\u4EE5 EVO2- \u5F00\u5934\uFF09": "Invalid sync code format (must start with EVO2-)",
-    \u540C\u6B65\u53E3\u4EE4\u89E3\u6790\u5931\u8D25: "Failed to parse sync code",
-    "\u540C\u6B65\u53E3\u4EE4\uFF0C\u53EF\u76F4\u63A5\u6062\u590D\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF1A": " sync code to restore into current guest save:",
-    \u540D\u961F\u5458: " members",
-    "\u540E\u514D\u8D39)": " until free)",
-    \u542B\u7A00\u6709\u53D8\u4F53: "With rare variants",
-    \u56DE\u6267\u7801\u5185\u5BB9\u89E3\u6790\u5931\u8D25: "Failed to parse receipt payload",
-    \u56DE\u6267\u7801\u5185\u9080\u8BF7\u7801\u683C\u5F0F\u975E\u6CD5: "Invalid invite code inside receipt",
-    "\u56DE\u6267\u7801\u5DF2\u590D\u5236\uFF0C\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u597D\u53CB\u6838\u9500\u9886\u5361\u5305\u5427\uFF01": "Receipt copied \u2014 send it to your inviter!",
-    "\u56DE\u6267\u7801\u6821\u9A8C\u5931\u8D25\uFF08\u5185\u5BB9\u53EF\u80FD\u5DF2\u88AB\u7BE1\u6539\uFF09": "Receipt checksum failed (possibly tampered)",
-    "\u56DE\u6267\u7801\u683C\u5F0F\u9519\u8BEF\uFF0C\u9700\u4EE5 EVO2-ACK- \u5F00\u5934": "Invalid receipt format (must start with EVO2-ACK-)",
-    "\u56DE\u6267\u7801\u683C\u5F0F\u975E\u6CD5\uFF08\u53EF\u80FD\u5305\u542B\u591A\u4F59\u5B57\u7B26\uFF09": "Invalid receipt format (unexpected characters)",
-    \u56DE\u6267\u7801\u7248\u672C\u6216\u65E5\u671F\u5B57\u6BB5\u975E\u6CD5: "Invalid receipt version or date field",
-    \u56DE\u6267\u7801\u7ED3\u6784\u4E0D\u5B8C\u6574: "Incomplete receipt structure",
-    "\u56DE\u6267\u7801\u89E3\u7801\u5931\u8D25\uFF0C\u8BF7\u786E\u8BA4\u7C98\u8D34\u5B8C\u6574": "Receipt decode failed \u2014 please paste in full",
-    "\u56DE\u653E\u4E2D\u2026": "Replaying\u2026",
-    \u56FE\u9274\u5B8C\u6210\u5EA6: "Codex Completion",
-    "\u5747\u8861\u5927\u6210+12%": "Balanced +12%",
-    \u57FA\u56E0\u5408\u6210\u4E0E\u6F14\u5316: "Gene Synthesis & Evolution",
-    \u57FA\u56E0\u7247\u6BB5\u8FFD\u8E2A: "Gene Fragment Trace",
-    \u57FA\u56E0\u8DC3\u8FC1: "Genetic Leap",
-    "\u57FA\u7840\u8017\u65F6\uFF1A": "Base Duration: ",
-    "\u590D\u5236\u4EE5\u4E0B\u5206\u4EAB\u6587\u6848\uFF1A": "Copy share text below:",
-    "\u590D\u5236\u4EE5\u4E0B\u5B58\u6863 JSON\uFF1A": "Copy save JSON below:",
-    "\u590D\u5236\u4F60\u7684\u6BCF\u65E5\u6218\u7EE9\u7801\uFF1A": "Copy your daily score code:",
-    "\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u5373\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002": "Copy this code to another device to transfer cards, resources, pity & milestones.",
-    \u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4: "Copy My Sync Code",
-    "\u591A\u7EC6\u80DE\u5361\u5305\u5238 \xD71 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD72": "Multicell Pack Ticket \xD71 + Primal Mutagen \xD72",
-    \u591A\u7EC6\u80DE\u66D9\u5149: "Multicellular Dawn",
-    \u5927\u6210\u529F: "Great Success",
-    \u5927\u9646\u6F02\u79FB\u8003\u5BDF: "Continental Drift Survey",
-    \u59D4\u6258\u5C1A\u672A\u5B8C\u6210: "Expedition not finished yet",
-    "\u5B58\u6863 JSON \u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F": "Save JSON copied to clipboard",
-    "\u5B58\u6863\u5BFC\u5165\u6210\u529F\uFF01": "Save imported successfully!",
-    \u5B58\u6863\u683C\u5F0F\u65E0\u6548: "Invalid save format",
-    "\u5B58\u6863\u7BA1\u7406\uFF08\u5F53\u524D\uFF1A": "Save Manager (Current: ",
-    "\u5B58\u6863\u8D44\u6E90\u6570\u503C\u975E\u6CD5\uFF08": "Invalid save resource value (",
-    "\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u5F53\u524D\u9636\u6BB5\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u8D44\u6E90\u3002": "Brings back 1 needed crafting parent card (missing first) + resources.",
-    \u5B8C\u6210\u9996\u6B21\u57FA\u56E0\u5408\u6210\u8FDB\u5316: "Complete your first gene evolution",
-    "\u5B8C\u6574\u5C55\u793A\u6BCF\u4E00\u9636\u7269\u79CD\u4EA7\u51FA\u4EC0\u4E48\u8D44\u6E90\u3001\u80FD\u4ECE\u54EA\u4E9B\u5361\u5305\u6389\u843D\u3001\u4EE5\u53CA\u5408\u6210\u8FDB\u5316\u6240\u9700\u6750\u6599\uFF08\u7B2C 7\u201310 \u9636\u4EC5\u9650\u5408\u6210\uFF09": "Shows each stage\u2019s resource output, pack drops, and crafting recipe (Stages 7\u201310 are craft-only).",
-    "\u5B9E\u65F6\u67E5\u770B\u8C31\u7CFB\u52A0\u6210\u3001\u4E3B\u529B\u4EA7\u51FA\u6392\u884C\u300110 \u9879\u6F14\u5316\u91CC\u7A0B\u7891\u4E0E\u5B58\u6863\u7EDF\u8BA1": "View affinity bonuses, top producers, 10 evolution milestones, and save stats.",
-    \u5BC6\u7801\u4E0D\u6B63\u786E: "Incorrect password",
-    "\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D": "Password must be at least 6 characters",
-    "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, salted SHA-256 locally)",
-    "\u5BD2\u6B66\u7EAA\u5361\u5305\u5238 \xD71 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD72": "Cambrian Pack Ticket \xD71 + Primal Mutagen \xD72",
-    "\u5BD2\u6B66\u7EAA\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD73": "Cambrian Pack Ticket \xD72 + Primal Mutagen \xD73",
-    \u5BD2\u6B66\u7EAA\u9057\u8FF9\u63A2\u7D22: "Cambrian Relic Expedition",
-    \u5BD2\u6B66\u7EAA\u9738\u4E3B: "Cambrian Overlord",
-    \u5BFC\u5165\u5230\u5F53\u524D\u5B58\u6863: "Import to Current Save",
-    "\u5BFC\u5165\u5931\u8D25\uFF1A": "Import failed: ",
-    "\u5C0F\u65F6\u4E0A\u9650\uFF09": "h cap)",
-    \u5C0F\u961F\u6570\u636E\u65E0\u6548: "Invalid squad data",
-    \u5C0F\u961F\u6700\u591A\u7F16\u5165: "Squad max size: ",
-    "\u5C1A\u672A\u6301\u6709\u4EFB\u4F55\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u514D\u8D39\u5361\u5305\u5427\uFF01": "No cards owned yet \u2014 open a free pack first!",
-    \u5C1A\u672A\u6301\u6709\u8BE5\u7269\u79CD\u5361\u724C: "You do not own this species yet",
-    \u5C1A\u672A\u6301\u6709: "Not owned",
-    \u5C1A\u672A\u89E3\u9501\u8BE5\u6210\u5C31\u5FBD\u7AE0: "Badge not unlocked yet",
-    "\u5C42 \xB7 \u5DF2\u901A\u5173": " \xB7 Cleared",
-    "\u5C42 \xB7": " \xB7",
-    "\u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A": " cleared! Pick 1 gene mutation to buff your squad:",
-    "\u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09": " (all rewards kept)",
-    "\u5C42\uFF09": ")",
-    "\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65": "Saved locally; syncs automatically when online",
-    "\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387": " dispatched! Great success ",

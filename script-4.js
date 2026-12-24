@@ -1,3 +1,278 @@
+        resEl.classList.add(`pulled-t${Math.max(2, evoTier)}`), celebrateRarePull(resEl, {
+          stage: Math.max(4, bestRes.card.stage),
+          variant: bestRes.variant,
+          color: bestRes.card.color,
+          onBurst: () => sfx.firework(evoTier >= 5 ? 1.45 : bestRes.card.stage >= 6 ? 1.25 : 0.9),
+          onDrop: (lvl) => lvl >= 3 ? sfx.cosmicDrop() : sfx.epicDrop(lvl)
+        }), evoTier >= 4 && showRareBanner(bestRes.card, bestRes.variant);
+      }, 90), document.getElementById("btnCloseStage").onclick = closeStage;
+    }
+  }
+  function closeStage() {
+    destroyTear(), clearAllFx(), ui.stageSession = null, document.getElementById("stageOverlay").classList.add("hidden"), renderCurrentTab(), updateLiveMetrics();
+  }
+  function renderEvolveView() {
+    let main = document.getElementById("mainView"), stageBtns = ["all", 2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => {
+      let label = s === "all" ? "\u5168\u90E8\u9636\u6BB5" : `${s}\u9636 ${engine.tierByStage[s].eraZh}`;
+      return `<button class="pill ${ui.evolveStage === s ? "active" : ""}" data-evo-stage="${s}">${label}</button>`;
+    }).join(""), recipes = engine.data.cards.filter((c) => c.recipe).filter((c) => ui.evolveStage === "all" || c.stage === ui.evolveStage).map((c) => engine.getRecipeStatus(c.id)).filter((st) => !ui.evolveOnlyReady || st.canCraft);
+    recipes.sort(
+      (a, b) => (b.canCraft ? 1 : 0) - (a.canCraft ? 1 : 0) || b.progress - a.progress || a.card.stage - b.card.stage
+    );
+    let cardsHtml = recipes.length ? recipes.map((st) => {
+      let c = st.card, locked = !engine.isDiscovered(c.id), haveTarget = engine.getTotalCopies(c.id), cost = st.costs[0], [p1, p2] = st.parents, pct = Math.round(st.progress * 100), gateBlocked = st.gate && !st.gate.ok, ingHtml = (p) => {
+        let pLocked = !engine.isDiscovered(p.id);
+        return `
+        <div class="ing-slot ${p.ok ? "ok" : "lack"}" data-inspect="${p.id}" title="\u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F">
+          <div class="ing-thumb ${pLocked ? "locked" : ""}" style="--rc:${p.card.color}">${pLocked ? renderLockedMiniBackHtml(p.card) : imgTag(p.card)}</div>
+          <div class="ing-info">
+            <div class="ing-name">${pLocked ? `\uFF1F\uFF1F\uFF1F(${p.card.rarity})` : p.card.zh}</div>
+            <div class="ing-cnt ${p.ok ? "ok" : "lack"}">${p.have} / ${p.need} \u5F20${p.busy > 0 ? ` <span class="muted">(\u6D3E${p.busy})</span>` : ""}</div>
+            ${p.ok ? "" : `<div class="ing-src">${p.busy > 0 ? "\u6D3E\u9063\u9501\u5B9A\u4E2D(\u53EF\u53EC\u56DE)" : getCardSourceHint(p.card)}</div>`}
+          </div>
+        </div>
+      `;
+      }, btnLabel = gateBlocked ? `\u{1F512} \u9700\u7A81\u7834 S${c.stage}` : st.queueFull ? "\u5B75\u5316\u69FD\u5DF2\u6EE1" : st.incubateSec > 0 ? `\u{1F95A} \u5B75\u5316 (${fmtDuration(st.incubateSec * 1e3)})` : "\u5408\u6210\u8FDB\u5316";
+      return `
+      <div class="evo-card ${st.canCraft ? "ready" : ""} ${gateBlocked ? "gate-locked" : ""}" data-evo-id="${c.id}">
+        <div class="evo-top">
+          <div class="evo-thumb ${locked ? "locked" : ""}" style="--rc:${c.color}" data-inspect="${c.id}">
+            ${locked ? renderLockedMiniBackHtml(c) : imgTag(c)}
+          </div>
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="badge rarity" style="--rc:${c.color}">${c.rarity}</span>
+              <b>${locked ? `\u672A\u53D1\u73B0 \xB7 \u7B2C ${c.stage} \u9636` : c.zh}</b>
+              <span class="muted" style="font-size:12px">\u5DF2\u6301\u6709 \xD7${haveTarget}</span>
+              ${st.incubateSec > 0 ? `<span class="badge" style="font-size:11px">\u23F1 ${fmtDuration(st.incubateSec * 1e3)}</span>` : ""}
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:3px">
+              ${c.eraZh} \xB7 ${c.affZh.join("/")} \xB7 \u57FA\u7840\u4EA7\u51FA <span class="mono" style="color:var(--good)">${fmtNum(c.rate)} ${c.resZh}/s</span>
+            </div>
+          </div>
+          <span class="mono muted" data-evo-prog-txt style="font-size:12px;font-weight:700">${pct}%</span>
+        </div>
+
+        <div class="evo-progress"><i data-evo-prog style="width:${pct}%"></i></div>
+
+        <div class="evo-ingredients">
+          ${ingHtml(p1)}
+          <div class="muted" style="font-weight:800">+</div>
+          ${ingHtml(p2)}
+        </div>
+
+        ${gateBlocked ? `
+          <div class="era-gate-inline">
+            ${st.gate.requirements.map((r) => `<span class="gate-chip ${r.ok ? "ok" : ""}">${r.ok ? "\u2713" : "\u{1F512}"} ${escapeHtml(r.label)} (${r.progress})</span>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="evo-foot">
+          <div class="evo-cost ${cost.ok ? "ok" : "lack"}" data-evo-cost>
+            \u6D88\u8017\uFF1A${fmtNum(cost.need)} ${cost.zh} <span class="muted" data-evo-have>\uFF08\u73B0\u6709 ${fmtNum(cost.have)}\uFF09</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="${st.canCraft ? "good" : ""}" data-craft="${c.id}" data-times="1" ${st.canCraft ? "" : "disabled"}>
+              ${btnLabel}
+            </button>
+            ${st.maxTimes > 1 && st.incubateSec === 0 ? `
+              <button class="primary" data-craft="${c.id}" data-times="${Math.min(st.maxTimes, 5)}" style="padding:8px 10px;font-size:12px">
+                \xD7${Math.min(st.maxTimes, 5)}
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+    }).join("") : '<div class="box muted" style="text-align:center;padding:36px">\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u4E0B\u6CA1\u6709\u53EF\u5408\u6210\u7684\u914D\u65B9\u3002\u5148\u53BB\u5F00\u5361\u5305\u6216\u6302\u673A\u79EF\u6512\u8D44\u6E90\u5427\uFF01</div>', evoEval = engine.getBoardEvaluation(), bonusTags = [];
+    evoEval.synthCostDiscount > 0 && bonusTags.push(`\u{1F525}\u7194\u706B\u7701\u6750 -${Math.round(evoEval.synthCostDiscount * 100)}%`), evoEval.astralDoubleChance > 0 && bonusTags.push(`\u2726\u661F\u8F89\u53CC\u4EA7 ${Math.round(evoEval.astralDoubleChance * 100)}%`);
+    let incCap = engine.getIncubationCapacity(), incSpeed = engine.getIncubationSpeedMult(), incJobs = engine.state.incubations || [], incPanelHtml = `
+    <div class="inc-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="font-weight:800;font-size:14px">\u{1F95A} \u6F14\u5316\u5B75\u5316\u69FD\uFF08${incJobs.length} / ${incCap} \xB7 \u901F\u5EA6 ${incSpeed.toFixed(2)}\xD7\uFF09</div>
+        <span class="muted" style="font-size:12px">\u7B2C 1\u20134 \u9636\u77AC\u65F6\u5408\u6210\uFF1B\u7B2C 5\u201310 \u9636\u8FDB\u5165\u6052\u6E29\u5B75\u5316\uFF0C\u79BB\u7EBF\u7167\u5E38\u5012\u8BA1\u65F6\uFF01</span>
+      </div>
+      ${incJobs.length ? `
+        <div class="inc-grid">
+          ${incJobs.map((job) => {
+      let jc = engine.cardById[job.cardId];
+      if (!jc) return "";
+      let done = job.status === "completed", remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100);
+      return `
+              <div class="inc-slot-card ${done ? "ready" : ""}" data-inc-uid="${job.uid}" style="--rc:${jc.color}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><b>${escapeHtml(jc.zh)}</b> <span class="badge rarity" style="--rc:${jc.color}">${jc.rarity}</span></div>
+                  <span class="mono" data-inc-timer style="font-size:12px;color:${done ? "var(--good)" : "var(--text-dim)"}">${done ? "\u5DF2\u5C31\u7EEA\uFF01" : `\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`}</span>
+                </div>
+                <div class="evo-progress" style="margin:6px 0"><i data-inc-bar style="width:${pct.toFixed(1)}%"></i></div>
+                ${done ? `<button class="gold" data-claim-inc="${job.uid}" style="width:100%">\u2728 \u7834\u58F3\u9886\u5361</button>` : '<div class="muted" style="font-size:11.5px">\u53EF\u5728\u300C\u9762\u677F \u2192 \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u300D\u5347\u7EA7\u6052\u6E29\u5B75\u5316\u8231\u6269\u5BB9\u4E0E\u52A0\u901F</div>'}
+              </div>
+            `;
+    }).join("")}
+        </div>
+      ` : '<div class="muted" style="font-size:12px">\u5F53\u524D\u6CA1\u6709\u5B75\u5316\u4E2D\u7684\u9AD8\u9636\u7269\u79CD\u3002\u5347\u7EA7\u300C\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662 \u2192 \u6052\u6E29\u5B75\u5316\u8231\u300D\u6700\u9AD8\u53EF\u6269\u81F3 4 \u69FD\u3002</div>'}
+    </div>
+  `, highStage = engine.getHighestUnlockedStage(), nextGateStage = [6, 7, 8, 9, 10].find((s) => s > highStage), nextGate = nextGateStage ? engine.getEraGateStatus(nextGateStage) : null, gateBannerHtml = nextGate && !nextGate.ok ? `
+    <div class="era-gate-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">\u{1F512} \u4E0B\u4E00\u7EAA\u5143\u58C1\u5792\uFF1A\u7B2C ${nextGateStage} \u9636\u300C${engine.tierByStage[nextGateStage].eraZh}\u300D</div>
+          <div class="era-gate-chips">
+            ${nextGate.requirements.map((r) => `<span class="gate-chip ${r.ok ? "ok" : ""}">${r.ok ? "\u2713" : "\u25CB"} ${escapeHtml(r.label)} \xB7 <b>${r.progress}</b></span>`).join("")}
+          </div>
+        </div>
+        <button class="primary" id="btnGateGoTrials">\u524D\u5F80\u8BD5\u70BC\u7A81\u7834</button>
+      </div>
+    </div>
+  ` : "";
+    main.innerHTML = `
+    <div class="panel-header">
+      <div>
+        <h2>\u57FA\u56E0\u5408\u6210\u4E0E\u6F14\u5316</h2>
+        <div class="panel-sub">\u6309\u300C\u53EF\u5408\u6210 \u2192 \u5B8C\u6210\u5EA6\u964D\u5E8F\u300D\u667A\u80FD\u6392\u5E8F\uFF1B\u7CFB\u7EDF\u81EA\u52A8\u4F18\u5148\u6D88\u8017\u666E\u901A\u5361\uFF0C\u6D3E\u9063\u4E2D\u7684\u5361\u5DF2\u9501\u5B9A\u4FDD\u62A4${bonusTags.length ? ` \xB7 <b style="color:var(--gold)">${bonusTags.join(" / ")}</b>` : ""}</div>
+      </div>
+      <button class="pill ${ui.evolveOnlyReady ? "active" : ""}" id="btnOnlyReady">
+        ${ui.evolveOnlyReady ? "\u2713 \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210" : "\u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210"} (${engine.getCraftableCount()})
+      </button>
+    </div>
+
+    ${incPanelHtml}
+    ${gateBannerHtml}
+
+    <div class="filters">
+      <div class="pill-group">${stageBtns}</div>
+    </div>
+
+    <div class="evo-list">${cardsHtml}</div>
+  `;
+    let btnGateTrials = document.getElementById("btnGateGoTrials");
+    btnGateTrials && (btnGateTrials.onclick = () => {
+      ui.trialsSub = "boss", switchTab("trials");
+    }), main.querySelectorAll("[data-claim-inc]").forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          let results = engine.claimIncubation(btn.dataset.claimInc);
+          ui.stageSession = { type: "evolve", phase: "reveal", parents: [], results }, sfx.evolve(results[0]?.card?.stage || 5), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      };
+    }), document.getElementById("btnOnlyReady").onclick = () => {
+      ui.evolveOnlyReady = !ui.evolveOnlyReady, renderEvolveView();
+    }, main.querySelectorAll("[data-evo-stage]").forEach((btn) => {
+      btn.onclick = () => {
+        let v = btn.dataset.evoStage;
+        ui.evolveStage = v === "all" ? "all" : Number(v), renderEvolveView();
+      };
+    }), main.querySelectorAll("[data-inspect]").forEach((el) => {
+      el.onclick = () => openCardDetail(el.dataset.inspect);
+    }), main.querySelectorAll("[data-craft]").forEach((btn) => {
+      btn.onclick = () => {
+        let id = btn.dataset.craft, times = Number(btn.dataset.times || 1), st = engine.getRecipeStatus(id);
+        if (!(st.willConsumeRareVariant && !confirm("\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F")))
+          try {
+            let parentCards = st.parents.slice(0, 2).map((p) => p.card), res = engine.evolveCard(id, times);
+            if (trackGameEvent("card_evolved", { stage: st.card.stage, incubated: !!res?.incubated }), res && res.incubated) {
+              sfx.click(), toast(`\u{1F95A}\u300C${st.card.zh}\u300D\u5DF2\u8FDB\u5165\u5B75\u5316\u69FD\uFF0C\u9884\u8BA1 ${fmtDuration(res.effectiveSec * 1e3)} \u540E\u7834\u58F3\uFF08\u79BB\u7EBF\u7167\u5E38\u8BA1\u65F6\uFF09`, "good"), updateLiveMetrics(), renderEvolveView();
+              return;
+            }
+            ui.stageSession = {
+              type: "evolve",
+              phase: !isTextMode2() && parentCards.length >= 2 ? "merging" : "reveal",
+              parents: parentCards,
+              results: res
+            }, ui.stageSession.phase === "reveal" && sfx.evolve(st.card.stage), renderStageModal(), updateLiveMetrics(), renderEvolveView();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+      };
+    });
+  }
+  function renderCodexView() {
+    let main = document.getElementById("mainView");
+    main.innerHTML = `
+    <div class="codex-stats" id="codexStats"></div>
+    <div id="codexMasteryPanel"></div>
+    <div class="filters" style="justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <input class="search-input" id="codexSearch" placeholder="\u641C\u7D22\u4E2D\u6587/\u82F1\u6587/\u7A00\u6709\u5EA6\u2026" value="${escapeHtml(ui.codexSearch)}">
+        <select class="select-input" id="codexSort">
+          <option value="stage" ${ui.codexSort === "stage" ? "selected" : ""}>\u6392\u5E8F\uFF1A\u6309\u9636\u6BB5</option>
+          <option value="rate" ${ui.codexSort === "rate" ? "selected" : ""}>\u6392\u5E8F\uFF1A\u6309\u4EA7\u51FA \u2193</option>
+          <option value="qty" ${ui.codexSort === "qty" ? "selected" : ""}>\u6392\u5E8F\uFF1A\u6309\u5F20\u6570 \u2193</option>
+          <option value="rarity" ${ui.codexSort === "rarity" ? "selected" : ""}>\u6392\u5E8F\uFF1A\u6309\u7A00\u6709\u5EA6 \u2193</option>
+        </select>
+        <div class="pill-group" id="codexOwnGroup"></div>
+      </div>
+      <button id="btnBatchRecycle" title="\u4E25\u683C\u4FDD\u7559\u6BCF\u5F20\u5361\u7684\u6302\u673A\u4EFD\u6570\u4E0E\u4E0B\u6E38\u914D\u65B9\u6700\u5927\u5355\u6B21\u9700\u6C42 + 1\uFF0C\u7EDD\u4E0D\u8BEF\u62C6\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53">\u267B \u4E00\u952E\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361</button>
+    </div>
+    <div class="filters"><div class="pill-group" id="codexStageGroup"></div></div>
+    <div class="filters"><div class="pill-group" id="codexAffGroup"></div></div>
+    <div class="codex-grid" id="codexGrid"></div>
+  `, document.getElementById("codexSearch").addEventListener("input", (e) => {
+      ui.codexSearch = e.target.value, renderCodexGrid();
+    }), document.getElementById("codexSort").addEventListener("change", (e) => {
+      ui.codexSort = e.target.value, sfx.click(), renderCodexGrid();
+    }), document.getElementById("btnBatchRecycle").addEventListener("click", () => {
+      let preview = engine.getBatchRecyclePreview();
+      if (preview.totalCards <= 0) {
+        toast("\u5F53\u524D\u6CA1\u6709\u53EF\u5B89\u5168\u63D0\u7EAF\u7684\u591A\u4F59\u666E\u901A\u5361", "warn");
+        return;
+      }
+      let gainedStr = formatRewardText(preview.gained);
+      if (!confirm(`\u786E\u8BA4\u63D0\u7EAF ${preview.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1F
+\u9884\u8BA1\u8FD4\u8FD8\uFF1A${gainedStr}
+
+\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09`))
+        return;
+      let res = engine.batchRecycleSurplus();
+      sfx.recycle(), burstElement(document.getElementById("btnBatchRecycle"), { color: ["#34d399", "#38bdf8", "#fde68a"], count: 26, speed: 4.5 }), toast(`\u6210\u529F\u63D0\u7EAF ${res.totalCards} \u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A${formatRewardText(res.gained)}`, "good"), renderCodexGrid(), updateLiveMetrics();
+    }), renderCodexGrid();
+  }
+  function renderCodexGrid() {
+    let statsEl = document.getElementById("codexStats");
+    if (!statsEl) return;
+    let summary = engine.getCollectionSummary(), affCounts = engine.getAffinityCounts(), preview = engine.getBatchRecyclePreview(), starB = engine.getStarGlobalBonuses();
+    statsEl.innerHTML = `
+    <div class="stat-mini"><div class="k">\u56FE\u9274\u5B8C\u6210\u5EA6</div><div class="v">${summary.discovered} / ${summary.total} <span class="muted" style="font-size:12px">(${(summary.discovered / summary.total * 100).toFixed(1)}%)</span></div></div>
+    <div class="stat-mini"><div class="k">\u6C38\u4E45 488 \u56DB\u91CD\u53D8\u4F53</div><div class="v" style="color:var(--gold)">${engine.getPermanentCodexSummary().total} / ${CODEX_MASTERY_TOTAL}</div></div>
+    <div class="stat-mini"><div class="k">\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D</div><div class="v" style="font-size:15px">${summary.variantHits.shiny} / ${summary.variantHits.mutant} / ${summary.variantHits.primal}</div></div>
+    <div class="stat-mini"><div class="k">\u603B\u89C9\u9192\u661F\u7EA7 / \u6EE1\u661F</div><div class="v" style="color:var(--good)">+${starB.totalStarsAdded}\u2605 / ${starB.fiveStarCount}\u6EE1</div></div>
+  `;
+    let masteryEl = document.getElementById("codexMasteryPanel");
+    if (masteryEl) {
+      let ms = engine.getCodexMasteryStatus(), nextTier = ms.tiers.find((t) => !t.claimed);
+      masteryEl.innerHTML = `
+      <div class="codex-mastery-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <b>\u{1F3C6} 488 \u56DB\u91CD\u53D8\u4F53\u56FE\u9274\u5927\u5E08</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">\u666E\u901A ${ms.normal}/122 \xB7 \u95EA\u5149 ${ms.shiny}/122 \xB7 \u53D8\u5F02 ${ms.mutant}/122 \xB7 \u539F\u521D ${ms.primal}/122</span>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--good);font-weight:700">\u8DE8\u8F6E\u56DE\u6C38\u4E45 +${Math.round(ms.globalBonus * 100)}% \u4EA7\u51FA</span>
+        </div>
+        <div class="mastery-tiers-row">
+          ${ms.tiers.map((t) => `
+            <div class="mastery-chip ${t.claimed ? "claimed" : t.claimable ? "claimable" : ""}" title="${escapeHtml(t.label)}">
+              <span>${t.count}</span>
+              ${t.claimable ? `<button class="gold" data-claim-mastery="${t.count}" style="padding:2px 7px;font-size:11px">\u9886</button>` : `<span>${t.claimed ? "\u2713" : "\u{1F512}"}</span>`}
+            </div>
+          `).join("")}
+        </div>
+        ${nextTier ? `<div class="muted" style="font-size:11.5px">\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A<b>${nextTier.count} / ${CODEX_MASTERY_TOTAL}</b>\uFF08\u5956\u52B1\uFF1A${escapeHtml(nextTier.label)}\uFF09</div>` : ""}
+      </div>
+    `, masteryEl.querySelectorAll("[data-claim-mastery]").forEach((btn) => {
+        btn.onclick = () => {
+          try {
+            let def = engine.claimCodexMastery(Number(btn.dataset.claimMastery));
+            sfx.milestone?.(), toast(`\u{1F3C6} \u5DF2\u9886\u53D6 ${def.count} \u53D8\u4F53\u56FE\u9274\u5927\u5E08\u5956\u52B1\uFF1A${def.label}`, "good"), updateLiveMetrics(), renderCodexGrid();
+          } catch (err) {
+            toast(err.message, "warn");
+          }
+        };
+      });
+    }
+    let btnBatch = document.getElementById("btnBatchRecycle");
     btnBatch && (preview.totalCards > 0 ? (btnBatch.disabled = !1, btnBatch.className = "good", btnBatch.textContent = `\u267B \u4E00\u952E\u63D0\u7EAF ${preview.totalCards} \u5F20 (${formatRewardText(preview.gained)})`) : (btnBatch.disabled = !0, btnBatch.className = "", btnBatch.textContent = "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361"));
     let ownGroup = document.getElementById("codexOwnGroup");
     ownGroup.innerHTML = [
@@ -391,7 +666,7 @@
     </div>
   `;
     if (user) {
-      let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary();
+      let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary(), isCloud = accountMgr.isCloudLoggedIn(), syncMeta = accountMgr.getCloudSyncMeta(), syncTimeText = syncMeta?.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString(getLang() === "en" ? "en-US" : "zh-CN", { hour12: !1 }) : "";
       box.innerHTML = `
       ${headerHtml}
       <div class="box" style="margin-bottom:14px">
@@ -399,9 +674,16 @@
           <div>
             <div><b>${escapeHtml(user.nickname)}</b> <span class="muted mono" style="font-size:12px">@${escapeHtml(user.username)}</span></div>
             <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21</div>
+            ${isCloud ? `<div class="muted" style="font-size:12px;margin-top:2px">\u2601\uFE0F ${syncTimeText ? `\u6700\u8FD1\u4E91\u7AEF\u540C\u6B65\uFF1A${escapeHtml(syncTimeText)} \xB7 v${syncMeta.rev}` : "\u5DF2\u8FDE\u63A5\u4E91\u7AEF\u5B58\u6863"}</div>` : ""}
           </div>
           <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u5230\u6E38\u5BA2</button>
         </div>
+        ${isCloud ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="primary" id="btnCloudPushNow" style="font-size:12px;padding:6px 12px">\u2601\uFE0F \u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF</button>
+            <button class="good" id="btnCloudPullNow" style="font-size:12px;padding:6px 12px">\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863</button>
+          </div>
+        ` : ""}
         <div style="margin-top:12px">
           <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
           <div style="display:flex;gap:8px;margin-bottom:8px">
@@ -416,7 +698,7 @@
 
       <div class="box">
         <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
-        <div class="muted" style="font-size:12px;margin-bottom:8px">\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u5373\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
+        <div class="muted" style="font-size:12px;margin-bottom:8px">\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
         <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
         <div style="display:flex;gap:8px;margin:8px 0 14px">
           <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
@@ -430,20 +712,47 @@
     `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
         sfx.click(), openShareModal();
       }, document.getElementById("btnLogoutAcc").onclick = () => {
-        accountMgr.logout(), toast("\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", ""), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-      }, box.querySelectorAll("[data-pick-av]").forEach((b) => {
-        b.onclick = () => {
+        engine.save(), accountMgr.logout(), toast("\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", ""), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+      };
+      let btnPush = document.getElementById("btnCloudPushNow");
+      btnPush && (btnPush.onclick = async () => {
+        btnPush.disabled = !0, btnPush.textContent = locText("\u6B63\u5728\u4E0A\u4F20\u2026");
+        try {
+          engine.save();
+          let r = await maybeCloudSave(!0, { immediate: !0, overwrite: !0 });
+          r?.ok ? toast("\u2601\uFE0F \u5DF2\u6210\u529F\u4E0A\u4F20\u6700\u65B0\u8FDB\u5EA6\u81F3\u4E91\u7AEF\uFF01", "good") : !r?.conflict && !r?.expired && toast("\u4E0A\u4F20\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn"), openAccountModal();
+        } finally {
+          btnPush.isConnected && (btnPush.disabled = !1, btnPush.textContent = locText("\u2601\uFE0F \u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF"));
+        }
+      });
+      let btnPull = document.getElementById("btnCloudPullNow");
+      btnPull && (btnPull.onclick = async () => {
+        btnPull.disabled = !0, btnPull.textContent = locText("\u6B63\u5728\u62C9\u53D6\u2026");
+        try {
+          let r = await accountMgr.pullSaveFromCloud();
+          r?.ok && r.cloudSave?.save ? (engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01", "good"), openAccountModal()) : r?.ok && !r.cloudSave ? toast("\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D", "") : r?.expired ? (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7", "warn"), openAccountModal("login")) : toast("\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn");
+        } finally {
+          btnPull.isConnected && (btnPull.disabled = !1, btnPull.textContent = locText("\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863"));
+        }
+      }), box.querySelectorAll("[data-pick-av]").forEach((b) => {
+        b.onclick = async () => {
           try {
-            accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
+            await accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
           } catch (err) {
             toast(err.message, "warn");
           }
         };
-      }), document.getElementById("btnSaveProfile").onclick = () => {
+      }), document.getElementById("btnSaveProfile").onclick = async () => {
+        let btn = document.getElementById("btnSaveProfile");
+        btn.disabled = !0;
         try {
-          accountMgr.updateProfile({ nickname: document.getElementById("editNick").value }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
+          let updated = await accountMgr.updateProfile({ nickname: document.getElementById("editNick").value });
+          syncNickname(updated.nickname || updated.username).catch(() => {
+          }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
         } catch (err) {
           toast(err.message, "warn");
+        } finally {
+          btn.isConnected && (btn.disabled = !1);
         }
       }, document.getElementById("btnCopySync").onclick = async () => {
         try {
@@ -451,11 +760,11 @@
         } catch {
           document.getElementById("syncExportBox").select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4", "");
         }
-      }, document.getElementById("btnApplySync").onclick = () => {
+      }, document.getElementById("btnApplySync").onclick = async () => {
         let code = document.getElementById("syncImportBox").value;
         try {
           let res = accountMgr.importSyncPassport(code);
-          engine.importSave(JSON.stringify(res.save)), toast("\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01", "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+          engine.importSave(JSON.stringify(res.save)), reloadEngineForCurrentAccount(), accountMgr.isCloudLoggedIn() && await maybeCloudSave(!0, { immediate: !0, overwrite: !0 }), toast("\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01", "good"), overlay.classList.add("hidden");
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -487,7 +796,7 @@
       <form id="accRegForm">
         <div class="form-field"><label for="regUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="regUser" autocomplete="username" placeholder="\u4F8B\u5982 evo_player" required></div>
         <div class="form-field"><label for="regNick">\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09</label><input class="form-input" id="regNick" autocomplete="nickname" placeholder="\u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4"></div>
-        <div class="form-field"><label for="regPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09</label><input class="form-input" id="regPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
+        <div class="form-field"><label for="regPass">${syncMode.mode === "cloud" ? "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09" : "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09"}</label><input class="form-input" id="regPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
         <div class="form-field">
           <label>\u9009\u62E9\u5934\u50CF</label>
           <div class="avatar-grid">
@@ -522,31 +831,54 @@
     let loginForm = document.getElementById("accLoginForm");
     loginForm && (loginForm.onsubmit = async (e) => {
       e.preventDefault();
+      let submitBtn = loginForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let origText = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u767B\u5F55\u2026"));
       try {
-        let u = await accountMgr.login({
+        engine.save();
+        let res = await accountMgr.login({
           username: document.getElementById("loginUser").value,
           password: document.getElementById("loginPass").value
-        });
-        toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+        }), u = res?.user || res, cloudSave2 = res?.cloudSave || null;
+        if (cloudSave2?.save)
+          try {
+            localStorage.setItem(accountMgr.getSaveKeyForUser(u), JSON.stringify(cloudSave2.save));
+          } catch {
+          }
+        reloadEngineForCurrentAccount(), cloudSave2?.save ? (ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now()) : accountMgr.isCloudLoggedIn() && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+        }), syncNickname(u.nickname || u.username).catch(() => {
+        }), toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01${cloudSave2?.save ? "\uFF08\u5DF2\u540C\u6B65\u4E91\u7AEF\u5B58\u6863\uFF09" : ""}`, "good"), overlay.classList.add("hidden");
       } catch (err) {
         toast(err.message, "warn");
+      } finally {
+        submitBtn && submitBtn.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = origText);
       }
     });
     let regForm = document.getElementById("accRegForm");
     regForm && (regForm.onsubmit = async (e) => {
       e.preventDefault();
+      let submitBtn = regForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let origText = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u6CE8\u518C\u2026"));
       try {
         engine.save();
-        let u = await accountMgr.register({
+        let bindGuest = document.getElementById("regBindGuest").checked, u = await accountMgr.register({
           username: document.getElementById("regUser").value,
           nickname: document.getElementById("regNick").value,
           password: document.getElementById("regPass").value,
           avatar: ui.selectedAvatar,
-          bindGuestSave: document.getElementById("regBindGuest").checked
+          bindGuestSave: bindGuest,
+          initialSave: bindGuest ? engine.state : null,
+          progressScore: bindGuest ? saveProgressScore(engine.state) : 0
         });
-        toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+        syncNickname(u.nickname || u.username).catch(() => {
+        }), reloadEngineForCurrentAccount(), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), overlay.classList.add("hidden");
       } catch (err) {
         toast(err.message, "warn");
+      } finally {
+        submitBtn && submitBtn.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = origText);
       }
     });
     let btnGuestSync = document.getElementById("btnGuestSyncImport");
@@ -1821,7 +2153,26 @@
     if (!document.getElementById("mainView")) return;
     cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
-    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasGfs()) {
+    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasAccountCloud()) {
+      let mig = await accountMgr.migrateLegacyLocalAccounts(saveProgressScore);
+      mig?.activeUpgraded ? (engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey()), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01", "good")) : (mig?.migrated || 0) > 0 && toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55", "good");
+    }
+    if (accountMgr.isCloudLoggedIn()) {
+      let u = accountMgr.getCurrentUser(), localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0, localScore = saveProgressScore(engine.state), res = await accountMgr.pullSaveFromCloud();
+      if (ui.lastCloudPullMs = Date.now(), res?.ok && res.cloudSave?.save) {
+        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save);
+        if (cloudRev > localRev || cloudScore > localScore)
+          try {
+            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast("\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", "good");
+          } catch {
+          }
+        else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+        });
+      } else res?.ok && !res.cloudSave ? maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      }) : res?.expired && toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn");
+      u && syncNickname(u.nickname || u.username).catch(() => {
+      });
+    } else if (hasGfs()) {
       let cloudData = await cloudLoad();
       if (cloudData && cloudData.res && cloudData.cards && saveProgressScore(cloudData) > saveProgressScore(engine.state))
         try {
@@ -1895,16 +2246,30 @@
     setInterval(() => {
       if (document.hidden) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save());
+      let cloudThreshold = accountMgr?.isCloudLoggedIn() ? 90 : 30;
+      cloudAcc >= cloudThreshold && (cloudAcc = 0, maybeCloudSave(!1));
     }, 500), document.addEventListener("visibilitychange", () => {
       if (document.hidden)
-        engine.save();
+        ui.hiddenAtMs = Date.now(), engine.save(), maybeCloudSave(!0, { immediate: !0 });
       else {
         let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
         last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
+        let awayMs = ui.hiddenAtMs ? Date.now() - ui.hiddenAtMs : 0;
+        if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
+          let localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0;
+          ui.lastCloudPullMs = Date.now(), accountMgr.pullSaveFromCloud().then((r) => {
+            if (r?.ok && r.cloudSave?.save && (Number(r.cloudSave.rev) || 0) > localRev)
+              try {
+                engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
+              } catch {
+              }
+          }).catch(() => {
+          });
+        }
       }
     }), window.addEventListener("beforeunload", () => {
-      engine.save(), maybeCloudSave(!0);
+      engine.save(), maybeCloudSave(!0, { immediate: !0 });
     });
   }
   typeof document < "u" && document.getElementById("mainView") && !document.getElementById("evolveGameRoot") && !document.body.classList.contains("is-site-body") && !window.__EVOLVE_MANUAL_BOOT__ && boot().catch((err) => {

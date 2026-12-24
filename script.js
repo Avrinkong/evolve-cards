@@ -5218,6 +5218,245 @@
     el.className = "float-text", el.textContent = text, el.style.left = `${x}px`, el.style.top = `${y}px`, el.style.color = color, document.body.appendChild(el), setTimeout(() => el.remove(), 760);
   }
 
+  // gfs-bridge.js
+  var GFS_GAME_ID = "card-evolution", GLOBAL_RANK_BOARDS = {
+    score: "ce-score",
+    power: "ce-power",
+    codex: "ce-codex",
+    tower: "ce-tower"
+  }, RANK_SYNC_CACHE_KEY = "evolve_cards_rank_sync_v1";
+  function clampInt(v, min, max) {
+    let n = Math.round(Number(v) || 0);
+    return Math.max(min, Math.min(max, n));
+  }
+  function readRankSyncCache() {
+    try {
+      let raw = localStorage.getItem(RANK_SYNC_CACHE_KEY);
+      if (raw) {
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed == "object") return parsed;
+      }
+    } catch {
+    }
+    return {};
+  }
+  function writeRankSyncCache(obj) {
+    try {
+      localStorage.setItem(RANK_SYNC_CACHE_KEY, JSON.stringify(obj));
+    } catch {
+    }
+  }
+  async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
+    if (!hasGfs() || typeof GFS.score != "function" || !profile)
+      return { ok: !1, offline: !0, submitted: 0 };
+    let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
+      {
+        key: "score",
+        game: GLOBAL_RANK_BOARDS.score,
+        score: clampInt(profile.evoScore, 0, 1e8),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          relics: clampInt(profile.relics, 0, 8),
+          tower: clampInt(profile.towerFloor, 0, 999),
+          badges: clampInt(profile.badges, 0, 12),
+          power: clampInt(profile.power, 0, 5e8),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "power",
+        game: GLOBAL_RANK_BOARDS.power,
+        score: clampInt(profile.power, 0, 5e8),
+        meta: {
+          stage: clampInt(profile.stage, 0, 10),
+          discovered: clampInt(profile.discovered, 0, 122),
+          lead: safeLead,
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "codex",
+        game: GLOBAL_RANK_BOARDS.codex,
+        score: clampInt(profile.codexScore, 0, 5e6),
+        meta: {
+          discovered: clampInt(profile.discovered, 0, 122),
+          copies: clampInt(profile.copies, 0, 1e7),
+          shiny: clampInt(profile.shiny, 0, 122),
+          mutant: clampInt(profile.mutant, 0, 122),
+          primal: clampInt(profile.primal, 0, 122),
+          stage: clampInt(profile.stage, 0, 10),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      },
+      {
+        key: "tower",
+        game: GLOBAL_RANK_BOARDS.tower,
+        score: clampInt(profile.towerScore, 0, 1e7),
+        meta: {
+          floor: clampInt(profile.towerFloor, 0, 999),
+          stage: clampInt(profile.stage, 0, 10),
+          bosses: clampInt(profile.bosses, 0, 8),
+          relics: clampInt(profile.relics, 0, 8),
+          prestige: clampInt(profile.prestigeCount, 0, 999),
+          avatar: safeAvatar,
+          badge: safeBadge
+        }
+      }
+    ], tasks = [], nextCache = { ...cache };
+    for (let sp of specs) {
+      if (sp.score <= 0) continue;
+      let prev = Number(cache[sp.key]) || 0;
+      !force && sp.score <= prev || tasks.push(
+        GFS.score(sp.game, sp.score, "all", { meta: sp.meta }).then((res) => (nextCache[sp.key] = Math.max(prev, sp.score), { key: sp.key, ok: !0, res })).catch((err) => ({ key: sp.key, ok: !1, error: err?.code || err?.message || "score_failed" }))
+      );
+    }
+    if (!tasks.length)
+      return { ok: !0, submitted: 0, skipped: !0, results: [] };
+    let settled = await Promise.all(tasks);
+    return writeRankSyncCache(nextCache), {
+      ok: settled.some((x) => x.ok),
+      submitted: settled.filter((x) => x.ok).length,
+      results: settled
+    };
+  }
+  async function fetchGlobalRankBoard(boardKey, limit = 50) {
+    let game = GLOBAL_RANK_BOARDS[boardKey];
+    if (!game) return { ok: !1, error: "unknown_board" };
+    if (!hasGfs() || typeof GFS.board != "function")
+      return { ok: !1, offline: !0 };
+    try {
+      let res = await GFS.board(game, "all", limit);
+      return !res || !Array.isArray(res.entries) ? { ok: !1, error: "bad_response" } : { ok: !0, ...res };
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "board_failed" };
+    }
+  }
+  function hasGfs() {
+    return typeof window < "u" && !!window.GFS;
+  }
+  function hasAccountCloud() {
+    return hasGfs() && typeof GFS.fn == "function";
+  }
+  async function callAccountApi(payload) {
+    if (!hasAccountCloud()) return { ok: !1, offline: !0, error: "offline" };
+    try {
+      let out = await GFS.fn("account_api", payload);
+      return out && typeof out == "object" ? out : { ok: !1, error: "bad_response" };
+    } catch (err) {
+      return { ok: !1, networkError: !0, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  function trackGameEvent(name, props = {}) {
+    try {
+      typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
+    } catch {
+    }
+  }
+  async function loadCardsData(embeddedFallback = null) {
+    if (embeddedFallback && Array.isArray(embeddedFallback.cards) && embeddedFallback.cards.length > 0)
+      return embeddedFallback;
+    let res = await fetch("cards.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+  async function cloudLoad() {
+    if (!hasGfs() || typeof GFS.load != "function") return null;
+    try {
+      let res = await GFS.load(GFS_GAME_ID);
+      return res && typeof res == "object" ? res : null;
+    } catch {
+      return null;
+    }
+  }
+  function compactSaveForCloud(saveObj, maxBytes = 15e3) {
+    if (!saveObj || typeof saveObj != "object") return null;
+    let slim = { ...saveObj };
+    if (delete slim.battleLog, slim.cards && typeof slim.cards == "object") {
+      let cMin = {};
+      for (let [id, e] of Object.entries(slim.cards)) {
+        if (!e || typeof e != "object") continue;
+        let o = {};
+        e.normal && (o.normal = e.normal), e.shiny && (o.shiny = e.shiny), e.mutant && (o.mutant = e.mutant), e.primal && (o.primal = e.primal), e.discovered && (o.discovered = !0), cMin[id] = o;
+      }
+      slim.cards = cMin;
+    }
+    Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.map((e) => e && typeof e == "object" ? { ...e, desc: "" } : e)), slim.prestige && typeof slim.prestige == "object" && (slim.prestige = { ...slim.prestige });
+    let json = JSON.stringify(slim);
+    return json.length <= maxBytes || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= maxBytes) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 4).map(({ title, ...rest }) => rest)), JSON.stringify(slim).length <= maxBytes ? slim : null);
+  }
+  async function cloudSave(saveObj) {
+    if (!hasGfs() || typeof GFS.save != "function") return { ok: !1, skipped: !0 };
+    let payload = compactSaveForCloud(saveObj);
+    if (!payload) return { ok: !1, error: "too_large" };
+    try {
+      return await GFS.save(GFS_GAME_ID, payload), { ok: !0 };
+    } catch (err) {
+      return err && err.queued ? { ok: !1, queued: !0, key: err.key } : { ok: !1, error: err?.code || err?.message || "save_failed" };
+    }
+  }
+  async function syncNickname(name) {
+    if (!hasGfs() || typeof GFS.setName != "function") return null;
+    let clean = String(name || "").replace(/[\r\n\t<>]/g, "").trim().slice(0, 24);
+    if (!clean) return null;
+    try {
+      return await GFS.setName(clean);
+    } catch {
+      return null;
+    }
+  }
+  async function submitGlobalDailyScore({ dateKey, bossSquad = [], towerSquad = [], bossScore = 0, towerScore = 0, grade = "C", badge = "", avatar = "\u{1F464}" }) {
+    if (!hasGfs() || typeof GFS.run != "function" || typeof GFS.score != "function")
+      return { ok: !1, unavailable: !0 };
+    try {
+      let runInfo = await GFS.run(GFS_GAME_ID), total = Math.round((Number(bossScore) || 0) + (Number(towerScore) || 0)), moves = JSON.stringify({ d: dateKey, bs: bossSquad, ts: towerSquad }), meta = {
+        boss: Math.max(0, Math.min(3e3, Math.round(Number(bossScore) || 0))),
+        tower: Math.max(0, Math.min(3e3, Math.round(Number(towerScore) || 0))),
+        grade: String(grade || "C").slice(0, 4),
+        badge: String(badge || "").slice(0, 8),
+        avatar: String(avatar || "\u{1F464}").slice(0, 8)
+      };
+      return { ok: !0, ...await GFS.score(GFS_GAME_ID, total, dateKey, {
+        run: runInfo.run,
+        moves,
+        meta
+      }) };
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "submit_failed" };
+    }
+  }
+  async function fetchGlobalDailyBoard(dateKey, limit = 50) {
+    if (!hasGfs() || typeof GFS.board != "function") return null;
+    try {
+      let res = await GFS.board(GFS_GAME_ID, dateKey, limit);
+      return !res || !Array.isArray(res.entries) ? null : res;
+    } catch {
+      return null;
+    }
+  }
+  async function callReferralApi(payload) {
+    if (!hasGfs() || typeof GFS.fn != "function") return null;
+    try {
+      let out = await GFS.fn("referral_api", payload);
+      return out && typeof out == "object" ? out : null;
+    } catch (err) {
+      return { ok: !1, error: err?.code || err?.message || "fn_failed" };
+    }
+  }
+  function buildPublicShareUrl(inviteCode, textMode = !1, lang = "en") {
+    let url = `${typeof location < "u" && location.origin ? location.origin : "https://cardevolutiongame.com"}${lang === "zh" ? "/zh" : "/"}`;
+    if (hasGfs() && typeof GFS.shareUrl == "function")
+      try {
+        url = GFS.shareUrl(url);
+      } catch {
+      }
+    let u = new URL(url);
+    return u.search = "", u.hash = "", textMode && u.searchParams.set("mode", "text"), inviteCode && u.searchParams.set("ref", inviteCode), u.toString();
+  }
+
   // account.js
   var ACCOUNTS_KEY = "evolve_cards_accounts_v1", SESSION_KEY = "evolve_cards_session_v1", GUEST_SAVE_KEY = "evolve_cards_save_v2", AVATAR_CHOICES = ["\u{1F9EA}", "\u{1F9A0}", "\u{1F52C}", "\u{1FAB8}", "\u{1F990}", "\u{1F996}", "\u{1F525}", "\u{1F3D9}\uFE0F", "\u{1F6F8}", "\u2726"], USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{3,16}$/;
   function randomHex(bytes = 12) {
@@ -5272,6 +5511,28 @@
     let { salt, passHash, ...safe } = acc;
     return safe;
   }
+  function cloudErrorMessage(code) {
+    switch (code) {
+      case "bad_username":
+        return "\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587";
+      case "bad_password":
+        return "\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D";
+      case "username_taken":
+        return "\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D";
+      case "wrong_password":
+        return "\u5BC6\u7801\u4E0D\u6B63\u786E";
+      case "locked":
+        return "\u5BC6\u7801\u8FDE\u7EED\u9519\u8BEF\u8FC7\u591A\uFF0C\u8BF7 5 \u5206\u949F\u540E\u518D\u8BD5";
+      case "not_found":
+        return "\u4E91\u7AEF\u672A\u627E\u5230\u8BE5\u8D26\u53F7\uFF1A\u82E5\u8FD9\u662F\u6B64\u524D\u5728\u7535\u8111\u4E0A\u6CE8\u518C\u7684\u65E7\u672C\u5730\u8D26\u53F7\uFF0C\u8BF7\u5148\u5728\u539F\u7535\u8111\u5237\u65B0\u4E00\u6B21\u6E38\u620F\u9875\u9762\u5373\u53EF\u81EA\u52A8\u540C\u6B65\u4E0A\u4E91\uFF0C\u7136\u540E\u56DE\u624B\u673A\u76F4\u63A5\u767B\u5F55\uFF1B\u65B0\u73A9\u5BB6\u8BF7\u5207\u6362\u300C\u6CE8\u518C\u65B0\u8D26\u53F7\u300D\u3002";
+      case "unauthorized":
+        return "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7";
+      case "save_too_large":
+        return "\u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650";
+      default:
+        return "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5";
+    }
+  }
   var AccountManager = class {
     constructor() {
       this._accounts = this._readJson(ACCOUNTS_KEY, {}), this._session = this._readJson(SESSION_KEY, null);
@@ -5291,12 +5552,29 @@
       }
     }
     getSyncMode() {
-      return typeof window < "u" && window.GF?.auth ? { mode: "cloud", label: "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528" } : { mode: "local", label: "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB" };
+      return hasAccountCloud() ? { mode: "cloud", label: "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528 \xB7 \u7535\u8111\u624B\u673A\u901A\u7528" } : { mode: "local", label: "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB" };
+    }
+    isCloudLoggedIn() {
+      return !!(hasAccountCloud() && this._session?.cloud && this._session?.token);
+    }
+    getCloudSyncMeta() {
+      return this.isCloudLoggedIn() ? {
+        rev: Number(this._session?.rev) || 0,
+        lastSyncedAt: Number(this._session?.lastSyncedAt) || 0
+      } : null;
     }
     listAccounts() {
       return Object.values(this._accounts).map(sanitizeAccount).sort((a, b) => (b.lastLoginAt || 0) - (a.lastLoginAt || 0));
     }
     getCurrentUser() {
+      if (this._session?.cloud && this._session?.token && this._session?.uid)
+        return {
+          uid: this._session.uid,
+          username: this._session.username,
+          nickname: this._session.nickname || this._session.username,
+          avatar: this._session.avatar || "\u{1F9EA}",
+          cloud: !0
+        };
       let key = this._session?.usernameLower;
       return !key || !this._accounts[key] ? null : sanitizeAccount(this._accounts[key]);
     }
@@ -5306,13 +5584,61 @@
     getActiveSaveKey() {
       return this.getSaveKeyForUser(this.getCurrentUser());
     }
-    async register({ username, nickname = "", password, avatar = "\u{1F9EA}", bindGuestSave = !0 }) {
+    _cacheSafeUser(user) {
+      if (!user?.username) return;
+      let lower = user.username.toLowerCase(), prev = this._accounts[lower] || {};
+      this._accounts[lower] = {
+        ...prev,
+        uid: user.uid,
+        username: user.username,
+        nickname: user.nickname || user.username,
+        avatar: user.avatar || "\u{1F9EA}",
+        lastLoginAt: Date.now(),
+        migratedToCloud: !0
+      }, this._writeJson(ACCOUNTS_KEY, this._accounts);
+    }
+    _saveCloudSession(user, token, rev = 0, lastSyncedAt = 0) {
+      let lower = user.username.toLowerCase();
+      this._session = {
+        usernameLower: lower,
+        token,
+        uid: user.uid,
+        username: user.username,
+        nickname: user.nickname || user.username,
+        avatar: user.avatar || "\u{1F9EA}",
+        cloud: !0,
+        rev: Number(rev) || 0,
+        lastSyncedAt: Number(lastSyncedAt) || 0
+      }, this._writeJson(SESSION_KEY, this._session), this._cacheSafeUser(user);
+    }
+    async register({ username, nickname = "", password, avatar = "\u{1F9EA}", bindGuestSave = !0, initialSave = null, progressScore = 0 }) {
       let cleanUser = String(username || "").trim();
       if (!USERNAME_RE.test(cleanUser))
         throw new Error("\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587");
       let cleanPass = String(password || "");
       if (cleanPass.length < 6)
         throw new Error("\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D");
+      let safeAv = AVATAR_CHOICES.includes(avatar) ? avatar : AVATAR_CHOICES[0];
+      if (hasAccountCloud()) {
+        let compactSave = bindGuestSave && initialSave ? compactSaveForCloud(initialSave, 24e3) : null, res = await callAccountApi({
+          action: "register",
+          username: cleanUser,
+          nickname: String(nickname || "").trim() || cleanUser,
+          password: cleanPass,
+          avatar: safeAv,
+          save: compactSave,
+          progressScore: Number(progressScore) || 0
+        });
+        if (!res?.ok)
+          throw new Error(cloudErrorMessage(res?.error));
+        if (this._saveCloudSession(res.user, res.token, res.rev || 0, res.savedAt || Date.now()), bindGuestSave)
+          try {
+            let guestRaw = localStorage.getItem(GUEST_SAVE_KEY);
+            guestRaw && localStorage.setItem(this.getSaveKeyForUser(res.user), guestRaw);
+          } catch {
+          }
+        return res.user;
+      }
       let lower = cleanUser.toLowerCase();
       if (this._accounts[lower])
         throw new Error("\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D");
@@ -5320,7 +5646,7 @@
         uid: `${now.toString(36)}_${randomHex(4)}`,
         username: cleanUser,
         nickname: String(nickname || "").trim() || cleanUser,
-        avatar: AVATAR_CHOICES.includes(avatar) ? avatar : AVATAR_CHOICES[0],
+        avatar: safeAv,
         salt,
         passHash,
         createdAt: now,
@@ -5334,18 +5660,83 @@
         }
       return this._session = { usernameLower: lower }, this._writeJson(SESSION_KEY, this._session), sanitizeAccount(record);
     }
+    async _tryMigrateLocalOnLogin(lower, record, cleanPass) {
+      if (!record?.salt || !record?.passHash || await hashPassword(record.salt, cleanPass) !== record.passHash) return null;
+      let parsedSave = null, oldSaveKey = this.getSaveKeyForUser(record);
+      try {
+        let raw = localStorage.getItem(oldSaveKey);
+        raw && (parsedSave = JSON.parse(raw));
+      } catch {
+      }
+      let compactSave = parsedSave ? compactSaveForCloud(parsedSave, 24e3) : null, mig = await callAccountApi({
+        action: "migrate_legacy",
+        username: record.username,
+        nickname: record.nickname,
+        avatar: record.avatar,
+        legacySalt: record.salt,
+        legacyHash: record.passHash,
+        save: compactSave,
+        progressScore: 0,
+        issueSession: !0
+      });
+      if (!mig?.ok || !mig.token || !mig.user) return null;
+      let newSaveKey = this.getSaveKeyForUser(mig.user);
+      if (parsedSave && newSaveKey !== oldSaveKey)
+        try {
+          localStorage.setItem(newSaveKey, JSON.stringify(parsedSave));
+        } catch {
+        }
+      return delete this._accounts[lower].salt, delete this._accounts[lower].passHash, this._accounts[lower].migratedToCloud = !0, this._saveCloudSession(mig.user, mig.token, mig.rev || 0, mig.savedAt || Date.now()), { user: mig.user, cloudSave: parsedSave ? { save: parsedSave, rev: mig.rev || 1, savedAt: mig.savedAt || Date.now() } : null };
+    }
     async login({ username, password }) {
-      let lower = String(username || "").trim().toLowerCase(), record = this._accounts[lower];
+      let cleanUser = String(username || "").trim(), cleanPass = String(password || ""), lower = cleanUser.toLowerCase();
+      if (hasAccountCloud()) {
+        let res = await callAccountApi({
+          action: "login",
+          username: cleanUser,
+          password: cleanPass
+        });
+        if (res?.ok && res.token && res.user) {
+          let rev = res.cloudSave?.rev || 0, savedAt = res.cloudSave?.savedAt || 0;
+          return this._saveCloudSession(res.user, res.token, rev, savedAt), { user: res.user, cloudSave: res.cloudSave || null };
+        }
+        if (res?.error === "not_found") {
+          let localRec = this._accounts[lower];
+          if (localRec?.salt && localRec?.passHash) {
+            let migrated = await this._tryMigrateLocalOnLogin(lower, localRec, cleanPass);
+            if (migrated) return migrated;
+          }
+        }
+        throw new Error(cloudErrorMessage(res?.error));
+      }
+      let record = this._accounts[lower];
       if (!record)
         throw new Error("\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C");
-      if (await hashPassword(record.salt, String(password || "")) !== record.passHash)
+      if (await hashPassword(record.salt, cleanPass) !== record.passHash)
         throw new Error("\u5BC6\u7801\u4E0D\u6B63\u786E");
-      return record.lastLoginAt = Date.now(), this._writeJson(ACCOUNTS_KEY, this._accounts), this._session = { usernameLower: lower }, this._writeJson(SESSION_KEY, this._session), sanitizeAccount(record);
+      return record.lastLoginAt = Date.now(), this._writeJson(ACCOUNTS_KEY, this._accounts), this._session = { usernameLower: lower }, this._writeJson(SESSION_KEY, this._session), { user: sanitizeAccount(record), cloudSave: null };
     }
     logout() {
+      if (this.isCloudLoggedIn()) {
+        let token = this._session.token;
+        callAccountApi({ action: "logout", token }).catch(() => {
+        });
+      }
       this._session = null, this._writeJson(SESSION_KEY, null);
     }
-    updateProfile({ nickname, avatar }) {
+    async updateProfile({ nickname, avatar }) {
+      if (this.isCloudLoggedIn()) {
+        let payload = { action: "profile_update", token: this._session.token };
+        if (nickname !== void 0) {
+          let cleanNick = String(nickname).trim();
+          if (!cleanNick || cleanNick.length > 20) throw new Error("\u6635\u79F0\u9700\u4E3A 1\u201320 \u4E2A\u5B57\u7B26");
+          payload.nickname = cleanNick;
+        }
+        avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (payload.avatar = avatar);
+        let res = await callAccountApi(payload);
+        if (!res?.ok) throw new Error(cloudErrorMessage(res?.error));
+        return this._saveCloudSession(res.user, this._session.token, this._session.rev, this._session.lastSyncedAt), res.user;
+      }
       let lower = this._session?.usernameLower;
       if (!lower || !this._accounts[lower]) throw new Error("\u5F53\u524D\u4E3A\u6E38\u5BA2\u6A21\u5F0F\uFF0C\u8BF7\u5148\u767B\u5F55\u8D26\u53F7");
       let rec = this._accounts[lower];
@@ -5355,6 +5746,69 @@
         rec.nickname = cleanNick;
       }
       return avatar !== void 0 && AVATAR_CHOICES.includes(avatar) && (rec.avatar = avatar), this._writeJson(ACCOUNTS_KEY, this._accounts), sanitizeAccount(rec);
+    }
+    async syncSaveToCloud(rawState, { force = !1, progressScore = 0 } = {}) {
+      if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
+      let save = compactSaveForCloud(rawState, 24e3);
+      if (!save) return { ok: !1, error: "save_too_large" };
+      let res = await callAccountApi({
+        action: "save_put",
+        token: this._session.token,
+        save,
+        baseRev: Number(this._session.rev) || 0,
+        force: !!force,
+        progressScore: Number(progressScore) || 0
+      });
+      return res?.ok ? (this._session.rev = Number(res.rev) || (Number(this._session.rev) || 0) + 1, this._session.lastSyncedAt = Number(res.savedAt) || Date.now(), this._writeJson(SESSION_KEY, this._session), res) : res?.conflict && res.cloudSave?.rev ? (this._session.rev = Number(res.cloudSave.rev) || this._session.rev, this._writeJson(SESSION_KEY, this._session), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "sync_failed" };
+    }
+    async pullSaveFromCloud() {
+      if (!this.isCloudLoggedIn()) return { ok: !1, skipped: !0 };
+      let res = await callAccountApi({
+        action: "save_get",
+        token: this._session.token
+      });
+      return res?.ok ? (res.cloudSave?.rev && (this._session.rev = Math.max(Number(this._session.rev) || 0, Number(res.cloudSave.rev) || 0), this._session.lastSyncedAt = Number(res.cloudSave.savedAt) || this._session.lastSyncedAt, this._writeJson(SESSION_KEY, this._session)), res) : res?.error === "unauthorized" ? (this._session = null, this._writeJson(SESSION_KEY, null), { ok: !1, expired: !0 }) : res || { ok: !1, error: "pull_failed" };
+    }
+    async migrateLegacyLocalAccounts(scoreFn = () => 0) {
+      if (!hasAccountCloud()) return { migrated: 0, activeUpgraded: !1 };
+      let migrated = 0, activeUpgraded = !1, entries = Object.entries(this._accounts);
+      for (let [lower, rec] of entries) {
+        if (!rec || !rec.salt || !rec.passHash || rec.migratedToCloud) continue;
+        let isActive = !this._session?.cloud && this._session?.usernameLower === lower, oldSaveKey = this.getSaveKeyForUser(rec), parsedSave = null;
+        try {
+          let raw = localStorage.getItem(oldSaveKey);
+          raw && (parsedSave = JSON.parse(raw));
+        } catch {
+        }
+        let compactSave = parsedSave ? compactSaveForCloud(parsedSave, 24e3) : null, res = await callAccountApi({
+          action: "migrate_legacy",
+          username: rec.username,
+          nickname: rec.nickname || rec.username,
+          avatar: rec.avatar || "\u{1F9EA}",
+          legacySalt: rec.salt,
+          legacyHash: rec.passHash,
+          save: compactSave,
+          progressScore: parsedSave && Number(scoreFn(parsedSave)) || 0,
+          issueSession: isActive
+        });
+        if (res?.ok) {
+          if (res.alreadyExists) {
+            rec.migratedToCloud = !0, this._writeJson(ACCOUNTS_KEY, this._accounts);
+            continue;
+          }
+          if (migrated++, rec.migratedToCloud = !0, isActive && res.token && res.user) {
+            let newSaveKey = this.getSaveKeyForUser(res.user);
+            if (parsedSave && newSaveKey !== oldSaveKey)
+              try {
+                localStorage.setItem(newSaveKey, JSON.stringify(parsedSave));
+              } catch {
+              }
+            delete rec.salt, delete rec.passHash, this._saveCloudSession(res.user, res.token, res.rev || 0, res.savedAt || Date.now()), activeUpgraded = !0;
+          } else
+            delete rec.salt, delete rec.passHash, this._writeJson(ACCOUNTS_KEY, this._accounts);
+        }
+      }
+      return { migrated, activeUpgraded };
     }
     exportSyncPassport(engineState) {
       let user = this.getCurrentUser(), payload = {
@@ -5531,233 +5985,6 @@
         destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
       }
     };
-  }
-
-  // gfs-bridge.js
-  var GFS_GAME_ID = "card-evolution", GLOBAL_RANK_BOARDS = {
-    score: "ce-score",
-    power: "ce-power",
-    codex: "ce-codex",
-    tower: "ce-tower"
-  }, RANK_SYNC_CACHE_KEY = "evolve_cards_rank_sync_v1";
-  function clampInt(v, min, max) {
-    let n = Math.round(Number(v) || 0);
-    return Math.max(min, Math.min(max, n));
-  }
-  function readRankSyncCache() {
-    try {
-      let raw = localStorage.getItem(RANK_SYNC_CACHE_KEY);
-      if (raw) {
-        let parsed = JSON.parse(raw);
-        if (parsed && typeof parsed == "object") return parsed;
-      }
-    } catch {
-    }
-    return {};
-  }
-  function writeRankSyncCache(obj) {
-    try {
-      localStorage.setItem(RANK_SYNC_CACHE_KEY, JSON.stringify(obj));
-    } catch {
-    }
-  }
-  async function submitGlobalRankProfile(profile, { avatar = "\u{1F464}", badge = "", lead = "", force = !1 } = {}) {
-    if (!hasGfs() || typeof GFS.score != "function" || !profile)
-      return { ok: !1, offline: !0, submitted: 0 };
-    let safeAvatar = String(avatar || "\u{1F464}").slice(0, 8), safeBadge = String(badge || "").slice(0, 12), safeLead = String(lead || profile.lead || "").slice(0, 24), cache = readRankSyncCache(), specs = [
-      {
-        key: "score",
-        game: GLOBAL_RANK_BOARDS.score,
-        score: clampInt(profile.evoScore, 0, 1e8),
-        meta: {
-          discovered: clampInt(profile.discovered, 0, 122),
-          stage: clampInt(profile.stage, 0, 10),
-          relics: clampInt(profile.relics, 0, 8),
-          tower: clampInt(profile.towerFloor, 0, 999),
-          badges: clampInt(profile.badges, 0, 12),
-          power: clampInt(profile.power, 0, 5e8),
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      },
-      {
-        key: "power",
-        game: GLOBAL_RANK_BOARDS.power,
-        score: clampInt(profile.power, 0, 5e8),
-        meta: {
-          stage: clampInt(profile.stage, 0, 10),
-          discovered: clampInt(profile.discovered, 0, 122),
-          lead: safeLead,
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      },
-      {
-        key: "codex",
-        game: GLOBAL_RANK_BOARDS.codex,
-        score: clampInt(profile.codexScore, 0, 5e6),
-        meta: {
-          discovered: clampInt(profile.discovered, 0, 122),
-          copies: clampInt(profile.copies, 0, 1e7),
-          shiny: clampInt(profile.shiny, 0, 122),
-          mutant: clampInt(profile.mutant, 0, 122),
-          primal: clampInt(profile.primal, 0, 122),
-          stage: clampInt(profile.stage, 0, 10),
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      },
-      {
-        key: "tower",
-        game: GLOBAL_RANK_BOARDS.tower,
-        score: clampInt(profile.towerScore, 0, 1e7),
-        meta: {
-          floor: clampInt(profile.towerFloor, 0, 999),
-          stage: clampInt(profile.stage, 0, 10),
-          bosses: clampInt(profile.bosses, 0, 8),
-          relics: clampInt(profile.relics, 0, 8),
-          prestige: clampInt(profile.prestigeCount, 0, 999),
-          avatar: safeAvatar,
-          badge: safeBadge
-        }
-      }
-    ], tasks = [], nextCache = { ...cache };
-    for (let sp of specs) {
-      if (sp.score <= 0) continue;
-      let prev = Number(cache[sp.key]) || 0;
-      !force && sp.score <= prev || tasks.push(
-        GFS.score(sp.game, sp.score, "all", { meta: sp.meta }).then((res) => (nextCache[sp.key] = Math.max(prev, sp.score), { key: sp.key, ok: !0, res })).catch((err) => ({ key: sp.key, ok: !1, error: err?.code || err?.message || "score_failed" }))
-      );
-    }
-    if (!tasks.length)
-      return { ok: !0, submitted: 0, skipped: !0, results: [] };
-    let settled = await Promise.all(tasks);
-    return writeRankSyncCache(nextCache), {
-      ok: settled.some((x) => x.ok),
-      submitted: settled.filter((x) => x.ok).length,
-      results: settled
-    };
-  }
-  async function fetchGlobalRankBoard(boardKey, limit = 50) {
-    let game = GLOBAL_RANK_BOARDS[boardKey];
-    if (!game) return { ok: !1, error: "unknown_board" };
-    if (!hasGfs() || typeof GFS.board != "function")
-      return { ok: !1, offline: !0 };
-    try {
-      let res = await GFS.board(game, "all", limit);
-      return !res || !Array.isArray(res.entries) ? { ok: !1, error: "bad_response" } : { ok: !0, ...res };
-    } catch (err) {
-      return { ok: !1, error: err?.code || err?.message || "board_failed" };
-    }
-  }
-  function hasGfs() {
-    return typeof window < "u" && !!window.GFS;
-  }
-  function trackGameEvent(name, props = {}) {
-    try {
-      typeof window < "u" && typeof window.pvuv == "function" && window.pvuv("event", String(name), props);
-    } catch {
-    }
-  }
-  async function loadCardsData(embeddedFallback = null) {
-    if (embeddedFallback && Array.isArray(embeddedFallback.cards) && embeddedFallback.cards.length > 0)
-      return embeddedFallback;
-    let res = await fetch("cards.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  }
-  async function cloudLoad() {
-    if (!hasGfs() || typeof GFS.load != "function") return null;
-    try {
-      let res = await GFS.load(GFS_GAME_ID);
-      return res && typeof res == "object" ? res : null;
-    } catch {
-      return null;
-    }
-  }
-  function compactSaveForCloud(saveObj) {
-    if (!saveObj || typeof saveObj != "object") return null;
-    let slim = { ...saveObj };
-    if (delete slim.battleLog, slim.cards && typeof slim.cards == "object") {
-      let cMin = {};
-      for (let [id, e] of Object.entries(slim.cards)) {
-        if (!e || typeof e != "object") continue;
-        let o = {};
-        e.normal && (o.normal = e.normal), e.shiny && (o.shiny = e.shiny), e.mutant && (o.mutant = e.mutant), e.primal && (o.primal = e.primal), e.discovered && (o.discovered = !0), cMin[id] = o;
-      }
-      slim.cards = cMin;
-    }
-    Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.map((e) => e && typeof e == "object" ? { ...e, desc: "" } : e)), slim.prestige && typeof slim.prestige == "object" && (slim.prestige = { ...slim.prestige });
-    let json = JSON.stringify(slim);
-    return json.length <= 15e3 || (Array.isArray(slim.referral?.verifiedFriends) && slim.referral.verifiedFriends.length > 10 && (slim.referral = { ...slim.referral, verifiedFriends: slim.referral.verifiedFriends.slice(-10) }), json = JSON.stringify(slim), json.length <= 15e3) ? slim : (Array.isArray(slim.expeditions) && (slim.expeditions = slim.expeditions.slice(0, 4).map(({ title, ...rest }) => rest)), JSON.stringify(slim).length <= 15e3 ? slim : null);
-  }
-  async function cloudSave(saveObj) {
-    if (!hasGfs() || typeof GFS.save != "function") return { ok: !1, skipped: !0 };
-    let payload = compactSaveForCloud(saveObj);
-    if (!payload) return { ok: !1, error: "too_large" };
-    try {
-      return await GFS.save(GFS_GAME_ID, payload), { ok: !0 };
-    } catch (err) {
-      return err && err.queued ? { ok: !1, queued: !0, key: err.key } : { ok: !1, error: err?.code || err?.message || "save_failed" };
-    }
-  }
-  async function syncNickname(name) {
-    if (!hasGfs() || typeof GFS.setName != "function") return null;
-    let clean = String(name || "").replace(/[\r\n\t<>]/g, "").trim().slice(0, 24);
-    if (!clean) return null;
-    try {
-      return await GFS.setName(clean);
-    } catch {
-      return null;
-    }
-  }
-  async function submitGlobalDailyScore({ dateKey, bossSquad = [], towerSquad = [], bossScore = 0, towerScore = 0, grade = "C", badge = "", avatar = "\u{1F464}" }) {
-    if (!hasGfs() || typeof GFS.run != "function" || typeof GFS.score != "function")
-      return { ok: !1, unavailable: !0 };
-    try {
-      let runInfo = await GFS.run(GFS_GAME_ID), total = Math.round((Number(bossScore) || 0) + (Number(towerScore) || 0)), moves = JSON.stringify({ d: dateKey, bs: bossSquad, ts: towerSquad }), meta = {
-        boss: Math.max(0, Math.min(3e3, Math.round(Number(bossScore) || 0))),
-        tower: Math.max(0, Math.min(3e3, Math.round(Number(towerScore) || 0))),
-        grade: String(grade || "C").slice(0, 4),
-        badge: String(badge || "").slice(0, 8),
-        avatar: String(avatar || "\u{1F464}").slice(0, 8)
-      };
-      return { ok: !0, ...await GFS.score(GFS_GAME_ID, total, dateKey, {
-        run: runInfo.run,
-        moves,
-        meta
-      }) };
-    } catch (err) {
-      return { ok: !1, error: err?.code || err?.message || "submit_failed" };
-    }
-  }
-  async function fetchGlobalDailyBoard(dateKey, limit = 50) {
-    if (!hasGfs() || typeof GFS.board != "function") return null;
-    try {
-      let res = await GFS.board(GFS_GAME_ID, dateKey, limit);
-      return !res || !Array.isArray(res.entries) ? null : res;
-    } catch {
-      return null;
-    }
-  }
-  async function callReferralApi(payload) {
-    if (!hasGfs() || typeof GFS.fn != "function") return null;
-    try {
-      let out = await GFS.fn("referral_api", payload);
-      return out && typeof out == "object" ? out : null;
-    } catch (err) {
-      return { ok: !1, error: err?.code || err?.message || "fn_failed" };
-    }
-  }
-  function buildPublicShareUrl(inviteCode, textMode = !1, lang = "en") {
-    let url = `${typeof location < "u" && location.origin ? location.origin : "https://cardevolutiongame.com"}${lang === "zh" ? "/zh" : "/"}`;
-    if (hasGfs() && typeof GFS.shareUrl == "function")
-      try {
-        url = GFS.shareUrl(url);
-      } catch {
-      }
-    let u = new URL(url);
-    return u.search = "", u.hash = "", textMode && u.searchParams.set("mode", "text"), inviteCode && u.searchParams.set("ref", inviteCode), u.toString();
   }
 
   // i18n-extra.js
@@ -6667,7 +6894,38 @@
     "\u589E\u76CA\uFF08\u5F53\u524D": " (+",
     \u8FBE\u5230: "Reach ",
     \u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: "collapse for ",
-    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Pack Ticket"
+    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Pack Ticket",
+    // === v16 跨端云账号与存档同步 ===
+    "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528 \xB7 \u7535\u8111\u624B\u673A\u901A\u7528": "Cloud account sync enabled \xB7 Works on PC & mobile",
+    "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB": "Local encrypted save \xB7 Sync code supported",
+    "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, salted PBKDF2 hash in cloud)",
+    "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, local salted SHA-256 hash)",
+    "\u6B63\u5728\u767B\u5F55\u2026": "Signing in\u2026",
+    "\u6B63\u5728\u6CE8\u518C\u2026": "Creating account\u2026",
+    "\u6B63\u5728\u4E0A\u4F20\u2026": "Uploading\u2026",
+    "\u6B63\u5728\u62C9\u53D6\u2026": "Pulling\u2026",
+    "\u2601\uFE0F \u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF": "\u2601\uFE0F Upload to Cloud",
+    "\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863": "\u2B07\uFE0F Pull Cloud Save",
+    \u5DF2\u8FDE\u63A5\u4E91\u7AEF\u5B58\u6863: "Cloud save connected",
+    "\u6700\u8FD1\u4E91\u7AEF\u540C\u6B65\uFF1A": "Last cloud sync: ",
+    "\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002": "Offline backup: copy this code to migrate or back up cards, resources, pity & milestones.",
+    "\u4E91\u7AEF\u672A\u627E\u5230\u8BE5\u8D26\u53F7\uFF1A\u82E5\u8FD9\u662F\u6B64\u524D\u5728\u7535\u8111\u4E0A\u6CE8\u518C\u7684\u65E7\u672C\u5730\u8D26\u53F7\uFF0C\u8BF7\u5148\u5728\u539F\u7535\u8111\u5237\u65B0\u4E00\u6B21\u6E38\u620F\u9875\u9762\u5373\u53EF\u81EA\u52A8\u540C\u6B65\u4E0A\u4E91\uFF0C\u7136\u540E\u56DE\u624B\u673A\u76F4\u63A5\u767B\u5F55\uFF1B\u65B0\u73A9\u5BB6\u8BF7\u5207\u6362\u300C\u6CE8\u518C\u65B0\u8D26\u53F7\u300D\u3002": "Account not found in cloud. If created locally on PC earlier, refresh the game once on that PC to auto-sync it to the cloud, then sign in here. New players can register.",
+    "\u5BC6\u7801\u8FDE\u7EED\u9519\u8BEF\u8FC7\u591A\uFF0C\u8BF7 5 \u5206\u949F\u540E\u518D\u8BD5": "Too many failed attempts. Please wait 5 minutes.",
+    "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7": "Session expired. Please sign in again.",
+    "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Session expired. Please sign in again (local progress preserved).",
+    \u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650: "Save exceeds cloud size limit.",
+    "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Network or service busy. Please try again.",
+    "\u2601\uFE0F \u5DF2\u6210\u529F\u4E0A\u4F20\u6700\u65B0\u8FDB\u5EA6\u81F3\u4E91\u7AEF\uFF01": "\u2601\uFE0F Latest progress uploaded to cloud!",
+    "\u4E0A\u4F20\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5": "Upload failed. Please retry.",
+    "\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01": "\u2601\uFE0F Latest cloud save loaded!",
+    "\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D": "No cloud save yet. Click Upload to Cloud first.",
+    "\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5": "Pull failed. Please retry.",
+    "\uFF08\u5DF2\u540C\u6B65\u4E91\u7AEF\u5B58\u6863\uFF09": " (cloud save synced)",
+    "\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Newer progress found on another device \u2014 synced latest cloud save.",
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01": "\u2601\uFE0F Legacy local account auto-migrated to cloud! You can now sign in on mobile/other devices.",
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55": "\u2601\uFE0F Legacy local account auto-migrated to cloud.",
+    "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6": "\u2601\uFE0F Synced latest progress from cloud account.",
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Auto-synced newer cloud save from another device."
   };
 
   // i18n.js
@@ -7567,7 +7825,10 @@
     globalBoard: null,
     globalBoardDate: "",
     serverRef: null,
-    lastCloudSaveMs: 0
+    lastCloudSaveMs: 0,
+    lastCloudSaveSig: "",
+    lastCloudPullMs: 0,
+    hiddenAtMs: 0
   }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
   function destroyTear() {
     tearHandle && (tearHandle.destroy(), tearHandle = null);
@@ -7609,8 +7870,23 @@
   }
   function saveProgressScore(st) {
     if (!st || typeof st != "object") return 0;
-    let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.totalPacks || 0), evolved = Number(st.totalEvolved || 0);
-    return disc * 100 + packs * 10 + evolved * 25;
+    let disc = 0, copies = 0;
+    if (st.cards && typeof st.cards == "object")
+      for (let e of Object.values(st.cards))
+        !e || typeof e != "object" || ((e.discovered || e.normal || e.shiny || e.mutant || e.primal) && disc++, copies += (Number(e.normal) || 0) + (Number(e.shiny) || 0) + (Number(e.mutant) || 0) + (Number(e.primal) || 0));
+    let packs = Number(st.stats?.packsOpened ?? st.totalPacks ?? 0) || 0, evolved = Number(st.stats?.evolutions ?? st.totalEvolved ?? 0) || 0, prestige = Number(st.prestige?.count || 0) || 0, relics = Array.isArray(st.relics) ? st.relics.length : 0, resLevels = st.research?.levels && typeof st.research.levels == "object" ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, starsAdded = st.stars && typeof st.stars == "object" ? Object.values(st.stars).reduce((s, v) => s + Math.max(0, (Number(v) || 1) - 1), 0) : 0, maskBits = 0;
+    if (typeof st.codexMask == "string")
+      for (let i = 0; i < st.codexMask.length; i++) {
+        let n = parseInt(st.codexMask[i], 16) || 0;
+        for (; n; )
+          maskBits += n & 1, n >>= 1;
+      }
+    return prestige * 5e5 + maskBits * 400 + resLevels * 300 + starsAdded * 200 + relics * 500 + disc * 100 + evolved * 25 + packs * 10 + Math.min(copies, 1e5);
+  }
+  function getCloudSaveSig(st) {
+    if (!st || typeof st != "object") return "";
+    let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.stats?.packsOpened || 0), evolved = Number(st.stats?.evolutions || 0), prestige = Number(st.prestige?.count || 0), resLv = st.research?.levels ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, stars = st.stars ? Object.values(st.stars).reduce((s, v) => s + (Number(v) || 1), 0) : 0, rnaB = Math.floor((Number(st.res?.rna) || 0) / 50);
+    return `${packs}|${evolved}|${disc}|${prestige}|${resLv}|${stars}|${rnaB}`;
   }
   async function syncGlobalRanks(force = !1) {
     if (!hasGfs() || !engine) return null;
@@ -7705,12 +7981,42 @@
     </div>
   `;
   }
-  async function maybeCloudSave(force = !1) {
-    if (!hasGfs() || !engine) return;
-    let now = Date.now();
-    if (!force && now - (ui.lastCloudSaveMs || 0) < 12e3) return;
-    ui.lastCloudSaveMs = now, (await cloudSave(engine.state)).queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", ""), syncGlobalRanks(!1).catch(() => {
-    });
+  async function maybeCloudSave(force = !1, opts = {}) {
+    if (!hasGfs() || !engine) return { ok: !1, skipped: !0 };
+    let now = Date.now(), immediate = !!opts?.immediate, overwrite = !!opts?.overwrite;
+    if (accountMgr?.isCloudLoggedIn()) {
+      let sig = getCloudSaveSig(engine.state);
+      if (!immediate)
+        if (force) {
+          if (now - (ui.lastCloudSaveMs || 0) < 4e3)
+            return { ok: !1, skipped: !0 };
+        } else {
+          if (now - (ui.lastCloudSaveMs || 0) < 6e4) return { ok: !1, skipped: !0 };
+          if (sig === ui.lastCloudSaveSig && now - (ui.lastCloudSaveMs || 0) < 9e4)
+            return syncGlobalRanks(!1).catch(() => {
+            }), { ok: !1, skipped: !0 };
+        }
+      ui.lastCloudSaveMs = now;
+      let r2 = await accountMgr.syncSaveToCloud(engine.state, {
+        force: overwrite,
+        progressScore: saveProgressScore(engine.state)
+      });
+      if (r2?.ok)
+        ui.lastCloudSaveSig = sig;
+      else if (r2?.conflict && r2.cloudSave?.save)
+        try {
+          engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
+        } catch {
+        }
+      else r2?.expired && (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn"));
+      return syncGlobalRanks(!1).catch(() => {
+      }), r2;
+    }
+    if (!immediate && !force && now - (ui.lastCloudSaveMs || 0) < 12e3) return { ok: !1, skipped: !0 };
+    ui.lastCloudSaveMs = now;
+    let r = await cloudSave(engine.state);
+    return r.queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", ""), syncGlobalRanks(!1).catch(() => {
+    }), r;
   }
   async function refreshGlobalDailyBoard(dateKey) {
     if (!hasGfs()) return;
@@ -9625,7 +9931,7 @@
     </div>
   `;
     if (user) {
-      let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary();
+      let syncCode = accountMgr.exportSyncPassport(engine.state), summary = engine.getCollectionSummary(), isCloud = accountMgr.isCloudLoggedIn(), syncMeta = accountMgr.getCloudSyncMeta(), syncTimeText = syncMeta?.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString(getLang() === "en" ? "en-US" : "zh-CN", { hour12: !1 }) : "";
       box.innerHTML = `
       ${headerHtml}
       <div class="box" style="margin-bottom:14px">
@@ -9633,9 +9939,16 @@
           <div>
             <div><b>${escapeHtml(user.nickname)}</b> <span class="muted mono" style="font-size:12px">@${escapeHtml(user.username)}</span></div>
             <div class="muted" style="font-size:12px">\u56FE\u9274 ${summary.discovered}/${summary.total} \xB7 \u5DF2\u5F00 ${engine.state.stats.packsOpened} \u5305 \xB7 \u5DF2\u8FDB\u5316 ${engine.state.stats.evolutions} \u6B21</div>
+            ${isCloud ? `<div class="muted" style="font-size:12px;margin-top:2px">\u2601\uFE0F ${syncTimeText ? `\u6700\u8FD1\u4E91\u7AEF\u540C\u6B65\uFF1A${escapeHtml(syncTimeText)} \xB7 v${syncMeta.rev}` : "\u5DF2\u8FDE\u63A5\u4E91\u7AEF\u5B58\u6863"}</div>` : ""}
           </div>
           <button class="danger" id="btnLogoutAcc">\u9000\u51FA\u5230\u6E38\u5BA2</button>
         </div>
+        ${isCloud ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="primary" id="btnCloudPushNow" style="font-size:12px;padding:6px 12px">\u2601\uFE0F \u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF</button>
+            <button class="good" id="btnCloudPullNow" style="font-size:12px;padding:6px 12px">\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863</button>
+          </div>
+        ` : ""}
         <div style="margin-top:12px">
           <div class="muted" style="font-size:12px;margin-bottom:6px">\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A</div>
           <div style="display:flex;gap:8px;margin-bottom:8px">
@@ -9650,7 +9963,7 @@
 
       <div class="box">
         <h4 style="margin:0 0 6px;font-size:14px">\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09</h4>
-        <div class="muted" style="font-size:12px;margin-bottom:8px">\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u5373\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
+        <div class="muted" style="font-size:12px;margin-bottom:8px">\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002</div>
         <textarea class="sync-code-box" id="syncExportBox" readonly>${escapeHtml(syncCode)}</textarea>
         <div style="display:flex;gap:8px;margin:8px 0 14px">
           <button class="good" id="btnCopySync">\u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4</button>
@@ -9664,20 +9977,47 @@
     `, overlay.classList.remove("hidden"), document.getElementById("btnCloseAccount").onclick = () => overlay.classList.add("hidden"), document.getElementById("btnAccOpenShare").onclick = () => {
         sfx.click(), openShareModal();
       }, document.getElementById("btnLogoutAcc").onclick = () => {
-        accountMgr.logout(), toast("\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", ""), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
-      }, box.querySelectorAll("[data-pick-av]").forEach((b) => {
-        b.onclick = () => {
+        engine.save(), accountMgr.logout(), toast("\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", ""), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+      };
+      let btnPush = document.getElementById("btnCloudPushNow");
+      btnPush && (btnPush.onclick = async () => {
+        btnPush.disabled = !0, btnPush.textContent = locText("\u6B63\u5728\u4E0A\u4F20\u2026");
+        try {
+          engine.save();
+          let r = await maybeCloudSave(!0, { immediate: !0, overwrite: !0 });
+          r?.ok ? toast("\u2601\uFE0F \u5DF2\u6210\u529F\u4E0A\u4F20\u6700\u65B0\u8FDB\u5EA6\u81F3\u4E91\u7AEF\uFF01", "good") : !r?.conflict && !r?.expired && toast("\u4E0A\u4F20\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn"), openAccountModal();
+        } finally {
+          btnPush.isConnected && (btnPush.disabled = !1, btnPush.textContent = locText("\u2601\uFE0F \u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF"));
+        }
+      });
+      let btnPull = document.getElementById("btnCloudPullNow");
+      btnPull && (btnPull.onclick = async () => {
+        btnPull.disabled = !0, btnPull.textContent = locText("\u6B63\u5728\u62C9\u53D6\u2026");
+        try {
+          let r = await accountMgr.pullSaveFromCloud();
+          r?.ok && r.cloudSave?.save ? (engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01", "good"), openAccountModal()) : r?.ok && !r.cloudSave ? toast("\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D", "") : r?.expired ? (syncAccountButton(), toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7", "warn"), openAccountModal("login")) : toast("\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", "warn");
+        } finally {
+          btnPull.isConnected && (btnPull.disabled = !1, btnPull.textContent = locText("\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863"));
+        }
+      }), box.querySelectorAll("[data-pick-av]").forEach((b) => {
+        b.onclick = async () => {
           try {
-            accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
+            await accountMgr.updateProfile({ avatar: b.dataset.pickAv }), syncAccountButton(), openAccountModal();
           } catch (err) {
             toast(err.message, "warn");
           }
         };
-      }), document.getElementById("btnSaveProfile").onclick = () => {
+      }), document.getElementById("btnSaveProfile").onclick = async () => {
+        let btn = document.getElementById("btnSaveProfile");
+        btn.disabled = !0;
         try {
-          accountMgr.updateProfile({ nickname: document.getElementById("editNick").value }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
+          let updated = await accountMgr.updateProfile({ nickname: document.getElementById("editNick").value });
+          syncNickname(updated.nickname || updated.username).catch(() => {
+          }), toast("\u6635\u79F0\u5DF2\u66F4\u65B0", "good"), syncAccountButton(), openAccountModal();
         } catch (err) {
           toast(err.message, "warn");
+        } finally {
+          btn.isConnected && (btn.disabled = !1);
         }
       }, document.getElementById("btnCopySync").onclick = async () => {
         try {
@@ -9685,11 +10025,11 @@
         } catch {
           document.getElementById("syncExportBox").select(), toast("\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4", "");
         }
-      }, document.getElementById("btnApplySync").onclick = () => {
+      }, document.getElementById("btnApplySync").onclick = async () => {
         let code = document.getElementById("syncImportBox").value;
         try {
           let res = accountMgr.importSyncPassport(code);
-          engine.importSave(JSON.stringify(res.save)), toast("\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01", "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+          engine.importSave(JSON.stringify(res.save)), reloadEngineForCurrentAccount(), accountMgr.isCloudLoggedIn() && await maybeCloudSave(!0, { immediate: !0, overwrite: !0 }), toast("\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01", "good"), overlay.classList.add("hidden");
         } catch (err) {
           toast(err.message, "warn");
         }
@@ -9721,7 +10061,7 @@
       <form id="accRegForm">
         <div class="form-field"><label for="regUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="regUser" autocomplete="username" placeholder="\u4F8B\u5982 evo_player" required></div>
         <div class="form-field"><label for="regNick">\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09</label><input class="form-input" id="regNick" autocomplete="nickname" placeholder="\u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4"></div>
-        <div class="form-field"><label for="regPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09</label><input class="form-input" id="regPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
+        <div class="form-field"><label for="regPass">${syncMode.mode === "cloud" ? "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09" : "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09"}</label><input class="form-input" id="regPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
         <div class="form-field">
           <label>\u9009\u62E9\u5934\u50CF</label>
           <div class="avatar-grid">
@@ -9756,31 +10096,54 @@
     let loginForm = document.getElementById("accLoginForm");
     loginForm && (loginForm.onsubmit = async (e) => {
       e.preventDefault();
+      let submitBtn = loginForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let origText = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u767B\u5F55\u2026"));
       try {
-        let u = await accountMgr.login({
+        engine.save();
+        let res = await accountMgr.login({
           username: document.getElementById("loginUser").value,
           password: document.getElementById("loginPass").value
-        });
-        toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+        }), u = res?.user || res, cloudSave2 = res?.cloudSave || null;
+        if (cloudSave2?.save)
+          try {
+            localStorage.setItem(accountMgr.getSaveKeyForUser(u), JSON.stringify(cloudSave2.save));
+          } catch {
+          }
+        reloadEngineForCurrentAccount(), cloudSave2?.save ? (ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudPullMs = Date.now()) : accountMgr.isCloudLoggedIn() && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+        }), syncNickname(u.nickname || u.username).catch(() => {
+        }), toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01${cloudSave2?.save ? "\uFF08\u5DF2\u540C\u6B65\u4E91\u7AEF\u5B58\u6863\uFF09" : ""}`, "good"), overlay.classList.add("hidden");
       } catch (err) {
         toast(err.message, "warn");
+      } finally {
+        submitBtn && submitBtn.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = origText);
       }
     });
     let regForm = document.getElementById("accRegForm");
     regForm && (regForm.onsubmit = async (e) => {
       e.preventDefault();
+      let submitBtn = regForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let origText = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u6CE8\u518C\u2026"));
       try {
         engine.save();
-        let u = await accountMgr.register({
+        let bindGuest = document.getElementById("regBindGuest").checked, u = await accountMgr.register({
           username: document.getElementById("regUser").value,
           nickname: document.getElementById("regNick").value,
           password: document.getElementById("regPass").value,
           avatar: ui.selectedAvatar,
-          bindGuestSave: document.getElementById("regBindGuest").checked
+          bindGuestSave: bindGuest,
+          initialSave: bindGuest ? engine.state : null,
+          progressScore: bindGuest ? saveProgressScore(engine.state) : 0
         });
-        toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), reloadEngineForCurrentAccount(), overlay.classList.add("hidden");
+        syncNickname(u.nickname || u.username).catch(() => {
+        }), reloadEngineForCurrentAccount(), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), overlay.classList.add("hidden");
       } catch (err) {
         toast(err.message, "warn");
+      } finally {
+        submitBtn && submitBtn.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = origText);
       }
     });
     let btnGuestSync = document.getElementById("btnGuestSyncImport");
@@ -11055,7 +11418,26 @@
     if (!document.getElementById("mainView")) return;
     cardsData = await loadCardsData(embeddedCardsFallback), initI18n(cardsData), accountMgr = new AccountManager(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
     let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
-    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasGfs()) {
+    if (urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), hasAccountCloud()) {
+      let mig = await accountMgr.migrateLegacyLocalAccounts(saveProgressScore);
+      mig?.activeUpgraded ? (engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey()), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01", "good")) : (mig?.migrated || 0) > 0 && toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55", "good");
+    }
+    if (accountMgr.isCloudLoggedIn()) {
+      let u = accountMgr.getCurrentUser(), localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0, localScore = saveProgressScore(engine.state), res = await accountMgr.pullSaveFromCloud();
+      if (ui.lastCloudPullMs = Date.now(), res?.ok && res.cloudSave?.save) {
+        let cloudRev = Number(res.cloudSave.rev) || 0, cloudScore = saveProgressScore(res.cloudSave.save);
+        if (cloudRev > localRev || cloudScore > localScore)
+          try {
+            engine.importSave(JSON.stringify(res.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), toast("\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6", "good");
+          } catch {
+          }
+        else localScore > cloudScore && maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+        });
+      } else res?.ok && !res.cloudSave ? maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      }) : res?.expired && toast("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09", "warn");
+      u && syncNickname(u.nickname || u.username).catch(() => {
+      });
+    } else if (hasGfs()) {
       let cloudData = await cloudLoad();
       if (cloudData && cloudData.res && cloudData.cards && saveProgressScore(cloudData) > saveProgressScore(engine.state))
         try {
@@ -11129,16 +11511,30 @@
     setInterval(() => {
       if (document.hidden) return;
       let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
-      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save()), cloudAcc >= 30 && (cloudAcc = 0, maybeCloudSave(!1));
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), saveAcc += dt, cloudAcc += dt, saveAcc >= 8 && (saveAcc = 0, engine.save());
+      let cloudThreshold = accountMgr?.isCloudLoggedIn() ? 90 : 30;
+      cloudAcc >= cloudThreshold && (cloudAcc = 0, maybeCloudSave(!1));
     }, 500), document.addEventListener("visibilitychange", () => {
       if (document.hidden)
-        engine.save();
+        ui.hiddenAtMs = Date.now(), engine.save(), maybeCloudSave(!0, { immediate: !0 });
       else {
         let now = performance.now(), dt = Math.min(Math.max(0, (now - last) / 1e3), 3600);
         last = now, dt > 0.5 && engine.tick(dt), updateLiveMetrics({ full: !0 });
+        let awayMs = ui.hiddenAtMs ? Date.now() - ui.hiddenAtMs : 0;
+        if (accountMgr?.isCloudLoggedIn() && awayMs >= 15e3 && Date.now() - (ui.lastCloudPullMs || 0) >= 3e4) {
+          let localRev = Number(accountMgr.getCloudSyncMeta()?.rev) || 0;
+          ui.lastCloudPullMs = Date.now(), accountMgr.pullSaveFromCloud().then((r) => {
+            if (r?.ok && r.cloudSave?.save && (Number(r.cloudSave.rev) || 0) > localRev)
+              try {
+                engine.importSave(JSON.stringify(r.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
+              } catch {
+              }
+          }).catch(() => {
+          });
+        }
       }
     }), window.addEventListener("beforeunload", () => {
-      engine.save(), maybeCloudSave(!0);
+      engine.save(), maybeCloudSave(!0, { immediate: !0 });
     });
   }
   typeof document < "u" && document.getElementById("mainView") && !document.getElementById("evolveGameRoot") && !document.body.classList.contains("is-site-body") && !window.__EVOLVE_MANUAL_BOOT__ && boot().catch((err) => {
