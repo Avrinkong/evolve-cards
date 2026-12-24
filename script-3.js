@@ -3043,16 +3043,20 @@
   }
   function ensureTutorialHosts() {
     let main = document.getElementById("mainView");
-    if (!main) return { dockHost: null, tipHost: null };
-    let dockHost = document.getElementById("tutDockHost"), tipHost = document.getElementById("tutTipHost");
-    return tipHost || (tipHost = document.createElement("div"), tipHost.id = "tutTipHost", main.prepend(tipHost)), dockHost || (dockHost = document.createElement("div"), dockHost.id = "tutDockHost", main.prepend(dockHost)), { dockHost, tipHost };
+    if (!main || !main.parentNode) return { dockHost: null, tipHost: null };
+    let chrome = document.getElementById("tutChrome");
+    chrome ? chrome.nextElementSibling !== main && main.parentNode.insertBefore(chrome, main) : (chrome = document.createElement("div"), chrome.id = "tutChrome", chrome.className = "tut-chrome", main.parentNode.insertBefore(chrome, main));
+    let dockHost = document.getElementById("tutDockHost");
+    dockHost ? dockHost.parentNode !== chrome && chrome.appendChild(dockHost) : (dockHost = document.createElement("div"), dockHost.id = "tutDockHost", chrome.appendChild(dockHost));
+    let tipHost = document.getElementById("tutTipHost");
+    return tipHost ? tipHost.parentNode !== chrome && chrome.appendChild(tipHost) : (tipHost = document.createElement("div"), tipHost.id = "tutTipHost", chrome.appendChild(tipHost)), { dockHost, tipHost };
   }
   function refreshTutorialDock() {
-    let dockHost = document.getElementById("tutDockHost");
+    let { dockHost } = ensureTutorialHosts();
     !dockHost || !engine || (dockHost.innerHTML = renderTutorialDockHtml(engine, getLang(), ui.tab), bindTutorialActions(dockHost));
   }
   function refreshTabTip() {
-    let tipHost = document.getElementById("tutTipHost");
+    let { tipHost } = ensureTutorialHosts();
     !tipHost || !engine || (tipHost.innerHTML = renderTabTipHtml(engine, getLang(), ui.tab), bindTutorialActions(tipHost));
   }
   function mountTutorialChrome() {

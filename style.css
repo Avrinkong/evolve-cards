@@ -3647,6 +3647,29 @@ button.ghost:hover:not(:disabled) {
   margin-left: 2px;
 }
 
+.tut-chrome {
+  max-width: 1360px;
+  width: 100%;
+  margin: 14px auto 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+.tut-chrome:empty {
+  display: none;
+}
+.tut-chrome + .main {
+  padding-top: 8px;
+}
+
+@media (min-width: 1024px) and (max-width: 1380px) {
+  .topbar-inner { padding: 8px 12px; }
+  .brand-row { gap: 6px; }
+  .brand-sub { display: none; }
+  .nav-tab { padding: 5px 7px; font-size: 12px; }
+  .top-actions { gap: 4px; }
+  .top-actions button { padding: 5px 7px; font-size: 12px; }
+}
+
 .tut-dock {
   background: linear-gradient(125deg, color-mix(in srgb, var(--accent) 14%, var(--bg-1)), color-mix(in srgb, var(--accent-2) 10%, var(--bg-1)));
   border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
@@ -4229,6 +4252,10 @@ button.ghost:hover:not(:disabled) {
 }
 
 @media (max-width: 640px) {
+  .tut-chrome {
+    margin-top: 8px;
+    padding: 0 10px;
+  }
   .tut-dock {
     padding: 10px 12px;
   }
