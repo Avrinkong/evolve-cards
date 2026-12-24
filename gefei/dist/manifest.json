@@ -1,0 +1,31 @@
+{
+  "script": [
+    {
+      "file": "script-1.js",
+      "bytes": 225199
+    },
+    {
+      "file": "script-2.js",
+      "bytes": 224981
+    },
+    {
+      "file": "script-3.js",
+      "bytes": 225268
+    },
+    {
+      "file": "script-4.js",
+      "bytes": 225127
+    },
+    {
+      "file": "script-5.js",
+      "bytes": 35945
+    }
+  ],
+  "style": [
+    {
+      "file": "style.css",
+      "bytes": 159814
+    }
+  ],
+  "builtAt": "2026-12-24T09:45:29.091Z"
+}

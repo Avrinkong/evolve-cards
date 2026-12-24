@@ -1,0 +1,2958 @@
+        tearTarget = Math.max(0, Math.min(1, Math.abs(dx) / dragSpan)), e.pointerType === "touch" && (targetNx = Math.max(-0.85, Math.min(0.85, dx / dragSpan)), pointerMovedAt = performance.now()), tearTarget >= 0.65 && (dragging = !1, booster.classList.remove("dragging"), tearing = !0, tearTarget = 1), ensureLoop2();
+      }
+    }, onBoosterPointerUp = () => {
+      dragging && (dragging = !1, booster.classList.remove("dragging"), !(tearing || completed) && (dragMoved ? tearCur >= 0.65 || tearTarget >= 0.65 ? (tearing = !0, tearTarget = 1) : (tearTarget = 0, lastSparkStep = 0) : triggerAutoTear(), ensureLoop2()));
+    };
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: !0 }), booster.addEventListener("pointerdown", onBoosterPointerDown), booster.addEventListener("pointermove", onBoosterPointerMove), booster.addEventListener("pointerup", onBoosterPointerUp), booster.addEventListener("pointercancel", onBoosterPointerUp);
+    let loop = () => {
+      if (rafId2 = null, destroyed) return;
+      let goalX = targetNx, goalY = targetNy;
+      curNx += (goalX - curNx) * 0.14, curNy += (goalY - curNy) * 0.14, Math.abs(goalX - curNx) < 4e-3 && (curNx = goalX), Math.abs(goalY - curNy) < 4e-3 && (curNy = goalY);
+      let rotY = curNx * 24, rotX = -curNy * 18, tx = curNx * 10, ty = curNy * 8 + (tearing ? 10 * tearCur : 0), scale = completed ? 0.96 : dragging ? 1.03 : 1;
+      booster.style.transform = `perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale})`;
+      let sheenT = `translate3d(${(curNx * 19).toFixed(2)}%, ${(curNy * 19 - 5).toFixed(2)}%, 0)`;
+      for (let sh of sheens) sh.style.transform = sheenT;
+      shadow && (shadow.style.transform = `translate3d(${(-curNx * 18).toFixed(1)}px, 0, 0) scale(${(1 - Math.abs(curNx) * 0.1).toFixed(3)})`);
+      let prevTear = tearCur, ease = tearing ? 0.24 : 0.28;
+      if (tearCur += (tearTarget - tearCur) * ease, Math.abs(tearTarget - tearCur) < 3e-3 && (tearCur = tearTarget), booster.style.setProperty("--tear", tearCur.toFixed(3)), booster.style.setProperty("--dir", String(tearDir)), !completed) {
+        let capShiftX = tearDir * tearCur * 56, capShiftY = -tearCur * 34, capRotZ = tearDir * tearCur * 20, capRotX = tearCur * 28;
+        cap.style.transform = `translate3d(${capShiftX.toFixed(2)}px, ${capShiftY.toFixed(2)}px, 12px) rotateZ(${capRotZ.toFixed(2)}deg) rotateX(${capRotX.toFixed(2)}deg)`;
+        let clipPct = Math.min(100, tearCur * 88);
+        tearDir > 0 ? (cap.style.clipPath = `polygon(${clipPct.toFixed(1)}% 0%, 100% 0%, 100% 100%, ${Math.max(0, clipPct - 8).toFixed(1)}% 100%)`, seamLine.style.transformOrigin = "left center") : (cap.style.clipPath = `polygon(0% 0%, ${(100 - clipPct).toFixed(1)}% 0%, ${Math.min(100, 100 - clipPct + 8).toFixed(1)}% 100%, 0% 100%)`, seamLine.style.transformOrigin = "right center"), seamLine.style.transform = `scaleX(${tearCur.toFixed(3)})`;
+      }
+      if (tearCur > prevTear + 4e-3 && tearCur > 0.04) {
+        onCrinkle(tearCur);
+        let step = Math.floor(tearCur / 0.07);
+        step > lastSparkStep && (lastSparkStep = step, emitSlitSparks(tearCur, tearing ? 8 : 5, tearing ? 4.4 : 3.2), vibratePattern(10));
+      }
+      tearing && !completed && tearCur >= 0.94 && finalizeTear(), (dragging || tearing || Math.abs(targetNx - curNx) > 4e-3 || Math.abs(targetNy - curNy) > 4e-3 || Math.abs(tearTarget - tearCur) > 3e-3) && ensureLoop2();
+    };
+    return ensureLoop2(), {
+      triggerAutoTear,
+      destroy() {
+        destroyed = !0, rafId2 && cancelAnimationFrame(rafId2), window.removeEventListener("pointermove", onWindowPointerMove), window.removeEventListener("resize", onViewportChange), window.removeEventListener("scroll", onViewportChange, { capture: !0 }), booster.removeEventListener("pointerdown", onBoosterPointerDown), booster.removeEventListener("pointermove", onBoosterPointerMove), booster.removeEventListener("pointerup", onBoosterPointerUp), booster.removeEventListener("pointercancel", onBoosterPointerUp);
+      }
+    };
+  }
+
+  // i18n-extra.js
+  var EXTRA_SENTENCE_REGEX = [
+    // === v12 参数化整句规则（置顶优先匹配完整长句，避免局部词汇先替换） ===
+    [/🥚\s*演化孵化槽（(\d+)\s*\/\s*(\d+)\s*·\s*速度\s*([\d.]+)×）/g, "\u{1F95A} Evolution Incubators ($1 / $2 \xB7 Speed $3\xD7)"],
+    [/第\s*1–4\s*阶瞬时合成；第\s*5–10\s*阶进入恒温孵化，离线照常倒计时！/g, "Stages 1\u20134 craft instantly; Stages 5\u201310 incubate (counts offline!)."],
+    [/🥚\s*孵化\s*\(([\d:]+)\)/g, "\u{1F95A} Incubate ($1)"],
+    [/🔒\s*需突破\s*S(\d+)/g, "\u{1F512} Gate S$1"],
+    [/击败灭绝\s*Boss「([^」]+)」/g, 'Defeat Boss "$1"'],
+    [/收集第\s*(\d+)\s*阶物种\s*≥\s*(\d+)\s*种/g, "Collect \u2265$2 Stage $1 species"],
+    [/总图鉴收集\s*≥\s*(\d+)\s*种/g, "Collect \u2265$1 total species"],
+    [/待达成：/g, "Remaining: "],
+    [/击败泥盆纪Boss/g, "Defeat Devonian Boss"],
+    [/需解锁第\s*4\s*阶、击败「泥盆纪深海缺氧」且图鉴达\s*36\s*种/g, "Unlock S4, defeat Devonian Anoxia & reach 36 species"],
+    [/常规塔已启用固定实力门槛（禁止\s*S1\s*压阶白打\s*F10）；每层每日首通领奖（今日已领\s*(\d+)\/10\s*层：([^）]*)），通关\s*F10\s*后解锁「🌌\s*无尽深渊\s*\(F11–F100\+\)」产出暗物质！/g, (_, n, list) => `Fixed stage floors active (no S1 F10 scaling). First clear daily rewards (claimed ${n}/10: ${list === "\u65E0" ? "none" : list}); clear F10 to unlock Endless Abyss (F11\u2013F100+) for Dark Matter!`],
+    [/进入无尽深渊\s*\(从\s*F(\d+)\s*起\)/g, "Enter Endless Abyss (from F$1)"],
+    [/🔒\s*无尽深渊（需通关\s*F10）/g, "\u{1F512} Endless Abyss (Clear F10 first)"],
+    [/常规最高：F(\d+)\/10/g, "Tower Best: F$1/10"],
+    [/深渊最高：F(\d+)/g, "Abyss Best: F$1"],
+    [/升级\s*\((\d+)\s*DM\)/g, "Upgrade ($1 DM)"],
+    [/需达第\s*(\d+)\s*阶解锁/g, "Unlock at S$1"],
+    [/🔒\s*当前最高第\s*(\d+)\s*阶，需达到第\s*(\d+)\s*阶「([^」]+)」才可触发轮回。/g, '\u{1F512} Highest stage S$1 \u2014 reach S$2 "$3" to trigger Rebirth.'],
+    [/宇宙大坍缩轮回（当前\s*Ω(\d+)\s*纪元）/g, "Cosmic Rebirth (\u03A9$1)"],
+    [/达到第\s*(\d+)\s*阶「([^」]+)」后可主动坍缩宇宙换取(?:暗物质|DM)[（(]DM[)）]，每颗未花费(?:暗物质|DM)也提供被动(?:产出|Output)增益[（(]当前\s*\+(\d+)%[)）]。/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/达到#\s*(\d+)\s*"([^"]+)"后可主动坍缩宇宙换取DM\s*\(DM\),\s*每颗未花费DM也提供被动Output增益\s*\(当前\s*\+(\d+)%[)）]。?/g, 'Reach S$1 "$2" to collapse for Dark Matter (DM). Unspent DM also grants passive output (+$3%).'],
+    [/下一档目标[：:]\s*(\d+)\s*\/\s*488[（(](?:奖励|Reward)[：:]([^）)]+)[）)]/g, "Next milestone: $1 / 488 (Reward: $2)"],
+    [/收益构成：阶段基础\s*(\d+)\s*\+\s*图鉴\s*(\d+)\s*\+\s*升星\s*(\d+)\s*\+\s*深渊\s*(\d+)/g, "Breakdown: Stage $1 + Codex $2 + Stars $3 + Abyss $4"],
+    [/耗时\s*([\d:]+)/g, "Time $1"],
+    [/下一档目标：(\d+)\s*\/\s*488（奖励：([^）]+)）/g, "Next milestone: $1 / 488 (Reward: $2)"],
+    [/暗物质\s*×(\d+)/g, "DM \xD7$1"],
+    [/6\s*大谱系收集加成（每物种\s*\+([\d.]+)%\s*）/g, "6 Affinity Collection Bonuses (+$1% per species)"],
+    [/存档与偏好设置（当前：(.+?)\s*·\s*每\s*8\s*秒自动保存）/g, "Save & Preferences (Current: $1 \xB7 Autosaves every 8s)"],
+    [/\+(\d+)★\s*\/\s*(\d+)满/g, "+$1\u2605 / $2 maxed"],
+    [/🏆\s*综合演化积分\s*([\w.]+)\s*·\s*🌌\s*轮回\s*Ω(\d+)\s*·\s*🔬\s*科技\s*Lv\.(\d+)\s*·\s*⭐\s*升星\s*\+(\d+)★\s*·\s*📚\s*永久图鉴\s*(\d+\/\d+)\s*·\s*⚔️\s*最强战力\s*([\w.]+)\s*·\s*🗼\s*最高层\s*F(\d+)/g, "\u{1F3C6} Score $1 \xB7 \u{1F30C} \u03A9$2 \xB7 \u{1F52C} Tech Lv.$3 \xB7 \u2B50 +$4\u2605 \xB7 \u{1F4DA} Perm $5 \xB7 \u2694\uFE0F Power $6 \xB7 \u{1F5FC} Best F$7"],
+    [/当前已收集\s*(\d+)\s*\/\s*(\d+)\s*种生命形态\s*·\s*已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "Collected $1/$2 species \xB7 $3 packs opened \xB7 $4 evolutions"],
+    [/当前已收集\s*(\d+)\s*\/\s*(\d+)/g, "Collected $1/$2"],
+    [/🛡️\s*反压阶保护已开启（按指数战力与队内最高阶动态定阶）；每层每日首通领奖（今日已领\s*(\d+)\/10\s*层：([^）]*)），重复挑战仍可冲层刷新纪录与解锁成就。/g, (_, n, list) => `\u{1F6E1}\uFE0F Anti-scaling protection ON (matches power & max stage). First clear rewards daily (claimed ${n}/10: ${list === "\u65E0" ? "none" : list}); replays still count for best floor & badges.`],
+    [/（今日已领\s*(\d+)\/10\s*层：无），重复挑战仍可冲层刷新纪录与解锁成就。/g, "(claimed $1/10 today: none); replays still count for best floor & badges."],
+    [/今日已领\s*(\d+)\/10\s*层：/g, "claimed $1/10 floors: "],
+    [/🔒\s*未解锁（需先获得第\s*(\d+)\s*阶「([^」]+)」）/g, '\u{1F512} Locked (Unlock Stage $1 "$2" first)'],
+    [/需先获得第\s*(\d+)\s*阶「([^」]+)」/g, 'Requires Stage $1 "$2"'],
+    [/需先获得第\s*(\d+)\s*阶/g, "Requires Stage $1"],
+    [/建议第\s*(\d+)\s*阶/g, "Rec. Stage $1"],
+    [/（用于合成第\s*(\d+)\s*阶「([^」]+)」）/g, ' (Used to craft Stage $1 "$2")'],
+    [/用于合成第\s*(\d+)\s*阶「([^」]+)」/g, 'Used to craft Stage $1 "$2"'],
+    [/首通「([^」]+)」获得/g, 'First clear "$1" to earn'],
+    [/终局合成：需集齐全部\s*(\d+)\s*张第\s*(\d+)\s*阶星辰卡\s*\+/g, "Final Craft: Collect all $1 Stage $2 Stellar cards +"],
+    [/需\s*(\d+)\s*阶合成/g, "Stage $1 Craft"],
+    [/仅看当前可合成\s*\((\d+)\)/g, "Craftable Only ($1)"],
+    [/^需\s*(\d+)$/g, "Need $1"],
+    [/需\s*(\d+)\s*张/g, "Need $1"],
+    [/释放灾厄横扫！全队承受\s*(\d+)\s*伤害/g, "unleashes AoE calamity! Squad took $1 DMG"],
+    [/希克苏鲁伯撞击！全队共承受\s*(\d+)\s*点开场冲击伤害/g, "Chicxulub impact! Squad took $1 opening AoE DMG"],
+    [/每日词缀「疾风突袭」！开场全队额外承受\s*(\d+)\s*点冲击伤害/g, 'Daily affix "Swift Storm"! Squad took $1 opening shock DMG'],
+    [/(\d+)\s*种生命形态\s*·\s*已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "$1 species \xB7 $2 packs opened \xB7 $3 evolutions"],
+    [/已开\s*(\d+)\s*包\s*·\s*已进化\s*(\d+)\s*次/g, "$1 packs opened \xB7 $2 evolutions"],
+    [/当前目标：突破第\s*(\d+)\s*阶「([^」]+)」/g, 'Current Goal: Reach Stage $1 "$2"'],
+    [/历史最高：第\s*(\d+)\s*\/\s*10\s*层/g, "All-time Best: Floor $1/10"],
+    [/已撤离爬塔，共通关\s*(\d+)\s*层/g, "Extracted from Tower after clearing $1 floors"],
+    [/成功提纯\s*(\d+)\s*张多余普通卡：/g, "Recycled $1 surplus Common cards: "],
+    [/已达单账号核销上限（(\d+)\s*位好友）/g, "Max redemptions reached ($1 friends)"],
+    [/已有\s*(\d+)\s*位好友通过你的链接加入/g, "$1 friends joined via your link"],
+    [/^\/?\s*10\s*层$/g, "/ 10 Floors"],
+    [/^\/?\s*3\s*层）$/g, "/ 3 Floors)"],
+    [/^\/?\s*1\s*包$/g, "/ 1 Pack"],
+    [/^\/?\s*1\s*次$/g, "/ 1 Run"],
+    [/([\d.KMBT]+)\/秒/g, "$1/s"],
+    [/^([\d.]+)%（预计$/g, "$1% (Est. "],
+    [/^0\/秒（当前持有\s*0\s*张）$/g, "0/s (0 owned)"],
+    [/^第\s*(\d+)\s*阶以上）$/g, "Stage $1+)"],
+    [/^(\d+)\s*张\s*\/\s*包\s*·$/g, "$1 cards/pack \xB7"],
+    [/^(\d+)\s*张闪光！）$/g, "$1 Shiny!)"],
+    [/^(\d+)\s*枚试炼徽章$/g, "$1 trial badges"],
+    [/^(\d+)\s*位玩家上榜$/g, "$1 players ranked"],
+    [/^(\d+)\s*位好友$/g, "$1 friends"],
+    [/^(\d+)\s*位有效好友$/g, "$1 verified friends"],
+    [/^(\d+)\s*个可领$/g, "$1 claimable"],
+    [/^（当前谱系加成\s*×/g, "(Affinity bonus \xD7"],
+    [/🎟️\s*用券再来一包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open Again with Ticket ($1)"],
+    [/🎟️\s*用券开\s*10\s*包\s*\((\d+)\)/g, "\u{1F39F}\uFE0F Open 10 (Tickets: $1)"],
+    [/已同步至\s*S1\s*云端\s*·\s*v(\d+)/g, "Synced to S1 Cloud \xB7 v$1"],
+    [/·\s*今日([\d.]+)([×x])/g, "\xB7 Today $1\xD7"],
+    [/「([^」]+)」需要\s*(\d+)\s*张，普通卡仅\s*(\d+)\s*张（将消耗\s*(\d+)\s*张稀有变体）/g, '"$1" needs $2 copies, only $3 Common (uses $4 rare variant)'],
+    [/预计提纯\s*(\d+)\s*张多余普通卡，返还：/g, "Recycle $1 surplus Common cards for: "],
+    [/将获得\s*\+(\d+)\s*暗物质\s*\(DM\)/g, "Gain +$1 Dark Matter (DM)"]
+  ], EXTRA_PHRASES = {
+    // === 标点与片段前后缀 ===
+    "%\uFF08\u9884\u8BA1": "% (Est. ",
+    "(\u7597+": "(Heal +",
+    "(\u76FE+": "(Shield +",
+    "+ \u8C31\u7CFB\u8BF1\u53D8\u5242\uFF01": "+ Affinity Mutagen!",
+    "/ 1 \u5305": "/ 1 pack",
+    "/ 1 \u6B21": "/ 1 run",
+    "/ 10 \u5C42": "/ 10 Floors",
+    "/10 \u5C42": "/10 Floors",
+    "/10 \u5C42 \xB7 \u6210\u5C31\u5FBD\u7AE0": "/10 Floors \xB7 Badges",
+    "/10 \u5C42\uFF1A": "/10 Floors: ",
+    "/3 \u5C42 \xB7 \u5F97\u5206": "/3 Floors \xB7 Score ",
+    "/3 \u5C42\uFF09": "/3 Floors)",
+    "/3 \u6B21 \xB7 20% \u8D44\u6E90": "/3 runs \xB7 20% yield",
+    "/8 \xB7 \u8BF1\u53D8\u5242\u5E93\u5B58": "/8 \xB7 Mutagens ",
+    "/\u79D2\uFF08": "/s (",
+    "/\u79D2": "/s",
+    "0/\u79D2\uFF08\u5F53\u524D\u6301\u6709 0 \u5F20\uFF09": "0/s (0 owned)",
+    "3 \u9879\u57FA\u56E0\u7A81\u53D8": "3 Gene Mutations",
+    "6 \u5927\u8C31\u7CFB\u6536\u96C6\u52A0\u6210\uFF08\u6BCF\u7269\u79CD +3%\uFF09": "6 Affinity Collection Bonuses (+3% per species)",
+    "EVO2-SCORE- \u6218\u7EE9\u7801\u5DF2\u590D\u5236\uFF01\u53D1\u7ED9\u597D\u53CB\u5373\u53EF\u91CD\u653E\u9A8C\u5206 PK": "EVO2-SCORE- code copied! Share with friends for verified PK.",
+    "S4 \u5F52\u4E00\u5316\u65E0\u9057\u7269\u8BD5\u70BC\u5361\u6C60": "S4 Normalized Relic-Free Trial Pool",
+    "\\n\\n\uFF08\u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570\uFF0C\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53\uFF09": "\\n\\n(Keeps active & recipe copies; never consumes Shiny/Mutant/Primal)",
+    "\xB7 SSR \u53CA\u4EE5\u4E0A": "\xB7 SSR+",
+    "\xB7 \u2604\uFE0F \u8BD5\u70BC\u80DC\u573A": "\xB7 \u2604\uFE0F Trial Wins",
+    "\xB7 \u57FA\u7840\u4EA7\u51FA": "\xB7 Base Output",
+    "\xB7 \u5DF2\u5F00": "\xB7 Opened ",
+    "\xB7 \u5F00\u5305\u7ED3\u679C\uFF08": "\xB7 Pull Results (",
+    "\xB7 \u5F53\u524D\u4EA7\u51FA": "\xB7 Current Output",
+    "\xB7 \u65E5\u8BF1\u53D8\u5242\u5DF2\u6EE1": "\xB7 Daily mutagen cap hit",
+    "\xB7 \u6700\u9AD8\u722C\u5854\u7B2C": "\xB7 Best Tower Floor ",
+    "\xB7 \u6BCF 5 \u79D2\u81EA\u52A8\u4FDD\u5B58\uFF09": "\xB7 auto-saves every 5s)",
+    "\xB7 \u70B9\u51FB\u5361\u80CC\u7FFB\u5F00\uFF08": "\xB7 Click card backs to flip (",
+    "\xB7 \u{1F5FC} \u722C\u5854\u6700\u9AD8": "\xB7 \u{1F5FC} Best Tower",
+    "\xB7 \u{1F9EA} \u8BF1\u53D8\u5242\u5E93\u5B58": "\xB7 \u{1F9EA} Mutagens",
+    "\xD710 \u901F\u5F00": "Open \xD710",
+    "\xD710 \u901F\u5F00\u7ED3\u679C\uFF08\u5171": "\xD710 Quick Open Results (",
+    "\xD7\u901F\uFF09": "\xD7 SPD)",
+    "\u23F3 \u6B22\u8FCE\u56DE\u6765\uFF01\u79BB\u7EBF\u6302\u673A\u6536\u76CA": "\u23F3 Welcome Back! Offline Earnings",
+    "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u540C\u6B65\u66F4\u9AD8\u8FDB\u5EA6\u7684\u5B58\u6863": "\u2601\uFE0F Synced higher-progress save from cloud",
+    "\u267B \u4E00\u952E\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361": "\u267B Recycle Surplus Commons",
+    "\u267B \u4E00\u952E\u63D0\u7EAF": "\u267B Recycle All",
+    "\u267B \u63D0\u7EAF 1 \u5F20\u591A\u4F59\u666E\u901A\u5361 (+": "\u267B Recycle 1 surplus Common (+",
+    "\u267B \u6682\u65E0\u591A\u4F59\u666E\u901A\u5361": "\u267B No surplus Commons",
+    "\u2694\uFE0F \u8BD5\u70BC\u51FA\u6218\u5C0F\u961F\uFF08": "\u2694\uFE0F Trial Squad (",
+    "\u2694\uFE0F \u8FCE\u6218\u7B2C": "\u2694\uFE0F Entering Floor ",
+    "\u26A1\u96F7\u7535\u4F20\u5BFC+": "\u26A1 Spark Arc +",
+    "\u2726\u661F\u8F89\u53CC\u4EA7": "\u2726 Astral 2\xD7",
+    "\u2728 \u667A\u80FD\u914D\u961F": "\u2728 Auto-Squad",
+    "\u2728 \u6838\u9500\u597D\u53CB\u56DE\u6267 & \u9636\u68AF\u5361\u5305\u5956\u52B1": "\u2728 Redeem Friend Receipt & Tier Rewards",
+    "\u2728 \u8FDB\u5316\u5408\u6210\u6210\u529F\uFF01": "\u2728 Evolution Complete!",
+    "\u3002\u8BF7\u628A\u4E0B\u65B9\u300C\u597D\u53CB\u56DE\u6267\u7801\u300D\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u4EBA\u6838\u9500\u9886\u5305\uFF1A": ". Send this receipt code to your inviter so they can claim their pack:",
+    "\u300D\u4E0A\u9635\u5230\u751F\u6001\u76D8\uFF01": '" deployed to Ecosystem Board!',
+    "\u300D\u53EF\u7528\u95F2\u7F6E\u526F\u672C\u4E0D\u8DB3\uFF08\u9700": '" lacks spare idle copies (need ',
+    "\u300D\u5404 \xD7": '" each \xD7',
+    "\u300D\u5956\u52B1\u5DF2\u9886\u53D6\uFF1A": '" reward claimed: ',
+    "\u300D\u5DF2\u51FA\u53D1\uFF01": '" dispatched!',
+    "\u300D\u6218\u7EE9\uFF08\u603B\u5206": '" result (Total ',
+    "\u300D\u666E\u901A\u5361\uFF1A+": '" Common card: +',
+    "\u300D\u79FB\u81F3\u4ED3\u5E93\uFF0815% \u80CC\u666F\u4EA7\u51FA\uFF0C\u53EF\u6D3E\u9063\uFF09": '" moved to Bench (15% output, dispatchable)',
+    "\u300D\u81EA\u52A8\u914D\u7F6E\u514B\u5236\u8C31\u7CFB\u5C0F\u961F": '" auto-built counter-affinity squad',
+    "\u300D\u83B7\u53D6\u6D41\u7A0B": '" unlock guide',
+    "\u300D\u83B7\u5F97": '" received ',
+    "\u300D\u9020\u6210": '" dealt ',
+    "\u300D\u9636\u6BB5\u4F4E\u4E8E\u8981\u6C42\uFF08\u9700\u7B2C": '" stage is too low (need S',
+    "\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09": '" (equip in Badges tab)',
+    "\u300D\uFF0C\u4E0B\u6B21\u5F00\u5305\u751F\u6548\uFF01": '", active on next pack!',
+    "\u300D\uFF0C\u5E78\u5B58": '", survived ',
+    "\u300D\uFF0C\u9020\u6210": '", dealing ',
+    "\u300D\uFF1A\u83B7": '": got ',
+    // === 开包 / 生态盘 / 派遣 ===
+    "\u4E0A\u9635\u5361\u4EAB\u6709 100% \u4EA7\u51FA + \u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA + \u7F81\u7ECA\u52A0\u6210\uFF1B\u672A\u4E0A\u9635\u95F2\u7F6E\u5361\u4EC5 15% \u4EA7\u51FA\uFF08\u4F46\u53EF\u6D3E\u53BB\u4E0B\u65B9\u59D4\u6258\u6253\u5DE5\uFF01\uFF09": "Deployed cards give 100% output + adjacency & synergy buffs; benched cards give 15% (and can run expeditions below!).",
+    "\u4E0B\u4E00\u6863(": "Next (",
+    \u4E0D\u5339\u914D: "Mismatch",
+    \u4E0D\u80FD\u4F7F\u7528\u81EA\u5DF1\u7684\u9080\u8BF7\u7801: "You cannot use your own invite code",
+    \u4E0D\u80FD\u6838\u9500\u81EA\u5DF1\u751F\u6210\u7684\u9080\u8BF7\u56DE\u6267: "You cannot redeem your own receipt",
+    "\u4E13\u5C5E\u5206\u4EAB\u94FE\u63A5\u5DF2\u590D\u5236\uFF01": "Personal invite link copied!",
+    "\u4E25\u683C\u4FDD\u7559\u6BCF\u5F20\u5361\u7684\u6302\u673A\u4EFD\u6570\u4E0E\u4E0B\u6E38\u914D\u65B9\u6700\u5927\u5355\u6B21\u9700\u6C42 + 1\uFF0C\u7EDD\u4E0D\u8BEF\u62C6\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53": "Keeps active & max recipe demand +1 copies; never consumes Shiny/Mutant/Primal.",
+    \u4E2A\u53EF\u9886: " ready",
+    "\u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u7B2C 5 / 10 \u5C42\u989D\u5916\u6389\u843D\u514D\u8D39\u5361\u5305\u5238\u3002": " to boost this run! Floors 5 & 10 also drop Free Pack Tickets.",
+    \u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528: "Cloud account sync enabled",
+    "\u4EBA\uFF09\u3002": " players).",
+    "\u4EC5\u9650\u5408\u6210\u8FDB\u5316\uFF08\u5361\u5305\u65E0\u6CD5\u5F00\u51FA\uFF09": "Craft Only (not in packs)",
+    "\u4ECA\u65E5\u5168\u670D\u699C\u6682\u65E0\u8BB0\u5F55\uFF0C\u5B8C\u6210\u4E00\u6B21\u6BCF\u65E5\u6311\u6218\u5373\u53EF\u62A2\u5360\u699C\u9996\uFF01": "No global scores yet today \u2014 finish a Daily Challenge to claim #1!",
+    "\u4ECA\u65E5\u5206\u4EAB\u5956\u52B1\u5DF2\u9886\u8FC7\uFF08UTC+8 \u660E\u65E5\u5237\u65B0\uFF09": "Daily share reward already claimed (resets UTC+8)",
+    "\u4ECA\u65E5\u5DF2\u9886\u53D6\u8FC7\u8BE5\u5956\u52B1\uFF0C\u672C\u6B21\u6210\u7EE9\u4ECD\u8BA1\u5165\u6700\u9AD8\u5206 / \u6392\u884C\u699C / \u6210\u5C31\u5224\u5B9A\u3002": "Daily reward already claimed; this run still counts for best score, board & badges.",
+    "\u4ECA\u65E5\u5DF2\u9886\u5B8C \xB7 \u7EC3\u4E60\u6A21\u5F0F": "Daily limit hit \xB7 Practice",
+    "\u4ECA\u65E5\u626B\u8361\u8BF1\u53D8\u5242\uFF1A": "Daily sweep mutagen: ",
+    "\u4ECA\u65E5\u707E\u5384\uFF1A": "Today\u2019s Boss: ",
+    "\u4ECA\u65E5\u8BE5 Boss \u5956\u52B1\u626B\u8361\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u672C\u6B21\u4E3A\u514D\u8D39\u7EC3\u4E60\u6311\u6218\u3002": "Daily sweeps exhausted for this Boss; this is a free practice run.",
+    \u4ECA\u65E5\u9996\u626B\u5168\u5956: "First Sweep Full Reward",
+    \u4ECE\u53E3\u4EE4\u6062\u590D\u8FDB\u5EA6: "Restore from Code",
+    \u4ED3\u5E93: "Bench",
+    "\u4F18\u5148\u6D3E\u51FA\u95F2\u7F6E\u5361\u4E0E\u591A\u4F59\u526F\u672C\uFF08\u81EA\u52A8\u4FDD\u62A4\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\uFF09\uFF1B\u6D3E\u300C\u8FDF\u7F13\u300D\u7279\u6027\u53EF\u5927\u5E45\u52A0\u901F\uFF0C\u5339\u914D\u8C31\u7CFB/\u7279\u6027\u63D0\u5347\u5927\u6210\u529F\u7387\uFF01": "Sends idle & spare copies first (protects 1 core copy on board). Sluggish speeds up trips; matching affinity/trait boosts great success!",
+    \u4F24\u5BB3: "DMG",
+    \u4F3D\u9A6C\u66B4: "Gamma Burst",
+    "\u4F3D\u9A6C\u66B4\u7A7F\u900F\u91CD\u51FB\u300C": 'Gamma Burst pierced "',
+    "\u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7": " friend(s) joined via your link! Granted Pack Ticket \xD7",
+    "\u4F4D\u597D\u53CB\uFF09": " friends)",
+    \u4F4D\u597D\u53CB: " friends",
+    \u4F4D\u6709\u6548\u597D\u53CB: " verified friends",
+    \u4F4D\u73A9\u5BB6\u4E0A\u699C: " ranked players",
+    \u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u597D\u53CB\u9080\u8BF7\u7801: "You have already bound an invite code",
+    \u4F60\u5DF2\u7ED1\u5B9A\u8FC7\u9080\u8BF7\u7801: "You have already bound an invite code",
+    \u4F60\u5DF2\u8FDB\u5165\u7B2C: "Entered Floor ",
+    "\u4F8B\u5982 evo_player": "e.g. evo_player",
+    \u4FDD\u5B58\u5C0F\u961F: "Save Squad",
+    "\u4FDD\u5E95\uFF1A\u672B\u5F20\u81F3\u5C11": "Pity: last card at least ",
+    "\u4FEE\u6539\u6635\u79F0 / \u5934\u50CF\uFF1A": "Edit Nickname / Avatar:",
+    \u514D\u8D39\u5237\u65B0\u51B7\u5374\u4E2D: "Free refresh on cooldown",
+    "\u514D\u8D39\u5238 \xD71": "Free Ticket \xD71",
+    "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01": "Free pack ready!",
+    \u514D\u8D39\u5361\u5305\u5C1A\u672A\u51B7\u5374\u5B8C\u6210: "Free pack is still on cooldown",
+    "\u5168\u5458\u5171\u7528\u5F53\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u4E0E 12 \u5F20": "Everyone shares today\u2019s deterministic seed & 12-card ",
+    \u5168\u90E8\u6536\u4E0B: "Collect All",
+    \u518D\u6765\u4E00\u8F6E: "Play Again",
+    "\u518D\u751F +": "Regen +",
+    "\u5206\u4EAB\u6587\u6848\u5DF2\u590D\u5236\uFF0C\u53EF\u76F4\u63A5\u53D1\u5FAE\u4FE1/QQ/Discord\uFF01": "Share message copied \u2014 ready for Discord or chat!",
+    \u5206\u5B50\u96FE\u52D8\u63A2: "Molecular Mist Survey",
+    "\u5206\uFF09": " pts)",
+    \u521B\u5EFA\u8D26\u53F7\u5E76\u767B\u5F55: "Create Account & Sign In",
+    "\u521D\u59CB\u5206\u5B50\uFF1A\u901A\u8FC7\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u76F4\u63A5\u83B7\u53D6": "Starter molecules: pull directly from Primordial Soup Packs",
+    \u5237\u65B0\u699C\u5355: "Refresh Board",
+    \u5237\u65B0\u9700\u8981: "Refresh costs ",
+    "\u5238 \xD71 +": " Ticket \xD71 +",
+    "\u5238 \xD71": " Ticket \xD71",
+    "\u5238 \xD7": " Ticket \xD7",
+    "\u5238\xD71 +": " Ticket \xD71 +",
+    "\u5238\xD71": " Ticket \xD71",
+    \u52D8\u63A2: "Survey",
+    "\u5305 \xB7 \u5DF2\u8FDB\u5316": " packs \xB7 Evolutions: ",
+    \u5305\u5FC5\u51FA: " packs to pity ",
+    "\u5339\u914D\u8C31\u7CFB\uFF1A": "Match affinity: ",
+    \u535A\u7269\u5B66\u8005: "Naturalist",
+    "\u5361\u5305\u9700\u6309\u6F14\u5316\u9636\u6BB5\u9010\u4E00\u89E3\u9501\uFF1B\u4EF7\u683C\u4E0E\u4EA7\u51FA\u66F2\u7EBF\u5DF2\u8C03\u4F18\uFF0C\u5F62\u6210\u7A33\u5B9A\u7684\u6302\u673A \u2192 \u5F00\u5305 \u2192 \u5408\u6210\u95ED\u73AF": "Packs unlock stage by stage with tuned production \u2192 pack \u2192 evolve loops.",
+    "\u5386\u53F2\u6700\u9AD8\uFF1A\u7B2C": "Best Ever: Floor ",
+    \u539F\u59CB\u5206\u5B50: "Starter Molecule",
+    "\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "Soup Pack Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
+    \u539F\u59CB\u6C64\u6536\u85CF\u5BB6: "Soup Collector",
+    \u53BB\u5408\u6210: "Craft",
+    \u53CD\u4F24: "Reflect",
+    \u53E3\u4EE4\u6062\u590D: "Restore Code",
+    \u53E4\u8001\u5316\u77F3\u6253\u635E: "Ancient Fossil Salvage",
+    \u53EC\u56DE: "Recall",
+    "\u53EF\u4EE5\u901A\u8FC7\u5DF2\u89E3\u9501\u7684\u300C\u539F\u6838\u5361\u5305\u300D\u5F00\u51FA\uFF0C\u6216\u51D1\u9F50 2 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\u5404 3 \u5F20 + 1.5K RNA \u5728\u5408\u6210\u9875\u8FDB\u5316\u3002": "Pull from the Prokaryote Pack or craft using 2 Soup molecules (\xD73 each) + 1.5K RNA.",
+    "\u53EF\u7528\u7A7A\u95F2\u5361\u724C\u6570\u91CF\u4E0D\u8DB3\uFF08\u6D3E\u9063\u4E2D\u5361\u724C\u5DF2\u9501\u5B9A\u4FDD\u62A4\uFF09": "Not enough idle cards (cards on expedition are locked)",
+    \u53EF\u968F\u65F6\u7EC3\u4E60\u914D\u961F\u4E0E\u51B2\u51FB\u6210\u5C31: "Practice squads & chase badges anytime",
+    "\u5408\u6210\u516C\u5F0F\uFF1A": "Recipe: ",
+    "\u5408\u6210\u7B2C 10 \u9636\u5B87\u5B99\u5947\u70B9\u300C\u6700\u521D\u7684\u706B\u82B1\u300D": 'Craft Stage 10 Singularity "The First Spark"',
+    \u540C\u65F6\u7EE7\u627F\u5F53\u524D\u6E38\u5BA2\u6A21\u5F0F\u4E0B\u7684\u5361\u724C\u548C\u8D44\u6E90\u8FDB\u5EA6: "Also keep current guest cards and resources",
+    \u540C\u6B65\u53E3\u4EE4\u5185\u7F3A\u5C11\u6709\u6548\u5B58\u6863\u6570\u636E: "Sync code missing valid save data",
+    "\u540C\u6B65\u53E3\u4EE4\u5185\u8D44\u6E90\u6570\u503C\u5F02\u5E38\uFF08": "Invalid resource value in sync code (",
+    "\u540C\u6B65\u53E3\u4EE4\u5BFC\u5165\u6210\u529F\uFF0C\u5DF2\u6062\u590D\u8FDB\u5EA6\uFF01": "Sync code imported \u2014 progress restored!",
+    \u540C\u6B65\u53E3\u4EE4\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F: "Sync code copied to clipboard",
+    "\u540C\u6B65\u53E3\u4EE4\u5DF2\u6210\u529F\u5BFC\u5165\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF01": "Sync code imported into guest save!",
+    \u540C\u6B65\u53E3\u4EE4\u6821\u9A8C\u4F4D\u7F3A\u5931: "Sync code checksum missing",
+    "\u540C\u6B65\u53E3\u4EE4\u6821\u9A8C\u5931\u8D25\uFF0C\u53EF\u80FD\u590D\u5236\u4E0D\u5B8C\u6574\u6216\u5DF2\u88AB\u4FEE\u6539": "Sync code checksum failed (incomplete or tampered)",
+    "\u540C\u6B65\u53E3\u4EE4\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u9700\u4EE5 EVO2- \u5F00\u5934\uFF09": "Invalid sync code format (must start with EVO2-)",
+    \u540C\u6B65\u53E3\u4EE4\u89E3\u6790\u5931\u8D25: "Failed to parse sync code",
+    "\u540C\u6B65\u53E3\u4EE4\uFF0C\u53EF\u76F4\u63A5\u6062\u590D\u5230\u5F53\u524D\u6E38\u5BA2\u5B58\u6863\uFF1A": " sync code to restore into current guest save:",
+    \u540D\u961F\u5458: " members",
+    "\u540E\u514D\u8D39)": " until free)",
+    \u542B\u7A00\u6709\u53D8\u4F53: "With rare variants",
+    \u56DE\u6267\u7801\u5185\u5BB9\u89E3\u6790\u5931\u8D25: "Failed to parse receipt payload",
+    \u56DE\u6267\u7801\u5185\u9080\u8BF7\u7801\u683C\u5F0F\u975E\u6CD5: "Invalid invite code inside receipt",
+    "\u56DE\u6267\u7801\u5DF2\u590D\u5236\uFF0C\u53D1\u7ED9\u9080\u8BF7\u4F60\u7684\u597D\u53CB\u6838\u9500\u9886\u5361\u5305\u5427\uFF01": "Receipt copied \u2014 send it to your inviter!",
+    "\u56DE\u6267\u7801\u6821\u9A8C\u5931\u8D25\uFF08\u5185\u5BB9\u53EF\u80FD\u5DF2\u88AB\u7BE1\u6539\uFF09": "Receipt checksum failed (possibly tampered)",
+    "\u56DE\u6267\u7801\u683C\u5F0F\u9519\u8BEF\uFF0C\u9700\u4EE5 EVO2-ACK- \u5F00\u5934": "Invalid receipt format (must start with EVO2-ACK-)",
+    "\u56DE\u6267\u7801\u683C\u5F0F\u975E\u6CD5\uFF08\u53EF\u80FD\u5305\u542B\u591A\u4F59\u5B57\u7B26\uFF09": "Invalid receipt format (unexpected characters)",
+    \u56DE\u6267\u7801\u7248\u672C\u6216\u65E5\u671F\u5B57\u6BB5\u975E\u6CD5: "Invalid receipt version or date field",
+    \u56DE\u6267\u7801\u7ED3\u6784\u4E0D\u5B8C\u6574: "Incomplete receipt structure",
+    "\u56DE\u6267\u7801\u89E3\u7801\u5931\u8D25\uFF0C\u8BF7\u786E\u8BA4\u7C98\u8D34\u5B8C\u6574": "Receipt decode failed \u2014 please paste in full",
+    "\u56DE\u653E\u4E2D\u2026": "Replaying\u2026",
+    \u56FE\u9274\u5B8C\u6210\u5EA6: "Codex Completion",
+    "\u5747\u8861\u5927\u6210+12%": "Balanced +12%",
+    \u57FA\u56E0\u5408\u6210\u4E0E\u6F14\u5316: "Gene Synthesis & Evolution",
+    \u57FA\u56E0\u7247\u6BB5\u8FFD\u8E2A: "Gene Fragment Trace",
+    \u57FA\u56E0\u8DC3\u8FC1: "Genetic Leap",
+    "\u57FA\u7840\u8017\u65F6\uFF1A": "Base Duration: ",
+    "\u590D\u5236\u4EE5\u4E0B\u5206\u4EAB\u6587\u6848\uFF1A": "Copy share text below:",
+    "\u590D\u5236\u4EE5\u4E0B\u5B58\u6863 JSON\uFF1A": "Copy save JSON below:",
+    "\u590D\u5236\u4F60\u7684\u6BCF\u65E5\u6218\u7EE9\u7801\uFF1A": "Copy your daily score code:",
+    "\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u5373\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002": "Copy this code to another device to transfer cards, resources, pity & milestones.",
+    \u590D\u5236\u6211\u7684\u540C\u6B65\u53E3\u4EE4: "Copy My Sync Code",
+    "\u591A\u7EC6\u80DE\u5361\u5305\u5238 \xD71 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD72": "Multicell Pack Ticket \xD71 + Primal Mutagen \xD72",
+    \u591A\u7EC6\u80DE\u66D9\u5149: "Multicellular Dawn",
+    \u5927\u6210\u529F: "Great Success",
+    \u5927\u9646\u6F02\u79FB\u8003\u5BDF: "Continental Drift Survey",
+    \u59D4\u6258\u5C1A\u672A\u5B8C\u6210: "Expedition not finished yet",
+    "\u5B58\u6863 JSON \u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F": "Save JSON copied to clipboard",
+    "\u5B58\u6863\u5BFC\u5165\u6210\u529F\uFF01": "Save imported successfully!",
+    \u5B58\u6863\u683C\u5F0F\u65E0\u6548: "Invalid save format",
+    "\u5B58\u6863\u7BA1\u7406\uFF08\u5F53\u524D\uFF1A": "Save Manager (Current: ",
+    "\u5B58\u6863\u8D44\u6E90\u6570\u503C\u975E\u6CD5\uFF08": "Invalid save resource value (",
+    "\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u5F53\u524D\u9636\u6BB5\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u8D44\u6E90\u3002": "Brings back 1 needed crafting parent card (missing first) + resources.",
+    \u5B8C\u6210\u9996\u6B21\u57FA\u56E0\u5408\u6210\u8FDB\u5316: "Complete your first gene evolution",
+    "\u5B8C\u6574\u5C55\u793A\u6BCF\u4E00\u9636\u7269\u79CD\u4EA7\u51FA\u4EC0\u4E48\u8D44\u6E90\u3001\u80FD\u4ECE\u54EA\u4E9B\u5361\u5305\u6389\u843D\u3001\u4EE5\u53CA\u5408\u6210\u8FDB\u5316\u6240\u9700\u6750\u6599\uFF08\u7B2C 7\u201310 \u9636\u4EC5\u9650\u5408\u6210\uFF09": "Shows each stage\u2019s resource output, pack drops, and crafting recipe (Stages 7\u201310 are craft-only).",
+    "\u5B9E\u65F6\u67E5\u770B\u8C31\u7CFB\u52A0\u6210\u3001\u4E3B\u529B\u4EA7\u51FA\u6392\u884C\u300110 \u9879\u6F14\u5316\u91CC\u7A0B\u7891\u4E0E\u5B58\u6863\u7EDF\u8BA1": "View affinity bonuses, top producers, 10 evolution milestones, and save stats.",
+    \u5BC6\u7801\u4E0D\u6B63\u786E: "Incorrect password",
+    "\u5BC6\u7801\u957F\u5EA6\u81F3\u5C11\u9700\u8981 6 \u4F4D": "Password must be at least 6 characters",
+    "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u672C\u5730\u52A0\u76D0 SHA-256 \u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, salted SHA-256 locally)",
+    "\u5BD2\u6B66\u7EAA\u5361\u5305\u5238 \xD71 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD72": "Cambrian Pack Ticket \xD71 + Primal Mutagen \xD72",
+    "\u5BD2\u6B66\u7EAA\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD73": "Cambrian Pack Ticket \xD72 + Primal Mutagen \xD73",
+    \u5BD2\u6B66\u7EAA\u9057\u8FF9\u63A2\u7D22: "Cambrian Relic Expedition",
+    \u5BD2\u6B66\u7EAA\u9738\u4E3B: "Cambrian Overlord",
+    \u5BFC\u5165\u5230\u5F53\u524D\u5B58\u6863: "Import to Current Save",
+    "\u5BFC\u5165\u5931\u8D25\uFF1A": "Import failed: ",
+    "\u5C0F\u65F6\u4E0A\u9650\uFF09": "h cap)",
+    \u5C0F\u961F\u6570\u636E\u65E0\u6548: "Invalid squad data",
+    \u5C0F\u961F\u6700\u591A\u7F16\u5165: "Squad max size: ",
+    "\u5C1A\u672A\u6301\u6709\u4EFB\u4F55\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u514D\u8D39\u5361\u5305\u5427\uFF01": "No cards owned yet \u2014 open a free pack first!",
+    \u5C1A\u672A\u6301\u6709\u8BE5\u7269\u79CD\u5361\u724C: "You do not own this species yet",
+    \u5C1A\u672A\u6301\u6709: "Not owned",
+    \u5C1A\u672A\u89E3\u9501\u8BE5\u6210\u5C31\u5FBD\u7AE0: "Badge not unlocked yet",
+    "\u5C42 \xB7 \u5DF2\u901A\u5173": " \xB7 Cleared",
+    "\u5C42 \xB7": " \xB7",
+    "\u5C42\u80DC\u5229\uFF01\u8BF7\u9009\u62E9 1 \u9879\u57FA\u56E0\u7A81\u53D8\u5F3A\u5316\u5C0F\u961F\uFF1A": " cleared! Pick 1 gene mutation to buff your squad:",
+    "\u5C42\uFF08\u5956\u52B1\u5DF2\u5168\u90E8\u4FDD\u7559\uFF09": " (all rewards kept)",
+    "\u5C42\uFF09": ")",
+    "\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65": "Saved locally; syncs automatically when online",
+    "\u5DF2\u51FA\u53D1\uFF01\u5927\u6210\u529F\u7387": " dispatched! Great success ",
+    \u5DF2\u5207\u56DE\u5B8C\u6574\u89C6\u89C9\u6A21\u5F0F: "Switched to full Visual Mode",
+    "\u5DF2\u5207\u56DE\u6E38\u5BA2\u5B58\u6863\uFF08\u4F60\u7684\u8D26\u53F7\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Switched to Guest save (your account is kept safe)",
+    "\u5DF2\u5207\u6362\u81F3\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7279\u6548\uFF09": "Switched to Text-Only Mode (zero images & FX)",
+    "\u5DF2\u53D1\u653E +": "Granted +",
+    \u5DF2\u53D1\u73B0: "Discovered",
+    \u5DF2\u53D6\u6D88\u4F69\u6234\u5FBD\u7AE0: "Badge unequipped",
+    "\u5DF2\u53D6\u6D88\u6FC0\u6D3B\u300C": 'Deactivated "',
+    "\u5DF2\u53EC\u56DE\u59D4\u6258\uFF0C\u5361\u724C\u5DF2\u89E3\u9664\u9501\u5B9A": "Expedition recalled; cards unlocked",
+    "\u5DF2\u5728\u9876\u680F\u4F69\u6234\u5FBD\u7AE0\u300C": 'Equipped badge "',
+    "\u5DF2\u5C06\u300C": 'Moved "',
+    \u5DF2\u5F00\u5305: "Packs opened",
+    "\u5DF2\u6301\u6709 \xD7": "Owned \xD7",
+    "\u5DF2\u6309\u4EA7\u51FA\u4E0E 2/4 \u8C31\u7CFB\u7F81\u7ECA\u81EA\u52A8\u6392\u5E03\u751F\u6001\u76D8\uFF01": "Auto-deployed optimal board for output & 2/4 synergies!",
+    "\u5DF2\u63D0\u7EAF 1 \u5F20\u300C": 'Recycled 1 "',
+    "\u5DF2\u64A4\u79BB\u722C\u5854\uFF0C\u5171\u901A\u5173": "Extracted from Tower after ",
+    "\u5DF2\u6838\u9500\u597D\u53CB\uFF1A": "Verified friend: ",
+    \u5DF2\u81EA\u52A8\u7EC4\u5EFA\u6700\u4F18\u6218\u529B\u8BD5\u70BC\u5C0F\u961F: "Auto-built highest-power trial squad",
+    "\u5DF2\u8FBE\u5355\u8D26\u53F7\u6838\u9500\u4E0A\u9650\uFF08": "Account redemption cap reached (",
+    "\u5DF2\u9009\u62E9\u7A81\u53D8\u300C": 'Selected mutation "',
+    \u5DF2\u9009: "Selected ",
+    "\u5DF2\u901A\u5173\u5C42\u5956\u52B1\u5DF2\u5B9E\u65F6\u5165\u8D26\uFF0C\u5E78\u5B58\u4FDD\u5E95 25% \u8840\u3001\u9635\u4EA1 15% \u8840\u8FDB\u5165\u4E0B\u5C42": "Cleared rewards credited! Survivors enter next floor \u226525% HP, downed \u226515% HP.",
+    \u5DF2\u91CD\u7F6E\u5B58\u6863: "Save reset",
+    "\u5DF2\u9488\u5BF9\u300C": 'Auto-countered "',
+    "\u5DF2\u9886\u53D6\u5FBD\u7AE0\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A": "Claimed badge milestone reward: ",
+    "\u5DF2\u9886\u53D6\u9080\u8BF7\u91CC\u7A0B\u7891\u5956\u52B1\uFF1A": "Claimed invite milestone reward: ",
+    \u5DF2\u9886\u53D6: "Claimed",
+    "\u5DF2\u9886\u65B0\u4EBA\u793C\u5305\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01": "Welcome gift claimed: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA!",
+    \u5EFA\u8BAE\u7B2C: "Recommended S",
+    "\u5F00 1 \u5305 (": "Open \xD71 (",
+    "\u5F00\u5305\u6389\u843D\uFF1A": "Pack drops: ",
+    "\u5F20 (": " cards (",
+    "\u5F20 / \u5305 \xB7": " cards/pack \xB7",
+    "\u5F20 \xB7 \u79BB\u7EBF\u4E0A\u9650 12 \u5C0F\u65F6": " cards \xB7 12h offline cap",
+    "\u5F20 \xB7 \u8FDB\u5316": " cards \xB7 Evolutions",
+    \u5F20\u5361\u724C: " cards",
+    "\u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1F\\n\u9884\u8BA1\u8FD4\u8FD8\uFF1A": " surplus Common cards?\\nExpected yield: ",
+    "\u5F20\u591A\u4F59\u666E\u901A\u5361\uFF1A": " surplus Common cards: ",
+    "\u5F20\u672A\u4E0A\u9635\u6216\u591A\u4F59\u526F\u672C\uFF0C\u5F53\u524D\u4EC5": " idle or spare copies, only ",
+    \u5F20\u6F14\u5316\u5361\u724C: " evolution cards",
+    \u5F20\u7269\u79CD\u5361: " species cards",
+    "\u5F20\u95EA\u5149\uFF01\uFF09": " Shiny!)",
+    "\u5F20\uFF09": ")",
+    \u5F53\u524D\u4E0D\u5728\u53EF\u6218\u6597\u7684\u722C\u5854\u5C42\u6570: "Not on an active Tower floor",
+    "\u5F53\u524D\u4E3A\u6E38\u5BA2\u6A21\u5F0F\uFF0C\u8BF7\u5148\u767B\u5F55\u8D26\u53F7": "Guest mode \u2014 please sign in first",
+    "\u5F53\u524D\u4E3B\u529B\u4EA7\u51FA\u5361\u724C\uFF08Top 8\uFF09": "Top 8 Producing Cards",
+    \u5F53\u524D\u5B9E\u9645\u4EA7\u51FA: "Current Output",
+    \u5F53\u524D\u6301\u6709\u5361\u724C\u603B\u6570: "Total Cards Owned",
+    "\u5F53\u524D\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F": "Not enough Common copies \u2014 evolving will consume rare variants (Shiny/Mutant/Primal), greatly boosting output variant odds. Continue?",
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5B89\u5168\u63D0\u7EAF\u7684\u591A\u4F59\u666E\u901A\u5361: "No safe surplus Common cards to recycle",
+    "\u5F53\u524D\u6CA1\u6709\u53EF\u7528\u7684\u300C": 'No available "',
+    \u5F53\u524D\u6CA1\u6709\u5F85\u9009\u62E9\u7684\u7A81\u53D8\u8BCD\u6761: "No mutation choices pending",
+    "\u5F53\u524D\u6CA1\u6709\u6EE1\u8DB3\u6761\u4EF6\u7684\u7A7A\u95F2\u5361\u724C\uFF08\u751F\u6001\u76D8\u6838\u5FC3 1 \u5F20\u5DF2\u53D7\u4FDD\u62A4\uFF09\u3002": "No eligible idle cards (1 core copy on board is protected).",
+    "\u5F53\u524D\u76EE\u6807\uFF1A\u7A81\u7834\u7B2C": "Goal: Reach Stage ",
+    "\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u4E0B\u6CA1\u6709\u53EF\u5408\u6210\u7684\u914D\u65B9\u3002\u5148\u53BB\u5F00\u5361\u5305\u6216\u6302\u673A\u79EF\u6512\u8D44\u6E90\u5427\uFF01": "No craftable recipes match this filter. Open packs or idle to gather materials!",
+    \u5F53\u524D\u8BC4\u7EA7: "Current Grade",
+    "\u5F53\u65E5\u516C\u5E73\u8BD5\u70BC\u5361\u6C60\uFF08\u70B9\u51FB\u9009\u62E9 5 \u5F20\u51FA\u6218\uFF1A": "Today\u2019s Fair Pool (pick 5 cards: ",
+    \u5FAE\u91CF\u6210\u5206\u5206\u6790: "Trace Compound Analysis",
+    \u5FEB\u6377\u6495\u5F00: "Quick Tear",
+    "\u606D\u559C\u8FBE\u6210\u5B87\u5B99\u5947\u70B9\uFF01": "Cosmic Singularity Achieved!",
+    \u6210\u529F\u63D0\u7EAF: "Recycled ",
+    \u6211\u521A\u5F00\u59CB\u73A9\u8FD9\u6B3E\u8D85\u4E0A\u5934\u7684\u5361\u724C\u6F14\u5316\u6E38\u620F: "I just started this cosmic card evolution game",
+    \u6211\u5DF2\u6536\u96C6: "I have collected ",
+    \u6211\u65B9\u8BD5\u70BC\u5C0F\u961F: "Your Trial Squad",
+    \u6211\u65B9\u9F50\u5C04\u9020\u6210: "Squad volley dealt ",
+    "\u6211\u7684\u4E13\u5C5E\u9080\u8BF7\u7801\uFF1A": "My Invite Code: ",
+    "\u6216\u8005\u7C98\u8D34\u540C\u6B65\u53E3\u4EE4\u8986\u76D6\u6062\u590D\u5F53\u524D\u8D26\u53F7\u5B58\u6863\uFF1A": "Or paste a sync code to restore over this account:",
+    \u6240\u5C5E\u8C31\u7CFB: "Affinity",
+    \u624B\u52A8\u9009\u5361: "Pick Cards",
+    "\u62BD\u53D6\uFF0C\u6216\u524D\u5F80\u5408\u6210\u9875\u7528\u7B2C": " pulls, or evolve using Stage ",
+    \u6301\u6709\u53D8\u4F53: "Variants Owned",
+    "\u6302\u673A\u79EF\u7D2F 120 RNA \u7EE7\u7EED\u5F00\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u6536\u96C6\u4E0D\u540C\u5206\u5B50": "Gather 120 RNA to open more Primordial Soup Packs.",
+    \u6F14\u5316\u9762\u677F\u4E0E\u91CC\u7A0B\u7891: "Evolution Dashboard & Milestones",
+    "\u6309\u300C\u53EF\u5408\u6210 \u2192 \u5B8C\u6210\u5EA6\u964D\u5E8F\u300D\u667A\u80FD\u6392\u5E8F\uFF1B\u7CFB\u7EDF\u81EA\u52A8\u4F18\u5148\u6D88\u8017\u666E\u901A\u5361\uFF0C\u6D3E\u9063\u4E2D\u7684\u5361\u5DF2\u9501\u5B9A\u4FDD\u62A4": "Sorted by Craftable \u2192 Completion; uses Commons first and protects dispatched cards.",
+    \u6309\u4F4F\u5361\u5305\u5C01\u53E3\u6A2A\u5411\u5212\u5F00: "Swipe across the seal to tear open",
+    "\u6309\u4F4F\u6A2A\u5411\u5212\u5F00\u5C01\u53E3\uFF0C\u6216\u8F7B\u70B9\u81EA\u52A8\u6495\u5F00": "Drag across seal or click to tear open",
+    "\u6392\u5E8F\uFF1A\u6309\u4EA7\u51FA \u2193": "Sort: Output \u2193",
+    "\u6392\u5E8F\uFF1A\u6309\u5F20\u6570 \u2193": "Sort: Copies \u2193",
+    "\u6392\u5E8F\uFF1A\u6309\u7A00\u6709\u5EA6 \u2193": "Sort: Rarity \u2193",
+    "\u6392\u5E8F\uFF1A\u6309\u9636\u6BB5": "Sort: Stage",
+    \u63D0\u7EAF\u6570\u91CF\u65E0\u6548: "Invalid recycle amount",
+    "\u641C\u7D22\u4E2D\u6587/\u82F1\u6587/\u7A00\u6709\u5EA6\u2026": "Search name / rarity\u2026",
+    "\u6495\u5F00\u300C": 'Open "',
+    \u64A4\u79BB\u5E76\u7ED3\u675F\u672C\u8F6E: "Extract & End Run",
+    \u6536\u8FDB\u56FE\u9274: "Store in Codex",
+    "\u654C\u4EBA\u5F3A\u5EA6\u5C06\u6309\u961F\u5185\u6218\u529B\u8FDE\u7EED\u6307\u6570\u5339\u914D\uFF08\u53EF\u968F\u65F6\u64A4\u79BB\u4FDD\u7559\u5168\u90E8\u5DF2\u83B7\u5956\u52B1\uFF09\u3002": "Enemies scale smoothly with squad power (extract anytime keeping all rewards).",
+    "\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF01": "Welcome gift received: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA!",
+    \u65B0\u7269\u79CD: "New Species",
+    \u65E0\u6548\u7684\u7A81\u53D8\u8BCD\u6761\u9009\u9879: "Invalid mutation choice",
+    \u65E0\u6548\u7684\u9080\u8BF7\u7801: "Invalid invite code",
+    \u65E0\u6CD5\u4E3A\u81EA\u5DF1\u7684\u9080\u8BF7\u7801\u751F\u6210\u56DE\u6267: "Cannot generate receipt for own code",
+    \u65E0\u76F8\u90BB\u589E\u76CA: "No adjacency buff",
+    \u661F\u5C18\u4FE1\u53F7\u8FFD\u730E: "Stardust Signal Hunt",
+    \u6635\u79F0\u5DF2\u66F4\u65B0: "Nickname updated",
+    "\u6635\u79F0\u9700\u4E3A 1\u201320 \u4E2A\u5B57\u7B26": "Nickname must be 1\u201320 characters",
+    "\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09": "Display name (optional)",
+    \u666E\u653B: "Attack",
+    \u667A\u6167\u4E4B\u706B: "Spark of Wisdom",
+    \u667A\u80FD\u63A8\u8350: "Auto-Pick",
+    "\u6682\u65E0\u4EA7\u51FA\u5361\u724C\uFF0C\u5148\u53BB\u5F00\u4E00\u5305\u5427\uFF01": "No producing cards yet \u2014 open a pack!",
+    "\u672A\u5F00\u59CB\u7684\u59D4\u6258\u5DF2\u5237\u65B0\uFF01": "Idle expeditions refreshed!",
+    "\u672A\u627E\u5230\u8BE5\u9080\u8BF7\u7801\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u8BD5": "Invite code not found \u2014 double-check it",
+    \u672A\u77E5\u5361\u5305: "Unknown Pack",
+    \u672A\u77E5\u5361\u724C: "Unknown Card",
+    \u672A\u77E5\u53D8\u4F53\u7C7B\u578B: "Unknown Variant",
+    \u672A\u77E5\u59D4\u6258: "Unknown Expedition",
+    \u672A\u77E5\u5FBD\u7AE0\u91CC\u7A0B\u7891: "Unknown Badge Milestone",
+    "\u672A\u77E5\u706D\u7EDD\u707E\u5384 Boss": "Unknown Extinction Boss",
+    \u672A\u77E5\u7684\u7A81\u53D8\u8BCD\u6761: "Unknown Mutation",
+    "\u672A\u77E5\u8BF1\u53D8\u5242:": "Unknown Mutagen:",
+    \u672A\u77E5\u8BF1\u53D8\u5242: "Unknown Mutagen",
+    \u672A\u77E5\u9080\u8BF7\u91CC\u7A0B\u7891: "Unknown Invite Milestone",
+    \u672A\u77E5\u91CC\u7A0B\u7891: "Unknown Milestone",
+    "\u672C\u5730\u52A0\u5BC6\u5B58\u6863 \xB7 \u652F\u6301\u540C\u6B65\u7801\u8DE8\u7AEF\u8FC1\u79FB": "Local encrypted save \xB7 Sync code transfer",
+    \u672C\u5730\u9080\u8BF7\u7801\u65E0\u6548: "Invalid local invite code",
+    "\u672C\u8F6E\u5DF2\u83B7\u7A81\u53D8\uFF1A": "Mutations gained: ",
+    "\u672C\u8F6E\u5DF2\u83B7\u8BF1\u53D8\u5242\uFF1A": "Mutagens gained: ",
+    "\u672C\u8F6E\u5DF2\u843D\u888B\u8D44\u6E90\uFF1A": "Resources banked: ",
+    "\u6750\u6599\u6216\u8D44\u6E90\u4E0D\u8DB3\uFF0C\u65E0\u6CD5\u5408\u6210": "Insufficient materials or resources",
+    \u679A\u8BD5\u70BC\u5FBD\u7AE0: " trial badges",
+    "\u67E5\u770B 10 \u9636\u8DEF\u7EBF": "View Roadmap",
+    \u67E5\u770B\u5B8C\u6574\u56FE\u9274: "View Codex",
+    \u67E5\u770B\u8BBE\u8BA1\u6570\u503C\u8868: "View Guide",
+    "\u6838\u9500\u6210\u529F\uFF01\u6765\u81EA\u300C": 'Redeemed! From "',
+    \u6838\u9500\u9886\u5361\u5305: "Redeem",
+    \u69FD\u4F4D: "Slot",
+    "\u6B21 \xB7 \u63D0\u7EAF": "\xD7 \xB7 Recycled ",
+    "\u6B21 \xB7 \u7D2F\u8BA1\u62BD\u5361": "\xD7 \xB7 Total pulls ",
+    "\u6B22\u8FCE\u56DE\u6765\uFF0C": "Welcome back, ",
+    "\u6B63\u5728\u878D\u5408\u4EB2\u4EE3\u57FA\u56E0\u5E8F\u5217\u4E0E\u6F14\u5316\u80FD\u91CF\u2026": "Fusing parent genomes and evolutionary energy\u2026",
+    "\u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE": "Each win banks resources & mutagens, plus pick 1 of ",
+    "\u6BCF\u65E5\u5206\u4EAB\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 \xB7 \u597D\u53CB\u6253\u5F00\u9886 2 \u5238 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xB7 \u6838\u9500\u597D\u53CB\u56DE\u6267\u518D\u4EAB 1/3/5/10 \u9636\u68AF\u5927\u5956": "Daily share gives 1 Pack Ticket \xB7 Friends get 2 Tickets + Primal Mutagen \xB7 Redeem receipts for 1/3/5/10 tiers",
+    \u6BCF\u65E5\u5C0F\u961F\u6700\u591A\u7F16\u5165: "Daily squad max size: ",
+    \u6BCF\u65E5\u901F\u901A\u5854: "Daily Gauntlet",
+    "\u6BCF\u6761\u6210\u7EE9\u5747\u5728\u670D\u52A1\u5668\u91CD\u653E\u786E\u5B9A\u6027\u79CD\u5B50\u6218\u6597\u6838\u9A8C\uFF0C\u675C\u7EDD\u7BE1\u6539\u5206\u6570\u3002": "Every score is deterministically replayed on the server to prevent tampering.",
+    "\u6CA1\u6709\u5176\u4ED6\u53EF\u4E0A\u9635\u7684\u5361\u724C\u4E86\uFF0C\u5148\u53BB\u5F00\u5361\u5305\u5427\uFF01": "No other cards available to deploy \u2014 open more packs!",
+    "\u6CA1\u6709\u5339\u914D\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u7684\u7269\u79CD\u3002": "No species match this filter.",
+    \u6CA1\u6709\u53EF\u7528\u7684\u514D\u8D39\u5361\u5305\u5238: "No Free Pack Tickets available",
+    "\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A": "Registered! Signed in as ",
+    \u6CE8\u518C\u65B0\u8D26\u53F7: "Create Account",
+    "\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Send idle molecules or spare copies to gather era resources.",
+    "\u6D3E\u9063\u9009\u5361\uFF1A": "Pick Team: ",
+    \u6DF1\u6D77\u7FA4\u843D\u8C03\u67E5: "Abyssal Colony Survey",
+    \u6E05\u7A7A\u5F53\u524D\u5B58\u6863: "Reset Save",
+    \u6E05\u7A7A\u751F\u6001\u76D8: "Clear Board",
+    \u6E05\u7A7A\u91CD\u9009: "Clear Selection",
+    \u6E38\u5BA2\u73A9\u5BB6: "Guest Player",
+    \u6F14\u5316\u5206\u652F\u6D4B\u7ED8: "Evolution Branch Mapping",
+    \u6F14\u5316\u65B0\u670B\u53CB: "New Evolution Friend",
+    \u6F6E\u95F4\u5E26\u91C7\u6837: "Intertidal Sampling",
+    \u70B9\u5F00\u573A\u51B2\u51FB\u4F24\u5BB3: " opening shock DMG",
+    \u70B9\u51B2\u51FB\u4F24\u5BB3: " shock DMG",
+    "\u70B9\u51FB\u5373\u53EF\u653E\u5165\u751F\u6001\u76D8\uFF0C\u4EAB\u6709 100% \u4EA7\u51FA\u5E76\u89E6\u53D1\u8C31\u7CFB\u7F81\u7ECA\u4E0E\u7AD9\u4F4D\u52A0\u6210": "Click to deploy onto Ecosystem Board for 100% output, synergies & adjacency buffs.",
+    \u70B9\u51FB\u67E5\u770B\u4EB2\u4EE3\u83B7\u53D6\u65B9\u5F0F: "Click to see how to get parents",
+    \u70B9\u51FB\u67E5\u770B\u7B2C: "Click to view Stage ",
+    \u70B9\u51FB\u79FB\u51FA\u5C0F\u961F: "Click to remove",
+    "\u70B9\u51FB\u7F16\u5165 (": "Click to add (",
+    "\u70B9\u51FB\u9009\u5165\u6216\u79FB\u51FA\uFF1B\u540C\u8C31\u7CFB \u22652 \u5F20\u6FC0\u6D3B\u5C0F\u961F\u6218\u6597\u7F81\u7ECA\uFF08\u4E0D\u4F1A\u5F71\u54CD\u751F\u6001\u76D8\u4EA7\u51FA\u4E0E\u6D3E\u9063\uFF09": "Click to toggle; 2+ same affinity triggers combat synergy (independent of Ecosystem Board).",
+    \u70B9\u51FB\u9009\u62E9\u5361\u724C\u4E0A\u9635: "Click to deploy a card",
+    "\u70B9\u51FB\u9009\u62E9\u6B64\u7A81\u53D8 \u2192": "Pick this mutation \u2192",
+    "\u70B9\u9009\u6FC0\u6D3B\u540E\u5F00\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F": "Click to activate (uses 1 per pack)",
+    \u70ED\u6CC9\u8FB9\u7F18\u91C7\u96C6: "Hydrothermal Vent Harvest",
+    "\u7269\u79CD\u56FE\u9274\u6536\u96C6\u8FBE\u5230 35 \u79CD": "Discover 35 species in the Codex",
+    \u7279\u6027\u5B9A\u4F4D: "Trait Role",
+    "\u72C2\u66B4\u589E\u4F24\uFF08\u5F53\u524D\u653B": "Enrage (ATK ",
+    \u73A9\u5BB6: "Player",
+    "\u751F\u547D\uFF09\uFF0C\u53EF\u5F3A\u5316\u5361\u724C\u6216\u8C03\u6574\u514B\u5236\u8C31\u7CFB\u540E\u518D\u6218": " HP left) \u2014 upgrade cards or counter affinity",
+    "\u751F\u6001\u76D8\u5DF2\u6EE1\uFF08": "Board full (",
+    \u7528\u4E8E\u5408\u6210\u7B2C: "Used to craft Stage ",
+    "\u7528\u6237\u540D\u9700\u4E3A 3\u201316 \u4F4D\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u4E0B\u5212\u7EBF\u6216\u4E2D\u6587": "Username: 3\u201316 letters, numbers, or underscores",
+    "\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09": "Username (3\u201316 chars)",
+    \u75BE\u98CE: "Swift Storm",
+    \u76D8\u9762: "Board",
+    "\u76F4\u8FBE\u94FE\u63A5\uFF1A": "Play link: ",
+    "\u770B\u56FE\u9274 (": "Codex (",
+    "\u771F\u6838\u5361\u5305\u5238 \xD71": "Eukaryote Pack Ticket \xD71",
+    \u771F\u6838\u9769\u547D: "Eukaryotic Revolution",
+    \u77AC\u95F4\u7ED3\u7B97: "Instant",
+    "\u786E\u5B9A\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\u5417\uFF1F": "Reset all cards, resources, and progress for this save?",
+    \u786E\u8BA4\u51FA\u53D1: "Confirm Dispatch",
+    "\u786E\u8BA4\u53EC\u56DE\uFF1F\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002": "Recall expedition? You forfeit this run\u2019s progress/rewards and unlock all cards.",
+    "\u79BB\u7EBF\u7ED3\u7B97\u65F6\u957F\uFF1A": "Offline duration: ",
+    \u79CD\u539F\u59CB\u6C64: " Soup species",
+    "\u79CD\u7269\u79CD\uFF0C\u53EF\u7EE7\u7EED\u8865\u9F50\u5168\u90E8\u5168\u606F\u56FE\u9274\u4E0E\u7A00\u6709\u53D8\u4F53\u3002": " species \u2014 keep collecting variants!",
+    "\u79CD\u751F\u547D\u5F62\u6001 \xB7 \u5DF2\u5F00": " species \xB7 Opened ",
+    "\u79FB\u52A8\u9F20\u6807\u8F6C\u52A8\u5361\u5305\u5149\u5F71 \xB7 \u5212\u5F00\u5C01\u53E3\u6216\u8F7B\u70B9\u76F4\u63A5\u6495\u5F00 \xB7 \u6309": "Move cursor to tilt foil \xB7 Swipe seal or click to tear \xB7 Press ",
+    \u7A00\u6709\u7A81\u53D8: "Rare Mutation",
+    "\u7A7A\u95F2\u53EF\u6D3E\u9063\u5361\u724C\u4E0D\u8DB3\uFF08\u9700\u8981": "Not enough idle cards (need ",
+    \u7ACB\u5373\u653E\u5F03\u672C\u8F6E\u5956\u52B1\u5E76\u91CA\u653E\u9501\u5B9A\u5361\u724C: "Forfeit run rewards and unlock cards",
+    \u7ACB\u5373\u9886\u53D6\u65B0\u4EBA\u793C\u5305: "Claim Welcome Gift",
+    "\u7ACB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF1A": "Claim Welcome Bundle: ",
+    \u7ACB\u9886\u65B0\u4EBA\u793C\u5305: "Claim Gift",
+    "\u7B2C 1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B\u7B2C 7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002": "Stages 1\u20136 drop from packs; Stages 7\u201310 (Tribe \u2192 Singularity) are craft-only.",
+    "\u7B2C 2 \u6B65\uFF1A\u89E3\u9501\u300C\u539F\u6838\u5361\u5305\u300D\uFF08": "Step 2: Unlock Prokaryote Pack (",
+    "\u7B2C 3 \u6B65\uFF1A\u83B7\u53D6\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7 DNA": "Step 3: Get any Stage 2 Prokaryote to produce DNA",
+    "\u7B2C 7\u201310 \u9636\u65E0\u6CD5\u901A\u8FC7\u5F00\u5305\u83B7\u5F97\uFF0C\u5FC5\u987B\u7528\u4E0A\u4E00\u9636\u7269\u79CD\u914D\u5408\u8D44\u6E90\u9010\u7EA7\u5408\u6210\uFF0C\u76F4\u81F3\u8BDE\u751F\u300C\u6700\u521D\u7684\u706B\u82B1\u300D\u3002": "Stages 7\u201310 cannot drop from packs \u2014 craft tier by tier until The First Spark.",
+    \u7B49\u5305: " packs",
+    "\u7BA1\u7406\u8D26\u53F7 (": "Account (",
+    "\u7C98\u8D34 EVO2- \u5F00\u5934\u7684\u540C\u6B65\u53E3\u4EE4\u2026": "Paste EVO2- sync code\u2026",
+    "\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u5B58\u6863 JSON\uFF1A": "Paste exported save JSON:",
+    \u7C98\u8D34\u4ECE\u5176\u4ED6\u8BBE\u5907\u5BFC\u51FA\u7684: "Paste exported ",
+    "\u7C98\u8D34\u597D\u53CB\u53D1\u6765\u7684 EVO2-ACK- \u56DE\u6267\u7801\uFF0C\u6BCF\u6838\u9500 1 \u4F4D\u7ACB\u9001 1 \u5F20\u5361\u5305\u5238 + \u8BF1\u53D8\u5242": "Paste friend\u2019s EVO2-ACK- receipt for 1 Pack Ticket + Mutagen each",
+    "\u7EC8\u5C40\u51B2\u523A\uFF1A\u5408\u6210\u7B2C": "Final Push: Craft Stage ",
+    "\u7EC8\u5C40\u5408\u6210\uFF1A\u9700\u96C6\u9F50\u5168\u90E8 2 \u5F20\u7B2C 9 \u9636\u661F\u8FB0\u5361 +": "Final Craft: both Stage 9 Stellar cards + ",
+    \u7EC8\u6781\u5F62\u6001: "Final Form",
+    \u7EC8\u6781\u661F\u8FB0\u6536\u85CF\u8D44\u6E90: "Endgame stellar resource",
+    "\u7ED1\u5B9A\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Binding failed \u2014 please try again later",
+    "\u7F16\u7EC4\u8BD5\u70BC\u5C0F\u961F\uFF08": "Edit Trial Squad (",
+    "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u5408\u6210\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 molecules to generate RNA/s and unlock higher packs and crafting.",
+    "\u83B7\u5F97\u9996\u4E2A\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53": "Pull your first Shiny / Mutant / Primal variant",
+    "\u89E3\u9501\u7B2C 3 \u9636\u771F\u6838\u7EC6\u80DE\u7269\u79CD": "Unlock a Stage 3 Eukaryote species",
+    "\u89E3\u9501\u7B2C 4 \u9636\u591A\u7EC6\u80DE\u751F\u547D": "Unlock a Stage 4 Multicellular species",
+    "\u89E3\u9501\u7B2C 5 \u9636\u8FDC\u53E4\u6D77\u6D0B\u751F\u7269": "Unlock a Stage 5 Ancient Ocean species",
+    \u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801: "Set password",
+    \u8BD5\u70BC\u5C0F\u961F\u4E2D\u6CA1\u6709\u6709\u6548\u6301\u6709\u7684\u5361\u724C: "No owned cards in trial squad",
+    "\u8BE5\u5361\u5305\u5C1A\u672A\u89E3\u9501\uFF1A": "Pack locked: ",
+    \u8BE5\u56DE\u6267\u7801\u5C5E\u4E8E\u9080\u8BF7\u7801: "That is an invite code, not a receipt",
+    \u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u51FA\u53D1: "Expedition cannot start right now",
+    \u8BE5\u59D4\u6258\u5F53\u524D\u4E0D\u53EF\u53EC\u56DE: "Expedition cannot be recalled right now",
+    \u8BE5\u5FBD\u7AE0\u5956\u52B1\u5DF2\u9886\u53D6: "Badge reward already claimed",
+    "\u8BE5\u7528\u6237\u540D\u5DF2\u88AB\u6CE8\u518C\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u6216\u66F4\u6362\u7528\u6237\u540D": "Username already taken \u2014 sign in or pick another",
+    \u8BE5\u9080\u8BF7\u5956\u52B1\u5DF2\u9886\u53D6: "Invite reward already claimed",
+    \u8BE5\u91CC\u7A0B\u7891\u5956\u52B1\u5DF2\u9886\u53D6: "Milestone reward already claimed",
+    \u8BE5\u91CC\u7A0B\u7891\u5C1A\u672A\u8FBE\u6210: "Milestone not reached yet",
+    "\u8BF7\u5148\u5B8C\u6210\u4ECA\u65E5\u81F3\u5C11 1 \u573A\u6BCF\u65E5\u6311\u6218\u540E\u518D\u5BFC\u51FA\u6218\u7EE9\u7801": "Finish at least 1 Daily Challenge today before copying code",
+    "\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u5F00\u59CB\u722C\u5854\u6311\u6218": "Open a pack to get cards before starting the Tower",
+    "\u8BF7\u5148\u5F00\u5361\u5305\u83B7\u53D6\u7269\u79CD\u5361\u724C\uFF0C\u518D\u7EC4\u5EFA\u8BD5\u70BC\u5C0F\u961F": "Open a pack to get cards before building a squad",
+    "\u8BF7\u5148\u81F3\u5C11\u4E0A\u9635 1 \u5F20\u7269\u79CD\u5361\u724C\u5230\u8BD5\u70BC\u5C0F\u961F": "Deploy at least 1 card to your trial squad",
+    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u53E3\u4EE4": "Press Ctrl+C to copy sync code",
+    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u56DE\u6267\u7801": "Press Ctrl+C to copy receipt code",
+    "\u8BF7\u6309 Ctrl+C \u590D\u5236\u9009\u4E2D\u94FE\u63A5": "Press Ctrl+C to copy link",
+    \u8C31\u7CFB\u6700\u9AD8\u52A0\u6210: "Top Affinity Bonus",
+    "\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C": "Account not found \u2014 please register first",
+    "\u8D26\u53F7\u4E2D\u5FC3\uFF1A": "Account: ",
+    \u8D44\u6E90\u4E0D\u8DB3: "Insufficient resources",
+    \u8DE8\u7EAA\u5143\u8FDC\u5F81: "Cross-Era Expedition",
+    \u8DF3\u8FC7\u5E76\u6536\u4E0B: "Skip & Collect",
+    "\u8F93\u5165\u597D\u53CB\u9080\u8BF7\u7801\uFF0C\u4F8B\u5982 EVO-7K4M9P": "Enter friend code, e.g. EVO-7K4M9P",
+    \u8FD4\u56DE\u722C\u5854\u9996\u9875: "Back to Tower",
+    "\u8FDB\u5316\u5361\u5305 \xB7 Evolve Cards \u539F\u578B": "Card Evolution Game",
+    \u8FDB\u5316\u5408\u6210\u6210\u529F: "Evolution Successful",
+    "\u8FDB\u5316\u8C31\u7CFB\u94FE\uFF08\u70B9\u51FB\u8282\u70B9\u8DF3\u8F6C\uFF09\uFF1A": "Evolution Chain (click node):",
+    \u8FDC\u5F81: "Expedition",
+    "\u8FDF\u7F13\u52A0\u901F+40%": "Sluggish +40% SPD",
+    \u9000\u51FA\u5230\u6E38\u5BA2: "Switch to Guest",
+    \u9009\u62E9\u4E0A\u9635\u5361\u724C: "Select Card to Deploy",
+    \u9009\u62E9\u5934\u50CF: "Choose Avatar",
+    "\u901A\u8FC7\u5408\u6210\u89E3\u9501\u7B2C 7 \u9636\u667A\u6167\u90E8\u843D": "Craft a Stage 7 Tribe species",
+    \u901A\u8FC7\u5408\u6210\u8FDB\u5316\u5373\u53EF\u89E3\u9501\u7B2C: "Evolve to unlock Stage ",
+    "\u901F\u901A\u5854(3\u5C42)": "Gauntlet (3F)",
+    "\u901F\u901A\u5854\u6298\u7B97\u5F97\u5206\uFF1A": "Gauntlet Score: ",
+    "\u9057\u7269\u5DF2\u83B7\uFF1A": "Relics earned: ",
+    "\u906D\u9047\u300C": 'Encountered "',
+    \u9080\u8BF7\u7801\u6216\u597D\u53CB\u7801\u683C\u5F0F\u975E\u6CD5: "Invalid invite or friend code format",
+    "\u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E\uFF08\u5E94\u4E3A EVO- \u52A0 6 \u4F4D\u5B57\u6BCD/\u6570\u5B57\uFF0C\u4E0D\u542B 0/O/1/I\uFF09": "Invalid code format (EVO- + 6 chars, no 0/O/1/I)",
+    \u9080\u8BF7\u7801\u683C\u5F0F\u4E0D\u6B63\u786E: "Invalid invite code format",
+    "\u9080\u8BF7\u7801\uFF1A": "Invite Code: ",
+    \u91C7\u6837: "Sample",
+    "\u91CA\u653E\u707E\u5384\u6A2A\u626B\uFF01\u5168\u961F\u627F\u53D7": "unleashed AoE calamity! Squad took ",
+    "\u91CC\u7A0B\u7891\u300C": 'Milestone "',
+    "\u9636 \xB7": " \xB7",
+    "\u9636\u300C": ' "',
+    "\u9636\u4EE5\u4E0A\uFF09": "+)",
+    \u9636\u5408\u6210\u9875\u9762: " crafting tab",
+    \u9636\u5408\u6210: " crafting",
+    "\u9636\u7269\u79CD\u8FDB\u5316\u3002": " species.",
+    "\u9636\uFF01\u53EF\u901A\u8FC7": "! Obtain via ",
+    "\u964D\u4E34 \xB7": " \xB7",
+    \u9668\u77F3: "Meteor",
+    \u9700\u5148\u6838\u9500: "Redeem ",
+    \u9700\u5148\u83B7\u5F97\u7B2C: "Unlock Stage ",
+    \u9700\u5148\u89E3\u9501: "Unlock ",
+    \u9700\u5148\u9080\u8BF7: "Invite ",
+    \u9700\u8981\u6070\u597D\u6D3E\u51FA: "Requires exactly ",
+    "\u9884\u8BA1\u5927\u6210\u529F\uFF1A": "Est. Great Success: ",
+    \u9884\u8BA1\u7EA6: "Est. ",
+    "\u9886\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Claim failed \u2014 please try again later",
+    "\u9996\u901A\u7269\u8D44\uFF1A": "First-Clear Loot: ",
+    "\u9996\u901A\u9057\u7269\uFF1A": "First-Clear Relic: ",
+    "\u9A8C\u5206\u901A\u8FC7\uFF01\u5DF2\u5BFC\u5165\u300C": 'Verified! Imported "',
+    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238\uFF08\u53EF 0 \u6D88\u8017\u76F4\u63A5\u5F00\u5305\uFF09+ \u5927\u91CF\u8D44\u6E90\uFF0C\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF01": "High-yield trip: 1 Free Pack Ticket + rich resources; bonus card on great success!",
+    \u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4: "Defaults to username",
+    "\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \u964D\u4E16 \xB7": "\u{1F308} Primal \xD730 \xB7",
+    "\u{1F310} \u5DF2\u901A\u8FC7\u670D\u52A1\u7AEF\u91CD\u653E\u9A8C\u5206\uFF0C\u5168\u670D\u6392\u540D #": "\u{1F310} Server-verified! Global Rank #",
+    "\u{1F32A}\uFE0F \u6BCF\u65E5\u8BCD\u7F00\u300C\u75BE\u98CE\u7A81\u88AD\u300D\uFF01\u5F00\u573A\u5168\u961F\u989D\u5916\u627F\u53D7": '\u{1F32A}\uFE0F Daily affix "Swift Storm"! Extra opening shock DMG: ',
+    "\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A": "\u{1F331} Next breed: ",
+    "\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C": '\u{1F331} Verdant synergy bred "',
+    "\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86": "\u{1F331} Verdant synergy bred ",
+    "\u{1F33F}\u76F8\u90BB\u65FA\u76DB+18%": "\u{1F33F} Adjacent +18%",
+    "\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB": "\u{1F381} Auto-bound friend ",
+    "\u{1F381} \u6536\u5230\u597D\u53CB\u9080\u8BF7\u7801": "\u{1F381} Invite code detected: ",
+    "\u{1F381} \u6709": "\u{1F381} ",
+    "\u{1F381} \u6BCF\u65E5\u9996\u6B21\u5206\u4EAB\u6210\u529F\uFF01\u5DF2\u8D60\u9001": "\u{1F381} Daily share bonus! Granted ",
+    "\u{1F381} \u7528\u6211\u7684\u4E13\u5C5E\u94FE\u63A5\u6253\u5F00\u5373\u9886\uFF1A\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "\u{1F381} Open via my link for: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
+    "\u{1F381} \u9886\u53D6\u5956\u52B1\uFF08\u542B\u5927\u6210\u529F\u5224\u5B9A\uFF09": "\u{1F381} Claim Reward",
+    "\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A": "\u{1F396}\uFE0F Badge Unlocked: ",
+    "\u{1F39F}\uFE0F \u53D7\u9080\u597D\u53CB\u9886\u65B0\u4EBA\u5927\u793C\u5305\uFF08\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA\uFF09": "\u{1F39F}\uFE0F Invited Friend Gift (Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA)",
+    "\u{1F39F}\uFE0F \u7528\u5238\u514D\u8D39\u5F00 (": "\u{1F39F}\uFE0F Use Ticket (",
+    "\u{1F3AF} \u6F14\u5316\u91CC\u7A0B\u7891\uFF08\u5DF2\u9886\u53D6": "\u{1F3AF} Milestones (Claimed ",
+    "\u{1F3C6} \u6311\u6218\u7ED3\u7B97\uFF1A": "\u{1F3C6} Battle Result: ",
+    "\u{1F3C6} \u6BCF\u65E5\u516C\u5E73\u8BD5\u70BC \xB7": "\u{1F3C6} Daily Fair Trial \xB7",
+    "\u{1F3C6} \u89E3\u9501\u6C38\u4E45\u57FA\u56E0\u9057\u7269\uFF1A": "\u{1F3C6} Relic Unlocked: ",
+    "\u{1F3FA} \u57FA\u56E0\u9057\u7269": "\u{1F3FA} Relics",
+    "\u{1F464} \u8D26\u53F7\u4E0E\u5B58\u6863\u540C\u6B65": "\u{1F464} Account & Sync",
+    "\u{1F480} \u6311\u6218\u5931\u5229\uFF08\u654C\u65B9\u5269\u4F59": "\u{1F480} Defeat (Enemy left ",
+    "\u{1F4A1} \u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002": "\u{1F4A1} Win Extinction Trials for permanent relics & targeted mutagens that boost pack odds.",
+    "\u{1F4A5} \u5E0C\u514B\u82CF\u9C81\u4F2F\u649E\u51FB\uFF01\u5168\u961F\u5171\u627F\u53D7": "\u{1F4A5} Chicxulub impact! Total opening AoE DMG: ",
+    "\u{1F4CA} \u4ECA\u65E5\u786E\u5B9A\u6027\u79CD\u5B50\u6392\u884C\u699C\uFF08": "\u{1F4CA} Today\u2019s Verified Seed Board (",
+    "\u{1F4CB} \u590D\u5236\u6211\u7684\u56DE\u6267\u7801\u53D1\u7ED9\u597D\u53CB": "\u{1F4CB} Copy Receipt Code",
+    "\u{1F4CB} \u590D\u5236\u94FE\u63A5": "\u{1F4CB} Copy Link",
+    "\u{1F501} \u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4\uFF08EVO2\uFF09": "\u{1F501} Cross-Device Sync Code (EVO2)",
+    "\u{1F525}\u4E3BC\u653E\u5927\xD71.25": "\u{1F525} Carry \xD71.25",
+    "\u{1F525}\u7194\u706B\u7701\u6750 -": "\u{1F525} Ember Cost -",
+    "\u{1F52E} \u53D8\u5F02\u53D8\u4F53 \xD78 \u964D\u4E34 \xB7": "\u{1F52E} Mutant \xD78 \xB7",
+    "\u{1F5FC} \u4F7F\u7528\u5F53\u524D\u5C0F\u961F\u5F00\u59CB\u722C\u5854": "\u{1F5FC} Start Tower with Squad",
+    "\u{1F5FC} \u6BCF\u65E5\u901F\u901A\u5854\uFF08": "\u{1F5FC} Daily Gauntlet (",
+    "\u{1F5FC} \u98DF\u7269\u94FE\u722C\u5854 \xB7 \u8FDB\u5EA6\u7B2C": "\u{1F5FC} Rogue Tower \xB7 Floor ",
+    "\u{1F5FC} \u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08\u5171 10 \u5C42\uFF09": "\u{1F5FC} Food-Chain Rogue Tower (10 Floors)",
+    "\u{1F6E1}\uFE0F \u53CD\u538B\u9636\u4FDD\u62A4\u5DF2\u5F00\u542F\uFF08\u6309\u6307\u6570\u6218\u529B\u4E0E\u961F\u5185\u6700\u9AD8\u9636\u52A8\u6001\u5B9A\u9636\uFF09\uFF1B\u6BCF\u5C42\u6BCF\u65E5\u9996\u901A\u9886\u5956\uFF08\u4ECA\u65E5\u5DF2\u9886": "\u{1F6E1}\uFE0F Anti-scaling protection ON (matches power & max stage). First clear rewards daily (claimed ",
+    "\u{1F6E1}\uFE0F \u6BCF\u65E5\u626B\u8361\u9650\u5236\uFF1A\u6BCF\u53EA Boss \u6BCF\u65E5\u7B2C 1 \u6B21\u5168\u989D\u5956\u52B1\uFF0C\u7B2C 2\u20133 \u6B21 20% \u8D44\u6E90\uFF08\u65E0\u8BF1\u53D8\u5242\uFF09\uFF0C\u7B2C 4 \u6B21\u8D77\u4E3A\u514D\u8D39\u7EC3\u4E60\u3002": "\u{1F6E1}\uFE0F Sweep limits: 1st run 100%, 2nd\u20133rd 20% (no mutagen), 4th+ free practice.",
+    "\u{1F6E1}\uFE0F\u5168\u76D8+5%\u5149\u73AF": "\u{1F6E1}\uFE0F +5% Board Aura",
+    "\u{1F916} \u667A\u80FD\u6311\u95F2\u7F6E\u5361\u51FA\u53D1": "\u{1F916} Auto-Pick & Dispatch",
+    "\u{1F9EA} \u5B9A\u5411\u8BF1\u53D8\u5242\u6CE8\u5165\uFF1A": "\u{1F9EA} Infuse Mutagen: ",
+    "\u{1F9EA} \u5DF2\u6CE8\u5165\u6D88\u8017\uFF1A": "\u{1F9EA} Infused & spent: ",
+    "\u{1F9EA}\u300A\u8FDB\u5316\u5361\u5305 Evolve Cards\u300B\u2014 \u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u4E00\u8DEF\u5408\u6210\u5230\u5B87\u5B99\u5947\u70B9\uFF01": "\u{1F9EA} Card Evolution Game \u2014 evolve from primordial molecules to cosmic singularity!",
+    "\u{1F9EC} \u57FA\u56E0\u878D\u5408\u4E2D\u2026": "\u{1F9EC} Fusing genomes\u2026",
+    "\u{1F9EC} \u6D3B\u8DC3\u751F\u6001\u76D8\u4E0E 6 \u8C31\u7CFB\u7F81\u7ECA": "\u{1F9EC} Ecosystem Board & 6 Synergies",
+    "\u{1F9EC} \u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71 +": "\u{1F9EC} Missing Parent \xD71 +",
+    "\u{1F9ED} 10 \u9636\u6F14\u5316\u83B7\u53D6\u6D41\u7A0B": "\u{1F9ED} 10-Stage Evolution Roadmap",
+    "\u{1F9ED} \u67E5\u770B\u5B8C\u6574 10 \u9636\u83B7\u53D6\u6D41\u7A0B": "\u{1F9ED} Full 10-Stage Roadmap",
+    "\u{1F9ED} \u79BB\u7EBF\u5B8C\u6210\u6D3E\u9063": "\u{1F9ED} Expeditions finished offline",
+    "\u{1F9ED} \u95F2\u7F6E\u5361\u6F14\u5316\u6D3E\u9063\u59D4\u6258": "\u{1F9ED} Idle Card Expeditions",
+    "\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA": "! Welcome gift received: Soup Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
+    "\uFF08\u4EC5\u5217\u672A\u4E0A\u9635\u6216\u591A\u4F59\u7A7A\u95F2\u526F\u672C\uFF09": "(benched & spare copies only)",
+    "\uFF08\u5C42\u5206": "(Floor pts ",
+    "\uFF08\u5DF2\u6309\u7A00\u6709\u5EA6\u6392\u5E8F\uFF09": "(sorted by rarity)",
+    "\uFF08\u5F53\u524D\u8C31\u7CFB\u52A0\u6210 \xD7": "(Affinity bonus \xD7",
+    "\uFF08\u654C\u5B9A\u9636": "(Enemy S",
+    "\uFF08\u6BCF\u4E2A\u5B58\u6863\u7EC8\u8EAB\u9650\u9886 1 \u6B21\u65B0\u4EBA\u793C\uFF09": "(1 welcome gift per save)",
+    "\uFF08\u73B0\u6709": "(Owned ",
+    "\uFF09\u5DF2\u6838\u9500\u8FC7\uFF0C\u4E0D\u80FD\u91CD\u590D\u9886\u53D6": ") already redeemed",
+    "\uFF09\uFF0C\u8BF7\u5148\u4E0B\u9635\u4E00\u5F20\u5361\u724C\u6216\u63D0\u5347\u6F14\u5316\u9636\u6BB5\u6269\u5BB9": ") \u2014 remove a card or advance era to expand",
+    "\uFF09\uFF0C\u91CD\u590D\u6311\u6218\u4ECD\u53EF\u51B2\u5C42\u5237\u65B0\u7EAA\u5F55\u4E0E\u89E3\u9501\u6210\u5C31\u3002": "); replays still count for best floor & badges.",
+    "\uFF0C\u4E0E\u4F60\u7684": ", paired with your ",
+    "\uFF0C\u5E76\u81EA\u52A8\u751F\u6210\u56DE\u6267\u7801\u53D1\u56DE\u7ED9\u597D\u53CB\u9886\u5956\u3002": " and auto-generate a receipt code for your friend.",
+    "\uFF0C\u6765\u4E00\u8D77\u6495\u5361\u5305\u3001\u6253\u5927\u706D\u7EDD Boss \u722C\u5854\uFF01": " \u2014 come open packs and fight Extinction Bosses!",
+    "\uFF0C\u7EAF\u62FC\u914D\u961F\u514B\u5236\u4E0E\u8BCD\u7F00\u5E94\u5BF9\uFF01": " \u2014 pure squad synergy & counter play!",
+    "\uFF0C\u96C6\u9F50 6 \u79CD\u5373\u89E3\u9501\u539F\u6838\u5361\u5305\u3002": " \u2014 collect 6 species to unlock Prokaryote Pack.",
+    // === v3 实测补漏 ===
+    "\u52A0\u5206\u7279\u6027\uFF1A": "Bonus Trait: ",
+    \u672A\u89E3\u9501\u9057\u7269: "Locked Relic",
+    \u53D1\u8D77\u6311\u6218: "Challenge",
+    \u4E0B\u4E00\u76EE\u6807: "Next Goal",
+    \u672A\u5230\u8FBE: "Not Reached",
+    \u53BB\u5F00\u5361\u5305: "Open Packs",
+    \u4EC5\u770B\u5F53\u524D\u53EF\u5408\u6210: "Craftable Only",
+    "\u539F\u59CB\u6C64/\u539F\u6838\u5305": "Soup / Prokaryote Packs",
+    "\u539F\u6838/\u771F\u6838\u5305": "Prokaryote / Eukaryote Packs",
+    "\u771F\u6838/\u591A\u7EC6\u80DE\u5305": "Eukaryote / Multicell Packs",
+    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u5305": "Multicell / Cambrian Packs",
+    \u5BD2\u6B66\u7EAA\u5305: "Cambrian Pack",
+    \u591A\u7EC6\u80DE\u5305: "Multicell Pack",
+    \u771F\u6838\u5305: "Eukaryote Pack",
+    \u539F\u6838\u5305: "Prokaryote Pack",
+    \u539F\u59CB\u6C64\u5305: "Soup Pack",
+    // === v4 清除最后 9 处英文残词 ===
+    "\u514D\u8D39\u51B7\u5374\uFF1A": "Free CD: ",
+    "\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss\uFF08\u9996\u80DC\u5956\uFF09": "\u2694\uFE0F Fight Daily Boss (1st Win)",
+    "\u2694\uFE0F \u6311\u6218\u6BCF\u65E5 Boss\uFF08\u51B2\u5206\uFF09": "\u2694\uFE0F Fight Daily Boss (Score)",
+    "\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854\uFF08\u9996\u901A\u5238\uFF09": "\u{1F5FC} Run 3-Floor Gauntlet (1st Ticket)",
+    "\u{1F5FC} \u6311\u6218 3 \u5C42\u901F\u901A\u5854\uFF08\u51B2\u5206\uFF09": "\u{1F5FC} Run 3-Floor Gauntlet (Score)",
+    "\u672C\u673A\u591A\u8D26\u53F7\u4E0E 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u5BF9\u7167\u699C\uFF0C\u540C\u65F6\u652F\u6301\u5BFC\u5165\u597D\u53CB EVO2-SCORE- \u6218\u7EE9\u7801 PK\u3002": "Local saves & 6 seeded NPC benchmark squads \u2014 also supports verified friend EVO2-SCORE- imports.",
+    "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\u3002": "Includes 6 seeded NPC benchmark squads, local saves, and replay-verified friend score codes.",
+    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u5927\u7206\u53D1\u5305": "Multicell / Cambrian Packs",
+    "\u539F\u59CB\u6C64/\u539F\u6838\u7B49\u5305": "Soup / Prokaryote Packs",
+    "\u539F\u6838/\u771F\u6838\u7B49\u5305": "Prokaryote / Eukaryote Packs",
+    "\u771F\u6838/\u591A\u7EC6\u80DE\u7B49\u5305": "Eukaryote / Multicell Packs",
+    "\u591A\u7EC6\u80DE/\u5BD2\u6B66\u7EAA\u7B49\u5305": "Multicell / Cambrian Packs",
+    \u5BD2\u6B66\u7EAA\u5361\u5305\u5238: "Cambrian Pack Ticket",
+    \u591A\u7EC6\u80DE\u5361\u5305\u5238: "Multicell Pack Ticket",
+    \u539F\u6838\u5361\u5305\u5238: "Prokaryote Pack Ticket",
+    \u539F\u59CB\u6C64\u5361\u5305\u5238: "Soup Pack Ticket",
+    \u5BD2\u6B66\u7EAA\u5361\u5305: "Cambrian Pack",
+    \u539F\u6838: "Prokaryote",
+    \u771F\u6838: "Eukaryote",
+    \u5BD2\u6B66\u7EAA: "Cambrian",
+    // === v6 稀有卡 5 档横幅/悬念词条 + 账号按钮修复 ===
+    "\u{1F464} \u6CE8\u518C/\u767B\u5F55\u8D26\u53F7": "\u{1F464} Register / Sign In",
+    \u9AD8\u80FD\u6CE2\u52A8: "High Energy",
+    \u795E\u8BDD\u5171\u9E23: "Mythic Aura",
+    \u5947\u70B9\u964D\u4E34: "Cosmic Surge",
+    \u70B9\u51FB\u7FFB\u5F00: "Tap to Flip",
+    "\u{1F308} \u539F\u521D\u53D8\u4F53 \xD730 \xB7 \u5B87\u5B99\u89C9\u9192 \xB7": "\u{1F308} PRIMAL \xD730 \xB7 COSMIC AWAKENING \xB7",
+    "\u964D\u4E16 \xB7": "DESCENDS \xB7",
+    "\u5B87\u5B99\u89C9\u9192 \xB7": "COSMIC AWAKENING \xB7",
+    \u67E5\u770B\u83B7\u53D6\u8DEF\u7EBF: "Unlock Guide",
+    // === 单字精确标签（Layer 0 精确匹配，不参与子串替换） ===
+    "\uFF0C\u4F59": ", left ",
+    \u83B7\u5F97\u6700\u521D: "Pull your first ",
+    "\u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA": " molecule cards to start producing RNA/s",
+    \u5F53\u524D\u5DF2\u6536\u96C6: "Collected so far ",
+    \u9700: "Need",
+    \u5206: "pts",
+    \u5C42: "F",
+    \u4F59: "left",
+    // === v10 派遣分档、外置战斗速度与阶梯肉鸽爬塔 ===
+    "\u6218\u6597\u901F\u5EA6\uFF1A": "Battle Speed: ",
+    \u77AC\u95F4: "Instant",
+    "\u77ED\u9014\u52D8\u63A2\uFF1A\u6D3E\u51FA\u95F2\u7F6E\u4F4E\u9636\u5206\u5B50\u6216\u591A\u4F59\u526F\u672C\u6765\u6536\u96C6\u5BF9\u5E94\u65F6\u4EE3\u57FA\u7840\u8D44\u6E90\u3002": "Short Survey: Send idle low-tier cards to gather era resources.",
+    "\u4E2D\u7A0B\u91C7\u6837\uFF1A\u5B8C\u6210\u540E\u76F4\u63A5\u5E26\u56DE 1 \u5F20\u6025\u9700\u7684\u5408\u6210\u4EB2\u4EE3\u5361\uFF08\u4F18\u5148\u8865\u7F3A\u53E3\uFF09+ \u4E30\u539A\u8D44\u6E90\u3002": "Sampling Run: Brings back 1 missing parent card plus rich resources.",
+    "\u9AD8\u56DE\u62A5\u8FDC\u5F81\uFF1A\u8017\u65F6\u968F\u5361\u5305\u5C42\u7EA7\u9012\u589E\uFF0C\u5E26\u56DE 1 \u5F20\u514D\u8D39\u5361\u5305\u5238 + \u5927\u91CF\u8D44\u6E90\uFF08\u5927\u6210\u529F\u989D\u5916\u8D60\u5361\uFF09\u3002": "Deep Expedition: Duration scales with pack tier; awards a free Pack Ticket + huge resources.",
+    \u5B58\u6863\u4E0E\u504F\u597D\u8BBE\u7F6E: "Save & Preferences",
+    "\u6BCF 8 \u79D2\u81EA\u52A8\u4FDD\u5B58": "Autosaves every 8s",
+    "\u96BE\u5EA6\u4E0E\u5956\u52B1\u9010\u5C42\u98D9\u5347\uFF1AF3/F8/F9 \u7CBE\u82F1\u673A\u5236 \xB7 F5/F10 \u9996\u9886\u6389\u5238 \xB7 F8\u2013F10 \u989D\u5916\u6389\u7F3A\u53E3\u4EB2\u4EE3\u5361": "Escalating risk & rewards: Elites at F3/F8/F9 \xB7 Boss Tickets at F5/F10 \xB7 Parent cards at F8\u2013F10",
+    \u6D45\u5C42: "Shallow",
+    \u7CBE\u82F1: "Elite",
+    \u6DF1\u6E0A: "Abyss",
+    "\u534A\u7A0B Boss": "Mid-Boss",
+    \u4E2D\u6DF1\u5C42: "Deep",
+    \u9AD8\u5371: "Hazard",
+    \u5B88\u95E8\u9738\u4E3B: "Gatekeeper",
+    \u7EC8\u7109\u9876\u70B9: "Apex Boss",
+    "\u6D45\u5C42\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u673A\u5236\uFF0C\u9002\u5408\u70ED\u8EAB\u53E0\u7A81\u53D8\u3002": "Shallow predator with no special mechanic \u2014 great for warming up.",
+    "\u653B\u51FB\u7565\u589E\u7684\u7FA4\u5C45\u730E\u624B\uFF0C\u7A33\u6B65\u63A8\u8FDB\u5373\u53EF\u3002": "Slightly stronger pack hunter \u2014 push forward steadily.",
+    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\uFF08\u9700\u7206\u53D1\u538B\u5236\uFF09\u3002": "Elite: Heals 5% HP every 2 rounds (burst it down).",
+    "\u6DF1\u6E0A\u5BD2\u6D41\uFF1A\u6BCF 2 \u56DE\u5408\u51BB\u7ED3\u964D\u4F4E\u5168\u961F\u653B\u51FB -25%\u3002": "Abyss Chill: Freezes squad (-25% ATK) every 2 rounds.",
+    "\u534A\u7A0B\u9996\u9886\uFF1A\u6BCF 2 \u56DE\u5408\u6C38\u4E45\u653B\u51FB +10%\uFF0C\u901A\u5173\u6389\u5361\u5305\u5238\uFF01": "Mid-Boss: Gains +10% ATK every 2 rounds \u2014 drops a Pack Ticket!",
+    "\u5C04\u7EBF\u6E17\u900F\uFF1A\u5B9A\u671F\u65E0\u89C6\u90E8\u5206\u62A4\u76FE\u7A7F\u900F\u6253\u51FB\u5355\u4F53\u3002": "Gamma Pierce: Periodically bypasses shield on one target.",
+    "\u7194\u5CA9\u55B7\u53D1\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u9020\u6210\u707C\u70E7\u4F24\u5BB3\u3002": "Magma Surge: Scorches the entire squad every 2 rounds.",
+    "\u8346\u68D8\u7CBE\u82F1\uFF1A\u6FC0\u6012\u9012\u589E + 8% \u8346\u68D8\u53CD\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\uFF01": "Thorns Elite: Enrages + reflects 8% DMG \u2014 drops a parent card!",
+    "\u7EC8\u5C40\u5B88\u95E8\uFF1A\u7FA4\u4F53\u5D29\u7F29 + \u6C38\u4E45\u589E\u4F24\uFF0C\u901A\u5173\u6389\u7F3A\u53E3\u5361\u4E0E\u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01": "Gatekeeper: AoE collapse + enrage \u2014 drops parent card & High-Energy Mutagen!",
+    "\u5854\u9876\u9738\u4E3B\uFF1A\u7EC8\u7109\u5D29\u7F29\u6A2A\u626B\uFF0C\u767B\u9876\u72C2\u6389\u5361\u5305\u5238 + 3 \u9AD8\u80FD\u8BF1\u53D8\u5242 + \u95EA\u5149\u6982\u7387\u5361\uFF01": "Apex Boss: Drops top Pack Ticket, 3 High-Energy Mutagens & shiny-chance card!",
+    \u591A\u8C31\u5171\u9E23: "Prism Swarm",
+    "\u961F\u5185\u6BCF\u6709 1 \u79CD\u4E0D\u540C\u8C31\u7CFB\uFF0C\u5168\u961F\u4F24\u5BB3 +7%\u3002": "+7% team DMG per unique Affinity in squad.",
+    \u9876\u70B9\u72C2\u5316: "Apex Frenzy",
+    "\u6BCF\u56DE\u5408\u5168\u961F\u653B\u51FB\u9012\u589E +8%\uFF08\u6700\u591A\u53E0 8 \u5C42\uFF09\u3002": "Squad ATK ramps +8% each round (up to 8 stacks).",
+    \u57FA\u56E0\u8D85\u9891: "Gene Overdrive",
+    "\u4E3B\u52A8\u6280\u80FD\u89E6\u53D1\u52A0\u5FEB\u81F3\u6BCF 2 \u56DE\u5408 1 \u6B21\u3002": "Active skills cast every 2 rounds instead of 3.",
+    \u6D85\u69C3\u80DE\u819C: "Phoenix Membrane",
+    "\u6BCF\u5C42\u5F00\u6218\u56DE\u590D 35% \u751F\u547D\u5E76\u83B7\u5F97 15% \u62A4\u76FE\u3002": "Start each floor healing 35% HP with a 15% shield.",
+    \u666E\u901A: "Common",
+    \u7A00\u6709: "Rare",
+    \u53F2\u8BD7: "Epic",
+    \u5237\u65B0\u7A81\u53D8: "Reroll Buffs",
+    "\u4EB2\u4EE3\u7269\u79CD\u6389\u843D\uFF1A": "Parent Card Drop: ",
+    "\u7F3A\u53E3\u4EB2\u4EE3\u5361 \xD71": "Missing Parent \xD71",
+    "\u901A\u5C42\u5956\u52B1\uFF1A": "Floor Reward: ",
+    \u8FCE\u6218\u7B2C: "Fight F",
+    \u5DF2\u5237\u65B0\u7A81\u53D8\u5019\u9009: "Rerolled mutation choices",
+    \u672C\u8F6E\u7A81\u53D8\u5237\u65B0\u6B21\u6570\u5DF2\u7528\u5B8C: "No buff rerolls left this run",
+    \u5F53\u524D\u6CA1\u6709\u53EF\u5237\u65B0\u7684\u7A81\u53D8\u9009\u9879: "No buff choices to reroll right now",
+    \u5168\u670D\u603B\u699C: "Global Ranks",
+    \u67E5\u770B\u5168\u670D\u603B\u699C: "Global Ranks",
+    \u7EFC\u5408\u6F14\u5316\u79EF\u5206: "Evolution Score",
+    "\u6700\u5F3A 5 \u5361\u6218\u529B": "Top-5 Combat Power",
+    // === v11 遗留爬塔短词补全 ===
+    "\u6682\u65E0\uFF08\u901A\u5C42\u540E 3 \u9009 1\uFF09": "None (pick 1 of 3 after clearing)",
+    \u901A\u5C42\u540E: "After clear:",
+    \u5269: "left:",
+    \u9009: "pick",
+    // === v12 长周期深度扩展与反速通重平衡 ===
+    \u6F14\u5316\u6210\u957F\u4E2D\u67A2: "Evolution Growth Hub",
+    "\u91CC\u7A0B\u7891\u5956\u52B1\u300116 \u9879\u591A\u9636\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662\u4E0E\u5B87\u5B99\u5927\u574D\u7F29 \u03A9 \u8F6E\u56DE\u661F\u56FE\u5929\u8D4B": "Milestones, 16-node Gene Research Lab & Cosmic Rebirth \u03A9 talents",
+    \u603B\u89C8\u4E0E\u91CC\u7A0B\u7891: "Overview & Milestones",
+    \u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662: "Gene Research Lab",
+    \u5B87\u5B99\u5927\u574D\u7F29\u8F6E\u56DE: "Cosmic Rebirth (\u03A9)",
+    \u5E76\u884C\u7814\u7A76\u69FD: "Research Slots",
+    "\u5168\u90E8\u5206\u652F (16)": "All Branches (16)",
+    \u751F\u6001\u589E\u5E45: "Eco Output",
+    \u62BD\u5361\u53D8\u4F53: "Packs & Variants",
+    \u5408\u6210\u6D3E\u9063: "Synth & Dispatch",
+    \u8BD5\u70BC\u6DF1\u6E0A: "Trials & Abyss",
+    \u5F00\u59CB\u7814\u7A76: "Start Research",
+    "\u7814\u53D1\u4E2D\u2026": "Researching\u2026",
+    \u5DF2\u8FBE\u6EE1\u7EA7: "MAXED",
+    \u5DF2\u6EE1\u7EA7: "MAXED",
+    \u5B75\u5316\u69FD\u5DF2\u6EE1: "Incubator Full",
+    \u6F14\u5316\u5B75\u5316\u69FD: "Evolution Incubators",
+    \u7834\u58F3\u9886\u5361: "Hatch & Claim",
+    "\u5DF2\u5C31\u7EEA\uFF01": "Ready!",
+    \u4E0B\u4E00\u7EAA\u5143\u58C1\u5792: "Next Era Breakthrough Gate",
+    \u524D\u5F80\u8BD5\u70BC\u7A81\u7834: "Go to Trials",
+    \u89C9\u9192\u5347\u661F: "Awaken Star",
+    "\u89C9\u9192\u661F\u7EA7\uFF1A": "Star Level:",
+    \u53EF\u5347\u661F: "Upgradeable",
+    "488 \u56DB\u91CD\u53D8\u4F53\u56FE\u9274\u5927\u5E08": "488 Quad-Variant Codex Mastery",
+    "\u6C38\u4E45 488 \u56DB\u91CD\u53D8\u4F53": "Permanent 488 Codex",
+    "\u603B\u89C9\u9192\u661F\u7EA7 / \u6EE1\u661F": "Total Stars / 5\u2605",
+    \u8DE8\u8F6E\u56DE\u6C38\u4E45: "Permanent across Rebirth",
+    "\u6EE1\u661F\u5149\u73AF +1%": "5\u2605 Aura +1%",
+    \u65E0\u5C3D\u6DF1\u6E0A: "Endless Abyss",
+    "\u5F00\u59CB\u5E38\u89C4\u722C\u5854 (F1\u2013F10)": "Start Tower (F1\u2013F10)",
+    \u89E6\u53D1\u5927\u574D\u7F29: "Trigger Rebirth",
+    "\u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B\uFF0810 \u9879\u6C38\u4E45\u5F3A\u5316\uFF09": "Dark Matter Star Map (10 Permanent Talents)",
+    \u53EF\u7528\u6697\u7269\u8D28: "Available DM",
+    \u7D2F\u8BA1\u6697\u7269\u8D28: "Lifetime DM",
+    \u672C\u8F6E\u9884\u8BA1\u53EF\u83B7: "Pending DM",
+    "\u574D\u7F29\u5C06\u91CD\u7F6E\uFF08\u5F53\u8F6E\u8FDB\u5EA6\uFF09": "Resets on Rebirth (This Run)",
+    \u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559: "Kept Forever Across Rebirths",
+    \u79BB\u7EBF\u5B8C\u6210\u5B75\u5316: "Offline Incubations Ready",
+    \u79BB\u7EBF\u5B8C\u6210\u57FA\u56E0\u79D1\u6280: "Offline Research Completed",
+    "\u4ECA\u65E5\u539F\u4EF7\u989D\u5EA6\uFF1A": "Daily Base Quota: ",
+    "\uFF08\u5238\u4E0D\u6DA8\u4EF7\uFF09": " (tickets exempt)",
+    "\uFF08\u6B21\u65E5\u91CD\u7F6E\uFF0C\u5238\u4E0D\u6DA8\u4EF7\uFF09": " (resets daily; tickets exempt)",
+    // === v12 孵化槽 / 纪元壁垒 / 爬塔无尽深渊 ===
+    \u672A\u51FB\u8D25: "Not defeated",
+    \u5DF2\u5B8C\u6210: "Done",
+    "\u5F53\u524D\u6CA1\u6709\u5B75\u5316\u4E2D\u7684\u9AD8\u9636\u7269\u79CD\u3002\u5347\u7EA7\u300C\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u9662 \u2192 \u6052\u6E29\u5B75\u5316\u8231\u300D\u6700\u9AD8\u53EF\u6269\u81F3 4 \u69FD\u3002": "No high-stage species incubating. Upgrade Incubator Bay in Gene Research Lab for up to 4 slots.",
+    "\u98DF\u7269\u94FE\u8089\u9E3D\u722C\u5854\uFF08F1\u2013F10\uFF09 & \u{1F30C} \u65E0\u5C3D\u6DF1\u6E0A\uFF08F11\u2013F100\uFF09": "Rogue Tower (F1\u2013F10) & \u{1F30C} Endless Abyss (F11\u2013F100)",
+    "\u5E38\u89C4\u5854\u6BCF\u5C42\u6218\u80DC\u6355\u98DF\u8005\u5373\u523B\u843D\u888B\u8D44\u6E90\u4E0E\u8BF1\u53D8\u5242\uFF0C\u5E76\u53EF\u4ECE": "Each Tower floor grants instant resources & Mutagens, plus pick 1 of ",
+    "\u4E2D\u9009\u62E9 1 \u9879\u5F3A\u5316\u672C\u8F6E\u5C0F\u961F\uFF01\u901A\u5173 F10 \u89E3\u9501\u65E0\u5C3D\u6DF1\u6E0A\u6301\u7EED\u6389\u843D\u6697\u7269\u8D28 (DM)\u3002": " to boost this run! Clear F10 to unlock Endless Abyss for Dark Matter (DM).",
+    "\u8DE8\u8F6E\u56DE\u6C38\u4E45\u4FDD\u7559\uFF01": "Kept forever across Rebirths!",
+    \u603B\u79D1\u6280\u7B49\u7EA7: "Total Tech Level",
+    \u79BB\u7EBF\u81EA\u52A8\u5B8C\u6210\u5E76: "Auto-completes offline & ",
+    "\u5F53\u524D\u7814\u7A76\u69FD\u7A7A\u95F2\uFF0C\u9009\u62E9\u4E0B\u65B9\u4EFB\u610F\u79D1\u6280\u5F00\u59CB\u7814\u53D1\uFF08\u6D88\u8017 S1\u2013S9 \u591A\u9636\u8D44\u6E90\uFF09\u3002": "Research slots idle \u2014 pick any tech below (uses S1\u2013S9 resources).",
+    \u5F53\u524D\u6CA1\u6709\u591A\u4F59\u53EF\u5347\u7EA7\u9879: "No upgrades available",
+    \u8F6E\u56DE: "Rebirth",
+    \u79D1\u6280: "Tech",
+    \u7EAA\u5143: "Era",
+    \u6697\u7269\u8D28: "DM",
+    \u6EE1: "maxed",
+    "\u5956\u52B1\uFF1A": "Reward: ",
+    \u7EA7: "Lv",
+    \u69FD: "slot",
+    \u5305: " pack",
+    \u6B21: "x",
+    \u8FBE: "reach ",
+    \u7B2C: "S",
+    \u672A: "Not ",
+    // === v12 16 项基因科技名称与描述 ===
+    \u751F\u7269\u50AC\u5316\u9176: "Bio-Catalysis Enzyme",
+    "\u5168\u751F\u6001\u76D8\u4EA7\u51FA +8% / \u7EA7": "All board output +8% / Lv",
+    \u5171\u751F\u77E9\u9635\u8BBA: "Symbiotic Matrix",
+    "\u8C31\u7CFB\u56FE\u9274\u6536\u96C6\u52A0\u6210\u6BCF\u7269\u79CD\u989D\u5916 +0.4% / \u7EA7": "Affinity bonus +0.4% per species / Lv",
+    \u4F11\u7720\u4ED3\u5E93\u6FC0\u6D3B: "Deep Bench Activation",
+    "\u4ED3\u5E93\u95F2\u7F6E\u5361\u57FA\u7840\u4EA7\u51FA\u989D\u5916 +4% / \u7EA7": "Benched card output +4% / Lv",
+    \u751F\u7269\u5708\u6269\u5BB9\u7F51: "Biosphere Grid",
+    "\u751F\u6001\u76D8\u69FD\u4F4D\u4E0A\u9650 +1 / \u7EA7\uFF08\u6700\u9AD8 +2\uFF09": "Board slot cap +1 / Lv (max +2)",
+    \u914D\u989D\u534F\u5546\u534F\u8BAE: "Pack Bulk Deal",
+    "\u6BCF\u65E5\u539F\u4EF7\u8D2D\u5305\u989D\u5EA6 +1 / \u7EA7": "Daily base-price pack quota +1 / Lv",
+    \u53D8\u4F53\u84B8\u998F\u8403\u53D6: "Mutagen Distillation",
+    "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387\u989D\u5916 +12% / \u7EA7": "Pack & craft variant odds +12% / Lv",
+    \u661F\u6838\u953B\u9020\u7089: "Star Core Forge",
+    "\u89C9\u9192\u5347\u661F\u8D44\u6E90\u6D88\u8017 -6% / \u7EA7\uFF08\u4E0A\u9650 -30%\uFF09": "Star-up resource cost -6% / Lv (max -30%)",
+    \u56DB\u91CD\u56FE\u9274\u6863\u6848: "Quad-Codex Archive",
+    "\u6BCF\u6863 488 \u56FE\u9274\u5927\u5E08\u989D\u5916 +1% \u4EA7\u51FA / \u7EA7": "Each 488 Codex tier +1% extra output / Lv",
+    \u6052\u6E29\u5B75\u5316\u8231: "Incubator Bay",
+    "Lv.1/Lv.3 \u5404\u6269\u5BB9 +1 \u4E2A\u6F14\u5316\u5B75\u5316\u69FD": "+1 Incubator slot at Lv.1 and Lv.3",
+    \u70ED\u573A\u50AC\u5316\u52A0\u901F: "Thermal Accelerator",
+    "\u6F14\u5316\u5B75\u5316\u901F\u5EA6 +12% / \u7EA7": "Incubation speed +12% / Lv",
+    \u6F14\u5316\u6D3E\u9063\u4FE1\u6807: "Dispatch Beacon",
+    "\u5168\u6D3E\u9063\u961F\u4F0D\u901F\u5EA6 +10% / \u7EA7": "All expedition speed +10% / Lv",
+    \u5E76\u884C\u57FA\u56E0\u5B9E\u9A8C\u5BA4: "Parallel Gene Lab",
+    "\u89E3\u9501\u7B2C 2 \u4E2A\u5E76\u53D1\u57FA\u56E0\u79D1\u6280\u7814\u7A76\u69FD": "Unlock 2nd parallel research slot",
+    \u63A0\u98DF\u8005\u57FA\u56E0\u6BB5: "Predator Genes",
+    "\u8BD5\u70BC\u5168\u5458\u653B\u51FB +10% / \u7EA7": "Trial squad ATK +10% / Lv",
+    \u7532\u58F3\u6297\u538B\u5C42: "Chitin Armor",
+    "\u8BD5\u70BC\u5168\u5458\u751F\u547D +12% / \u7EA7": "Trial squad HP +12% / Lv",
+    \u6DF1\u6E0A\u538B\u5236\u534F\u8BAE: "Abyss Protocol",
+    "\u65E0\u5C3D\u6DF1\u6E0A (F11+) \u989D\u5916\u4F24\u5BB3 +10% / \u7EA7": "Endless Abyss (F11+) bonus DMG +10% / Lv",
+    \u5947\u70B9\u89C2\u6D4B\u900F\u955C: "Singularity Lens",
+    "\u5347\u661F\u989D\u5916\u4EA7\u51FA\u52A0\u6210 +5% / \u7EA7\uFF08\u4E0A\u9650 +15%\uFF09": "Star-up extra output +5% / Lv (max +15%)",
+    // === v12 宇宙大坍缩轮回说明与 10 项暗物质星图天赋 ===
+    "1\u20139 \u9636\u8D44\u6E90\uFF08\u5F00\u5C40\u4EAB\u300C\u521B\u4E16\u4F59\u706B\u300D\u542F\u52A8\u91D1\uFF09": "S1\u2013S9 resources (Genesis Spark starter kept)",
+    "\u666E\u901A\u5361\u724C\u6301\u6709\u6570\u91CF\u3001\u751F\u6001\u76D8\u4E0E\u5C0F\u961F\u90E8\u7F72": "Normal card counts, Board & Trial squad",
+    "\u8FDB\u884C\u4E2D\u7684\u5B75\u5316/\u6D3E\u9063\u3001\u91CC\u7A0B\u7891\u4E0E\u5F53\u65E5\u8D2D\u5305\u6B21\u6570": "Active incubators/expeditions, milestones & daily buy counts",
+    "\u5168\u90E8 16 \u9879\u57FA\u56E0\u79D1\u6280\u7B49\u7EA7 & 10 \u9879\u6697\u7269\u8D28\u661F\u56FE\u5929\u8D4B": "All 16 Gene Tech levels & 10 Dark Matter talents",
+    "\u5168\u90E8\u5361\u724C\u89C9\u9192\u661F\u7EA7\uFF081\u2605\u20135\u2605\uFF09\u4E0E 488 \u6C38\u4E45\u53D8\u4F53\u56FE\u9274": "All card Star levels (1\u2605\u20135\u2605) & 488 permanent Codex",
+    "8 \u5927\u706D\u7EDD Boss \u9996\u901A\u9057\u7269\u3001\u6210\u5C31\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238": "All 8 Boss Relics, Badges, Mutagens & Pack Tickets",
+    \u5B87\u5B99\u80FD\u6D41: "Cosmic Output",
+    "\u5168\u751F\u6001\u76D8\u4EA7\u51FA\u6C38\u4E45 +20% / \u7EA7": "Permanent board output +20% / Lv",
+    \u91CF\u5B50\u53D8\u4F53\u5F8B: "Quantum Variant Resonance",
+    "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387\u6C38\u4E45 +18% / \u7EA7": "Permanent variant odds +18% / Lv",
+    \u65F6\u7A7A\u5B75\u5316\u573A: "Chrono Incubator",
+    "\u5B75\u5316\u901F\u5EA6 +10%/\u7EA7\uFF1BLv.3 \u6C38\u4E45 +1 \u5B75\u5316\u69FD": "Incubation speed +10%/Lv; +1 slot at Lv.3",
+    \u661F\u73AF\u751F\u6001\u5E26: "Expanded Biosphere",
+    "\u751F\u6001\u76D8\u5BB9\u91CF\u6C38\u4E45 +1 / \u7EA7\uFF08\u6700\u9AD8 +3\uFF09": "Permanent board cap +1 / Lv (max +3)",
+    \u66F2\u7387\u8FDC\u5F81\u961F: "Warp Expedition",
+    "\u6D3E\u9063\u901F\u5EA6 +15%/\u7EA7\uFF1BLv.3 \u6C38\u4E45\u89E3\u9501\u7B2C 4 \u59D4\u6258\u69FD": "Dispatch speed +15%/Lv; 4th slot at Lv.3",
+    \u521B\u4E16\u4F59\u706B: "Genesis Spark",
+    "\u6BCF\u6B21\u8F6E\u56DE\u5F00\u5C40\u5373\u8D60 400\xD7\u7B49\u7EA7 RNA + 1\xD7\u7B49\u7EA7 \u6C64\u5238": "Start each run with 400\xD7Lv RNA + Lv Soup Tickets",
+    \u661F\u8FB0\u6218\u9B42: "Apex Combat Spirit",
+    "\u8BD5\u70BC\u4E0E\u6DF1\u6E0A\u5168\u5458\u653B\u8840\u6C38\u4E45 +15% / \u7EA7": "Permanent Trial & Abyss ATK/HP +15% / Lv",
+    \u71B5\u51CF\u5408\u6210\u5B66: "Entropy Synth Mastery",
+    "\u5408\u6210\u8D44\u6E90\u8017\u6750\u6C38\u4E45 -3% / \u7EA7\uFF08\u4E0E\u7194\u706B/\u9057\u7269\u5C01\u9876\uFF09": "Permanent synth cost -3%/Lv (capped)",
+    \u6697\u7269\u8D28\u8679\u5438: "Dark Matter Harvest",
+    "\u8F6E\u56DE\u4E0E\u6DF1\u6E0A\u6697\u7269\u8D28\u6536\u76CA +15% / \u7EA7": "Rebirth & Abyss DM gain +15% / Lv",
+    \u6C38\u6052\u4F11\u7720\u8231: "Eternal Offline Pod",
+    "\u79BB\u7EBF\u6302\u673A\u4E0A\u9650\u6C38\u4E45 +6 \u5C0F\u65F6 / \u7EA7": "Offline cap +6h / Lv",
+    \u5347\u7EA7: "Upgrade",
+    // === v13/v14 清除最后 4 处 EN 拼接碎片 ===
+    "\u4E0B\u4E00\u6863\u76EE\u6807\uFF1A": "Next milestone: ",
+    "\uFF08\u5956\u52B1\uFF1A": " (Reward: ",
+    \u5347\u661F: "Stars",
+    \u6C38\u4E45\u56FE\u9274: "Perm Codex",
+    \u6700\u5F3A\u6218\u529B: "Top Power",
+    \u6700\u9AD8\u5C42: "Best Floor",
+    "\xB7 \u{1F30C} \u8F6E\u56DE": "\xB7 \u{1F30C} Rebirth",
+    "\xB7 \u{1F52C} \u79D1\u6280": "\xB7 \u{1F52C} Tech",
+    "\xB7 \u2B50 \u5347\u661F": "\xB7 \u2B50 Stars",
+    "\xB7 \u{1F4DA} \u6C38\u4E45\u56FE\u9274": "\xB7 \u{1F4DA} Perm Codex",
+    "\xB7 \u2694\uFE0F \u6700\u5F3A\u6218\u529B": "\xB7 \u2694\uFE0F Top Power",
+    "\xB7 \u{1F5FC} \u6700\u9AD8\u5C42": "\xB7 \u{1F5FC} Best Floor",
+    \u540E\u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: " to collapse for ",
+    \u4E5F\u63D0\u4F9B\u88AB\u52A8: " also boosts ",
+    "\uFF0C\u6BCF\u9897\u672A\u82B1\u8D39": ". Unspent ",
+    "\u589E\u76CA\uFF08\u5F53\u524D": " (+",
+    \u8FBE\u5230: "Reach ",
+    \u53EF\u4E3B\u52A8\u574D\u7F29\u5B87\u5B99\u6362\u53D6: "collapse for ",
+    \u771F\u6838\u5361\u5305\u5238: "Eukaryote Pack Ticket",
+    // === v16 跨端云账号与存档同步 ===
+    "\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u5DF2\u542F\u7528 \xB7 \u7535\u8111\u624B\u673A\u901A\u7528": "Cloud account sync enabled \xB7 Works on PC & mobile",
+    "\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09": "Password (6+ chars, salted PBKDF2 hash in cloud)",
+    "\u6B63\u5728\u767B\u5F55\u2026": "Signing in\u2026",
+    "\u6B63\u5728\u6CE8\u518C\u2026": "Creating account\u2026",
+    "\u6B63\u5728\u4E0A\u4F20\u2026": "Uploading\u2026",
+    "\u6B63\u5728\u62C9\u53D6\u2026": "Pulling\u2026",
+    "\u2601\uFE0F \u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF": "\u2601\uFE0F Upload to Cloud",
+    "\u2B07\uFE0F \u62C9\u53D6\u4E91\u7AEF\u5B58\u6863": "\u2B07\uFE0F Pull Cloud Save",
+    \u5DF2\u8FDE\u63A5\u4E91\u7AEF\u5B58\u6863: "Cloud save connected",
+    "\u6700\u8FD1\u4E91\u7AEF\u540C\u6B65\uFF1A": "Last cloud sync: ",
+    "\u4F5C\u4E3A\u79BB\u7EBF\u53CC\u91CD\u5907\u4EFD\uFF1A\u590D\u5236\u53E3\u4EE4\u5230\u624B\u673A\u6216\u53E6\u4E00\u53F0\u7535\u8111\u5BFC\u5165\uFF0C\u4E5F\u53EF\u5B8C\u6574\u5E26\u8D70\u5F53\u524D\u8D26\u53F7\u7684\u5361\u724C\u3001\u8D44\u6E90\u3001\u4FDD\u5E95\u4E0E\u91CC\u7A0B\u7891\u8FDB\u5EA6\u3002": "Offline backup: copy this code to migrate or back up cards, resources, pity & milestones.",
+    "\u4E91\u7AEF\u672A\u627E\u5230\u8BE5\u8D26\u53F7\uFF1A\u82E5\u8FD9\u662F\u6B64\u524D\u5728\u7535\u8111\u4E0A\u6CE8\u518C\u7684\u65E7\u672C\u5730\u8D26\u53F7\uFF0C\u8BF7\u5148\u5728\u539F\u7535\u8111\u5237\u65B0\u4E00\u6B21\u6E38\u620F\u9875\u9762\u5373\u53EF\u81EA\u52A8\u540C\u6B65\u4E0A\u4E91\uFF0C\u7136\u540E\u56DE\u624B\u673A\u76F4\u63A5\u767B\u5F55\uFF1B\u65B0\u73A9\u5BB6\u8BF7\u5207\u6362\u300C\u6CE8\u518C\u65B0\u8D26\u53F7\u300D\u3002": "Account not found in cloud. If created locally on PC earlier, refresh the game once on that PC to auto-sync it to the cloud, then sign in here. New players can register.",
+    "\u5BC6\u7801\u8FDE\u7EED\u9519\u8BEF\u8FC7\u591A\uFF0C\u8BF7 5 \u5206\u949F\u540E\u518D\u8BD5": "Too many failed attempts. Please wait 5 minutes.",
+    "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7": "Session expired. Please sign in again.",
+    "\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u5B89\u5168\u4FDD\u7559\uFF09": "Session expired. Please sign in again (local progress preserved).",
+    "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF\uFF08\u672C\u5730\u8FDB\u5EA6\u5DF2\u4FDD\u7559\uFF09": "This account signed in on another device, so this device was signed out (local progress kept).",
+    "\u8BE5\u8D26\u53F7\u5DF2\u5728\u5176\u4ED6\u8BBE\u5907\u767B\u5F55\uFF0C\u5F53\u524D\u8BBE\u5907\u5DF2\u4E0B\u7EBF": "This account signed in on another device, so this device was signed out.",
+    \u5B58\u6863\u4F53\u79EF\u8D85\u51FA\u4E91\u7AEF\u4E0A\u9650: "Save exceeds cloud size limit.",
+    "\u7F51\u7EDC\u6216\u670D\u52A1\u6682\u65F6\u7E41\u5FD9\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5": "Network or service busy. Please try again.",
+    "\u2601\uFE0F \u5DF2\u6210\u529F\u4E0A\u4F20\u6700\u65B0\u8FDB\u5EA6\u81F3\u4E91\u7AEF\uFF01": "\u2601\uFE0F Latest progress uploaded to cloud!",
+    "\u4E0A\u4F20\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5": "Upload failed. Please retry.",
+    "\u2601\uFE0F \u5DF2\u62C9\u53D6\u5E76\u52A0\u8F7D\u6700\u65B0\u4E91\u7AEF\u5B58\u6863\uFF01": "\u2601\uFE0F Latest cloud save loaded!",
+    "\u4E91\u7AEF\u6682\u65E0\u5B58\u6863\uFF0C\u53EF\u5148\u70B9\u51FB\u300C\u7ACB\u5373\u4E0A\u4F20\u4E91\u7AEF\u300D": "No cloud save yet. Click Upload to Cloud first.",
+    "\u62C9\u53D6\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5": "Pull failed. Please retry.",
+    "\uFF08\u5DF2\u540C\u6B65\u4E91\u7AEF\u5B58\u6863\uFF09": " (cloud save synced)",
+    "\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Newer progress found on another device \u2014 synced latest cloud save.",
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u73B0\u5728\u53EF\u5728\u624B\u673A/\u5176\u4ED6\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\uFF01": "\u2601\uFE0F Legacy local account auto-migrated to cloud! You can now sign in on mobile/other devices.",
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u5C06\u672C\u673A\u65E7\u8D26\u53F7\u540C\u6B65\u4E0A\u4E91\uFF0C\u5176\u4ED6\u8BBE\u5907\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u767B\u5F55": "\u2601\uFE0F Legacy local account auto-migrated to cloud.",
+    "\u2601\uFE0F \u5DF2\u4ECE\u4E91\u7AEF\u8D26\u53F7\u540C\u6B65\u6700\u65B0\u8FDB\u5EA6": "\u2601\uFE0F Synced latest progress from cloud account.",
+    "\u2601\uFE0F \u5DF2\u81EA\u52A8\u540C\u6B65\u5176\u4ED6\u8BBE\u5907\u7684\u6700\u65B0\u4E91\u7AEF\u5B58\u6863": "\u2601\uFE0F Auto-synced newer cloud save from another device.",
+    // === v17 自研确认弹窗 & 再来一包阶梯价 & 稀有变体保护 ===
+    \u8BF7\u786E\u8BA4\u64CD\u4F5C: "Confirm Action",
+    \u786E\u8BA4\u7EE7\u7EED: "Confirm",
+    \u514D\u8D39\u518D\u6765\u4E00\u5305: "Open Another Free",
+    "\u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3\uFF0C\u5DF2\u4E2D\u6B62\u5408\u6210\u4EE5\u4FDD\u62A4\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u53D8\u4F53": "Not enough Common copies \u2014 cancelled to protect rare variants.",
+    "\u786E\u8BA4\u53EC\u56DE\u59D4\u6258\uFF1F": "Recall Expedition?",
+    "\u5C06\u653E\u5F03\u672C\u6B21\u59D4\u6258\u8FDB\u5EA6\u4E0E\u5956\u52B1\uFF0C\u5E76\u7ACB\u5373\u91CA\u653E\u9501\u5B9A\u7684\u5361\u724C\u3002": "This forfeits current progress/rewards and unlocks all assigned cards.",
+    \u786E\u8BA4\u53EC\u56DE: "Recall",
+    "\u26A0\uFE0F \u666E\u901A\u5361\u6570\u91CF\u4E0D\u8DB3": "\u26A0\uFE0F Not Enough Common Copies",
+    "\u6B64\u6B21\u5408\u6210\u5C06\u6D88\u8017\u7A00\u6709\u53D8\u4F53\uFF08\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\uFF09\uFF0C\u540C\u65F6\u4F1A\u5927\u5E45\u63D0\u9AD8\u8FDB\u5316\u4EA7\u7269\u7684\u53D8\u4F53\u6982\u7387\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F": "Evolving will consume rare variants (Shiny/Mutant/Primal), greatly boosting output variant odds. Continue?",
+    \u786E\u8BA4\u6D88\u8017\u5E76\u5408\u6210: "Consume & Evolve",
+    "\u786E\u8BA4\u6279\u91CF\u63D0\u7EAF\u591A\u4F59\u666E\u901A\u5361\uFF1F": "Recycle Surplus Common Cards?",
+    \u5DF2\u81EA\u52A8\u4FDD\u7559\u4EA7\u51FA\u4EFD\u6570\u4E0E\u4E0B\u6E38\u5408\u6210\u6240\u9700\u5F20\u6570: "Active board copies and recipe demands are protected",
+    "\u7EDD\u4E0D\u6D88\u8017\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53": "Never consumes Shiny / Mutant / Primal variants",
+    \u786E\u8BA4\u63D0\u7EAF: "Recycle",
+    "\u{1F30C} \u786E\u8BA4\u89E6\u53D1\u300C\u5B87\u5B99\u5927\u574D\u7F29\u300D\uFF1F": "\u{1F30C} Trigger Cosmic Rebirth?",
+    "\u6C38\u4E45\u4FDD\u7559\u5168\u90E8\u79D1\u6280\u3001\u661F\u7EA7\u3001488 \u6C38\u4E45\u56FE\u9274\u3001\u9057\u7269\u3001\u5FBD\u7AE0\u3001\u8BF1\u53D8\u5242\u4E0E\u5361\u5305\u5238": "Keeps all Tech, Stars, 488 Codex, Relics, Badges, Mutagens & Tickets",
+    "\u91CD\u7F6E\u5F53\u524D\u8F6E\u6B21\u8D44\u6E90\u3001\u666E\u901A\u5361\u5E93\u5B58\u3001\u751F\u6001\u76D8\u4E0E\u5E38\u89C4\u91CC\u7A0B\u7891": "Resets current run resources, normal copies, board & milestones",
+    \u786E\u8BA4\u8F6E\u56DE: "Rebirth",
+    "\u26A0\uFE0F \u786E\u5B9A\u91CD\u7F6E\u5F53\u524D\u5B58\u6863\uFF1F": "\u26A0\uFE0F Reset Current Save?",
+    "\u5C06\u6E05\u7A7A\u5F53\u524D\u8D26\u53F7/\u6E38\u5BA2\u7684\u5168\u90E8\u5361\u724C\u3001\u8D44\u6E90\u548C\u7EDF\u8BA1\u8FDB\u5EA6\u91CD\u65B0\u5F00\u59CB\uFF0C\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\uFF01": "This permanently wipes all cards, resources and progress for this save!",
+    \u786E\u8BA4\u6E05\u7A7A\u91CD\u7F6E: "Reset Save",
+    // === v19 服务端验真权威榜单与防篡改 ===
+    "\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u4E91\u7AEF\u5DF2\u62D2\u7EDD\u540C\u6B65\uFF08\u5982\u9700\u6062\u590D\u4E0A\u699C\u8BF7\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\uFF09": "Abnormal save values detected \u2014 cloud sync rejected (reset save and play normally to rejoin rankings).",
+    "\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863": "\u26A0\uFE0F Abnormal save values detected \u2014 cannot sync to cloud or leaderboards. Reset save to rejoin.",
+    "\u68C0\u6D4B\u5230\u672C\u5730\u5B58\u6863\u88AB\u4FEE\u6539\uFF0C\u5DF2\u81EA\u52A8\u6062\u590D\u4E91\u7AEF\u5B58\u6863": "Local save tampering detected \u2014 restored verified cloud save.",
+    "\u{1F6E1}\uFE0F \u4E91\u7AEF\u8D26\u53F7\u5B89\u5168\u540C\u6B65": "\u{1F6E1}\uFE0F Verified Cloud Sync",
+    "\u5DF2\u542F\u7528\u4E91\u7AEF\u8D26\u53F7\u81EA\u52A8\u540C\u6B65\uFF08\u5355\u8D26\u53F7\u9650\u4E00\u53F0\u8BBE\u5907\u540C\u65F6\u5728\u7EBF\uFF0C\u6362\u8BBE\u5907\u76F4\u63A5\u767B\u5F55\u540C\u8D26\u53F7\u5373\u53EF\uFF09\u3002\u4E3A\u4FDD\u969C\u5168\u670D\u6392\u884C\u699C\u516C\u5E73\uFF0C\u7EBF\u4E0A\u5DF2\u5173\u95ED\u660E\u6587\u53E3\u4EE4\u5BFC\u5165\uFF0C\u4EC5\u4FDD\u7559\u4EE5\u4E0B\u53EA\u8BFB\u5907\u4EFD\u5BFC\u51FA\uFF1A": "Automatic cloud sync enabled (1 active device per account; signing in elsewhere signs out the previous device). Plaintext import is disabled online to keep leaderboards fair \u2014 read-only backup export only:",
+    \u590D\u5236\u53EA\u8BFB\u5907\u4EFD\u53E3\u4EE4: "Copy Read-Only Backup Code",
+    // === v20 S1 新赛季 / 强制登录 / 谷歌互通 / 公告 ===
+    "S1 \u65B0\u8D5B\u5B63\u5DF2\u5F00\u542F\uFF0C\u8BF7\u5237\u65B0\u5E76\u91CD\u65B0\u767B\u5F55": "Season 1 has begun \u2014 please refresh and sign in again.",
+    "\u8BF7\u5148\u5B8C\u6210 Google \u8D26\u53F7\u6388\u6743\u540E\u518D\u8BD5": "Please authorize with Google first.",
+    "\u8BE5 Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6\u6E38\u620F\u8D26\u53F7": "This Google account is already linked to another player account.",
+    "\u5F53\u524D\u6E38\u620F\u8D26\u53F7\u5DF2\u7ED1\u5B9A\u5176\u4ED6 Google \u8D26\u53F7": "This account is already linked to another Google account.",
+    \u5F53\u524D\u8D26\u53F7\u5DF2\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801: "This account already has a username and password.",
+    "\u8D26\u53F7\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u6CE8\u518C\u6216\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Account not found. Please register or sign in with Google.",
+    \u516C\u544A: "Notice",
+    \u67E5\u770B\u8BE6\u60C5: "Details",
+    \u6536\u8D77: "Dismiss",
+    \u5168\u670D\u516C\u544A: "Announcement",
+    \u6211\u77E5\u9053\u4E86: "Got It",
+    "S1 \u516C\u5E73\u65B0\u8D5B\u5B63": "Season 1 Fair Launch",
+    \u767B\u5F55\u8D26\u53F7: "Sign In",
+    "\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55": "Continue with Google",
+    \u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801: "Or use username & password",
+    \u767B\u5F55\u8FDB\u5165\u6E38\u620F: "Sign In & Play",
+    \u521B\u5EFA\u8D26\u53F7\u5E76\u8FDB\u5165\u6E38\u620F: "Create Account & Play",
+    "\u4EC5\u9650\u6CE8\u518C\u8D26\u53F7\u6E38\u73A9\uFF08\u5DF2\u5173\u95ED\u6E38\u5BA2\u8BD5\u73A9\u4E0E\u672C\u5730\u5B58\u6863\uFF09\xB7 \u8FDB\u5EA6\u5168\u670D\u52A1\u7AEF\u5B9E\u65F6\u6258\u7BA1 \xB7 \u5355\u8D26\u53F7\u540C\u65F6\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF": "Account required (no guest mode or local saves) \xB7 Server-verified cloud progress \xB7 1 active device per account",
+    \u9000\u51FA\u767B\u5F55: "Sign Out",
+    \u5DF2\u9000\u51FA\u767B\u5F55: "Signed out.",
+    "\u7ED1\u5B9A Google \u8D26\u53F7\uFF08\u4E92\u901A\u5171\u4EAB\u8FDB\u5EA6\uFF09": "Link Google Account (Shared Progress)",
+    "\u5DF2\u7ED1\u5B9A Google \u8D26\u53F7": "Google Account Linked",
+    "\u8865\u5145\u8BBE\u7F6E\u7528\u6237\u540D\u4E0E\u5BC6\u7801\uFF08\u8D26\u53F7\u5BC6\u7801\u767B\u5F55\u4E92\u901A\uFF09": "Add Username & Password (Shared Login)",
+    \u7ED1\u5B9A\u7528\u6237\u540D\u4E0E\u5BC6\u7801: "Link Username & Password",
+    "Google \u767B\u5F55\u4E92\u901A\u5C06\u5728\u7AD9\u70B9\u5B8C\u6210 OAuth \u914D\u7F6E\u540E\u81EA\u52A8\u5F00\u542F": "Google Sign-In linking activates automatically once site OAuth is configured.",
+    "Google \u8D26\u53F7\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002": "Google account linked! Both logins now share the same progress.",
+    "\u7528\u6237\u540D\u4E0E\u5BC6\u7801\u5DF2\u7ED1\u5B9A\uFF01\u73B0\u5728\u4E24\u79CD\u65B9\u5F0F\u5171\u4EAB\u540C\u4E00\u5957\u8FDB\u5EA6\u3002": "Username & password linked! Both logins now share the same progress.",
+    \u6218\u6597\u504F\u597D\u4E0E\u5B9E\u65F6\u4E91\u7AEF\u72B6\u6001: "Battle Preferences & Live Cloud Status",
+    "\u8FDB\u5EA6\u7531\u670D\u52A1\u7AEF\u5B9E\u65F6\u9759\u9ED8\u6258\u7BA1\uFF0C\u5DF2\u5168\u9762\u79FB\u9664\u672C\u5730\u5B58\u6863\u4E0E\u624B\u52A8\u5BFC\u5165\u5BFC\u51FA\uFF08\u5355\u8D26\u53F7\u540C\u65F6\u4EC5\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF\uFF09\u3002": "Progress is stored silently on our server. Local saves and manual import/export are disabled (1 active device per account).",
+    \u7BA1\u7406\u8D26\u53F7: "Manage Account",
+    "\u7528\u5238\u5F00 10 \u5305": "Open 10 (Tickets)",
+    "\u{1F381} S1 \u65B0\u8D5B\u5B63\u8865\u507F\u5DF2\u5230\u8D26": "\u{1F381} Season 1 Compensation Delivered",
+    "\u5DF2\u4E3A\u4F60\u53D1\u653E\u3010\u591A\u7EC6\u80DE\u5361\u5305\u5238 \xD7100\u3011\uFF0C\u524D\u5F80\u300C\u5F00\u5361\u5305\u300D\u5373\u53EF\u5355\u62BD\u6216\u4E00\u952E\u5341\u8FDE\u4F7F\u7528\uFF01": "100x Multicellular Pack Tickets are ready in Packs \u2014 open 1 or 10 at a time!",
+    \u524D\u5F80\u5F00\u5305\u4F7F\u7528: "Open Packs",
+    "\u6B63\u5728\u540C\u6B65\u4E91\u7AEF\u8FDB\u5EA6\u2026": "Syncing cloud progress\u2026",
+    "\u5DF2\u540C\u6B65\u81F3 S1 \u4E91\u7AEF": "Synced to S1 Cloud",
+    \u4E91\u7AEF\u8FDE\u63A5\u4E2D: "Connecting to Cloud",
+    "\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026": "Redirecting to Google Sign-In\u2026",
+    "Google \u8D26\u53F7\u5DF2\u6388\u6743\uFF01\u6B63\u5728\u81EA\u52A8\u540C\u6B65\u2026": "Google authorized \u2014 signing you in\u2026",
+    "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u5019\u7247\u523B\u518D\u8BD5": "Too many rapid actions \u2014 please try again in a moment.",
+    "\u65E7\u7248\u5B58\u6863\u540C\u6B65\u5DF2\u505C\u7528\uFF0C\u8BF7\u5237\u65B0\u9875\u9762\u4F7F\u7528\u6700\u65B0\u7248\u672C": "Legacy save sync has been retired \u2014 please refresh to use the latest version.",
+    "\u2601\uFE0F \u670D\u52A1\u7AEF\u5DF2\u540C\u6B65\u6700\u65B0\u72B6\u6001": "\u2601\uFE0F Synced latest state from server",
+    "\u6B63\u5728\u540C\u6B65\u670D\u52A1\u7AEF\u72B6\u6001\u2026": "Syncing with server\u2026"
+  };
+
+  // i18n.js
+  var LANG_STORAGE_KEY = "evolve_cards_lang_v1";
+  function detectLang() {
+    try {
+      let ql = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+      if (ql === "en" || ql === "zh" || ql === "zh-cn") return ql.startsWith("zh") ? "zh" : "en";
+      let dl = (document.getElementById("evolveGameRoot")?.dataset?.lang || "").toLowerCase();
+      if (dl === "en" || dl === "zh" || dl === "zh-cn") return dl.startsWith("zh") ? "zh" : "en";
+      let htmlLang = (document.documentElement.lang || "").toLowerCase();
+      if (htmlLang.startsWith("zh")) return "zh";
+      if (htmlLang.startsWith("en")) return "en";
+      let saved = (localStorage.getItem(LANG_STORAGE_KEY) || "").toLowerCase();
+      if (saved === "en" || saved === "zh") return saved;
+    } catch {
+    }
+    return "en";
+  }
+  var currentLang = "zh", exactMap = /* @__PURE__ */ new Map(), phraseEntries = [], cardNameMap = /* @__PURE__ */ new Map(), trCache = /* @__PURE__ */ new Map(), PHRASES = {
+    // === 开卡包页完整句式（防拆节点与短词误伤） ===
+    "\u7B2C 1 \u6B65\uFF1A\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D": "Step 1: Tear open your free Primordial Soup Pack",
+    "\u83B7\u5F97\u6700\u521D 5 \u5F20\u5316\u5B66\u5206\u5B50\u5361\u5E76\u5F00\u59CB\u6BCF\u79D2\u81EA\u52A8\u4EA7\u51FA RNA\uFF0C\u540E\u7EED\u5361\u5305\u548C\u8FDB\u5316\u9636\u6BB5\u4F1A\u968F\u6536\u96C6\u9010\u6B65\u89E3\u9501\u3002": "Pull your first 5 prebiotic molecules to start generating RNA/s and unlock higher packs and evolution tiers.",
+    \u7ACB\u5373\u53BB\u5F00\u9996\u5305: "Open First Pack",
+    \u91CC\u7A0B\u7891\u5956\u52B1: "Milestone Reward",
+    \u521D\u6B21\u63A2\u7D22: "First Discovery",
+    "\u5F00\u542F\u7B2C 1 \u4E2A\u6F14\u5316\u5361\u5305": "Open your 1st evolution pack",
+    \u5168\u90E8\u91CC\u7A0B\u7891: "All Milestones",
+    "\u6B22\u8FCE\u6765\u5230\u539F\u59CB\u6D77\u6D0B\uFF01\u5148\u6495\u5F00\u514D\u8D39\u7684\u300C\u539F\u59CB\u6C64\u5361\u5305\u300D\u83B7\u53D6\u7B2C\u4E00\u6279\u5206\u5B50\u5361\u5427": "Welcome to the primordial ocean! Tear open your free Primordial Soup Pack to collect your first molecules.",
+    "1\u20136 \u9636\u53EF\u901A\u8FC7\u5361\u5305\u9010\u9636\u89E3\u9501\u83B7\u53D6\uFF1B7\u201310 \u9636\uFF08\u667A\u6167\u90E8\u843D \u2192 \u5947\u70B9\uFF09\u4EC5\u80FD\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u89E3\u9501\u3002": "Stages 1\u20136 drop from progressively unlocked packs; Stages 7\u201310 (Tribe \u2192 Singularity) are craft-only.",
+    "\u50AC\u5316\u539F\u59CB\u6C64 +1 RNA": "Catalyze Soup +1 RNA",
+    \u6F14\u5316\u5361\u5305\u5546\u5E97: "Evolution Pack Shop",
+    "\u5361\u5305\u9700\u6309\u6F14\u5316\u9636\u6BB5\u9010\u4E00\u89E3\u9501\uFF1B\u4EF7\u683C\u4E0E\u4EA7\u51FA\u66F2\u7EBF\u5DF2\u8C03\u4F18\uFF0C\u5F62\u6210\u7A33\u5B9A\u7684\u6302\u673A \u2192 \u5F00\u5305 \u2192 \u8FDB\u5316\u95ED\u73AF": "Packs unlock stage by stage with tuned production and crafting loops.",
+    "\u67E5\u770B\u5B8C\u6574 S10 \u83B7\u53D6\u6D41\u7A0B": "View Full S10 Roadmap",
+    "\u6311\u6218\u300C\u6F14\u5316\u8BD5\u70BC\u300D\u53EF\u8D62\u53D6\u6C38\u4E45\u57FA\u56E0\u9057\u7269\u4E0E\u5B9A\u5411\u8BF1\u53D8\u5242\uFF0C\u5F00\u5361\u5305\u65F6\u5B9A\u5411\u63D0\u9AD8\u76EE\u6807\u8C31\u7CFB\u6216\u95EA\u5149/\u53D8\u5F02\u51FA\u7387\u3002": "Conquer Extinction Trials for permanent relics and targeted mutagens that boost pack affinity or variant odds.",
+    "\u524D\u5F80\u6F14\u5316\u8BD5\u70BC \u2192": "Go to Trials \u2192",
+    "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305": "Prebiotic chemical soup \u2014 1 free pack every 4 hours.",
+    "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD": "Prokaryote era boom with higher R / SR drop rates.",
+    "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7": "Organelle revolution \u2014 last card guaranteed R or higher.",
+    "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD": "Multicellular synergy \u2014 last card guaranteed SR+, rare LR drops.",
+    "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01": "Cambrian explosion \u2014 last card SSR+, guaranteed LR within 30 packs!",
+    "\u6536\u96C6 6 \u79CD\u539F\u59CB\u6C64\u5206\u5B50\uFF08\u6216\u89E3\u9501\u4EFB\u610F\u7B2C 2 \u9636\u5361\uFF09\u540E\u5F00\u653E": "Collect 6 Soup molecules (or any Stage 2 card) to unlock",
+    "\u5148\u901A\u8FC7\u539F\u6838\u5361\u5305\u6216\u5408\u6210\u83B7\u5F97\u4EFB\u610F\u7B2C 2 \u9636\u300C\u539F\u6838\u7EC6\u80DE\u300D\u4EA7\u51FA DNA": "Obtain any Stage 2 Prokaryote card to produce DNA",
+    "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 3 \u9636\u300C\u771F\u6838\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA ATP": "Obtain any Stage 3 Eukaryote card to produce ATP",
+    "\u5148\u83B7\u5F97\u4EFB\u610F\u7B2C 4 \u9636\u300C\u591A\u7EC6\u80DE\u300D\u5F00\u59CB\u4EA7\u51FA\u751F\u7269\u8D28": "Obtain any Stage 4 Multicell card to produce Biomass",
+    \u83B7\u53D6\u8DEF\u7EBF: "How to Unlock",
+    "\u5C55\u5F00\u5168\u90E8 9 \u79CD\u8D44\u6E90": "Show all 9 resources",
+    \u6536\u8D77\u8D44\u6E90: "Hide resources",
+    \u5C55\u5F00\u5168\u90E8: "Show all",
+    \u79CD\u8D44\u6E90: " resources",
+    "\u5F20/\u5305": " cards/pack",
+    \u5DF2\u5C31\u7EEA: "Ready",
+    \u7ACB\u5373\u901F\u5F00: "Quick Open",
+    \u7EAF\u6587\u5B57\u901F\u5F00: "Text Quick Open",
+    \u514D\u8D39\u9886\u53D6: "Claim Free",
+    \u514D\u8D39\u5F00\u5305: "Open Free",
+    \u518D\u5F00\u4E00\u5305: "Open Another",
+    \u751F\u547D\u8BDE\u751F\u524D: "Prebiotic",
+    \u5C55\u5F00: "Expand",
+    \u6F14\u5316\u5361\u5305: "Evolution Pack",
+    \u5361\u5305\u5546\u5E97: "Pack Shop",
+    \u5206\u5B50\u5361: "molecules",
+    \u8FDB\u5316\u9636\u6BB5: "evolution tiers",
+    \u8FDB\u5316\u95ED\u73AF: "evolution loop",
+    \u5B8C\u6574\u6D41\u7A0B: "full roadmap",
+    "\u8FDB\u5EA6\uFF1A": "Progress: ",
+    "\u8FDB\u5EA6:": "Progress:",
+    \u5F00\u5305: "open packs",
+    \u9996\u5305: "first pack",
+    \u7ACB\u5373: "Now ",
+    \u70B9\u51FB\u6495\u5F00: "Click to Tear",
+    \u6ED1\u52A8\u6495\u5F00: "Swipe to Tear",
+    // === 品牌与顶栏 ===
+    \u6F14\u5316: "Evolution",
+    \u8FDB\u5316\u5361\u5305: "Card Evolution",
+    \u53EF\u73A9\u539F\u578B: "Online Game",
+    "\u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u8FDB\u5316\u81F3\u5B87\u5B99\u5947\u70B9 \xB7 122 \u79CD\u5168\u606F\u5361\u724C": "From primordial chemistry to cosmic singularity \xB7 122 holographic cards",
+    \u5F00\u5361\u5305: "Packs",
+    \u514D\u8D39: "Free",
+    \u751F\u6001\u6D3E\u9063: "Ecosystem",
+    \u6F14\u5316\u8BD5\u70BC: "Trials",
+    \u6F14\u5316\u8DEF\u7EBF: "Roadmap",
+    \u5408\u6210\u8FDB\u5316: "Evolve",
+    \u7269\u79CD\u56FE\u9274: "Codex",
+    \u9762\u677F: "Dashboard",
+    \u6E38\u5BA2: "Guest",
+    "\u767B\u5F55/\u6CE8\u518C": "Sign In",
+    \u660E\u4EAE: "Light",
+    \u6DF1\u8272: "Dark",
+    \u7EAF\u6587\u5B57: "Text Only",
+    \u5B8C\u6574\u7248: "Visual",
+    \u97F3\u6548: "Sound",
+    \u9759\u97F3: "Muted",
+    \u6570\u503C\u8868: "Guide",
+    "\u6B63\u5728\u52A0\u8F7D 122 \u5F20\u5361\u724C\u6570\u636E\u4E0E\u6F14\u5316\u56FE\u8C31\u2026": "Loading 122 species cards and evolution tree\u2026",
+    "\u5207\u6362\u660E\u4EAE / \u6DF1\u8272\u6A21\u5F0F": "Toggle Light / Dark theme",
+    "\u5207\u6362\u7EAF\u6587\u5B57\u6781\u7B80\u6A21\u5F0F\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\uFF0C\u5173\u95ED\u5168\u90E8\u7C92\u5B50\u4E0E\u52A8\u753B\u7279\u6548\uFF09": "Toggle zero-image text-only mode (no particles or animations)",
+    \u5207\u6362\u97F3\u6548: "Toggle sound effects",
+    "\u8D26\u53F7\u6CE8\u518C\u3001\u767B\u5F55\u4E0E\u8DE8\u8BBE\u5907\u540C\u6B65\u53E3\u4EE4": "Account, cloud sync and transfer codes",
+    // === 资源与时代 ===
+    \u539F\u59CB\u6C64: "Primordial Soup",
+    \u539F\u6838\u7EC6\u80DE: "Prokaryote",
+    \u771F\u6838\u7EC6\u80DE: "Eukaryote",
+    \u591A\u7EC6\u80DE: "Multicellular",
+    \u8FDC\u53E4\u6D77\u6D0B: "Ancient Ocean",
+    \u767B\u9646: "Landfall",
+    \u667A\u6167\u90E8\u843D: "Tribe",
+    \u6587\u660E: "Civilization",
+    \u661F\u9645: "Interstellar",
+    \u5947\u70B9: "Singularity",
+    \u751F\u7269\u8D28: "Biomass",
+    \u517B\u5206: "Nutrients",
+    \u98DF\u7269: "Food",
+    \u77E5\u8BC6: "Knowledge",
+    \u80FD\u91CF: "Energy",
+    \u661F\u5C18: "Stardust",
+    \u672A\u542F\u7A0B: "Starting",
+    // === 稀有度 ===
+    \u666E\u901A: "Common",
+    \u4F18\u79C0: "Uncommon",
+    \u7A00\u6709: "Rare",
+    \u53F2\u8BD7: "Epic",
+    \u4F20\u8BF4: "Legendary",
+    \u795E\u8BDD: "Mythic",
+    \u8FDC\u53E4: "Ancient",
+    \u521B\u4E16: "Genesis",
+    \u661F\u8FB0: "Stellar",
+    // === 6 大谱系 ===
+    \u751F\u673A: "Verdant",
+    \u96F7\u7535: "Spark",
+    \u6F6E\u6C50: "Tide",
+    \u7194\u706B: "Ember",
+    \u6676\u5CA9: "Stone",
+    \u661F\u8F89: "Astral",
+    // === 5 种特性与定位 ===
+    \u8FDF\u7F13: "Sluggish",
+    \u7A33\u5B9A: "Steady",
+    \u5747\u8861: "Balanced",
+    \u65FA\u76DB: "Vigorous",
+    \u591A\u4EA7: "Prolific",
+    \u63A2\u9669\u738B: "Explorer",
+    \u5168\u76D8\u5149\u73AF: "Board Aura",
+    \u5168\u80FD\u8865\u4F4D: "All-Rounder",
+    \u76F8\u90BB\u62D0: "Buffer",
+    \u4E3B\u529B\u4E3BC: "Main Carry",
+    \u539A\u7532: "Tank",
+    \u7EED\u822A: "Sustain",
+    \u7A81\u51FB: "Striker",
+    \u5148\u624B: "Vanguard",
+    \u4E3BC: "Carry",
+    "\u6D3E\u9063+40%\u901F / \u5927\u6210\u529F+18%": "Expedition +40% SPD / Great +18%",
+    "\u5168\u76D8\u4EA7\u51FA+5%\u5149\u73AF": "Board output +5% aura",
+    "\u6D3E\u9063\u5927\u6210\u529F+12%": "Expedition Great +12%",
+    "\u5DE6\u53F3\u76F8\u90BB\u683C+18%": "Adjacent slots +18%",
+    "\u76F8\u90BB\u589E\u76CA\u653E\u5927\xD71.25": "Adjacent buffs \xD71.25",
+    "\u4E0D\u9002\u5408\u4E0A\u9635\u62A2\u4EA7\u51FA\uFF0C\u4F46\u6D3E\u53BB\u6F14\u5316\u6D3E\u9063\u65F6\u901F\u5EA6 +40%\u3001\u5927\u6210\u529F\u7387 +18%\uFF0C\u662F\u6700\u4F73\u6253\u5DE5\u5361\u3002": "Weak on board output, but +40% speed and +18% great-success rate on expeditions.",
+    "\u4E0A\u9635\u65F6\u4E3A\u6574\u4E2A\u751F\u6001\u76D8\u63D0\u4F9B +5% \u4EA7\u51FA\u5149\u73AF\uFF08\u591A\u5F20\u53EF\u53E0\u52A0\uFF09\u3002": "Grants +5% output aura to the entire ecosystem board (stacks).",
+    "\u5C5E\u6027\u5747\u8861\uFF0C\u4EFB\u610F\u6D3E\u9063\u59D4\u6258\u5747\u989D\u5916\u63D0\u4F9B +12% \u5927\u6210\u529F\u7387\u3002": "Balanced stats, grants +12% great-success rate on any expedition.",
+    "\u4E0A\u9635\u65F6\u4E3A\u7D27\u90BB\u5DE6\u4FA7\u4E0E\u53F3\u4FA7\u7684 2 \u4E2A\u69FD\u4F4D\u5404\u63D0\u4F9B +18% \u4EA7\u51FA\u52A0\u6210\u3002": "Boosts the 2 immediately adjacent slots by +18% each.",
+    "\u57FA\u7840\u4EA7\u51FA\u6700\u9AD8\uFF08\xD71.35\uFF09\uFF0C\u4E14\u5403\u5DE6\u53F3\u76F8\u90BB\u7AD9\u4F4D\u589E\u76CA\u65F6\u6548\u679C\u989D\u5916\u653E\u5927 \xD71.25\u3002": "Highest base output (\xD71.35) and amplifies adjacent slot buffs by \xD71.25.",
+    // === 变体 ===
+    \u95EA\u5149: "Shiny",
+    \u53D8\u5F02: "Mutant",
+    \u539F\u521D: "Primal",
+    // === 5 种卡包 ===
+    \u539F\u59CB\u6C64\u5361\u5305: "Primordial Soup Pack",
+    \u539F\u6838\u5361\u5305: "Prokaryote Pack",
+    \u771F\u6838\u5361\u5305: "Eukaryote Pack",
+    \u591A\u7EC6\u80DE\u5361\u5305: "Multicell Pack",
+    \u5BD2\u6B66\u7EAA\u5927\u7206\u53D1: "Cambrian Explosion Pack",
+    \u5DF2\u9501\u5B9A: "Locked",
+    \u672A\u89E3\u9501: "Locked",
+    \u5DF2\u89E3\u9501: "Unlocked",
+    \u4FDD\u5E95: "Pity",
+    \u514D\u8D39\u6495\u5F00: "Open Free",
+    \u7528\u5238\u5F00\u5305: "Use Ticket",
+    \u7ACB\u5373\u5F00\u542F: "Open Pack",
+    "\u5F00\u542F 1 \u5305": "Open \xD71",
+    \u5341\u8FDE\u901F\u5F00: "Open \xD710",
+    \u624B\u52A8\u50AC\u5316: "Catalyze",
+    \u50AC\u5316: "Catalyze",
+    "\u70B9\u51FB\u6216\u6309\u7A7A\u683C\u624B\u52A8\u5408\u6210 RNA": "Click or press Space to synthesize RNA",
+    \u597D\u53CB\u5206\u4EAB\u9001\u5361\u5305: "Share for Free Packs",
+    \u5206\u4EAB\u9886\u5361\u5305: "Share for Packs",
+    \u9080\u8BF7\u597D\u53CB: "Invite Friends",
+    \u514D\u8D39\u5361\u5305\u5238: "Free Pack Tickets",
+    \u5361\u5305\u5238: "Pack Ticket",
+    \u5B9A\u5411\u8BF1\u53D8\u5242: "Targeted Mutagens",
+    "\u70B9\u51FB\u6FC0\u6D3B\u540E\u6BCF\u5305\u81EA\u52A8\u6D88\u8017 1 \u652F": "Click to infuse; consumes 1 per pack",
+    \u5DF2\u6FC0\u6D3B: "Active",
+    \u5DF2\u5378\u4E0B: "Removed",
+    \u65E0\u6CE8\u5165: "None",
+    \u6CE8\u5165\u4E2D: "Infused",
+    "\u5F53\u524D\u65E0\u53EF\u7528\u8BF1\u53D8\u5242\uFF08\u51FB\u8D25\u5927\u706D\u7EDD Boss \u6216\u722C\u5854\u83B7\u53D6\uFF09": "No mutagens owned yet (earn from Extinction Bosses & Tower).",
+    \u5F00\u5361\u5305\u4E0E\u63A2\u7D22: "Card Packs & Discovery",
+    "\u7EAF\u6587\u5B57\u6781\u7B80\u5F00\u5305\uFF08\u4E0D\u52A0\u8F7D\u56FE\u7247\u4E0E\u7C92\u5B50\u52A8\u753B\uFF09": "Text-only instant pack opener (zero images & animations)",
+    // === 生态盘 & 派遣 ===
+    \u6D3B\u8DC3\u751F\u6001\u76D8: "Ecosystem Board",
+    \u95F2\u7F6E\u5361\u6D3E\u9063: "Expeditions",
+    \u6F14\u5316\u6D3E\u9063\u59D4\u6258: "Evolution Expeditions",
+    \u751F\u6001\u76D8\u7F81\u7ECA: "Board Synergies",
+    \u4E00\u952E\u6700\u4F18\u4E0A\u9635: "Auto-Optimal",
+    \u6E05\u7A7A\u69FD\u4F4D: "Clear Board",
+    \u9884\u8BBE: "Preset",
+    \u4FDD\u5B58\u5F53\u524D\u4E3A\u9884\u8BBE: "Save Preset",
+    \u7A7A\u69FD\u4F4D: "Empty Slot",
+    \u70B9\u51FB\u4E0A\u9635: "Click to Deploy",
+    \u4E0B\u9635: "Remove",
+    \u5DE6\u79FB: "Move Left",
+    \u53F3\u79FB: "Move Right",
+    \u5207\u6362: "Swap",
+    \u6D3E\u9063\u4E2D: "On Expedition",
+    \u5DF2\u5B8C\u6210: "Complete",
+    \u9886\u53D6\u5956\u52B1: "Claim Reward",
+    \u7ACB\u5373\u53EC\u56DE: "Recall",
+    \u653E\u5F03\u53EC\u56DE: "Recall",
+    \u667A\u80FD\u6311\u5361: "Auto-Pick",
+    \u51FA\u53D1\u6D3E\u9063: "Dispatch",
+    \u5237\u65B0\u59D4\u6258: "Refresh Board",
+    \u5DF2\u9886\u5956: "Claimed",
+    \u8FDB\u884C\u4E2D: "In Progress",
+    \u7A7A\u95F2: "Idle",
+    \u9884\u8BA1\u5927\u6210\u529F\u7387: "Est. Great Success",
+    \u6D3E\u9063\u961F\u4F0D: "Expedition Team",
+    \u95F2\u7F6E\u5361\u57FA\u7840\u4EA7\u51FA: "Bench output",
+    "\u751F\u673A\u4EA7\u51FA +35% \xB7 \u6BCF 60s \u7E41\u884D 1 \u5F20\u573A\u4E0A\u6700\u4F4E\u9636\u7269\u79CD": "Verdant +35% \xB7 Breeds lowest active species every 60s",
+    "\u751F\u673A\u4EA7\u51FA +80% \xB7 \u6BCF 35s \u7E41\u884D 1 \u5F20\uFF0815% \u95EA\u5149\uFF09": "Verdant +80% \xB7 Breeds every 35s (15% Shiny)",
+    "\u751F\u673A\u4EA7\u51FA +160% \xB7 \u6BCF 20s \u7E41\u884D 1 \u5F20\uFF0830% \u95EA\u5149\uFF09": "Verdant +160% \xB7 Breeds every 20s (30% Shiny)",
+    "\u96F7\u7535\u76F8\u90BB\u683C +25% \xB7 \u50AC\u5316 \xD71.5": "Adjacent Spark +25% \xB7 Catalyze \xD71.5",
+    "\u96F7\u7535\u76F8\u90BB\u683C +55% \xB7 \u50AC\u5316 \xD72 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 25%": "Adjacent Spark +55% \xB7 Catalyze \xD72 \xB7 Free pack CD +25% faster",
+    "\u96F7\u7535\u76F8\u90BB\u683C +95% \xB7 \u50AC\u5316 \xD73 \xB7 \u514D\u8D39\u5305\u51B7\u5374\u52A0\u901F 50%": "Adjacent Spark +95% \xB7 Catalyze \xD73 \xB7 Free pack CD +50% faster",
+    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 4%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +4% per unlocked era (cap +100%)",
+    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 8%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +8% per unlocked era (cap +100%)",
+    "\u5168\u76D8\u6309\u300C\u5DF2\u89E3\u9501\u65F6\u4EE3 \xD7 12%\u300D\u52A0\u6210\uFF08\u4E0A\u9650 +100%\uFF09": "Global +12% per unlocked era (cap +100%)",
+    "\u5408\u6210\u8017\u6750 -10% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.35": "Evolve cost -10% \xB7 Variant odds \xD71.35",
+    "\u5408\u6210\u8017\u6750 -20% \xB7 \u5F00\u5305\u53D8\u4F53\u51FA\u7387 \xD71.85": "Evolve cost -20% \xB7 Variant odds \xD71.85",
+    "\u5408\u6210\u8017\u6750 -30% \xB7 \u53D8\u4F53 \xD72.35 \xB7 12% \u5408\u6210\u514D\u8017\u4EB2\u4EE3": "Evolve cost -30% \xB7 Variants \xD72.35 \xB7 12% free parent",
+    "\u63D0\u7EAF\u8FD4\u8FD8 +25% \xB7 \u79BB\u7EBF\u4E0A\u9650 +4h": "Recycle yield +25% \xB7 Offline cap +4h",
+    "\u63D0\u7EAF\u8FD4\u8FD8 +55% \xB7 \u79BB\u7EBF\u4E0A\u9650 +12h \xB7 \u5168\u76D8 +25%": "Recycle +55% \xB7 Offline +12h \xB7 Global +25%",
+    "\u63D0\u7EAF\u8FD4\u8FD8 +85% \xB7 \u79BB\u7EBF\u4E0A\u9650 +24h \xB7 \u5168\u76D8 +55%": "Recycle +85% \xB7 Offline +24h \xB7 Global +55%",
+    "\u5408\u6210 10% \u89E6\u53D1\u300C\u7EF4\u5EA6\u53CC\u4EA7 \xD72\u300D": "10% chance to double-craft evolved card",
+    "\u5408\u6210 18% \u53CC\u4EA7 \xB7 \u5168\u76D8 8% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90": "18% double-craft \xB7 8% overflow to next resource",
+    "\u5408\u6210 28% \u53CC\u4EA7 \xB7 \u5168\u76D8 16% \u6EA2\u6D41\u81F3\u9AD8\u9636\u8D44\u6E90": "28% double-craft \xB7 16% overflow to next resource",
+    "\u6BCF\u56DE\u5408\u5168\u4F53\u56DE\u590D 4% \u6700\u5927\u751F\u547D": "Heal entire squad 4% max HP each turn",
+    "\u666E\u653B\u9644\u52A0 15% \u611F\u7535\u771F\u5B9E\u8FFD\u4F24": "Basic attacks deal +15% true arc damage",
+    "\u53D7\u5230\u7684\u4F24\u5BB3\u51CF\u514D 18%": "Reduce incoming damage by 18%",
+    "\u66B4\u51FB\u7387 +12% \xB7 \u66B4\u51FB\u4F24\u5BB3 +25%": "Crit rate +12% \xB7 Crit DMG +25%",
+    "\u5F00\u6218\u83B7\u5F97 22% \u6700\u5927\u751F\u547D\u62A4\u76FE": "Start battle with 22% max HP shield",
+    "\u6240\u6709\u4E3B\u52A8\u6280\u80FD\u4F24\u5BB3 +22%": "Active skill effects & DMG +22%",
+    \u751F\u673A\u5171\u9E23: "Verdant Resonance",
+    \u96F7\u7535\u8D85\u9891: "Spark Overclock",
+    \u6F6E\u6C50\u7F13\u51B2: "Tide Buffer",
+    \u7194\u706B\u72C2\u70ED: "Ember Fury",
+    \u6676\u5CA9\u62A4\u4F53: "Stone Guard",
+    \u661F\u8F89\u589E\u5E45: "Astral Amp",
+    // === 诱变剂 / 遗物 / Boss / 突变 / 词缀 / 徽章 ===
+    \u751F\u673A\u8BF1\u53D8\u5242: "Verdant Mutagen",
+    \u96F7\u7535\u8BF1\u53D8\u5242: "Spark Mutagen",
+    \u6F6E\u6C50\u8BF1\u53D8\u5242: "Tide Mutagen",
+    \u7194\u706B\u8BF1\u53D8\u5242: "Ember Mutagen",
+    \u6676\u5CA9\u8BF1\u53D8\u5242: "Stone Mutagen",
+    \u661F\u8F89\u8BF1\u53D8\u5242: "Astral Mutagen",
+    \u9AD8\u80FD\u8BF1\u53D8\u5242: "Primal Mutagen",
+    "\u5F00\u5305\u751F\u673A\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Verdant weight \xD73.5",
+    "\u5F00\u5305\u96F7\u7535\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Spark weight \xD73.5",
+    "\u5F00\u5305\u6F6E\u6C50\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Tide weight \xD73.5",
+    "\u5F00\u5305\u7194\u706B\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Ember weight \xD73.5",
+    "\u5F00\u5305\u6676\u5CA9\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Stone weight \xD73.5",
+    "\u5F00\u5305\u661F\u8F89\u8C31\u7CFB\u6743\u91CD \xD73.5": "Pack Astral weight \xD73.5",
+    "\u5F00\u5305\u95EA\u5149/\u53D8\u5F02/\u539F\u521D\u6982\u7387 \xD73.0": "Variant pull odds \xD73.0",
+    \u538C\u6C27\u751F\u7269\u819C: "Anaerobic Film",
+    \u5730\u70ED\u7ED3\u6676\u6838: "Geothermal Core",
+    \u6DF1\u6D77\u907F\u96BE\u8231: "Abyssal Bunker",
+    \u8D85\u5BFC\u9176\u539F\u6838: "Superconducting Enzyme",
+    \u7384\u6B66\u91CD\u7532\u58F3: "Basalt Carapace",
+    \u65B0\u751F\u4EE3\u66D9\u5149: "Cenozoic Dawn",
+    \u6234\u68EE\u8C10\u632F\u5668: "Dyson Resonator",
+    \u6C38\u6052\u5947\u70B9\u79CD: "Eternal Spark Seed",
+    "\u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +10%": "Ecosystem output +10%",
+    "\u5408\u6210\u8017\u6750 -8%\uFF08\u4E0E\u7194\u706B\u53E0\u52A0\uFF0C\u4E0A\u9650 -48%\uFF09": "Evolve cost -8% (cap -48%)",
+    "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650 +1": "Board capacity +1",
+    "\u5168\u6D3E\u9063\u961F\u4F0D\u901F\u5EA6 +20%": "Expedition speed +20%",
+    "\u5F00\u5305\u4E0E\u5408\u6210\u53D8\u4F53\u6982\u7387 \xD71.35": "Variant odds \xD71.35",
+    "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650\u518D +1\uFF08\u53E0\u79D1\u6280/\u8F6E\u56DE\u6700\u9AD8 18 \u683C\uFF09": "Board capacity +1 more (max 18 with tech/rebirth)",
+    "\u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +18%": "Ecosystem output +18%",
+    "\u5408\u6210\u53CC\u4EA7\u6982\u7387 +10% \xB7 \u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +22%\uFF08\u53CC\u4EA7\u4E0A\u9650 40%\uFF09": "Double-craft +10% \xB7 Board +22% (cap 40%)",
+    \u5927\u6C27\u5316\u5371\u673A: "Great Oxidation Event",
+    \u96EA\u7403\u5730\u7403\u51B0\u671F: "Snowball Earth",
+    \u5965\u9676\u7EAA\u4F3D\u9A6C\u66B4: "Ordovician Gamma Burst",
+    \u6CE5\u76C6\u7EAA\u6DF1\u6D77\u7F3A\u6C27: "Devonian Anoxia",
+    \u4E8C\u53E0\u7EAA\u5927\u706B\u5C71: "Permian Great Dying",
+    \u767D\u57A9\u7EAA\u5C0F\u884C\u661F: "Cretaceous Impact",
+    \u6234\u68EE\u71B5\u589E\u98CE\u66B4: "Dyson Entropy Storm",
+    \u5B87\u5B99\u70ED\u5BC2\u5947\u70B9: "Cosmic Heat Death",
+    "24 \u4EBF\u5E74\u524D \xB7 \u539F\u59CB\u6C64 / \u539F\u6838": "2.4B yrs ago \xB7 Soup / Prokaryote",
+    "7 \u4EBF\u5E74\u524D \xB7 \u539F\u6838\u65F6\u4EE3": "700M yrs ago \xB7 Prokaryote",
+    "4.4 \u4EBF\u5E74\u524D \xB7 \u771F\u6838\u65F6\u4EE3": "440M yrs ago \xB7 Eukaryote",
+    "3.7 \u4EBF\u5E74\u524D \xB7 \u591A\u7EC6\u80DE\u65F6\u4EE3": "370M yrs ago \xB7 Multicell",
+    "2.5 \u4EBF\u5E74\u524D \xB7 \u8FDC\u53E4\u6D77\u6D0B": "250M yrs ago \xB7 Ancient Ocean",
+    "6600 \u4E07\u5E74\u524D \xB7 \u767B\u9646\u65F6\u4EE3": "66M yrs ago \xB7 Landfall",
+    "\u661F\u9645\u524D\u591C \xB7 \u667A\u6167\u90E8\u843D": "Eve of Stars \xB7 Tribe",
+    "\u7EC8\u7109\u8BD5\u70BC \xB7 \u661F\u9645\u7EAA\u5143": "Final Trial \xB7 Interstellar",
+    "\u6BCF 2 \u56DE\u5408\u91CA\u653E\u300C\u6D3B\u6027\u6C27\u6BD2\u96FE\u300D\uFF0C\u5BF9\u5168\u4F53\u961F\u5458\u9020\u6210\u6BD2\u7D20\u4F24\u5BB3\u3002": "Every 2 turns unleashes toxic oxygen AoE across the squad.",
+    "\u6BCF 2 \u56DE\u5408\u89E6\u53D1\u300C\u6781\u5BD2\u5C01\u51BB\u300D\uFF0C\u964D\u4F4E\u6211\u65B9\u4E0B\u56DE\u5408\u8F93\u51FA 25%\u3002": "Every 2 turns freezes squad, reducing next-turn DMG by 25%.",
+    "\u6BCF 3 \u56DE\u5408\u91CA\u653E\u300C\u9AD8\u80FD\u4F3D\u9A6C\u5C04\u7EBF\u300D\uFF0C\u9020\u6210 1.65\xD7 \u5355\u4F53\u7A7F\u900F\u91CD\u51FB\u3002": "Every 3 turns fires a 1.65\xD7 piercing gamma beam at one target.",
+    "\u6BCF 2 \u56DE\u5408\u541E\u566C\u6D77\u5E8A\u517B\u5206\u56DE\u590D 6% \u6700\u5927\u751F\u547D\uFF08\u514B\u5236\u8C31\u7CFB\u53EF\u91CD\u521B\u6291\u5236\u81F3 2%\uFF09\u3002": "Every 2 turns regenerates 6% max HP (2% if countered).",
+    "\u6BCF 2 \u56DE\u5408\u55B7\u6D8C\u300C\u897F\u4F2F\u5229\u4E9A\u7384\u6B66\u5CA9\u706B\u96E8\u300D\uFF0C\u707C\u70E7\u5168\u4F53\u961F\u5458\u3002": "Every 2 turns rains basalt fire AoE across the squad.",
+    "\u7B2C 1 \u56DE\u5408\u7ACB\u5373\u7838\u843D\u300C\u5E0C\u514B\u82CF\u9C81\u4F2F\u649E\u51FB\u300D\uFF0C\u9020\u6210\u9AD8\u989D\u5F00\u573A\u7FA4\u4F53\u51B2\u51FB\u3002": "Deals massive opening AoE meteor impact on Turn 1.",
+    "\u6BCF\u7ECF\u8FC7 2 \u56DE\u5408\u653B\u51FB\u6C38\u4E45\u63D0\u5347 +10%\uFF08\u9700\u901F\u6218\u7206\u53D1\u7A81\u7834\uFF09\u3002": "Permanently gains +10% ATK every 2 turns.",
+    "\u5168\u80FD\u7EC8\u7109\u707E\u5384\uFF1A\u6BCF 2 \u56DE\u5408\u540C\u65F6\u65BD\u653E\u7FA4\u4F53\u5F15\u529B\u5D29\u7F29\u5E76\u6C38\u4E45\u589E\u4F24 +8%\u3002": "Final calamity: AoE collapse + permanent +8% ATK every 2 turns.",
+    \u94C1\u76AE\u62A4\u7532: "Iron Skin",
+    \u72C2\u6F6E\u589E\u538B: "Frenzy Tide",
+    \u67AF\u7AED\u7634\u6C14: "Anti-Heal Miasma",
+    \u73BB\u7483\u5927\u70AE: "Glass Cannon",
+    \u8346\u68D8\u529B\u573A: "Thorns Field",
+    \u75BE\u98CE\u7A81\u88AD: "Swift Storm",
+    "\u654C\u65B9\u627F\u53D7\u7684\u6240\u6709\u4F24\u5BB3 -15%": "Enemies take 15% less damage",
+    "\u654C\u65B9\u653B\u51FB\u529B\u63D0\u5347 +15%": "Enemy ATK +15%",
+    "\u6211\u65B9\u4E00\u5207\u6CBB\u7597\u4E0E\u7EED\u822A\u56DE\u590D \xD70.5": "All squad healing \xD70.5",
+    "\u654C\u6211\u53CC\u65B9\u9020\u6210\u7684\u4F24\u5BB3\u5747 \xD71.25": "Both sides deal \xD71.25 damage",
+    "\u654C\u65B9\u53D7\u51FB\u65F6\u53CD\u5F39 8% \u4F24\u5BB3\u7ED9\u5168\u4F53\u961F\u5458": "Enemies reflect 8% damage to squad",
+    "\u7B2C 1 \u56DE\u5408\u5F00\u573A\u5168\u961F\u627F\u53D7\u989D\u5916\u51B2\u51FB\u4F24\u5BB3": "Squad takes opening shock damage on Turn 1",
+    \u96F7\u7535\u5F27\u5149: "Arc Splash",
+    \u53F6\u7EFF\u5438\u8840: "Chlorophyll Drain",
+    \u7194\u6838\u72C2\u6012: "Magma Fury",
+    \u9ED1\u66DC\u58C1\u5792: "Obsidian Bastion",
+    \u91CF\u5B50\u5145\u80FD: "Quantum Charge",
+    \u53D8\u4F53\u5171\u9E23: "Variant Echo",
+    \u9006\u5883\u53CD\u566C: "Underdog Fang",
+    \u5E94\u6025\u8109\u51B2: "Triage Pulse",
+    \u8346\u68D8\u7532\u58F3: "Thorn Carapace",
+    \u6F6E\u6C50\u62A4\u819C: "Tidal Barrier",
+    "\u5168\u961F\u6BCF\u6B21\u884C\u52A8\u989D\u5916\u89E6\u53D1 20% \u771F\u5B9E\u8FDE\u9501\u7535\u4F24\u3002": "Each action triggers +20% true chain arc damage.",
+    "\u5168\u961F\u9020\u6210\u4F24\u5BB3\u7684 10% \u8F6C\u5316\u4E3A\u751F\u547D\u56DE\u590D\u3002": "Convert 10% of squad damage dealt into healing.",
+    "\u66B4\u51FB\u7387 +15%\uFF0C\u66B4\u51FB\u4F24\u5BB3 +40%\u3002": "Crit rate +15%, Crit DMG +40%.",
+    "\u6BCF\u5C42\u5F00\u6218\u989D\u5916\u83B7\u5F97 25% \u6700\u5927\u751F\u547D\u62A4\u76FE\u3002": "Gain 25% max HP shield at the start of each floor.",
+    "\u5168\u961F\u4E3B\u52A8\u6280\u80FD\u6548\u679C\u4E0E\u4F24\u5BB3 +45%\u3002": "Active skill effects & DMG +45%.",
+    "\u95EA\u5149 / \u53D8\u5F02 / \u539F\u521D\u53D8\u4F53\u5361\u653B\u9632\u989D\u5916 +35%\u3002": "Shiny/Mutant/Primal variants gain +35% HP & ATK.",
+    "\u4F4E\u4E8E\u961F\u5185\u6700\u9AD8\u9636\u7684\u7269\u79CD\u4F24\u5BB3 +45%\u3002": "Species below squad max stage deal +45% DMG.",
+    "\u7ACB\u5373\u56DE\u590D\u5168\u961F 45% \u6700\u5927\u751F\u547D\uFF08\u53EF\u91CD\u590D\u9009\uFF09\u3002": "Instantly heal entire squad 45% max HP (repeatable).",
+    "\u53D7\u5230\u654C\u65B9\u653B\u51FB\u65F6\u53CD\u5F39 25% \u539F\u59CB\u4F24\u5BB3\u3002": "Reflect 25% of raw incoming enemy damage.",
+    "\u51CF\u514D 18% \u4F24\u5BB3\uFF0C\u6BCF\u56DE\u5408\u989D\u5916\u51C0\u5316\u56DE\u590D 5% \u751F\u547D\u3002": "Reduce DMG taken by 18% and heal 5% HP each turn.",
+    \u707E\u5384\u521D\u7834: "First Blood",
+    \u706D\u7EDD\u730E\u624B: "Extinction Hunter",
+    \u7EAA\u5143\u4E3B\u5BB0: "Era Sovereign",
+    \u96F7\u9706\u901F\u6740: "Blitz Victory",
+    \u5B8C\u7F8E\u65E0\u4F24: "Flawless",
+    \u7EDD\u5883\u4F59\u751F: "Clutch Survivor",
+    \u98DF\u7269\u94FE\u5148\u950B: "Tower Pioneer",
+    \u98DF\u7269\u94FE\u9876\u70B9: "Apex Predator",
+    \u5361\u6C60: "Pool",
+    \u51FB\u8D25: "Defeat",
+    \u7EAF\u8840\u5171\u9E23: "Pure Blood",
+    \u591A\u5143\u751F\u6001: "Rainbow Squad",
+    \u6BCF\u65E5\u5148\u9A71: "Daily Pioneer",
+    \u6052\u4E45\u5B88\u671B: "Everwatch",
+    \u7EAF\u8840\u4F7F\u5F92: "Purist",
+    \u751F\u6001\u7EDF\u5408: "Integrator",
+    \u5854\u5C42\u5148\u950B: "Climber",
+    \u5854\u9876\u9738\u4E3B: "Apex",
+    "\u9996\u6B21\u51FB\u8D25\u4EFB\u610F 1 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat any Extinction Boss for the first time",
+    "\u7D2F\u8BA1\u9996\u901A 4 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat 4 distinct Extinction Bosses",
+    "\u9996\u901A\u5168\u90E8 8 \u4F4D\u5927\u706D\u7EDD Boss": "Defeat all 8 Extinction Bosses",
+    "3 \u56DE\u5408\u5185\u51FB\u8D25\u4EFB\u610F\u5927\u706D\u7EDD Boss \u6216\u6BCF\u65E5 Boss": "Defeat an Extinction or Daily Boss in \u22643 turns",
+    "\u5168\u5458\u5B58\u6D3B\u4E14\u603B\u8840\u91CF \u226595% \u8D62\u5F97\u4EFB\u610F\u8BD5\u70BC": "Win any trial with all alive & \u226595% HP",
+    "\u4EC5\u5269 1 \u4EBA\u5B58\u6D3B\u6216\u603B\u8840\u91CF \u226420% \u9669\u80DC\u8BD5\u70BC": "Win with 1 survivor or \u226420% team HP",
+    "\u8089\u9E3D\u722C\u5854\u901A\u5173\u8FBE\u5230\u7B2C 5 \u5C42": "Reach Floor 5 in the Rogue Tower",
+    "\u6210\u529F\u767B\u9876\u8089\u9E3D\u722C\u5854\u7B2C 10 \u5C42": "Clear Floor 10 of the Rogue Tower",
+    "5 \u5F20\u540C\u4E00\u8C31\u7CFB\u5C0F\u961F\u8D62\u5F97\u4EFB\u610F\u8BD5\u70BC": "Win a trial with 5 cards of the same affinity",
+    "5 \u5F20\u5305\u542B \u22655 \u79CD\u4E0D\u540C\u4E3B\u8C31\u7CFB\u7684\u5C0F\u961F\u8D62\u5F97\u8BD5\u70BC": "Win with 5 cards of \u22655 distinct affinities",
+    "\u5B8C\u6210 1 \u6B21\u6BCF\u65E5\u6311\u6218\uFF08Boss \u6216\u901F\u901A\u5854\uFF09": "Complete 1 Daily Challenge run",
+    "\u5728 3 \u4E2A\u4E0D\u540C\u65E5\u671F\u5B8C\u6210\u6BCF\u65E5\u6311\u6218": "Complete Daily Challenge on 3 distinct days",
+    // === 每日榜 & NPC & UI 按钮 ===
+    "\u8FBE\u5C14\u6587\u53F7\xB7\u57FA\u51C6\u961F": "Darwin Baseline",
+    \u5BD2\u6B66\u7EAA\u89C2\u6D4B\u5458: "Cambrian Watcher",
+    \u6DF1\u6D77\u73CA\u745A\u5B88\u671B\u8005: "Coral Sentinel",
+    \u539F\u59CB\u6C64\u70BC\u91D1\u5E08: "Soup Alchemist",
+    \u661F\u5C18\u6F2B\u6E38\u6837\u672C: "Stardust Nomad",
+    \u65B0\u624B\u6F14\u5316\u5BF9\u7167\u7EC4: "Rookie Control",
+    \u6A21\u62DF\u57FA\u51C6: "NPC Bench",
+    \u6211\u7684\u8BB0\u5F55: "You",
+    \u597D\u53CB\u6218\u7EE9: "Friend",
+    \u672C\u673A\u8D26\u53F7: "Local",
+    \u5168\u670D\u9A8C\u771F: "Verified",
+    \u5168\u670D\u9A8C\u771F\u6392\u884C\u699C: "Global Verified Leaderboard",
+    \u4ECA\u65E5\u516C\u5E73\u8BD5\u70BC: "Daily Fair Trial",
+    \u5927\u706D\u7EDD: "Bosses",
+    \u8089\u9E3D\u722C\u5854: "Rogue Tower",
+    "\u6BCF\u65E5\u6311\u6218 & \u699C": "Daily & Board",
+    \u5FBD\u7AE0: "Badges",
+    \u914D\u961F: "Squad",
+    \u81EA\u52A8\u914D\u961F: "Auto-Squad",
+    \u81EA\u52A8\u514B\u5236\u914D\u961F: "Auto-Counter",
+    \u7F16\u8F91\u5C0F\u961F: "Edit Squad",
+    \u6E05\u7A7A: "Clear",
+    \u6311\u6218: "Fight",
+    \u626B\u8361: "Sweep",
+    \u7EC3\u4E60: "Practice",
+    \u5F00\u59CB\u722C\u5854: "Start Tower",
+    \u91CD\u65B0\u5F00\u59CB: "Restart",
+    \u7EE7\u7EED\u6500\u767B: "Next Floor",
+    \u64A4\u79BB\u9886\u5956: "Extract & Keep",
+    \u81EA\u52A8\u514B\u5236\u586B\u6EE1: "Auto-Fill Counters",
+    "\u6311\u6218\u4ECA\u65E5 Boss": "Challenge Daily Boss",
+    "\u6311\u6218 3 \u5C42\u901F\u901A\u5854": "Run 3-Floor Gauntlet",
+    \u590D\u5236\u6211\u7684\u6218\u7EE9\u7801: "Copy Score Code",
+    "\u9A8C\u5206\u5BFC\u5165 PK": "Verify & Import",
+    \u4F69\u6234\u5230\u9876\u680F: "Equip",
+    \u53D6\u6D88\u4F69\u6234: "Unequip",
+    \u4F69\u6234\u4E2D: "Equipped",
+    \u9886\u53D6: "Claim",
+    \u5DF2\u9886: "Claimed",
+    \u5173\u95ED: "Close",
+    \u786E\u8BA4: "Confirm",
+    \u53D6\u6D88: "Cancel",
+    \u8FD4\u56DE: "Back",
+    \u5408\u6210: "Evolve",
+    \u4E00\u952E\u5408\u6210: "Batch Evolve",
+    \u4EC5\u770B\u53EF\u5408\u6210: "Craftable Only",
+    \u63D0\u7EAF: "Recycle",
+    \u4E00\u952E\u63D0\u7EAF\u6EA2\u51FA\u666E\u901A\u5361: "Recycle Surplus Commons",
+    \u5168\u90E8: "All",
+    \u5DF2\u62E5\u6709: "Owned",
+    \u672A\u53D1\u73B0: "Undiscovered",
+    \u672A\u62E5\u6709: "Unowned",
+    \u6309\u9636\u6BB5: "By Stage",
+    \u6309\u4EA7\u51FA: "By Output",
+    \u6309\u6570\u91CF: "By Copies",
+    \u6309\u53D8\u4F53: "By Variant",
+    "\u641C\u7D22\u7269\u79CD\u540D\u2026": "Search species\u2026",
+    \u5168\u90E8\u9636\u6BB5: "All Stages",
+    \u5168\u90E8\u8C31\u7CFB: "All Affinities",
+    \u5168\u7FFB\u5F00: "Reveal All",
+    \u6536\u8D77: "Collect",
+    \u7ACB\u5373\u6495\u5F00: "Tear Now",
+    \u5411\u53F3\u6ED1\u52A8\u6495\u5F00\u5C01\u53E3: "Swipe across seal to tear open",
+    \u6216\u76F4\u63A5\u70B9\u51FB\u5361\u5305\u81EA\u52A8\u6495\u5F00: "or click pack to tear automatically",
+    \u590D\u5236\u9080\u8BF7\u94FE\u63A5: "Copy Invite Link",
+    \u590D\u5236\u5206\u4EAB\u6587\u6848: "Copy Share Text",
+    \u7CFB\u7EDF\u5206\u4EAB: "System Share",
+    \u7ACB\u5373\u9886\u53D6\u65B0\u624B\u793C\u5305: "Claim Welcome Gift",
+    \u6838\u9500\u597D\u53CB\u56DE\u6267: "Redeem Receipt",
+    \u5BFC\u51FA\u5B58\u6863: "Export Save",
+    \u5BFC\u5165\u5B58\u6863: "Import Save",
+    \u91CD\u7F6E\u5B58\u6863: "Reset Save",
+    \u767B\u5F55: "Sign In",
+    \u6CE8\u518C: "Register",
+    \u9000\u51FA\u767B\u5F55: "Sign Out",
+    \u540C\u6B65\u7801: "Sync Code",
+    \u751F\u6210\u540C\u6B65\u7801: "Generate Code",
+    \u5BFC\u5165\u540C\u6B65\u7801: "Import Code",
+    \u79BB\u7EBF\u6536\u76CA: "Offline Earnings",
+    \u70B9\u51FB\u9886\u5956: "Claim Rewards",
+    \u524D\u5F80: "Go",
+    \u67E5\u770B: "View",
+    \u8BE6\u60C5: "Details",
+    \u4E0B\u4E00\u6B65: "Next Step",
+    \u8BD5\u70BC\u5C0F\u961F: "Trial Squad",
+    "\u73A9\u5BB6 / \u9635\u5BB9": "Player",
+    \u6765\u6E90: "Source",
+    \u901F\u901A\u5854: "Tower",
+    \u603B\u5206: "Total",
+    "\u79F0\u53F7\uFF1A": "Title: ",
+    \u6BCF\u65E5\u707E\u5384: "Daily Boss",
+    \u6BCF\u65E5\u901F\u901A: "Daily Tower",
+    \u5DF2\u901A\u5173: "Cleared",
+    \u9996\u901A\u5956\u52B1: "First-Clear",
+    \u4ECA\u65E5\u626B\u8361: "Daily Sweep",
+    \u514D\u8D39\u7EC3\u4E60: "Practice",
+    \u6682\u505C: "Pause",
+    \u7EE7\u7EED: "Resume",
+    \u518D\u6218: "Rematch",
+    \u6218\u62A5: "Battle Log",
+    \u80DC\u5229: "Victory",
+    \u5931\u5229: "Defeat",
+    \u56DE\u5408: "Turn",
+    \u751F\u547D: "HP",
+    \u653B\u51FB: "ATK",
+    \u62A4\u76FE: "Shield",
+    \u6218\u529B: "Power",
+    \u514B\u5236: "Counter",
+    \u514B: "CTR",
+    \u6C38\u4E45\u57FA\u56E0\u9057\u7269: "Permanent Relics",
+    \u6210\u5C31\u5FBD\u7AE0: "Badges",
+    \u5FBD\u7AE0\u6536\u96C6\u91CC\u7A0B\u7891: "Badge Milestones",
+    \u5168\u670D\u699C: "Global Board",
+    \u672C\u673A\u4E0E\u597D\u53CB: "Local & Friends",
+    \u590D\u5236\u9080\u8BF7\u7801: "Copy Code",
+    \u4E13\u5C5E\u9080\u8BF7\u7801: "Your Invite Code",
+    \u4E91\u7AEF\u81EA\u52A8\u8BB0\u8D26\u5DF2\u5F00\u542F: "Auto Server Tracking Active",
+    "\u597D\u53CB\u901A\u8FC7\u94FE\u63A5\u6253\u5F00\u5373\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\u53D1\u5238\uFF0C\u65E0\u9700\u590D\u5236\u56DE\u6267\u7801\uFF01": "Friends opening your link automatically credit your account \u2014 no receipt code needed!",
+    "\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u6253\u5F00\u540E\uFF0C\u70B9\u51FB\u9886\u53D6\u65B0\u624B\u793C\u5E76\u81EA\u52A8\u4E3A\u4F60\u8BB0\u8D26\uFF01": "When friends open your link and claim their gift, your rewards credit automatically!",
+    "\u7C98\u8D34\u597D\u53CB\u7684 EVO2-SCORE- \u6218\u7EE9\u7801\uFF0C\u672C\u5730\u5C06\u91CD\u653E\u9A8C\u8BC1\u5206\u6570\u771F\u4F2A\u540E\u52A0\u5165\u699C\u5355\u2026": "Paste friend EVO2-SCORE- code to verify and add to board\u2026",
+    "\u7EAF\u9759\u6001\u6A21\u5F0F\u8BF4\u660E\uFF1A\u542B 6 \u652F\u56FA\u5B9A\u79CD\u5B50 NPC \u6A21\u62DF\u57FA\u51C6\u961F\u3001\u672C\u673A\u591A\u8D26\u53F7\u4E0E\u5DF2\u91CD\u653E\u9A8C\u771F\u7684\u597D\u53CB\u6218\u7EE9\u7801\uFF08\u975E\u5168\u670D\u6743\u5A01\u699C\uFF0C\u540E\u7EED\u63A5\u5165 Cloudflare Workers \u53EF\u4E00\u952E\u5347\u7EA7\u5168\u670D\u699C\uFF09\u3002": "Verified Global Board: every score is deterministically replayed on the server against today\u2019s 12-card fair pool (no relics or variants).",
+    \u5FAE\u56CA\u6355\u98DF\u7FA4: "Microcapsule Swarm",
+    \u55DC\u9178\u97AD\u6BDB\u8D3C: "Acid Flagellate",
+    \u88C2\u9699\u7EA4\u6BDB\u4F53: "Rift Ciliate",
+    \u7532\u58F3\u5171\u751F\u4F53: "Carapace Symbiont",
+    \u6DF1\u6E0A\u76F2\u9CD7\u9886\u4E3B: "Abyssal Hagfish",
+    \u9AA8\u677F\u4E09\u53F6\u730E\u624B: "Armored Trilohunter",
+    \u7194\u5CA9\u7FBD\u9CDE\u9F99: "Magma Wyvern",
+    \u96F7\u66B4\u89D2\u9CC4\u7FA4: "Storm Crocs",
+    \u8F68\u9053\u5B88\u536B\u6838: "Orbital Sentinel",
+    "\u98DF\u7269\u94FE\u9876\u70B9\xB7\u539F\u521D\u9738\u4E3B": "Apex Sovereign",
+    \u751F\u547D\u8109\u51B2: "Vital Pulse",
+    \u7535\u5F27\u7A81\u523A: "Arc Thrust",
+    \u6F6E\u6C50\u5C4F\u969C: "Tide Barrier",
+    \u7194\u5CA9\u7206\u88C2: "Lava Burst",
+    \u6676\u7532\u91CD\u649E: "Crystal Slam",
+    \u661F\u8F89\u5760\u51FB: "Starfall",
+    \u57FA\u56E0\u5171\u9E23: "Gene Pulse",
+    "\u5E38\u89C4\u6355\u98DF\u8005\uFF0C\u65E0\u989D\u5916\u707E\u5384\u673A\u5236\u3002": "Standard predator with no extra calamity.",
+    "\u4E2D\u5C42\u5B88\u536B\uFF1A\u6BCF 2 \u56DE\u5408\u653B\u51FB +10%\u3002": "Mid-floor guardian: +10% ATK every 2 turns.",
+    "\u5854\u9876\u9738\u4E3B\uFF1A\u6BCF 2 \u56DE\u5408\u6A2A\u626B\u5168\u961F\u3002": "Apex sovereign: AoE sweep every 2 turns.",
+    "\u7CBE\u82F1\u5C42\uFF1A\u6BCF 2 \u56DE\u5408\u56DE\u590D 5% \u751F\u547D\u3002": "Elite floor: regenerates 5% HP every 2 turns.",
+    // === 常见里程碑与阶段描述 ===
+    \u521D\u6D89\u751F\u547D\u6C64: "First Soup Pull",
+    \u539F\u6838\u89C9\u9192: "Prokaryotic Dawn",
+    \u771F\u6838\u98DE\u8DC3: "Eukaryotic Leap",
+    \u591A\u7EC6\u80DE\u96C6\u7ED3: "Multicellular Surge",
+    \u5BD2\u6B66\u7EAA\u4E4B\u738B: "Cambrian Ruler",
+    \u767B\u9646\u5148\u950B: "Landfall Pioneer",
+    \u6587\u660E\u66D9\u5149: "Dawn of Civilization",
+    \u661F\u9645\u5F81\u9014: "Interstellar Voyage",
+    \u89E6\u53CA\u5947\u70B9: "Touch the Singularity",
+    \u5168\u7269\u79CD\u5927\u5E08: "Master Collector",
+    \u5B58\u6863\u7BA1\u7406: "Save Management",
+    \u9636\u6BB5\u91CC\u7A0B\u7891: "Era Milestones",
+    \u5168\u90E8\u9886\u53D6: "Claim All",
+    \u53EF\u9886\u53D6: "Ready",
+    \u6F14\u5316\u8DEF\u7EBF\u56FE: "Evolution Roadmap",
+    \u4EC5\u9650\u5408\u6210: "Craft Only",
+    \u5408\u6210\u914D\u65B9: "Recipe",
+    \u4E0B\u6E38\u8FDB\u5316: "Evolves Into",
+    \u4EA7\u51FA\u901F\u5EA6: "Output/s",
+    \u62E5\u6709\u6570\u91CF: "Copies Owned",
+    \u6700\u4F73\u53D8\u4F53: "Best Variant",
+    \u4E2A\u4F53\u7279\u6027: "Trait",
+    // === 从短词正则迁入 PHRASES 的多字词条（仅在长句之后执行） ===
+    \u70ED\u5BC2\u589E\u538B: "Entropy surge",
+    \u72C2\u66B4\u589E\u4F24: "Enrage",
+    \u5168\u961F\u56DE\u590D: "Team heal",
+    \u53EF\u91CD\u590D\u9009: "repeatable",
+    \u5148\u901A\u8FC7: "Unlock via ",
+    \u540E\u5F00\u653E: "",
+    \u5DF2\u6536\u96C6: "Collected",
+    \u5F53\u524D\u6301\u6709: "Owned",
+    \u5269\u4F59: "Left",
+    \u5B8C\u6210: "Done",
+    \u6682\u65E0: "None",
+    \u52A0\u8F7D\u4E2D: "Loading",
+    \u9700\u8981: "Requires",
+    \u6D88\u8017: "Cost",
+    \u4EA7\u51FA: "Output",
+    \u52A0\u6210: "Bonus",
+    \u500D\u7387: "Mult",
+    \u6982\u7387: "Odds",
+    \u786E\u5B9A: "OK",
+    \u63D0\u793A: "Tip",
+    \u8BF4\u660E: "Info",
+    \u5956\u52B1: "Reward",
+    \u51B7\u5374: "CD",
+    \u4ECA\u65E5: "Today",
+    \u6BCF\u65E5: "Daily",
+    \u6628\u5929: "Yesterday",
+    \u597D\u53CB: "Friend",
+    \u9080\u8BF7: "Invite",
+    \u5206\u4EAB: "Share",
+    \u5DF2\u590D\u5236: "Copied",
+    \u590D\u5236: "Copy",
+    \u5BFC\u51FA: "Export",
+    \u5BFC\u5165: "Import",
+    \u7C98\u8D34: "Paste",
+    \u4FDD\u5B58: "Save",
+    \u5220\u9664: "Delete",
+    \u5F00\u542F: "Open",
+    \u6D3E\u9063: "Expedition",
+    \u4E0A\u9635: "Deploy",
+    \u5F00\u59CB: "Start",
+    \u7ED3\u675F: "End",
+    \u4E0B\u4E00\u5C42: "Next Floor",
+    \u9000\u51FA: "Sign Out",
+    \u8D26\u53F7: "Account",
+    \u7528\u6237\u540D: "Username",
+    \u6635\u79F0: "Nickname",
+    \u5BC6\u7801: "Password",
+    \u5934\u50CF: "Avatar",
+    \u5B58\u6863: "Save",
+    \u5361\u5305: "Pack",
+    \u5361\u724C: "Card",
+    \u7269\u79CD: "Species",
+    \u56FE\u9274: "Codex",
+    \u8C31\u7CFB: "Affinity",
+    \u7279\u6027: "Trait",
+    \u53D8\u4F53: "Variant",
+    \u9636\u6BB5: "Stage",
+    \u65F6\u4EE3: "Era",
+    \u7A00\u6709\u5EA6: "Rarity",
+    \u914D\u65B9: "Recipe",
+    \u6750\u6599: "Materials",
+    \u8D44\u6E90: "Resources",
+    \u5F97\u5206: "Score",
+    \u6392\u540D: "Rank",
+    "\u5012\u4E0B\uFF1A": "Down: ",
+    "\u6280\u80FD\uFF1A": "Skills: ",
+    // === 单字精确标签（仅 Layer 0 精确匹配，绝不参与子串替换） ===
+    \u65E0: "None",
+    \u662F: "Yes",
+    \u5426: "No",
+    \u5F20: "cards",
+    \u679A: "badges",
+    \u652F: "\xD7",
+    \u5305: "packs",
+    \u9636: "Stage",
+    \u6B21: "\xD7",
+    \u5C0F\u65F6: "h",
+    \u5206\u949F: "m",
+    \u79D2: "s"
+  }, SENTENCE_REGEX_RULES = [
+    ...EXTRA_SENTENCE_REGEX,
+    [/(\d+)\s*张\s*\/\s*包/g, "$1 cards/pack"],
+    [/展开全部\s*(\d+)\s*种资源/g, "Show all $1 resources"],
+    [/催化原始汤\s*\+([\d.KMBT]+)\s*RNA/g, "Catalyze Soup +$1 RNA"],
+    [/进度：\s*(\d+)\s*\/\s*(\d+)\s*包/g, "Progress: $1 / $2 packs"],
+    [/打开\s*(\d+)\s*个演化卡包/g, "Open $1 evolution packs"],
+    [/开启第\s*(\d+)\s*个演化卡包/g, "Open your #$1 evolution pack"],
+    [/第\s*(\d+)\s*步：撕开免费的「原始汤卡包」/g, "Step $1: Tear open your free Primordial Soup Pack"],
+    [/收集\s*(\d+)\s*种原始汤分子/g, "Collect $1 Soup molecules"],
+    [/今日确定性种子排行榜（([^）]+)）/g, "Today's Verified Seed Board ($1)"],
+    [/今日公平试炼卡池（([^）]+)）/g, "Today's 12-Card Fair Pool ($1)"],
+    [/已解锁\s*(\d+)\s*\/\s*(\d+)/g, "$1 / $2 unlocked"],
+    [/永久基因遗物\s*(\d+)\s*\/\s*8/g, "Relics $1/8"],
+    [/诱变剂库存\s*(\d+)/g, "Mutagens $1"],
+    [/最高爬塔第\s*(\d+)\s*\/\s*10\s*层/g, "Best Tower Floor $1/10"],
+    [/成就徽章\s*(\d+)\s*\/\s*12/g, "Badges $1/12"],
+    [/第\s*(\d+)\s*层\s*·\s*/g, "Floor $1 \xB7 "],
+    [/(\d+)\s*回合内击败/g, "Defeat in $1 turns"],
+    [/第\s*(\d+)\s*回合击败「([^」]+)」/g, "Defeated $2 on Turn $1"],
+    [/遭遇「([^」]+)」/g, "Encountered $1"],
+    [/我方齐射造成\s*(\d+)\s*伤害/g, "Squad dealt $1 DMG"],
+    [/全队承受\s*(\d+)\s*伤害/g, "Squad took $1 DMG"],
+    [/战斗胜利！/g, "Victory! "],
+    [/挑战失利/g, "Defeat"],
+    [/（生命\s*(\d+)\s*\/\s*攻击\s*(\d+)）/g, " (HP $1 / ATK $2)"],
+    [/幸存\s*(\d+)\s*\/\s*(\d+)\s*名队员/g, "$1/$2 survived"],
+    [/暴击\s*×(\d+)/g, "Crit \xD7$1"],
+    [/回复\s*\+(\d+)/g, "Heal +$1"],
+    [/谱系克制激活（伤害\s*×([\d.]+)）/g, "Counter active (\xD7$1 DMG)"],
+    [/灾厄词缀\s*×(\d+)/g, "Affixes \xD7$1"],
+    [/开战护盾\s*\+(\d+)/g, "Start Shield +$1"],
+    [/每\s*(\d+)\s*小时免费一包/g, "1 free pack every $1h"],
+    [/还需\s*(\d+)\s*张/g, "Need $1 more"],
+    [/缺\s*(\d+)\s*张/g, "Missing $1"],
+    [/可合成\s*(\d+)\s*种/g, "$1 craftable"],
+    [/已收集\s*(\d+)\s*\/\s*(\d+)/g, "Collected $1/$2"],
+    [/再开\s*(\d+)\s*包必出/g, "$1 packs to pity"],
+    [/距离保底还剩\s*(\d+)\s*包/g, "$1 packs until pity"],
+    [/×\s*(\d+)\s*包/g, "\xD7$1 packs"],
+    [/（当前攻\s*(\d+)）/g, "(ATK $1)"],
+    [/遭受反伤\s*(\d+)/g, "Reflected $1"],
+    [/遭反伤\s*(\d+)/g, "Reflected $1"],
+    [/反伤\s*(\d+)/g, "Refl $1"],
+    [/再生\s*\+(\d+)/g, "Regen +$1"],
+    [/触发极寒封冻（下回合攻\s*-25%）/g, "Frozen (-25% ATK next turn)"],
+    [/释放灾厄横扫！/g, "unleashes AoE calamity! "],
+    [/伽马暴穿透重击「([^」]+)」，造成\s*(\d+)\s*伤害/g, "Gamma burst pierced $1 for $2 DMG"],
+    [/攻击「([^」]+)」造成\s*(\d+)\s*伤害/g, "hit $1 for $2 DMG"],
+    [/希克苏鲁伯撞击！全队共承受\s*(\d+)\s*点开场冲击伤害/g, "Meteor impact dealt $1 opening AoE DMG"],
+    [/每日词缀「疾风突袭」！开场全队额外承受\s*(\d+)\s*点冲击伤害/g, "Swift Storm dealt $1 opening shock DMG"],
+    [/（敌方剩余\s*(\d+)\s*\/\s*(\d+)\s*生命），可强化卡牌或调整克制谱系后再战/g, "(Enemy $1/$2 HP left) \u2014 upgrade cards or counter affinity"],
+    [/已倒下！/g, " knocked out!"],
+    [/·\s*已领奖/g, "\xB7 Claimed"]
+  ], UNIT_AND_FALLBACK_REGEX_RULES = [
+    [/生命\s*(\d+)/g, "HP $1"],
+    [/攻击\s*(\d+)/g, "ATK $1"],
+    [/(\d+)\s*秒后/g, "in $1s"],
+    [/(\d+)\s*秒/g, "$1s"],
+    [/(\d+)\s*分钟/g, "$1m"],
+    [/(\d+)\s*小时/g, "$1h"],
+    [/第\s*(\d+)\s*阶/g, "Stage $1"],
+    [/(\d+)\s*阶/g, "S$1"],
+    [/(\d+)\s*枚/g, "$1"],
+    [/(\d+)\s*种/g, "$1"],
+    [/(\d+)\s*张/g, "$1"],
+    [/第\s*(\d+)\s*名/g, "#$1"],
+    [/第/g, "#"],
+    [/名/g, ""],
+    [/：/g, ": "],
+    [/，/g, ", "],
+    [/。/g, "."],
+    [/；/g, "; "],
+    [/（/g, " ("],
+    [/）/g, ")"],
+    [/「/g, '"'],
+    [/」/g, '"'],
+    [/、/g, ", "]
+  ];
+  function initI18n(cardsData2, lang = null) {
+    currentLang = lang || detectLang(), trCache.clear(), typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en"), cardNameMap = /* @__PURE__ */ new Map();
+    let dict = { ...PHRASES, ...EXTRA_PHRASES };
+    if (cardsData2?.cards)
+      for (let c of cardsData2.cards)
+        c.zh && c.name && (dict[c.zh] = c.name, cardNameMap.set(c.zh, c.name));
+    return exactMap = new Map(Object.entries(dict)), phraseEntries = Object.entries(dict).filter(([zh]) => zh.length >= 2).sort((a, b) => b[0].length - a[0].length), currentLang;
+  }
+  function getLang() {
+    return currentLang;
+  }
+  function setLang(lang) {
+    currentLang = lang === "zh" ? "zh" : "en", trCache.clear();
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch {
+    }
+    typeof document < "u" && document.documentElement && (document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en");
+  }
+  function tr(text) {
+    if (currentLang !== "en" || text == null) return String(text ?? "");
+    let raw = String(text);
+    if (!/[\u4e00-\u9fff]/.test(raw)) return raw;
+    if (trCache.has(raw)) return trCache.get(raw);
+    let out = raw, wsMatch = out.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (wsMatch && exactMap.has(wsMatch[2])) {
+      let exactRes = wsMatch[1] + exactMap.get(wsMatch[2]) + wsMatch[3];
+      return cacheTr(raw, exactRes), exactRes;
+    }
+    for (let [re, rep] of SENTENCE_REGEX_RULES)
+      re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
+    if (/[\u4e00-\u9fff]/.test(out))
+      for (let [zh, en] of phraseEntries)
+        out.includes(zh) && (out = out.split(zh).join(en));
+    if (/[\u4e00-\u9fff]/.test(out))
+      for (let [re, rep] of UNIT_AND_FALLBACK_REGEX_RULES)
+        re.test(out) && (re.lastIndex = 0, out = out.replace(re, rep));
+    out = out.replace(/：/g, ": ").replace(/，/g, ", ").replace(/。/g, ". ").replace(/；/g, "; ").replace(/！/g, "! ").replace(/（/g, " (").replace(/）/g, ")").replace(/「/g, '"').replace(/」/g, '"').replace(/、/g, ", ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+    let leadWs = wsMatch ? wsMatch[1] : "", trailWs = wsMatch ? wsMatch[3] : "", finalRes = leadWs + out.trim() + trailWs;
+    return cacheTr(raw, finalRes), finalRes;
+  }
+  function cacheTr(raw, val) {
+    if (trCache.size >= 6e3) {
+      let n = 0;
+      for (let k of trCache.keys())
+        if (trCache.delete(k), ++n >= 3e3) break;
+    }
+    trCache.set(raw, val);
+  }
+  function translateShareText(shareLink, inviteCode, discoveredCount = 0) {
+    return currentLang === "zh" ? [
+      "\u{1F9EA}\u300A\u8FDB\u5316\u5361\u5305 Evolve Cards\u300B\u2014 \u4ECE\u539F\u59CB\u6C64\u5316\u5B66\u5206\u5B50\u4E00\u8DEF\u5408\u6210\u5230\u5B87\u5B99\u5947\u70B9\uFF01",
+      `${discoveredCount > 0 ? `\u6211\u5DF2\u6536\u96C6 ${discoveredCount}/122 \u79CD\u6F14\u5316\u7269\u79CD` : "\u6211\u521A\u5F00\u59CB\u73A9\u8FD9\u6B3E\u8D85\u4E0A\u5934\u7684\u5361\u724C\u6F14\u5316\u6E38\u620F"}\uFF0C\u6765\u4E00\u8D77\u6495\u5361\u5305\u3001\u6253\u5927\u706D\u7EDD Boss \u722C\u5854\uFF01`,
+      "\u{1F381} \u7528\u6211\u7684\u4E13\u5C5E\u94FE\u63A5\u6253\u5F00\u5373\u9886\uFF1A\u539F\u59CB\u6C64\u5361\u5305\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA",
+      `\u9080\u8BF7\u7801\uFF1A${inviteCode}`,
+      `\u76F4\u8FBE\u94FE\u63A5\uFF1A${shareLink}`
+    ].join(`
+`) : [
+      "\u{1F9EA} Card Evolution Game \u2014 Evolve from primordial soup molecules to the cosmic singularity!",
+      `${discoveredCount > 0 ? `I have discovered ${discoveredCount}/122 species` : "I just started this cosmic card evolution game"}. Tear open packs, build ecosystem synergies, and climb Extinction Trials!`,
+      "\u{1F381} Open via my link for: Soup Pack Ticket \xD72 + Primal Mutagen \xD71 + 150 RNA",
+      `Invite Code: ${inviteCode}`,
+      `Play now: ${shareLink}`
+    ].join(`
+`);
+  }
+  function isProtectedFromI18n(node) {
+    let el = node?.nodeType === 1 ? node : node?.parentElement;
+    return !!(el && typeof el.closest == "function" && el.closest("#btnLang, [data-no-i18n]"));
+  }
+  function translateTreeToEn(root) {
+    if (currentLang !== "en" || !root || isProtectedFromI18n(root)) return;
+    let mayHaveProtected = typeof root.querySelector == "function" && !!root.querySelector("#btnLang, [data-no-i18n]"), walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
+    for (; node = walker.nextNode(); ) {
+      if (mayHaveProtected && isProtectedFromI18n(node)) continue;
+      let val = node.nodeValue;
+      if (val && /[\u4e00-\u9fff]/.test(val)) {
+        let parentTag = node.parentNode?.nodeName;
+        if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+        let next = tr(val);
+        next !== val && (node.nodeValue = next);
+      }
+    }
+    (root.querySelectorAll ? root.querySelectorAll("[title], [placeholder], [aria-label]") : []).forEach((el) => {
+      if (!isProtectedFromI18n(el))
+        for (let attr of ["title", "placeholder", "aria-label"]) {
+          let val = el.getAttribute(attr);
+          val && /[\u4e00-\u9fff]/.test(val) && el.setAttribute(attr, tr(val));
+        }
+    });
+  }
+  var i18nObserver = null;
+  function startI18nObserver(root = document.body) {
+    i18nObserver && i18nObserver.disconnect(), !(currentLang !== "en" || !root || typeof MutationObserver > "u") && (translateTreeToEn(root), i18nObserver = new MutationObserver((mutations) => {
+      if (currentLang === "en")
+        for (let m of mutations)
+          if (m.type === "characterData") {
+            if (isProtectedFromI18n(m.target)) continue;
+            let val = m.target.nodeValue;
+            if (val && /[\u4e00-\u9fff]/.test(val)) {
+              let next = tr(val);
+              next !== val && (m.target.nodeValue = next);
+            }
+          } else m.type === "childList" && m.addedNodes.forEach((n) => {
+            if (!isProtectedFromI18n(n)) {
+              if (n.nodeType === 1) translateTreeToEn(n);
+              else if (n.nodeType === 3 && n.nodeValue && /[\u4e00-\u9fff]/.test(n.nodeValue)) {
+                let next = tr(n.nodeValue);
+                next !== n.nodeValue && (n.nodeValue = next);
+              }
+            }
+          });
+    }), i18nObserver.observe(root, { childList: !0, subtree: !0, characterData: !0 }));
+  }
+
+  // app.js
+  var PACK_META = {
+    soup: { icon: "\u{1F9EA}", color: "#9aa3ad", desc: "\u751F\u547D\u8BDE\u751F\u524D\u7684\u539F\u59CB\u5316\u5B66\u6C64\uFF0C\u6BCF 4 \u5C0F\u65F6\u53EF\u514D\u8D39\u9886\u53D6 1 \u5305" },
+    prokaryote: { icon: "\u{1F9A0}", color: "#4caf50", desc: "\u5355\u7EC6\u80DE\u539F\u6838\u65F6\u4EE3\u7206\u53D1\uFF0C\u66F4\u5BB9\u6613\u5F00\u51FA R / SR \u7269\u79CD" },
+    eukaryote: { icon: "\u{1F52C}", color: "#2196f3", desc: "\u771F\u6838\u751F\u547D\u4E0E\u7EC6\u80DE\u5668\u9769\u547D\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 R \u7EA7" },
+    multicell: { icon: "\u{1FAB8}", color: "#9c27b0", desc: "\u591A\u7EC6\u80DE\u534F\u540C\u6F14\u5316\uFF0C\u672B\u5F20\u4FDD\u5E95\u81F3\u5C11 SR \u7EA7\uFF0C\u5076\u73B0 LR \u795E\u8BDD" },
+    cambrian: { icon: "\u{1F990}", color: "#ff9800", desc: "\u5BD2\u6B66\u7EAA\u751F\u547D\u5927\u7206\u53D1\uFF0C\u672B\u5F20\u81F3\u5C11 SSR\uFF0C30 \u5305\u5FC5\u51FA LR\uFF01" }
+  }, THEME_KEY = "evolve_cards_theme_v1", TEXT_MODE_KEY = "evolve_cards_text_mode_v1", BATTLE_SPEED_KEY = "evolve_cards_battle_speed_v1", ANN_DISMISSED_KEY = "evolve_cards_ann_dismissed_v1", isTextMode2 = () => document.documentElement.dataset.textMode === "1";
+  function readBattleSpeed() {
+    try {
+      let raw = localStorage.getItem(BATTLE_SPEED_KEY);
+      if (raw === "0" || raw === "1" || raw === "2" || raw === "4") return Number(raw);
+    } catch {
+    }
+    return 1;
+  }
+  function setBattleSpeed(spd) {
+    let valid = spd === 0 || spd === 1 || spd === 2 || spd === 4 ? spd : 1;
+    ui.battleSpeed = valid;
+    try {
+      localStorage.setItem(BATTLE_SPEED_KEY, String(valid));
+    } catch {
+    }
+    document.querySelectorAll("[data-set-battle-speed]").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.setBattleSpeed) === valid);
+    });
+  }
+  function renderBattleSpeedBarHtml() {
+    let spd = ui.battleSpeed, isEn = getLang() === "en";
+    return `
+    <div class="battle-speed-bar" data-no-i18n="1">
+      <span class="battle-speed-label">${isEn ? "\u23E9 Battle Speed:" : "\u23E9 \u6218\u6597\u901F\u5EA6\uFF1A"}</span>
+      <div class="battle-speed-pills">
+        ${[
+      [1, "1\xD7"],
+      [2, "2\xD7"],
+      [4, "4\xD7"],
+      [0, isEn ? "Instant" : "\u77AC\u95F4"]
+    ].map(([v, lbl]) => `<button type="button" class="pill ${spd === v ? "active" : ""}" data-set-battle-speed="${v}">${lbl}</button>`).join("")}
+      </div>
+    </div>
+  `;
+  }
+  function bindBattleSpeedControls(container) {
+    container && container.querySelectorAll("[data-set-battle-speed]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), setBattleSpeed(Number(btn.dataset.setBattleSpeed));
+      };
+    });
+  }
+  var AFF_COLORS = {
+    verdant: "#34d399",
+    spark: "#facc15",
+    tide: "#38bdf8",
+    ember: "#fb7185",
+    stone: "#c084fc",
+    astral: "#a5b4fc"
+  };
+  var ui = {
+    tab: "packs",
+    showAllRes: !1,
+    soupFreeReady: !1,
+    evolveStage: "all",
+    evolveOnlyReady: !1,
+    codexStage: "all",
+    codexAff: "all",
+    codexOwn: "all",
+    codexSort: "stage",
+    codexSearch: "",
+    roadmapFocusStage: null,
+    stageSession: null,
+    // { type: 'pack'|'x10'|'evolve', ... }
+    accountMode: "login",
+    // 'login'|'register'|'sync'
+    selectedAvatar: "\u{1F9EA}",
+    trialsSub: "boss",
+    // 'boss'|'tower'|'daily'|'ranks'|'badges'
+    statsSub: "overview",
+    // 'overview'|'research'|'prestige'
+    researchBranch: "all",
+    dailySquad: [],
+    tutorialModal: { open: !1, tab: "quickstart", slide: 0 },
+    lastTutKey: "",
+    lastMetricsRev: -1,
+    metricsTick: 0,
+    battleSpeed: readBattleSpeed(),
+    rankBoard: "score",
+    rankCache: {},
+    rankLoading: !1,
+    lastRankSyncAt: 0,
+    dailySquadDate: "",
+    pendingRefCode: "",
+    globalBoard: null,
+    globalBoardDate: "",
+    serverRef: null,
+    lastCloudSaveMs: 0,
+    lastCloudSaveSig: "",
+    lastCloudPullMs: 0,
+    hiddenAtMs: 0,
+    confirmOpen: !1,
+    announcement: null,
+    googleAuth: { available: !1, member: null, loginUrl: "" },
+    gateAlert: "",
+    loopTimer: null,
+    dirtyCloudTimer: null,
+    saveTampered: !1,
+    serverOpQueue: Promise.resolve(),
+    pendingCatalyze: 0,
+    pendingPrefs: null,
+    flushTimer: null,
+    packOpeningBusy: !1
+  }, battleReplayTimer = null, cardsData = null, accountMgr = null, engine = null, tearHandle = null;
+  function destroyTear() {
+    tearHandle && (tearHandle.destroy(), tearHandle = null);
+  }
+  function openConfirmModal({
+    title = "\u8BF7\u786E\u8BA4\u64CD\u4F5C",
+    message = "",
+    details = [],
+    confirmText = "\u786E\u8BA4\u7EE7\u7EED",
+    cancelText = "\u53D6\u6D88",
+    danger = !1
+  } = {}) {
+    return ui.confirmOpen ? Promise.resolve(!1) : (ui.confirmOpen = !0, new Promise((resolve) => {
+      let overlay = document.getElementById("confirmOverlay");
+      overlay || (overlay = document.createElement("div"), overlay.id = "confirmOverlay", overlay.className = "confirm-overlay", document.body.appendChild(overlay));
+      let detailHtml = Array.isArray(details) && details.length ? `<ul class="confirm-list">${details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>` : "";
+      overlay.innerHTML = `
+      <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-title" id="confirmTitle">${escapeHtml(title)}</div>
+        ${message ? `<div class="confirm-msg">${escapeHtml(message)}</div>` : ""}
+        ${detailHtml}
+        <div class="confirm-actions">
+          <button type="button" class="ghost" id="btnConfirmCancel">${escapeHtml(cancelText)}</button>
+          <button type="button" class="${danger ? "danger" : "primary"}" id="btnConfirmOk">${escapeHtml(confirmText)}</button>
+        </div>
+      </div>
+    `, overlay.classList.remove("hidden");
+      let done = !1, finish = (result) => {
+        done || (done = !0, window.removeEventListener("keydown", onKey, !0), overlay.classList.add("hidden"), overlay.innerHTML = "", ui.confirmOpen = !1, resolve(!!result));
+      }, onKey = (e) => {
+        e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), finish(!1));
+      };
+      window.addEventListener("keydown", onKey, !0), overlay.onclick = (e) => {
+        e.target === overlay && finish(!1);
+      };
+      let btnCancel = overlay.querySelector("#btnConfirmCancel"), btnOk = overlay.querySelector("#btnConfirmOk");
+      btnCancel && (btnCancel.onclick = () => finish(!1), setTimeout(() => {
+        try {
+          btnCancel.focus();
+        } catch {
+        }
+      }, 10)), btnOk && (btnOk.onclick = () => finish(!0));
+    }));
+  }
+  function getOpenAgainSpec(packId) {
+    let pack = engine.packById[packId];
+    if (!pack) return { canAgain: !1, useTicket: !1, useFree: !1, label: "" };
+    let tickets = engine.getTicketCount(packId);
+    if (tickets > 0)
+      return { canAgain: !0, useTicket: !0, useFree: !1, label: `\u{1F39F}\uFE0F \u7528\u5238\u518D\u6765\u4E00\u5305 (${tickets})` };
+    if (pack.free_every_hours && engine.getFreePackCooldownMs(packId) === 0)
+      return { canAgain: !0, useTicket: !1, useFree: !0, label: "\u514D\u8D39\u518D\u6765\u4E00\u5305" };
+    let effCost = engine.getPackEffectiveCost(packId, 1), daily = engine.getPackDailyInfo(packId), costEntry = Object.entries(effCost)[0], canAgain = engine.isPackUnlocked(packId) && engine.canAffordCost(effCost, 1), multTag = daily.escalated ? ` \xB7 \u4ECA\u65E5${daily.mult.toFixed(2).replace(/\.00$/, "")}\xD7` : "";
+    return {
+      canAgain,
+      useTicket: !1,
+      useFree: !1,
+      effCost,
+      daily,
+      label: `\u518D\u6765\u4E00\u5305 (${fmtNum(costEntry[1])} ${engine.resById[costEntry[0]].zh}${multTag})`
+    };
+  }
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function artUrl(cardOrId) {
+    let isObj = !!(cardOrId && typeof cardOrId == "object"), id = String(isObj ? cardOrId.id || "" : cardOrId || ""), src = (isObj ? cardOrId.art : null) || engine?.cardById?.[id]?.art || "";
+    return src && (src.startsWith("/") || src.startsWith("https://")) ? src : `art-webp/${id}.webp`;
+  }
+  function imgTag(card, { eager = !1, alt = "" } = {}) {
+    if (isTextMode2()) return "";
+    let src = artUrl(card), label = getLang() === "en" && card.name || card.zh, safeAlt = escapeHtml(alt || label), isRemote = src.startsWith("/") || src.startsWith("https://"), dims = card.w && card.h ? `width="${card.w}" height="${card.h}"` : 'width="640" height="700"', fallbackAttr = isRemote ? "" : ` onerror="this.onerror=null;this.src='art/${card.id}.png'"`;
+    return `<img src="${src}" alt="${safeAlt}" ${dims} decoding="async" ${eager ? "" : 'loading="lazy"'}${fallbackAttr}>`;
+  }
+  var artPreloadCache = /* @__PURE__ */ new Map();
+  function preloadCardArt(cards) {
+    if (!(isTextMode2() || typeof Image > "u"))
+      for (let card of cards) {
+        if (!card) continue;
+        let src = artUrl(card);
+        if (artPreloadCache.has(src)) continue;
+        let im = new Image();
+        im.decoding = "async", im.src = src, typeof im.decode == "function" && im.decode().catch(() => {
+        }), artPreloadCache.set(src, im), artPreloadCache.size > 160 && artPreloadCache.delete(artPreloadCache.keys().next().value);
+      }
+  }
+  function formatRewardText(reward) {
+    return Object.entries(reward).map(([k, v]) => `+${fmtNum(v)} ${engine.resById[k]?.zh || k}`).join(" \xB7 ");
+  }
+  function getCardSourceHint(card) {
+    let packs = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => p.zh);
+    return packs.length ? packs.length > 2 ? `${packs[0]} / ${packs[1]}` : packs.join(" / ") : `\u9700 ${card.stage} \u9636\u5408\u6210`;
+  }
+  function getPackPeekColor(pulls) {
+    if (!pulls || !pulls.length) return "#fde68a";
+    let best = [...pulls].sort((a, b) => {
+      let vb = VARIANT_ORDER.indexOf(b.variant) - VARIANT_ORDER.indexOf(a.variant);
+      return vb !== 0 ? vb : b.card.stage - a.card.stage;
+    })[0];
+    return best.variant === "primal" ? "#fbbf24" : best.variant === "mutant" ? "#c084fc" : best.variant === "shiny" ? "#38bdf8" : best.card.color || "#fde68a";
+  }
+  function toast(msg, tone = "") {
+    let wrap = document.getElementById("toastWrap");
+    if (!wrap) return;
+    let el = document.createElement("div");
+    el.className = `toast ${tone}`, el.textContent = tr(msg), wrap.appendChild(el), setTimeout(() => {
+      el.style.opacity = "0", el.style.transition = "opacity 0.25s ease", setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+  function saveProgressScore(st) {
+    if (!st || typeof st != "object") return 0;
+    let disc = 0, copies = 0;
+    if (st.cards && typeof st.cards == "object")
+      for (let e of Object.values(st.cards))
+        !e || typeof e != "object" || ((e.discovered || e.normal || e.shiny || e.mutant || e.primal) && disc++, copies += (Number(e.normal) || 0) + (Number(e.shiny) || 0) + (Number(e.mutant) || 0) + (Number(e.primal) || 0));
+    let packs = Number(st.stats?.packsOpened ?? st.totalPacks ?? 0) || 0, evolved = Number(st.stats?.evolutions ?? st.totalEvolved ?? 0) || 0, prestige = Number(st.prestige?.count || 0) || 0, relics = Array.isArray(st.relics) ? st.relics.length : 0, resLevels = st.research?.levels && typeof st.research.levels == "object" ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, starsAdded = st.stars && typeof st.stars == "object" ? Object.values(st.stars).reduce((s, v) => s + Math.max(0, (Number(v) || 1) - 1), 0) : 0, maskBits = 0;
+    if (typeof st.codexMask == "string")
+      for (let i = 0; i < st.codexMask.length; i++) {
+        let n = parseInt(st.codexMask[i], 16) || 0;
+        for (; n; )
+          maskBits += n & 1, n >>= 1;
+      }
+    return prestige * 5e5 + maskBits * 400 + resLevels * 300 + starsAdded * 200 + relics * 500 + disc * 100 + evolved * 25 + packs * 10 + Math.min(copies, 1e5);
+  }
+  function getCloudSaveSig(st) {
+    if (!st || typeof st != "object") return "";
+    let disc = st.cards ? Object.keys(st.cards).length : 0, packs = Number(st.stats?.packsOpened || 0), evolved = Number(st.stats?.evolutions || 0), prestige = Number(st.prestige?.count || 0), resLv = st.research?.levels ? Object.values(st.research.levels).reduce((s, v) => s + (Number(v) || 0), 0) : 0, stars = st.cardStars ? Object.values(st.cardStars).reduce((s, v) => s + (Number(v) || 1), 0) : 0, rnaB = Math.floor((Number(st.res?.rna) || 0) / 50);
+    return `${packs}|${evolved}|${disc}|${prestige}|${resLv}|${stars}|${rnaB}`;
+  }
+  function isServerAuthMode() {
+    return !!(hasAccountCloud() && accountMgr?.isCloudLoggedIn());
+  }
+  function enqueueServerOp(fn) {
+    let run = ui.serverOpQueue.then(fn, fn);
+    return ui.serverOpQueue = run.then(() => {
+    }, () => {
+    }), run;
+  }
+  function drainPendingOps() {
+    ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null);
+    let ops = [];
+    if (ui.pendingCatalyze > 0) {
+      let n = Math.min(40, ui.pendingCatalyze);
+      ui.pendingCatalyze = Math.max(0, ui.pendingCatalyze - n), ops.push({ op: "catalyze", n });
+    }
+    return ui.pendingPrefs && Object.keys(ui.pendingPrefs).length > 0 && (ops.push({ op: "set_pref", ...ui.pendingPrefs }), ui.pendingPrefs = null), ops;
+  }
+  function scheduleFlushBatch() {
+    ui.flushTimer && clearTimeout(ui.flushTimer), ui.flushTimer = setTimeout(() => {
+      ui.flushTimer = null, flushPendingBatch().catch(() => {
+      });
+    }, 2500);
+  }
+  function queueServerCatalyze(n = 1) {
+    isServerAuthMode() && (ui.pendingCatalyze = Math.min(40, (ui.pendingCatalyze || 0) + Math.max(1, Math.floor(Number(n) || 1))), scheduleFlushBatch());
+  }
+  function queueServerPref(patch) {
+    if (!isServerAuthMode() || !patch || typeof patch != "object") return;
+    let cur = ui.pendingPrefs ? { ...ui.pendingPrefs } : {};
+    for (let [k, v] of Object.entries(patch))
+      k === "tabTip" && v && typeof v == "object" ? cur.tabTip = { ...cur.tabTip || {}, ...v } : cur[k] = v;
+    ui.pendingPrefs = cur, scheduleFlushBatch();
+  }
+  async function runServerOp(apiFn, payload, { isSync = !1 } = {}) {
+    let token = accountMgr?.getSessionToken?.() || "";
+    if (!token)
+      throw exitToAuthGate("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55"), new Error("\u767B\u5F55\u72B6\u6001\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55");
+    let res = await apiFn({ ...payload, token });
+    res?.error === "concurrent_op" && (await new Promise((r) => setTimeout(r, 300)), res = await apiFn({ ...payload, token }));
+    let authErr = accountMgr?.handleServerAuthError?.(res);
+    if (authErr)
+      throw exitToAuthGate(authErr), new Error(authErr);
+    if (res?.ok && res.state && engine && (engine.hydrateFromServer(res.state, res.serverNow), accountMgr?.updateCloudRev?.(res.rev, res.serverNow)), !res?.ok)
+      throw !isSync && !res?.networkError && !res?.offline && res?.error !== "offline" && callGameCore({ token, ops: [{ op: "sync" }] }).then((syncRes) => {
+        syncRes?.ok && syncRes.state && engine && (engine.hydrateFromServer(syncRes.state, syncRes.serverNow), accountMgr?.updateCloudRev?.(syncRes.rev, syncRes.serverNow), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+      }).catch(() => {
+      }), new Error(res?.error || "\u670D\u52A1\u7AEF\u64CD\u4F5C\u5931\u8D25");
+    return res;
+  }
+  function flushPendingBatch() {
+    return isServerAuthMode() ? enqueueServerOp(async () => {
+      let ops = drainPendingOps();
+      if (!ops.length) return null;
+      try {
+        let res = await runServerOp(callGameCore, { ops }, { isSync: !0 });
+        return engine && updateLiveMetrics({ full: !1 }), res;
+      } catch {
+        return null;
+      }
+    }) : Promise.resolve(null);
+  }
+  function sendCoreOp(opPayload) {
+    return enqueueServerOp(async () => {
+      let pending = drainPendingOps(), ops = [...pending, opPayload], isSync = opPayload?.op === "sync" && pending.length === 0, res = await runServerOp(callGameCore, { ops }, { isSync }), results = Array.isArray(res.results) ? res.results : [], last = results[results.length - 1];
+      if (last && last.ok === !1)
+        throw renderCurrentTab(), updateLiveMetrics({ full: !0 }), new Error(last.error || "\u64CD\u4F5C\u5931\u8D25");
+      return last || { ok: !0 };
+    });
+  }
+  async function flushPendingInsideQueue() {
+    let ops = drainPendingOps();
+    if (ops.length)
+      try {
+        await runServerOp(callGameCore, { ops }, { isSync: !0 });
+      } catch {
+      }
+  }
+  function sendMetaOp(opPayload) {
+    return enqueueServerOp(async () => (await flushPendingInsideQueue(), (await runServerOp(callGameMeta, opPayload)).result));
+  }
+  function sendTrialOp(opPayload) {
+    return enqueueServerOp(async () => (await flushPendingInsideQueue(), (await runServerOp(callGameTrial, opPayload)).result));
+  }
+  function sendDailyOp(opPayload) {
+    return enqueueServerOp(async () => (await flushPendingInsideQueue(), (await runServerOp(callGameDaily, opPayload)).result));
+  }
+  async function syncGlobalRanks(force = !1) {
+    if (!hasGfs() || !engine) return null;
+    if (hasAccountCloud()) {
+      if (!accountMgr?.isCloudLoggedIn())
+        return { ok: !1, needLogin: !0, submitted: 0 };
+      try {
+        return await sendCoreOp({ op: "sync" }), trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), { ok: !0, submitted: 1 };
+      } catch (err) {
+        return { ok: !1, submitted: 0, error: err?.message || "sync_failed" };
+      }
+    }
+    let now = Date.now();
+    if (!force && now - (ui.lastRankSyncAt || 0) < 3e4) return null;
+    ui.lastRankSyncAt = now;
+    let prof = engine.getGlobalRankProfile(), pMeta = getPlayerMeta(), eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, pCount = engine?.state?.prestige?.count || 0, badgeStr = `${eqBadge ? eqBadge.icon : ""}${pCount > 0 ? `\u03A9${pCount}` : ""}`.slice(0, 12);
+    (force || pMeta.playerName && pMeta.playerName !== "\u6E38\u5BA2\u73A9\u5BB6" && pMeta.playerName !== "Guest") && await syncNickname(pMeta.playerName);
+    let lead = getLang() === "en" && prof.leadEn || prof.lead, out = await submitGlobalRankProfile(prof, {
+      avatar: pMeta.avatar || "\u{1F464}",
+      badge: badgeStr,
+      lead,
+      force
+    });
+    return out?.ok && out.submitted > 0 && trackGameEvent("rank_synced", { board: ui.rankBoard || "score" }), out;
+  }
+  async function refreshGlobalRankBoardView(boardKey = ui.rankBoard, { force = !1 } = {}) {
+    let key = boardKey || "score";
+    if (!hasGfs() && !hasAccountCloud()) {
+      ui.rankCache[key] = { data: { ok: !1, offline: !0 }, fetchedAt: Date.now() };
+      return;
+    }
+    let cached = ui.rankCache[key];
+    if (!force && cached && Date.now() - cached.fetchedAt < 25e3 && cached.data?.ok) return;
+    ui.rankLoading = !0, engine && ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+    let res = hasAccountCloud() ? await accountMgr.fetchAuthoritativeRankBoard(key, 50) : await fetchGlobalRankBoard(key, 50);
+    ui.rankLoading = !1, ui.rankCache[key] = { data: res, fetchedAt: Date.now() }, engine && ui.tab === "trials" && ui.trialsSub === "ranks" && renderTrialsView();
+  }
+  function renderGlobalRanksSectionHtml() {
+    let isEn = getLang() === "en", prof = engine.getGlobalRankProfile(), curKey = ui.rankBoard || "score", boardData = ui.rankCache[curKey]?.data || null, boards = [
+      { key: "score", icon: "\u{1F3C6}", zh: "\u7EFC\u5408\u6F14\u5316\u79EF\u5206", en: "Evolution Score", unit: "PTS", val: prof.evoScore },
+      { key: "power", icon: "\u2694\uFE0F", zh: "\u8BD5\u70BC\u6218\u529B\u699C", en: "Combat Power", unit: "PWR", val: prof.power },
+      { key: "codex", icon: "\u{1F4DA}", zh: "\u56FE\u9274\u6536\u96C6\u699C", en: "Codex Collection", unit: "PTS", val: prof.codexScore },
+      { key: "tower", icon: "\u{1F5FC}", zh: "\u722C\u5854\u8363\u8000\u699C", en: "Rogue Tower", unit: "PTS", val: prof.towerScore }
+    ], activeMeta = boards.find((b) => b.key === curKey) || boards[0], isCloudMode = hasAccountCloud(), isCloudUser = !!accountMgr?.isCloudLoggedIn(), myRankText = boardData?.ok && boardData.me?.flagged ? isEn ? "Flagged (excluded)" : "\u5B58\u6863\u5F02\u5E38\u672A\u5165\u699C" : boardData?.ok && boardData.me?.rank ? isEn ? `#${boardData.me.rank} / ${boardData.players || 0} players` : `\u7B2C ${boardData.me.rank} \u540D / \u5171 ${boardData.players || 0} \u4EBA` : boardData?.offline ? isEn ? "Local Preview Mode" : "\u672C\u5730\u9884\u89C8\u6A21\u5F0F" : isCloudMode && !isCloudUser ? isEn ? "Sign in to rank" : "\u767B\u5F55\u4E91\u8D26\u53F7\u4E0A\u699C" : activeMeta.val <= 0 ? isEn ? "Play to qualify" : "\u8FBE\u6210\u79EF\u5206\u540E\u4E0A\u699C" : ui.rankLoading ? isEn ? "Loading..." : "\u52A0\u8F7D\u4E2D\u2026" : isEn ? "Sync to rank" : "\u70B9\u51FB\u540C\u6B65\u4E0A\u699C", gapText = boardData?.ok && boardData.me?.gap > 0 ? isEn ? ` \xB7 ${fmtNum(boardData.me.gap)} behind next` : ` \xB7 \u8DDD\u4E0A\u4E00\u540D\u5DEE ${fmtNum(boardData.me.gap)}` : "", rowsHtml = ui.rankLoading && !boardData?.ok ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Loading global leaderboard\u2026" : "\u6B63\u5728\u52A0\u8F7D\u5168\u670D\u6392\u884C\u699C\u2026"}</div>` : boardData?.offline ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "Live global rankings are available on cardevolutiongame.com." : "\u5168\u670D\u8054\u7F51\u603B\u699C\u4EC5\u5728\u6B63\u5F0F\u7AD9\u70B9 cardevolutiongame.com \u5B9E\u65F6\u540C\u6B65\u3002"}</div>` : !boardData?.ok || !boardData.entries?.length ? `<div class="muted" style="padding:20px;text-align:center">${isEn ? "No ranked entries yet \u2014 click Sync & Refresh to claim #1!" : "\u5F53\u524D\u699C\u5355\u6682\u65E0\u8BB0\u5F55\uFF0C\u70B9\u51FB\u300C\u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0\u300D\u62A2\u5360\u699C\u9996\uFF01"}</div>` : boardData.entries.map((row, idx) => {
+      let m = row.meta || {}, isMe = !!(boardData.me && boardData.me.rank === idx + 1 && boardData.me.score === row.score), medal = idx === 0 ? "\u{1F947}" : idx === 1 ? "\u{1F948}" : idx === 2 ? "\u{1F949}" : String(idx + 1), avatar = escapeHtml(m.avatar || "\u{1F464}"), badge = m.badge ? ` ${escapeHtml(m.badge)}` : "", name = escapeHtml(row.name || (isEn ? "Player" : "\u73A9\u5BB6")), stageChip = m.stage ? `S${m.stage}` : "S1", detail = "";
+      if (curKey === "score")
+        detail = isEn ? `Codex ${m.discovered || 0}/122 \xB7 Relics ${m.relics || 0}/8 \xB7 Tower F${m.tower || 0}` : `\u56FE\u9274 ${m.discovered || 0}/122 \xB7 \u9057\u7269 ${m.relics || 0}/8 \xB7 \u722C\u5854 F${m.tower || 0}`;
+      else if (curKey === "power") {
+        let leadName = isEn ? m.leadEn || m.lead || "\u2014" : m.lead || m.leadEn || "\u2014";
+        detail = isEn ? `Lead: ${escapeHtml(leadName)} \xB7 Codex ${m.discovered || 0}/122` : `\u4E3B\u529B\uFF1A${escapeHtml(leadName)} \xB7 \u56FE\u9274 ${m.discovered || 0}/122`;
+      } else if (curKey === "codex")
+        detail = isEn ? `${m.discovered || 0}/122 \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}` : `${m.discovered || 0}/122 \u79CD \xB7 \u2728${m.shiny || 0} / \u{1F9EC}${m.mutant || 0} / \u{1F308}${m.primal || 0}`;
+      else {
+        let pTag = m.prestige > 0 ? ` \xB7 \u03A9${m.prestige}` : "";
+        detail = isEn ? `Floor ${m.floor || 0}${m.floor > 10 ? " (Abyss)" : "/10"} \xB7 Bosses ${m.bosses || 0}/8${pTag}` : `\u7B2C ${m.floor || 0}${m.floor > 10 ? " \u5C42\uFF08\u6DF1\u6E0A\uFF09" : "/10 \u5C42"} \xB7 \u9996\u9886 ${m.bosses || 0}/8${pTag}`;
+      }
+      return `
+        <div class="rank-row ${isMe ? "self" : ""}">
+          <span class="rank-pos">${medal}</span>
+          <div class="rank-player">
+            <span class="rank-name">${avatar} ${name}${badge}</span>
+            <span class="rank-detail">${detail}</span>
+          </div>
+          <span class="rank-stage">${stageChip}</span>
+          <span class="rank-score">${fmtNum(row.score)} <small>${activeMeta.unit}</small></span>
+        </div>
+      `;
+    }).join(""), formulaText = isEn ? "Score formulas \u2014 Evolution Score: species \xD7100 + stage \xD7500 + relics \xD7800 + bosses \xD7400 + tower \xD7300 + badges \xD7250 + unique rare variants + log10(power)\xD7600. Combat Power: top 5 owned cards. Codex: species \xD7100 + shiny \xD715 + mutant \xD760 + primal \xD7250. Tower: floor \xD71000 + stage \xD750." : "\u8BA1\u5206\u516C\u5F0F \u2014 \u7EFC\u5408\u6F14\u5316\u79EF\u5206\uFF1A\u56FE\u9274\xD7100 + \u6700\u9AD8\u9636\xD7500 + \u9057\u7269\xD7800 + Boss\xD7400 + \u722C\u5854\u5C42\xD7300 + \u5FBD\u7AE0\xD7250 + \u7A00\u6709\u53D8\u4F53 + log10(\u6218\u529B)\xD7600\u3002\u8BD5\u70BC\u6218\u529B\uFF1A\u6301\u6709\u6700\u5F3A 5 \u5361\u6218\u529B\u4E4B\u548C\u3002\u56FE\u9274\u6536\u96C6\uFF1A\u7269\u79CD\xD7100 + \u95EA\u5149\xD715 + \u53D8\u5F02\xD760 + \u539F\u521D\xD7250\u3002\u722C\u5854\u8363\u8000\uFF1A\u5C42\u6570\xD71000 + \u6700\u9AD8\u9636\xD750\u3002";
+    return `
+    <div class="rank-panel" data-no-i18n="1">
+      <div class="rank-hero-grid">
+        ${boards.map((b) => `
+          <button type="button" class="rank-stat-box ${curKey === b.key ? "active" : ""}" data-rank-board="${b.key}">
+            <div class="rank-stat-label">${b.icon} ${isEn ? b.en : b.zh}</div>
+            <div class="rank-stat-val">${b.key === "codex" ? `${prof.discovered}/122` : b.key === "tower" ? `F${prof.towerFloor}/10` : fmtNum(b.val)}</div>
+            <div class="rank-stat-sub">${b.key === "codex" ? `${fmtNum(b.val)} PTS` : b.key === "tower" ? `${fmtNum(b.val)} PTS` : b.unit}</div>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="rank-my-status">
+          <b>${activeMeta.icon} ${isEn ? activeMeta.en : activeMeta.zh}</b>
+          <span class="rank-my-pill">${myRankText}${gapText}</span>
+          ${isCloudMode ? `<span class="rank-my-pill" style="opacity:0.9">${isEn ? "\u{1F6E1}\uFE0F Server-Verified \xB7 1 Slot / Account" : "\u{1F6E1}\uFE0F \u670D\u52A1\u7AEF\u9A8C\u771F \xB7 \u4E00\u8D26\u53F7\u4E00\u5E2D"}</span>` : ""}
+        </div>
+        <button type="button" class="gold" id="btnSyncGlobalRanks" ${ui.rankLoading ? "disabled" : ""}>
+          ${ui.rankLoading ? isEn ? "Syncing\u2026" : "\u540C\u6B65\u4E2D\u2026" : isCloudMode && !isCloudUser ? isEn ? "\u{1F464} Sign In to Rank" : "\u{1F464} \u767B\u5F55\u4E91\u8D26\u53F7\u4E0A\u699C" : isEn ? "\u{1F4E4} Sync & Refresh" : "\u{1F4E4} \u540C\u6B65\u6218\u7EE9\u5E76\u5237\u65B0"}
+        </button>
+      </div>
+      ${boardData?.ok && boardData.me?.flagged ? `<div class="box danger" style="margin:0 0 10px;padding:10px 12px;font-size:12px">${isEn ? "\u26A0\uFE0F This account was excluded from the public leaderboard due to abnormal save values. Reset your save and play normally to re-enter." : "\u26A0\uFE0F \u5F53\u524D\u8D26\u53F7\u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u6682\u672A\u5217\u5165\u516C\u5F00\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\uFF0C\u8BF7\u5728\u9762\u677F\u4E2D\u6E05\u7A7A\u5B58\u6863\u540E\u6B63\u5E38\u6E38\u73A9\u3002"}</div>` : ""}
+
+      <div class="rank-formula">${escapeHtml(formulaText)}</div>
+
+      <div class="rank-list">
+        <div class="rank-row rank-head">
+          <span>#</span>
+          <span>${isEn ? "Player & Progress" : "\u73A9\u5BB6\u4E0E\u8FDB\u5EA6"}</span>
+          <span>${isEn ? "Era" : "\u9636\u4F4D"}</span>
+          <span style="text-align:right">${isEn ? "Score" : "\u5206\u503C"}</span>
+        </div>
+        ${rowsHtml}
+      </div>
+    </div>
+  `;
+  }
+  function scheduleCloudSave(reason = "save") {
+    if (hasAccountCloud() || !accountMgr?.isCloudLoggedIn() || !engine || reason !== "save") return;
+    ui.dirtyCloudTimer && clearTimeout(ui.dirtyCloudTimer);
+    let elapsed = Date.now() - (ui.lastCloudSaveMs || 0), delay = Math.max(5e3, 1e4 - elapsed);
+    ui.dirtyCloudTimer = setTimeout(() => {
+      ui.dirtyCloudTimer = null, maybeCloudSave(!0, { immediate: !0 }).catch(() => {
+      });
+    }, delay);
+  }
+  function ensureAnnouncementDom() {
+    let btnAcc = document.getElementById("btnAccount");
+    if (btnAcc && btnAcc.parentElement && !document.getElementById("btnAnnouncement")) {
+      let btnAnn = document.createElement("button");
+      btnAnn.id = "btnAnnouncement", btnAnn.type = "button", btnAnn.className = "ghost hidden", btnAnn.textContent = "\u{1F4E2} \u516C\u544A", btnAnn.onclick = () => {
+        sfx.click(), openAnnouncementModal();
+      }, btnAcc.parentElement.insertBefore(btnAnn, btnAcc);
+    }
+    if (!document.getElementById("globalAnnouncementBar")) {
+      let nav = document.querySelector(".nav-tabs"), hdr = document.querySelector("header"), bar = document.createElement("div");
+      if (bar.id = "globalAnnouncementBar", bar.className = "ann-banner hidden", nav && nav.parentElement)
+        nav.parentElement.insertBefore(bar, nav);
+      else if (hdr && hdr.parentElement)
+        hdr.parentElement.insertBefore(bar, hdr.nextSibling);
+      else {
+        let mv = document.getElementById("mainView");
+        mv && mv.parentElement && mv.parentElement.insertBefore(bar, mv);
+      }
+    }
+  }
+  function renderAnnouncementBar() {
+    ensureAnnouncementDom();
+    let btn = document.getElementById("btnAnnouncement"), bar = document.getElementById("globalAnnouncementBar"), ann = ui.announcement;
+    if (!ann) {
+      btn && btn.classList.add("hidden"), bar && (bar.classList.add("hidden"), bar.innerHTML = "");
+      return;
+    }
+    if (btn && (btn.classList.remove("hidden"), setTextIfChanged(btn, locText("\u{1F4E2} \u516C\u544A"))), !bar) return;
+    let dismissedVer = "";
+    try {
+      dismissedVer = localStorage.getItem(ANN_DISMISSED_KEY) || "";
+    } catch {
+    }
+    if (dismissedVer === String(ann.version)) {
+      bar.classList.add("hidden");
+      return;
+    }
+    let isEn = getLang() === "en", title = isEn ? ann.titleEn || ann.titleZh : ann.titleZh || ann.titleEn;
+    bar.className = `ann-banner tone-${escapeHtml(ann.tone || "good")}`, bar.innerHTML = `
+    <div class="ann-banner-title">${escapeHtml(title)}</div>
+    <div class="ann-banner-actions">
+      <button type="button" class="ghost" id="btnAnnDetails">${isEn ? "Details" : "\u67E5\u770B\u8BE6\u60C5"}</button>
+      <button type="button" class="ghost" id="btnAnnDismiss">${isEn ? "Dismiss" : "\u6536\u8D77"}</button>
+    </div>
+  `;
+    let btnDetails = bar.querySelector("#btnAnnDetails");
+    btnDetails && (btnDetails.onclick = () => {
+      sfx.click(), openAnnouncementModal();
+    });
+    let btnDismiss = bar.querySelector("#btnAnnDismiss");
+    btnDismiss && (btnDismiss.onclick = () => {
+      sfx.click();
+      try {
+        localStorage.setItem(ANN_DISMISSED_KEY, String(ann.version));
+      } catch {
+      }
+      bar.classList.add("hidden");
+    });
+  }
+  function openAnnouncementModal() {
+    let ann = ui.announcement;
+    if (!ann) return;
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    if (!overlay || !box) return;
+    let isEn = getLang() === "en", title = isEn ? ann.titleEn || ann.titleZh : ann.titleZh || ann.titleEn, body = isEn ? ann.bodyEn || ann.bodyZh : ann.bodyZh || ann.bodyEn;
+    box.className = "box", box.style.maxWidth = "540px", box.style.width = "100%", box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h3 style="margin:0;font-size:18px">\u{1F4E2} ${isEn ? "Announcement" : "\u5168\u670D\u516C\u544A"}</h3>
+      <button type="button" class="ghost" id="btnCloseAnnModal">\u2715</button>
+    </div>
+    <div style="font-weight:800;font-size:15px;margin-bottom:10px;line-height:1.45">${escapeHtml(title)}</div>
+    <div class="ann-body-text">${escapeHtml(body)}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button type="button" class="primary" id="btnAnnGotIt">${isEn ? "Got It" : "\u6211\u77E5\u9053\u4E86"}</button>
+    </div>
+  `, overlay.classList.remove("hidden");
+    let close = () => overlay.classList.add("hidden"), b1 = box.querySelector("#btnCloseAnnModal"), b2 = box.querySelector("#btnAnnGotIt");
+    b1 && (b1.onclick = close), b2 && (b2.onclick = close);
+  }
+  function setGameChromeVisible(visible) {
+    let nav = document.querySelector(".nav-tabs");
+    nav && nav.classList.toggle("hidden", !visible);
+    let resBar = document.getElementById("resBar");
+    resBar && resBar.classList.toggle("hidden", !visible);
+    let btnTut = document.getElementById("btnTutorial");
+    btnTut && btnTut.classList.toggle("hidden", !visible);
+    let tutDock = document.getElementById("tutorialDockHost");
+    tutDock && tutDock.classList.toggle("hidden", !visible);
+    let tabTip = document.getElementById("tabTipHost");
+    tabTip && tabTip.classList.toggle("hidden", !visible);
+  }
+  function showSeasonCompModal(banner) {
+    if (!banner) return;
+    let overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    if (!overlay || !box) return;
+    let qty = Number(banner.qty) || 100;
+    box.className = "box", box.style.maxWidth = "480px", box.style.width = "100%", box.innerHTML = `
+    <div style="text-align:center;padding:8px 4px">
+      <div style="font-size:42px;margin-bottom:8px">\u{1F381}</div>
+      <h3 style="margin:0 0 8px;font-size:20px">\u{1F381} S1 \u65B0\u8D5B\u5B63\u8865\u507F\u5DF2\u5230\u8D26</h3>
+      <div class="muted" style="font-size:13.5px;line-height:1.65;margin-bottom:16px">
+        \u5DF2\u4E3A\u4F60\u53D1\u653E\u3010\u591A\u7EC6\u80DE\u5361\u5305\u5238 \xD7${qty}\u3011\uFF0C\u524D\u5F80\u300C\u5F00\u5361\u5305\u300D\u5373\u53EF\u5355\u62BD\u6216\u4E00\u952E\u5341\u8FDE\u4F7F\u7528\uFF01
+      </div>
+      <button type="button" class="gold" id="btnCompGoPacks" style="width:100%">\u524D\u5F80\u5F00\u5305\u4F7F\u7528</button>
+    </div>
+  `, overlay.classList.remove("hidden");
+    let goBtn = box.querySelector("#btnCompGoPacks");
+    goBtn && (goBtn.onclick = async () => {
+      if (sfx.milestone(), isServerAuthMode())
+        try {
+          await sendMetaOp({ op: "claim_reward", kind: "season_comp_seen" });
+        } catch (err) {
+          toast(err.message, "warn");
+        }
+      else engine?.state?.seasonCompBanner && (engine.state.seasonCompBanner.seen = !0, engine.save(), maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+      }));
+      overlay.classList.add("hidden"), switchTab("packs");
+    });
+  }
+  function renderAuthGateView() {
+    setGameChromeVisible(!1);
+    let resBar = document.getElementById("resBar");
+    resBar && (resBar.innerHTML = "");
+    let main = document.getElementById("mainView");
+    if (!main) return;
+    ui.accountMode !== "login" && ui.accountMode !== "register" && (ui.accountMode = "login");
+    let showGoogle = !!ui.googleAuth?.available, alertHtml = ui.gateAlert ? `<div class="auth-gate-alert">${escapeHtml(ui.gateAlert)}</div>` : "";
+    main.innerHTML = `
+    <div class="auth-gate">
+      <div class="auth-gate-head">
+        <div class="auth-gate-badge">S1 \u516C\u5E73\u65B0\u8D5B\u5B63</div>
+        <h2>${getLang() === "en" ? "Card Evolution Game" : "\u8FDB\u5316\u5361\u5305"}</h2>
+        <div class="muted" style="font-size:12.5px;line-height:1.6">
+          \u4EC5\u9650\u6CE8\u518C\u8D26\u53F7\u6E38\u73A9\uFF08\u5DF2\u5173\u95ED\u6E38\u5BA2\u8BD5\u73A9\u4E0E\u672C\u5730\u5B58\u6863\uFF09\xB7 \u8FDB\u5EA6\u5168\u670D\u52A1\u7AEF\u5B9E\u65F6\u6258\u7BA1 \xB7 \u5355\u8D26\u53F7\u540C\u65F6\u9650 1 \u53F0\u8BBE\u5907\u5728\u7EBF
+        </div>
+      </div>
+      ${alertHtml}
+      ${showGoogle ? `
+        <button type="button" class="btn-google" id="btnGateGoogle">
+          <span>G</span><span>\u4F7F\u7528 Google \u8D26\u53F7\u767B\u5F55</span>
+        </button>
+        <div class="auth-divider">\u6216\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801</div>
+      ` : ""}
+      <div class="nav-tabs" style="margin-bottom:14px">
+        <button type="button" class="nav-tab ${ui.accountMode === "login" ? "active" : ""}" data-gate-mode="login">\u767B\u5F55\u8D26\u53F7</button>
+        <button type="button" class="nav-tab ${ui.accountMode === "register" ? "active" : ""}" data-gate-mode="register">\u6CE8\u518C\u65B0\u8D26\u53F7</button>
+      </div>
+      ${ui.accountMode === "login" ? `
+        <form id="gateLoginForm">
+          <div class="form-field"><label for="gateLoginUser">\u7528\u6237\u540D</label><input class="form-input" id="gateLoginUser" autocomplete="username" placeholder="\u8F93\u5165\u6CE8\u518C\u7528\u6237\u540D" required></div>
+          <div class="form-field"><label for="gateLoginPass">\u5BC6\u7801</label><input class="form-input" id="gateLoginPass" type="password" autocomplete="current-password" placeholder="\u8F93\u5165\u5BC6\u7801" required></div>
+          <button class="primary" type="submit" style="width:100%">\u767B\u5F55\u8FDB\u5165\u6E38\u620F</button>
+        </form>
+      ` : `
+        <form id="gateRegForm">
+          <div class="form-field"><label for="gateRegUser">\u7528\u6237\u540D\uFF083\u201316 \u4F4D\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF/\u4E2D\u6587\uFF09</label><input class="form-input" id="gateRegUser" autocomplete="username" placeholder="\u4F8B\u5982 evo_player" required></div>
+          <div class="form-field"><label for="gateRegNick">\u663E\u793A\u6635\u79F0\uFF08\u9009\u586B\uFF09</label><input class="form-input" id="gateRegNick" autocomplete="nickname" placeholder="\u9ED8\u8BA4\u4E0E\u7528\u6237\u540D\u4E00\u81F4"></div>
+          <div class="form-field"><label for="gateRegPass">\u5BC6\u7801\uFF08\u81F3\u5C11 6 \u4F4D\uFF0C\u4E91\u7AEF\u52A0\u76D0\u54C8\u5E0C\u5B58\u50A8\uFF09</label><input class="form-input" id="gateRegPass" type="password" autocomplete="new-password" placeholder="\u8BBE\u7F6E\u767B\u5F55\u5BC6\u7801" minlength="6" required></div>
+          <div class="form-field">
+            <label>\u9009\u62E9\u5934\u50CF</label>
+            <div class="avatar-grid">
+              ${AVATAR_CHOICES.map((av) => `<button type="button" class="avatar-btn ${ui.selectedAvatar === av ? "active" : ""}" data-gate-av="${av}">${av}</button>`).join("")}
+            </div>
+          </div>
+          <button class="good" type="submit" style="width:100%">\u521B\u5EFA\u8D26\u53F7\u5E76\u8FDB\u5165\u6E38\u620F</button>
+        </form>
+      `}
+    </div>
+  `;
+    let btnGoogle = document.getElementById("btnGateGoogle");
+    btnGoogle && (btnGoogle.onclick = () => {
+      try {
+        sessionStorage.removeItem("evo_skip_auto_google");
+      } catch {
+      }
+      toast("\u6B63\u5728\u8DF3\u8F6C Google \u6388\u6743\u2026", ""), triggerGoogleLogin();
+    }), main.querySelectorAll("[data-gate-mode]").forEach((btn) => {
+      btn.onclick = () => {
+        sfx.click(), ui.accountMode = btn.dataset.gateMode, renderAuthGateView();
+      };
+    }), main.querySelectorAll("[data-gate-av]").forEach((btn) => {
+      btn.onclick = () => {
+        ui.selectedAvatar = btn.dataset.gateAv, main.querySelectorAll("[data-gate-av]").forEach((b) => b.classList.toggle("active", b === btn));
+      };
+    });
+    let loginForm = document.getElementById("gateLoginForm");
+    loginForm && (loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      let submitBtn = loginForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let orig = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u767B\u5F55\u2026"));
+      try {
+        let res = await accountMgr.login({
+          username: document.getElementById("gateLoginUser").value,
+          password: document.getElementById("gateLoginPass").value
+        });
+        res?.announcement && (ui.announcement = res.announcement, renderAnnouncementBar());
+        let u = res?.user || res;
+        toast(`\u6B22\u8FCE\u56DE\u6765\uFF0C${u.nickname}\uFF01`, "good"), enterGameSession({ cloudSave: res?.cloudSave || null, serverNow: res?.serverNow || Date.now() });
+      } catch (err) {
+        ui.gateAlert = err.message || "\u767B\u5F55\u5931\u8D25", toast(ui.gateAlert, "warn"), renderAuthGateView();
+      } finally {
+        submitBtn?.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = orig);
+      }
+    });
+    let regForm = document.getElementById("gateRegForm");
+    regForm && (regForm.onsubmit = async (e) => {
+      e.preventDefault();
+      let submitBtn = regForm.querySelector('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+      let orig = submitBtn ? submitBtn.textContent : "";
+      submitBtn && (submitBtn.disabled = !0, submitBtn.textContent = locText("\u6B63\u5728\u6CE8\u518C\u2026"));
+      try {
+        let res = await accountMgr.register({
+          username: document.getElementById("gateRegUser").value,
+          nickname: document.getElementById("gateRegNick").value,
+          password: document.getElementById("gateRegPass").value,
+          avatar: ui.selectedAvatar,
+          bindGuestSave: !1
+        });
+        res?.announcement && (ui.announcement = res.announcement, renderAnnouncementBar());
+        let u = res?.user || res;
+        toast(`\u6CE8\u518C\u6210\u529F\uFF0C\u5DF2\u767B\u5F55\u4E3A ${u.nickname}\uFF01`, "good"), enterGameSession({ cloudSave: null, serverNow: res?.serverNow || Date.now() });
+      } catch (err) {
+        ui.gateAlert = err.message || "\u6CE8\u518C\u5931\u8D25", toast(ui.gateAlert, "warn"), renderAuthGateView();
+      } finally {
+        submitBtn?.isConnected && (submitBtn.disabled = !1, submitBtn.textContent = orig);
+      }
+    });
+  }
+  function enterGameSession({ cloudSave: cs = null, serverNow = 0 } = {}) {
+    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), ui.gateAlert = "", ui.saveTampered = !1, ui.stageSession = null, destroyTear(), clearAllFx(), engine = new GameEngine(cardsData, null, {
+      memoryOnly: !0,
+      initialState: cs?.save || null,
+      serverNow: Number(serverNow) || Date.now(),
+      onDirty: hasAccountCloud() ? null : scheduleCloudSave
+    });
+    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
+    urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
+    let btnSound = document.getElementById("btnSound");
+    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), ui.lastCloudSaveMs = Date.now(), ui.lastCloudPullMs = Date.now(), ui.pendingCatalyze = 0, ui.pendingPrefs = null, ui.flushTimer && (clearTimeout(ui.flushTimer), ui.flushTimer = null), !cs?.save && isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
+      engine && (buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }));
+    }).catch(() => {
+    }) : cs?.save || maybeCloudSave(!0, { immediate: !0, overwrite: !0 }).catch(() => {
+    }), setGameChromeVisible(!0), renderAnnouncementBar(), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 });
+    let u = accountMgr?.getCurrentUser();
+    u && syncNickname(u.nickname || u.username).catch(() => {
+    }), syncServerReferralOnBoot(urlRef).then(() => {
+      engine && updateLiveMetrics(), engine && ui.tab === "packs" && renderPacksView();
+    }).catch(() => {
+    });
+    let last = performance.now(), cloudAcc = 0, sessAcc = 0;
+    ui.loopTimer = setInterval(() => {
+      if (document.hidden || !engine) return;
+      let now = performance.now(), dt = Math.min((now - last) / 1e3, 2);
+      last = now, engine.tick(dt), updateLiveMetrics({ full: !1 }), sessAcc += dt, sessAcc >= 60 && (sessAcc = 0, accountMgr?.isCloudLoggedIn() && accountMgr.checkSession({ minIntervalMs: 1e5 }).catch(() => {
+      })), cloudAcc += dt, cloudAcc >= 180 && (cloudAcc = 0, isServerAuthMode() ? sendCoreOp({ op: "sync" }).then(() => {
+        engine && updateLiveMetrics({ full: !1 });
+      }).catch(() => {
+      }) : maybeCloudSave(!1).catch(() => {
+      }));
+    }, 500), engine.state.seasonCompBanner && !engine.state.seasonCompBanner.seen ? showSeasonCompModal(engine.state.seasonCompBanner) : engine.offlineReport ? showOfflineModal(engine.offlineReport) : !engine.state.tutorial?.welcomeSeen && (engine.state.stats?.packsOpened || 0) === 0 && openTutorialModal("quickstart", 0);
+  }
+  function exitToAuthGate(alertMsg = "") {
+    ui.loopTimer && (clearInterval(ui.loopTimer), ui.loopTimer = null), ui.dirtyCloudTimer && (clearTimeout(ui.dirtyCloudTimer), ui.dirtyCloudTimer = null), stopBattleReplay(), destroyTear(), clearAllFx(), ui.stageSession = null;
+    let stageOv = document.getElementById("stageOverlay");
+    stageOv && stageOv.classList.add("hidden");
+    let detailOv = document.getElementById("detailOverlay");
+    detailOv && detailOv.classList.add("hidden"), ui.tutorialModal.open = !1, engine = null, ui.lastCloudSaveSig = "", ui.gateAlert = alertMsg || "", ui.accountMode = "login", syncAccountButton(), renderAnnouncementBar(), renderAuthGateView();
+  }
+  async function maybeCloudSave(force = !1, opts = {}) {
+    if (!hasGfs() || !engine) return { ok: !1, skipped: !0 };
+    if (isServerAuthMode()) return { ok: !0, skipped: !0 };
+    let now = Date.now(), immediate = !!opts?.immediate, overwrite = !!opts?.overwrite;
+    if (accountMgr?.isCloudLoggedIn()) {
+      let sig = getCloudSaveSig(engine.state);
+      if (!overwrite && sig === ui.lastCloudSaveSig && !force)
+        return syncGlobalRanks(!1).catch(() => {
+        }), { ok: !1, skipped: !0 };
+      if (!overwrite && sig === ui.lastCloudSaveSig && immediate && ui.lastCloudSaveMs > 0)
+        return { ok: !1, skipped: !0 };
+      if (!immediate)
+        if (force) {
+          if (now - (ui.lastCloudSaveMs || 0) < 4e3)
+            return { ok: !1, skipped: !0 };
+        } else {
+          if (now - (ui.lastCloudSaveMs || 0) < 6e4) return { ok: !1, skipped: !0 };
+          if (sig === ui.lastCloudSaveSig && now - (ui.lastCloudSaveMs || 0) < 9e4)
+            return syncGlobalRanks(!1).catch(() => {
+            }), { ok: !1, skipped: !0 };
+        }
+      ui.lastCloudSaveMs = now;
+      let r2 = await accountMgr.syncSaveToCloud(engine.state, {
+        force: overwrite,
+        progressScore: saveProgressScore(engine.state)
+      });
+      if (!engine) return r2;
+      if (r2?.ok)
+        ui.lastCloudSaveSig = sig;
+      else if (r2?.conflict && r2.cloudSave?.save)
+        try {
+          engine.importSave(JSON.stringify(r2.cloudSave.save)), ui.lastCloudSaveSig = getCloudSaveSig(engine.state), buildResBar(), renderCurrentTab(), updateLiveMetrics({ full: !0 }), toast("\u2601\uFE0F \u68C0\u6D4B\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u6709\u66F4\u65B0\u8FDB\u5EA6\uFF0C\u5DF2\u81EA\u52A8\u540C\u6B65\u6700\u65B0\u4E91\u7AEF\u5B58\u6863", "good");
+        } catch {
+        }
+      else r2?.tampered ? ui.saveTampered || (ui.saveTampered = !0, toast("\u26A0\uFE0F \u68C0\u6D4B\u5230\u5B58\u6863\u6570\u503C\u5F02\u5E38\uFF0C\u65E0\u6CD5\u540C\u6B65\u81F3\u4E91\u7AEF\u4E0E\u6392\u884C\u699C\uFF1B\u5982\u9700\u6062\u590D\u6B63\u5E38\u6392\u884C\u8BF7\u91CD\u7F6E\u5B58\u6863", "warn")) : (r2?.expired || r2?.seasonReset) && syncAccountButton();
+      return syncGlobalRanks(!1).catch(() => {
+      }), r2;
+    }
+    if (!immediate && !force && now - (ui.lastCloudSaveMs || 0) < 12e3) return { ok: !1, skipped: !0 };
+    ui.lastCloudSaveMs = now;
+    let r = await cloudSave(engine.state);
+    return r.queued && force && toast("\u5DF2\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\uFF0C\u8054\u7F51\u540E\u81EA\u52A8\u540C\u6B65", ""), syncGlobalRanks(!1).catch(() => {
+    }), r;
+  }
+  async function refreshGlobalDailyBoard(dateKey) {
+    if (!hasGfs()) return;
+    let res = await fetchGlobalDailyBoard(dateKey, 50);
+    res && (ui.globalBoard = res, ui.globalBoardDate = dateKey, engine && ui.tab === "trials" && ui.trialsSub === "daily" && renderTrialsView());
+  }
+  async function syncServerReferralOnBoot(urlRefCode) {
+    if (!hasGfs() || !engine) return;
+    if (isServerAuthMode()) {
+      try {
+        let res2 = await sendMetaOp({ op: "referral_op", sub: "init" });
+        if (!res2) return;
+        if (ui.serverRef = {
+          ok: !0,
+          code: res2.code,
+          referredBy: res2.referredBy,
+          inviteCount: res2.inviteCount,
+          pendingRewards: res2.pendingRewards,
+          claimedTiers: res2.claimedTiers,
+          lastShareDay: res2.lastShareDay,
+          serverDate: res2.serverDate
+        }, urlRefCode && !res2.referredBy && urlRefCode !== res2.code)
+          try {
+            let b = await sendMetaOp({ op: "referral_op", sub: "bind_invite", refCode: urlRefCode });
+            b?.inviterCode && (ui.serverRef.referredBy = b.inviterCode, ui.pendingRefCode = "", toast(`\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB ${b.inviterName || b.inviterCode}\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA`, "gold"));
+          } catch {
+          }
+        if ((res2.pendingRewards || 0) > 0)
+          try {
+            let cl = await sendMetaOp({ op: "referral_op", sub: "claim_pending" });
+            cl?.newlyClaimed > 0 && (ui.serverRef.claimedTiers = cl.claimedTiers || ui.serverRef.claimedTiers, sfx.milestone(), toast(`\u{1F381} \u6709 ${cl.newlyClaimed} \u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7${cl.newlyClaimed} + \u9AD8\u80FD\u8BF1\u53D8\u5242\uFF01`, "gold"));
+          } catch {
+          }
+      } catch {
+      }
+      return;
+    }
+    let pMeta = getPlayerMeta(), res = await callReferralApi({
+      action: "init",
+      preferredCode: engine.state.referral.myCode,
+      name: pMeta.playerName
+    });
+    if (!(!res || !res.ok)) {
+      if (ui.serverRef = res, res.code && res.code !== engine.state.referral.myCode && (engine.state.referral.myCode = res.code), res.referredBy && !engine.state.referral.claimedInviterCode && (engine.state.referral.claimedInviterCode = res.referredBy), urlRefCode && !res.referredBy && urlRefCode !== res.code) {
+        let b = await callReferralApi({
+          action: "bind",
+          refCode: urlRefCode,
+          preferredCode: res.code,
+          name: pMeta.playerName
+        });
+        b && b.ok && b.bound && (engine.state.referral.claimedInviterCode = b.inviterCode, engine.state.tickets.soup = (engine.state.tickets.soup || 0) + 2, engine.addMutagen("shiny", 1), engine.state.res.rna = (engine.state.res.rna || 0) + 150, ui.pendingRefCode = "", engine.save(), maybeCloudSave(!0), toast(`\u{1F381} \u5DF2\u81EA\u52A8\u7ED1\u5B9A\u597D\u53CB ${b.inviterName}\uFF01\u65B0\u4EBA\u793C\u5305\u5DF2\u5230\u8D26\uFF1A\u539F\u59CB\u6C64\u5238 \xD72 + \u9AD8\u80FD\u8BF1\u53D8\u5242 \xD71 + 150 RNA`, "gold"));
+      }
+      if ((res.pendingRewards || 0) > 0) {
+        let cl = await callReferralApi({ action: "claim_pending", preferredCode: res.code });
+        if (cl && cl.ok && cl.newlyClaimed > 0) {
+          let high = Math.max(1, engine.getHighestUnlockedStage()), rewardPackId = high >= 4 ? "multicell" : high >= 3 ? "eukaryote" : high >= 2 ? "prokaryote" : "soup";
+          engine.state.tickets[rewardPackId] = (engine.state.tickets[rewardPackId] || 0) + cl.newlyClaimed;
+          let affIds = engine.data.affinities.map((a) => a.id);
+          for (let i = 0; i < cl.newlyClaimed; i++)
+            engine.addMutagen(affIds[i % affIds.length], 1);
+          engine.save(), maybeCloudSave(!0), sfx.milestone(), toast(`\u{1F381} \u6709 ${cl.newlyClaimed} \u4F4D\u597D\u53CB\u901A\u8FC7\u4F60\u7684\u94FE\u63A5\u52A0\u5165\uFF01\u5DF2\u81EA\u52A8\u53D1\u653E\u5361\u5305\u5238 \xD7${cl.newlyClaimed} + \u8C31\u7CFB\u8BF1\u53D8\u5242\uFF01`, "gold");
+        }
+      }
+    }
+  }
+  function getPlayerMeta() {
+    let user = accountMgr?.getCurrentUser();
+    return user ? { playerId: `acc_${user.id || user.username}`, playerName: user.nickname || user.username, avatar: user.avatar || "\u{1F464}" } : { playerId: "guest", playerName: "\u6E38\u5BA2\u73A9\u5BB6", avatar: "\u{1F464}" };
+  }
+  function toastNewBadges(newBadges) {
+    if (!(!Array.isArray(newBadges) || !newBadges.length))
+      for (let raw of newBadges) {
+        let b = typeof raw == "string" ? ACHIEVEMENT_BY_ID[raw] : raw;
+        b && toast(`\u{1F396}\uFE0F \u89E3\u9501\u6210\u5C31\u5FBD\u7AE0\uFF1A${b.icon}\u300C${b.name || b.title}\u300D\uFF08\u53EF\u524D\u5F80\u300C\u6210\u5C31\u5FBD\u7AE0\u300D\u4F69\u6234\u81F3\u9876\u680F\uFF09`, "gold");
+      }
+  }
+  function setTextIfChanged(el, text) {
+    el && el.textContent !== text && (el.textContent = text);
+  }
+  function locText(zh) {
+    return getLang() === "en" ? tr(zh) : zh;
+  }
+  function renderLockedMiniBackHtml(card) {
+    return `<div class="card-back-mini" style="--rc:${card.color}" aria-hidden="true"><span class="card-back-sigil"></span></div>`;
+  }
+  function renderLockedCardBackHtml(card, { clickable = !0 } = {}) {
+    let isEn = getLang() === "en", eraText = isEn ? tr(card.eraZh) : card.eraZh;
+    return `
+    <div class="tcg-card locked tcg-card-back ${clickable ? "clickable" : ""}" style="--rc:${card.color}" data-card-id="${card.id}">
+      <div class="card-back-inner">
+        <div class="card-back-frame">
+          <div class="card-back-top">
+            <span class="badge rarity">${card.rarity}</span>
+            <span class="card-back-stage">S${card.stage}</span>
+          </div>
+          <div class="card-back-crest" aria-hidden="true">
+            <span class="card-back-sigil"></span>
+          </div>
+          <div class="card-back-foot">
+            <div class="card-back-q">${isEn ? "Undiscovered" : "\u672A\u53D1\u73B0"}</div>
+            <div class="card-back-era">${escapeHtml(eraText)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  }
+  function syncAccountButton() {
+    let btn = document.getElementById("btnAccount");
+    if (!btn || !accountMgr) return;
+    let user = accountMgr.getCurrentUser(), high = engine ? engine.getHighestUnlockedStage() : 0, eraName = high > 0 ? engine.tierByStage[high]?.eraZh : "\u672A\u542F\u7A0B", eqBadge = engine?.state?.equippedBadge ? ACHIEVEMENT_BY_ID[engine.state.equippedBadge] : null, badgeTail = eqBadge ? ` \xB7 ${eqBadge.icon}${eqBadge.title}` : "";
+    user ? (btn.className !== "account-pill logged" && (btn.className = "account-pill logged"), setTextIfChanged(btn, locText(`${user.avatar} ${user.nickname}${badgeTail || ` \xB7 ${eraName}`}`))) : hasAccountCloud() ? (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText("\u{1F464} \u767B\u5F55 / \u6CE8\u518C"))) : (btn.className !== "account-pill" && (btn.className = "account-pill"), setTextIfChanged(btn, locText(`\u{1F464} \u6E38\u5BA2${badgeTail || " \xB7 \u767B\u5F55/\u6CE8\u518C"}`)));
+  }
+  function reloadEngineForCurrentAccount() {
+    engine && engine.save(), engine = new GameEngine(cardsData, accountMgr.getActiveSaveKey());
+    let urlRef = normalizeInviteCode(new URLSearchParams(location.search).get("ref"));
+    urlRef && urlRef !== engine.state.referral.myCode && !engine.state.referral.claimedInviterCode && (ui.pendingRefCode = urlRef), sfx.enabled = engine.state.sound !== !1;
+    let btnSound = document.getElementById("btnSound");
+    btnSound && (btnSound.textContent = sfx.enabled ? "\u{1F50A} \u97F3\u6548" : "\u{1F507} \u9759\u97F3"), syncAccountButton(), buildResBar(), renderCurrentTab(), updateLiveMetrics();
+  }
+  function renderTcgCardHtml(card, opts = {}) {
+    let {
+      variant = null,
+      locked = !1,
+      showQty = !1,
+      isNew = !1,
+      clickable = !0,
+      eager = !1,
+      showRate = !0,
+      tiltable = !locked
+    } = opts, totalCopies = engine.getTotalCopies(card.id), v = variant || engine.getBestOwnedVariant(card.id) || "normal", vObj = engine.variantById[v], zeroCopy = !locked && totalCopies === 0, cls = [
+      "tcg-card",
+      locked ? "locked" : `v-${v}`,
+      zeroCopy ? "zero-copy" : "",
+      clickable ? "clickable" : "",
+      tiltable ? "tiltable" : ""
+    ].filter(Boolean).join(" "), liveRate = locked ? card.rate : engine.getCardRate(card.id) || card.rate * (vObj?.mult || 1), star = locked ? 1 : engine.getCardStar(card.id), starBadgeText = star >= 2 ? "\u2605".repeat(star) : "";
+    if (isTextMode2())
+      return `
+      <div class="${["tcg-card", "text-only", locked ? "locked" : "", zeroCopy ? "zero-copy" : "", clickable ? "clickable" : ""].filter(Boolean).join(" ")}" style="--rc:${card.color}" data-card-id="${card.id}">
+        <div class="text-card-top">
+          <div class="text-card-name">
+            <span class="badge rarity">${card.rarity}</span>
+            <span>${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</span>
+            ${starBadgeText ? `<span class="star-pill-inline">${starBadgeText}</span>` : ""}
+          </div>
+          <div class="text-card-badges">
+            ${isNew ? '<span class="badge new">NEW</span>' : ""}
+            ${!locked && v !== "normal" ? `<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>` : ""}
+            ${showQty && !locked ? `<span class="mono muted" style="font-size:11px">\xD7${totalCopies}</span>` : ""}
+          </div>
+        </div>
+        <div class="text-card-bot">
+          <span>${locked ? `\u7B2C ${card.stage} \u9636 \xB7 ${card.eraZh}` : `${card.eraZh} \xB7 ${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
+          ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)} ${card.resZh}/s`}</span>` : ""}
+        </div>
+      </div>
+    `;
+    if (locked)
+      return renderLockedCardBackHtml(card, { clickable });
+    let leftBadge = `<span class="badge rarity">${card.rarity}</span>`, rightBadges = [];
+    return isNew && rightBadges.push('<span class="badge new">NEW</span>'), !locked && v !== "normal" && rightBadges.push(`<span class="badge v-${v}">${vObj.zh} \xD7${vObj.mult}</span>`), `
+    <div class="${cls}" style="--rc:${card.color}" data-card-id="${card.id}">
+      <div class="tcg-inner">
+        <div class="tcg-art-wrap">
+          ${imgTag(card, { eager })}
+          <div class="card-badges">
+            <div>${leftBadge}</div>
+            <div style="display:flex;gap:4px">${rightBadges.join("")}</div>
+          </div>
+          ${starBadgeText ? `<span class="card-star-badge" title="${star}\u2605">${starBadgeText}</span>` : ""}
+          ${showQty && !locked ? `<span class="badge qty">\xD7${totalCopies}</span>` : ""}
+        </div>
+        <div class="tcg-meta">
+          <div class="tcg-name">${locked ? "\uFF1F\uFF1F\uFF1F" : escapeHtml(card.zh)}</div>
+          <div class="tcg-sub">
+            <span>${locked ? `${card.eraZh}` : `${card.affZh.join("/")} \xB7 ${card.traitZh}`}</span>
+            ${showRate ? `<span class="tcg-rate">${locked ? "\u2014" : `+${fmtNum(liveRate)}/s`}</span>` : ""}
+          </div>
+        </div>
+      </div>
+      ${tiltable ? '<div class="tcg-glare"></div>' : ""}
+    </div>
+  `;
+  }
+  function buildResBar() {
+    let bar = document.getElementById("resBar"), rates = engine.getProductionRates(), visible = engine.resList.filter(
+      (r) => ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0
+    );
+    bar.innerHTML = visible.map((r) => `
+    <div class="res-chip" style="--rc:${r.color}" data-res-chip="${r.id}">
+      <span class="res-dot"></span>
+      <div class="res-info">
+        <div class="res-top">
+          <span class="res-name">${r.zh}</span>
+          <span class="res-val" data-res-val="${r.id}">${fmtNum(engine.state.res[r.id] || 0)}</span>
+        </div>
+        <span class="res-rate ${(rates[r.id] || 0) > 0 ? "" : "zero"}" data-res-rate="${r.id}">
+          +${fmtNum(rates[r.id] || 0)}/s
+        </span>
+      </div>
+    </div>
+  `).join("") + (visible.length < engine.resList.length || ui.showAllRes ? `
+    <button class="ghost" id="btnToggleRes" style="font-size:12px;padding:5px 10px;flex-shrink:0">
+      ${ui.showAllRes ? "\u6536\u8D77\u672A\u89E3\u9501" : `\u5C55\u5F00\u5168\u90E8 ${engine.resList.length} \u79CD\u8D44\u6E90`}
+    </button>
+  ` : "");
+    let btn = document.getElementById("btnToggleRes");
+    ui.resEls = {}, bar.querySelectorAll("[data-res-chip]").forEach((chip) => {
+      let id = chip.dataset.resChip;
+      ui.resEls[id] = { val: chip.querySelector("[data-res-val]"), rate: chip.querySelector("[data-res-rate]") };
+    }), ui.resChipCount = visible.length, btn && (btn.onclick = () => {
+      ui.showAllRes = !ui.showAllRes, buildResBar();
+    });
+  }
+  function updateLiveMetrics({ full = !0 } = {}) {
+    if (!engine) return;
+    ui.metricsTick = (ui.metricsTick || 0) + 1;
+    let revChanged = engine._rev !== ui.lastMetricsRev, doHeavy = full || revChanged || ui.metricsTick % 2 === 0;
+    doHeavy && (ui.lastMetricsRev = engine._rev);
+    let rates = engine.getProductionRates(), shown = ui.resEls && document.getElementById("resBar")?.contains(Object.values(ui.resEls)[0]?.val || null) ? ui.resChipCount || 0 : -1, shouldShow = 0;
+    for (let r of engine.resList)
+      (ui.showAllRes || r.id === "rna" || (engine.state.res[r.id] || 0) > 0 || (rates[r.id] || 0) > 0) && shouldShow++;
+    if (shown !== shouldShow)
+      buildResBar();
+    else
+      for (let r of engine.resList) {
+        let refs = ui.resEls[r.id];
+        if (refs && (setTextIfChanged(refs.val, fmtNum(engine.state.res[r.id] || 0)), refs.rate)) {
+          let v = rates[r.id] || 0;
+          setTextIfChanged(refs.rate, `+${fmtNum(v)}/s`), refs.rate.classList.contains("zero") !== v <= 0 && refs.rate.classList.toggle("zero", v <= 0);
+        }
+      }
+    let freeRem = engine.getFreePackCooldownMs("soup"), isFreeReady = freeRem === 0;
+    if (document.getElementById("badgeFree")?.classList.toggle("hidden", !isFreeReady), isFreeReady && !ui.soupFreeReady && ui.tab === "packs") {
+      ui.soupFreeReady = !0, renderPacksView();
+      return;
+    }
+    ui.soupFreeReady = isFreeReady;
+    let bred = engine.drainBreedEvents();
+    if (bred.length === 1) {
+      let ev = bred[0];
+      toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86\u300C${ev.card.zh}\u300D${ev.variant === "shiny" ? "\uFF08\u2728\u95EA\u5149\uFF01\uFF09" : ""}`, "good");
+    } else if (bred.length > 1) {
+      let shinyCnt = bred.filter((x) => x.variant === "shiny").length;
+      toast(`\u{1F331} \u751F\u673A\u7F81\u7ECA\u7E41\u884D\u4E86 ${bred.length} \u5F20\u7269\u79CD\u5361${shinyCnt ? `\uFF08\u542B ${shinyCnt} \u5F20\u95EA\u5149\uFF01\uFF09` : ""}`, "good");
+    }
+    let doneRes = engine.drainResearchEvents();
+    for (let ev of doneRes)
+      toast(`\u{1F52C} \u57FA\u56E0\u79D1\u6280\u300C${ev.name}\u300D\u5DF2\u5347\u7EA7\u81F3 Lv.${ev.level}\uFF01`, "good");
+    if (doneRes.length && ui.tab === "stats" && ui.statsSub === "research") {
+      renderStatsView();
+      return;
+    }
+    if (ui.tab === "evolve") {
+      let incSpeed = engine.getIncubationSpeedMult();
+      for (let job of engine.state.incubations || []) {
+        let el = document.querySelector(`.inc-slot-card[data-inc-uid="${job.uid}"]`);
+        if (el) {
+          if (job.status === "completed" && !el.classList.contains("ready")) {
+            renderEvolveView();
+            return;
+          }
+          if (job.status === "running") {
+            let remSec = Math.max(0, (job.durationSec - job.elapsedSec) / incSpeed), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-inc-bar]");
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
+            setTextIfChanged(el.querySelector("[data-inc-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+          }
+        }
+      }
+    }
+    if (ui.tab === "stats" && ui.statsSub === "research")
+      for (let job of engine.state.research?.active || []) {
+        let el = document.querySelector(`.research-active-card[data-res-id="${job.id}"]`);
+        if (!el) continue;
+        let remSec = Math.max(0, job.durationSec - job.elapsedSec), pct = Math.min(100, job.elapsedSec / job.durationSec * 100), bar = el.querySelector("[data-res-bar]");
+        if (bar) {
+          let w = `${pct.toFixed(1)}%`;
+          bar.style.width !== w && (bar.style.width = w);
+        }
+        setTextIfChanged(el.querySelector("[data-res-timer]"), locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}`));
+      }
+    if (ui.tab === "eco") {
+      let breedEl = document.getElementById("ecoBreedTimer");
+      if (breedEl) {
+        let ev = engine.getBoardEvaluation();
+        if (ev.verdantBreedInterval > 0) {
+          let rem = Math.max(0, ev.verdantBreedInterval - (engine.state.breedTimer || 0));
+          setTextIfChanged(breedEl, locText(`\u{1F331} \u4E0B\u6B21\u7E41\u884D\uFF1A${Math.ceil(rem)}s`));
+        } else
+          setTextIfChanged(breedEl, "");
+      }
+      for (let exp of engine.getExpeditions()) {
+        let cardEl = document.querySelector(`.exp-card[data-exp-uid="${exp.uid}"]`);
+        if (cardEl) {
+          if (exp.status === "running") {
+            let remSec = Math.max(0, (exp.durationSec - exp.elapsedSec) / (exp.speedMult || 1)), pct = Math.min(100, exp.elapsedSec / exp.durationSec * 100), bar = cardEl.querySelector("[data-exp-bar]");
+            if (bar) {
+              let w = `${pct.toFixed(1)}%`;
+              bar.style.width !== w && (bar.style.width = w);
+            }
+            let txt = cardEl.querySelector("[data-exp-timer]");
+            setTextIfChanged(txt, locText(`\u5269\u4F59 ${fmtDuration(remSec * 1e3)}\uFF08${exp.speedMult.toFixed(1)}\xD7\u901F\uFF09`));
+          } else if (exp.status === "completed" && !cardEl.classList.contains("done")) {
+            renderEcoView();
+            return;
+          }
+        }
+      }
+    }
+    let timerEl = document.querySelector('[data-free-timer="soup"]');
+    if (timerEl && setTextIfChanged(timerEl, locText(isFreeReady ? "\u514D\u8D39\u5305\u5DF2\u5C31\u7EEA\uFF01" : `\u514D\u8D39\u51B7\u5374\uFF1A${fmtDuration(freeRem)}`)), !doHeavy) return;
+    let craftable = engine.getCraftableCount(), badgeCraft = document.getElementById("badgeCraft");
+    badgeCraft && (setTextIfChanged(badgeCraft, String(craftable)), badgeCraft.classList.toggle("hidden", craftable === 0));
+    let doneExp = engine.getCompletedExpeditionCount(), badgeEco = document.getElementById("badgeEco");
+    badgeEco && (setTextIfChanged(badgeEco, String(doneExp)), badgeEco.classList.toggle("hidden", doneExp === 0));
+    let badgeTrials = document.getElementById("badgeTrials");
+    if (badgeTrials) {
+      let high = Math.max(1, engine.getHighestUnlockedStage()), hasCard = engine.getCollectionSummary().discovered > 0, towerPending = engine.state.tower?.status === "choose_buff", readyBosses = hasCard ? EXTINCTION_BOSSES.filter((b) => b.stage <= high && !engine.state.clearedBosses.includes(b.id)).length : 0, cnt = towerPending ? "!" : readyBosses > 0 ? String(readyBosses) : "";
+      setTextIfChanged(badgeTrials, cnt), badgeTrials.classList.toggle("hidden", !cnt);
+    }
+    let claimableMilestones = engine.getClaimableMilestoneCount() + engine.getCodexMasteryStatus().claimableCount, badgeMilestone = document.getElementById("badgeMilestone");
+    badgeMilestone && (setTextIfChanged(badgeMilestone, String(claimableMilestones)), badgeMilestone.classList.toggle("hidden", claimableMilestones === 0));
+    let summary = engine.getCollectionSummary();
+    setTextIfChanged(document.getElementById("badgeCodex"), `${summary.discovered}/${summary.total}`), syncAccountButton();
+    let btnCat = document.getElementById("btnCatalyze");
+    if (btnCat && setTextIfChanged(btnCat, locText(`\u26A1 \u50AC\u5316\u539F\u59CB\u6C64 +${fmtNum(engine.getManualCatalyzeGain())} RNA`)), document.querySelectorAll("[data-buy-pack]").forEach((btn) => {
+      let pid = btn.dataset.buyPack, times = Number(btn.dataset.times || 1), isFree = btn.dataset.free === "1", isTicket = btn.dataset.ticket === "1", dis;
+      if (isTicket)
+        dis = engine.getTicketCount(pid) < 1;
+      else if (isFree)
+        dis = engine.getFreePackCooldownMs(pid) !== 0;
