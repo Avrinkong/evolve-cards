@@ -1,3 +1,132 @@
+      return `<button class="pill ${ui.codexAff === a ? "active" : ""}" data-cx-aff="${a}" style="border-color:${ui.codexAff === a ? AFF_COLORS[a] : ""}">${aff.zh} +${bonus}%</button>`;
+    }).join(""), affGroup.querySelectorAll("[data-cx-aff]").forEach((b) => {
+      b.onclick = () => {
+        ui.codexAff = b.dataset.cxAff, sfx.click(), renderCodexGrid();
+      };
+    });
+    let q = ui.codexSearch.trim().toLowerCase(), list = engine.data.cards.filter((c) => {
+      if (ui.codexStage !== "all" && c.stage !== ui.codexStage || ui.codexAff !== "all" && !c.aff.includes(ui.codexAff)) return !1;
+      let disc = engine.isDiscovered(c.id);
+      if (ui.codexOwn === "discovered" && !disc || ui.codexOwn === "locked" && disc) return !1;
+      if (ui.codexOwn === "variant") {
+        let e = engine.getEntry(c.id);
+        if (!e || (e.shiny || 0) + (e.mutant || 0) + (e.primal || 0) === 0) return !1;
+      }
+      if (ui.codexOwn === "star") {
+        let up = engine.getCardStarUpgradeInfo(c.id);
+        if (!up || up.maxed || !up.canUpgrade) return !1;
+      }
+      return !(q && !`${c.zh} ${c.name} ${c.eraZh} ${c.rarity}`.toLowerCase().includes(q));
+    });
+    ui.codexSort === "rate" ? list.sort((a, b) => engine.getCardRate(b.id, affCounts) - engine.getCardRate(a.id, affCounts) || b.rate - a.rate) : ui.codexSort === "qty" ? list.sort((a, b) => engine.getTotalCopies(b.id) - engine.getTotalCopies(a.id) || a.stage - b.stage) : ui.codexSort === "rarity" ? list.sort((a, b) => b.stage - a.stage || b.rate - a.rate) : list.sort((a, b) => a.stage - b.stage || a.id.localeCompare(b.id));
+    let grid = document.getElementById("codexGrid");
+    grid.innerHTML = list.length ? list.map((c) => {
+      let locked = !engine.isDiscovered(c.id);
+      return isTextMode2() ? `<div>${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>` : `<div style="aspect-ratio:0.72">${renderTcgCardHtml(c, { locked, showQty: !0 })}</div>`;
+    }).join("") : '<div class="box muted" style="grid-column:1/-1;text-align:center;padding:36px">\u6CA1\u6709\u5339\u914D\u5F53\u524D\u7B5B\u9009\u6761\u4EF6\u7684\u7269\u79CD\u3002</div>', grid.querySelectorAll("[data-card-id]").forEach((el) => {
+      el.onclick = () => openCardDetail(el.dataset.cardId);
+    });
+  }
+  function openCardDetail(cardId) {
+    let card = engine.cardById[cardId];
+    if (!card) return;
+    let locked = !engine.isDiscovered(cardId), entry = engine.getEntry(cardId), best = engine.getBestOwnedVariant(cardId), affMult = engine.getCardAffinityMultiplier(card), realRate = engine.getCardRate(cardId), overlay = document.getElementById("detailOverlay"), box = document.getElementById("detailModal");
+    box.style.maxWidth = "", box.style.width = "";
+    let dropPacks = engine.data.packs.filter((p) => p.odds[card.rarity]).map((p) => `${p.zh} (${(p.odds[card.rarity] * 100).toFixed(p.odds[card.rarity] < 0.01 ? 1 : 0)}%)`), nodeHtml = (c, extra = "", isCurrent = !1) => {
+      let cLocked = !engine.isDiscovered(c.id), thumb = cLocked ? renderLockedMiniBackHtml(c) : imgTag(c);
+      return isCurrent ? `<div class="lineage-node current ${cLocked ? "locked" : ""}" style="--rc:${c.color}">${thumb}<span><b>${cLocked ? "\uFF1F\uFF1F\uFF1F" : c.zh}</b></span></div>` : `<button class="lineage-node ${cLocked ? "locked" : ""}" style="--rc:${c.color}" data-jump-card="${c.id}">${thumb}<span>${cLocked ? `${c.rarity} ???` : c.zh}${extra}</span></button>`;
+    }, parentsHtml = card.recipe ? card.recipe.parents.map((p) => {
+      let pc = engine.cardById[p.id];
+      return nodeHtml(pc, ` (${engine.getTotalCopies(p.id)}/${p.copies})`);
+    }).join("") : '<span class="muted" style="font-size:12px">\u539F\u59CB\u5206\u5B50</span>', usedByHtml = card.usedBy.length ? card.usedBy.map((uid) => nodeHtml(engine.cardById[uid])).join("") : '<span class="muted" style="font-size:12px">\u7EC8\u6781\u5F62\u6001</span>', variantsText = entry ? VARIANT_ORDER.map((v) => `${engine.variantById[v].zh} \xD7${entry[v] || 0}`).join(" \xB7 ") : "\u5C1A\u672A\u6301\u6709", recycleVal = engine.getRecycleValue(cardId), canRecycleOne = (entry?.normal || 0) > 1, safeKeep = engine.getSafeKeepCount(cardId), starInfo = !locked && engine.getTotalCopies(cardId) > 0 ? engine.getCardStarUpgradeInfo(cardId) : null, starHtml = starInfo ? `
+    <div class="star-upgrade-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <span style="font-weight:800">\u2B50 \u89C9\u9192\u661F\u7EA7\uFF1A</span>
+          <span style="color:var(--gold);letter-spacing:1px">${"\u2605".repeat(starInfo.star)}${"\u2606".repeat(5 - starInfo.star)}</span>
+          <span class="muted" style="font-size:12px;margin-left:4px">\u4EA7\u51FA \xD7${starInfo.curProdMult.toFixed(2)} \xB7 \u6218\u529B \xD7${starInfo.curCombatMult.toFixed(2)}</span>
+        </div>
+        ${starInfo.maxed ? '<span class="badge new" style="background:var(--gold);color:#0b0e14">\u6EE1\u661F\u5149\u73AF +1%</span>' : ""}
+      </div>
+      ${starInfo.maxed ? `<div class="muted" style="font-size:12px;margin-top:4px">\u5DF2\u8FBE\u6700\u9AD8 5\u2605\uFF01\u6C38\u4E45\u4E3A\u300C${card.affZh.join("/")}\u300D\u8C31\u7CFB\u63D0\u4F9B +1% \u5168\u5C40\u4EA7\u51FA\u5149\u73AF\u3002</div>` : `
+          <div class="muted" style="font-size:12px;margin-top:4px">
+            \u5347\u81F3 ${starInfo.nextStar}\u2605\uFF08\u4EA7\u51FA \xD7${starInfo.nextProdMult.toFixed(2)} \xB7 \u6218\u529B \xD7${starInfo.nextCombatMult.toFixed(2)}\uFF09\uFF1A
+            \u9700\u591A\u4F59\u526F\u672C <b>${starInfo.copyAvail}/${starInfo.copyNeed}</b> + <b>${fmtNum(starInfo.resAmt)} ${starInfo.resZh}</b>\uFF08\u4FDD\u7559\u5E95\u5361\u4E0E\u53D8\u4F53\uFF09
+          </div>
+          <div style="margin-top:8px">
+            <button class="${starInfo.canUpgrade ? "gold" : ""}" id="btnUpgradeStar" ${starInfo.canUpgrade ? "" : "disabled"}>\u2B50 \u89C9\u9192\u5347\u661F (${starInfo.star}\u2605 \u2192 ${starInfo.nextStar}\u2605)</button>
+          </div>
+        `}
+    </div>
+  ` : "";
+    box.className = "detail-modal", box.innerHTML = `
+    ${isTextMode2() ? "" : `
+      <div class="detail-card-wrap">
+        ${renderTcgCardHtml(card, { locked, showQty: !0, clickable: !1, eager: !0 })}
+      </div>
+    `}
+    <div class="detail-meta">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <h3>${locked ? `\u672A\u53D1\u73B0\u7269\u79CD\uFF08${card.rarity} ${card.eraZh}\uFF09` : `${escapeHtml(card.zh)} <span class="muted" style="font-size:14px;font-weight:500">${escapeHtml(card.name)}</span>`}</h3>
+          <div class="muted" style="font-size:12px">\u7B2C ${card.stage} \u9636 \xB7 ${card.eraZh} \xB7 ${card.rarity} ${card.rarityZh}</div>
+        </div>
+        <button class="ghost" id="btnCloseDetail">\u2715</button>
+      </div>
+
+      <dl class="kv-list">
+        <dt>\u6240\u5C5E\u8C31\u7CFB</dt><dd>${card.affZh.join(" / ")}\uFF08\u5F53\u524D\u8C31\u7CFB\u52A0\u6210 \xD7${affMult.toFixed(2)}\uFF09</dd>
+        <dt>\u7279\u6027\u5B9A\u4F4D</dt><dd>${card.traitZh} \xB7 <span class="role-badge">${TRAIT_ROLES[card.trait]?.role || ""}</span> <span class="muted" style="font-size:12px">${TRAIT_ROLES[card.trait]?.short || ""}</span></dd>
+        <dt>\u5F53\u524D\u5B9E\u9645\u4EA7\u51FA</dt><dd style="color:var(--good)">${best ? `+${fmtNum(realRate)} ${card.resZh}/\u79D2\uFF08${engine.isOnBoard(cardId) ? "\u751F\u6001\u76D8\u4E3B\u529B100%+" : "\u4ED3\u5E93\u95F2\u7F6E15%"} \xB7 \u53D8\u4F53\uFF1A${engine.variantById[best].zh} \xD7${engine.variantById[best].mult}\uFF09` : "0/\u79D2\uFF08\u5F53\u524D\u6301\u6709 0 \u5F20\uFF09"}</dd>
+        <dt>\u6301\u6709\u53D8\u4F53</dt><dd class="mono" style="font-size:12px">${variantsText}${engine.getBusyCount(cardId) > 0 ? `\uFF08\u6D3E\u9063\u9501\u5B9A \xD7${engine.getBusyCount(cardId)}\uFF09` : ""}</dd>
+        <dt>\u5F00\u5305\u6765\u6E90</dt><dd style="font-size:12px">${dropPacks.length ? dropPacks.join("\u3001") : "\u4EC5\u901A\u8FC7\u5408\u6210\u8FDB\u5316\u83B7\u5F97\uFF08\u4E0D\u53EF\u5F00\u5305\uFF09"}</dd>
+      </dl>
+
+      ${starHtml}
+
+      ${locked ? `
+        <div class="detail-unlock-box" data-no-i18n="1">
+          <div style="font-weight:800;font-size:13px">${getLang() === "en" ? "\u{1F513} How to Unlock" : "\u{1F513} \u5982\u4F55\u89E3\u9501\u8FD9\u5F20\u5361"}</div>
+          <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5">
+            ${dropPacks.length ? getLang() === "en" ? `Drops from Packs: ${escapeHtml(tr(dropPacks.join(", ")))}` : `\u53EF\u901A\u8FC7\u4EE5\u4E0B\u5361\u5305\u62BD\u53D6\uFF1A${escapeHtml(dropPacks.join("\u3001"))}` : getLang() === "en" ? `Craft-Only species: fuse the 2 parent species below in Evolve (Stage ${card.stage}).` : `\u4EC5\u9650\u5408\u6210\u8FDB\u5316\uFF1A\u96C6\u9F50\u4E0B\u65B9 2 \u79CD\u4EB2\u4EE3\u7269\u79CD\u5E76\u5728\u300C\u5408\u6210\u8FDB\u5316\u300D\u7B2C ${card.stage} \u9636\u878D\u5408\u89E3\u9501\u3002`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            ${dropPacks.length ? `<button class="primary" type="button" id="btnDetailGoPacks">${getLang() === "en" ? "Go to Packs" : "\u524D\u5F80\u5F00\u5361\u5305"}</button>` : ""}
+            ${card.recipe ? `<button class="primary" type="button" id="btnGoEvolveTop">${getLang() === "en" ? `Go to Evolve S${card.stage}` : `\u524D\u5F80\u7B2C ${card.stage} \u9636\u5408\u6210`}</button>` : ""}
+          </div>
+        </div>
+      ` : ""}
+
+      <div style="margin-top:10px">
+        <div class="muted" style="font-size:12px">\u8FDB\u5316\u8C31\u7CFB\u94FE\uFF08\u70B9\u51FB\u8282\u70B9\u8DF3\u8F6C\uFF09\uFF1A</div>
+        <div class="lineage-flow">
+          <div class="lineage-col">${parentsHtml}</div>
+          <span class="lineage-arrow">\u2192</span>
+          ${nodeHtml(card, "", !0)}
+          <span class="lineage-arrow">\u2192</span>
+          <div class="lineage-col">${usedByHtml}</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        ${engine.getTotalCopies(cardId) > 0 ? engine.isOnBoard(cardId) ? '<button class="danger" id="btnDetailToggleBoard">\u4ECE\u751F\u6001\u76D8\u4E0B\u9635</button>' : '<button class="good" id="btnDetailToggleBoard">\u4E0A\u9635\u5230\u751F\u6001\u76D8</button>' : ""}
+        ${card.recipe ? `<button class="primary" id="btnGoEvolve">\u524D\u5F80\u7B2C ${card.stage} \u9636\u5408\u6210\u9875\u9762</button>` : ""}
+        ${canRecycleOne ? `<button id="btnRecycleOne" title="\u5B89\u5168\u6279\u91CF\u63D0\u7EAF\u4FDD\u7559\u7EBF\uFF1A${safeKeep} \u5F20">\u267B \u63D0\u7EAF 1 \u5F20\u591A\u4F59\u666E\u901A\u5361 (+${fmtNum(recycleVal.amount)} ${recycleVal.zh})</button>` : ""}
+      </div>
+    </div>
+  `, overlay.classList.remove("hidden"), document.getElementById("btnCloseDetail").onclick = () => overlay.classList.add("hidden"), box.querySelectorAll("[data-jump-card]").forEach((btn) => {
+      btn.onclick = () => openCardDetail(btn.dataset.jumpCard);
+    });
+    let goPacks = document.getElementById("btnDetailGoPacks");
+    goPacks && (goPacks.onclick = () => {
+      overlay.classList.add("hidden"), switchTab("packs");
+    });
+    let goEvoTop = document.getElementById("btnGoEvolveTop");
+    goEvoTop && (goEvoTop.onclick = () => {
+      overlay.classList.add("hidden"), ui.evolveStage = card.stage, ui.evolveOnlyReady = !1, switchTab("evolve");
+    });
+    let goEvo = document.getElementById("btnGoEvolve");
+    goEvo && (goEvo.onclick = () => {
       overlay.classList.add("hidden"), ui.evolveStage = card.stage, ui.evolveOnlyReady = !1, switchTab("evolve");
     });
     let btnToggleBoard = document.getElementById("btnDetailToggleBoard");
