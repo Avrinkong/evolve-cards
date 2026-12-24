@@ -659,7 +659,7 @@
       icon: "\u{1F30B}",
       color: "#fb7185",
       bossId: "snowball_earth",
-      summary: "\u5408\u6210\u8017\u6750 -8%\uFF08\u4E0E\u7194\u706B\u53E0\u52A0\uFF0C\u4E0A\u9650 -60%\uFF09",
+      summary: "\u5408\u6210\u8017\u6750 -8%\uFF08\u4E0E\u7194\u706B\u53E0\u52A0\uFF0C\u4E0A\u9650 -48%\uFF09",
       effects: { synthDiscountBonus: 0.08 }
     },
     abyssal_bunker: {
@@ -695,7 +695,7 @@
       icon: "\u2604\uFE0F",
       color: "#fbbf24",
       bossId: "cretaceous_impact",
-      summary: "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650\u518D +1\uFF08\u603B\u4E0A\u9650 14 \u683C\uFF09",
+      summary: "\u751F\u6001\u76D8\u5BB9\u91CF\u4E0A\u9650\u518D +1\uFF08\u53E0\u79D1\u6280/\u8F6E\u56DE\u6700\u9AD8 18 \u683C\uFF09",
       effects: { extraBoardSlots: 1 }
     },
     dyson_resonator: {
@@ -713,7 +713,7 @@
       icon: "\u{1F31F}",
       color: "#f472b6",
       bossId: "cosmic_heat_death",
-      summary: "\u5408\u6210\u53CC\u4EA7\u6982\u7387 +10% \xB7 \u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +22%\uFF08\u53CC\u4EA7\u4E0A\u9650 70%\uFF09",
+      summary: "\u5408\u6210\u53CC\u4EA7\u6982\u7387 +10% \xB7 \u751F\u6001\u76D8\u5168\u76D8\u4EA7\u51FA +22%\uFF08\u53CC\u4EA7\u4E0A\u9650 40%\uFF09",
       effects: { doubleChanceBonus: 0.1, boardRateBonus: 0.22 }
     }
   }, RELIC_LIST = Object.values(RELIC_DEFS);
