@@ -818,8 +818,7 @@ body.is-embed-body .pack-actions .btn-x10 {
   border-radius: 10px;
   padding: 5px;
   background:
-    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--rc) 34%, transparent), transparent 60%),
-    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 9px 9px,
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--rc) 28%, transparent), transparent 62%),
     linear-gradient(162deg, #1a2440, #0b1020 58%, #151b33);
   display: flex;
   overflow: hidden;
@@ -840,18 +839,10 @@ body.is-embed-body .pack-actions .btn-x10 {
   content: "";
   position: absolute;
   inset: 3px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--rc) 28%, transparent);
   pointer-events: none;
-  opacity: 0.8;
-  --cb: color-mix(in srgb, var(--rc) 78%, #fff);
-  background:
-    linear-gradient(var(--cb), var(--cb)) left top / 12px 1.5px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) left top / 1.5px 12px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) right top / 12px 1.5px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) right top / 1.5px 12px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) left bottom / 12px 1.5px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) left bottom / 1.5px 12px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) right bottom / 12px 1.5px no-repeat,
-    linear-gradient(var(--cb), var(--cb)) right bottom / 1.5px 12px no-repeat;
+  opacity: 0.7;
 }
 .card-back-top {
   position: relative;
@@ -876,9 +867,7 @@ body.is-embed-body .pack-actions .btn-x10 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--rc) 42%, transparent) 0%, transparent 66%),
-    repeating-radial-gradient(circle, transparent 0 9px, color-mix(in srgb, var(--rc) 22%, transparent) 9px 10px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--rc) 40%, transparent) 0%, transparent 66%);
 }
 .card-back-sigil,
 .card-back-star {
@@ -952,7 +941,7 @@ body.is-embed-body .pack-actions .btn-x10 {
   filter: saturate(0.28) brightness(0.75);
 }
 
-/* 变体全息特效：平时网格静态金属光泽（零待机重绘 CPU），仅舞台演出与悬停时动画 */
+/* 变体全息特效：静止网格用轻量 opacity 光泽（零混合层开销），悬停/舞台/详情弹窗保留 color-dodge */
 .tcg-card.v-shiny::after,
 .tcg-card.v-mutant::after,
 .tcg-card.v-primal::after {
@@ -960,7 +949,19 @@ body.is-embed-body .pack-actions .btn-x10 {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0.42;
+}
+.stage-modal .tcg-card.v-shiny::after,
+.stage-modal .tcg-card.v-mutant::after,
+.stage-modal .tcg-card.v-primal::after,
+#detailModal .tcg-card.v-shiny::after,
+#detailModal .tcg-card.v-mutant::after,
+#detailModal .tcg-card.v-primal::after,
+.tcg-card.v-shiny:hover::after,
+.tcg-card.v-mutant:hover::after,
+.tcg-card.v-primal:hover::after {
   mix-blend-mode: color-dodge;
+  opacity: 1;
 }
 .tcg-card.v-shiny::after {
   background: linear-gradient(125deg, transparent 22%, rgba(255, 255, 255, 0.35) 45%, rgba(56, 189, 248, 0.28) 55%, transparent 76%);
@@ -1652,7 +1653,7 @@ body.is-embed-body .pack-actions .btn-x10 {
   color: #fed7aa;
 }
 
-/* ---- 10 阶演化路线图 ---- */
+/* ---- 16 阶演化路线图 ---- */
 .roadmap-list {
   display: flex;
   flex-direction: column;
@@ -4854,7 +4855,7 @@ body.is-embed-body .pack-actions .btn-x10 {
   }
 }
 
-/* ---- v12 长周期系统样式（孵化槽 / 纪元壁垒 / 阶梯购包 / 488 图鉴大师 / 升星 / 科技院 / 宇宙轮回） ---- */
+/* ---- v12 长周期系统样式（孵化槽 / 纪元壁垒 / 阶梯购包 / 2000 图鉴大师 / 升星 / 科技院 / 宇宙轮回） ---- */
 @media (min-width: 1180px) and (max-width: 1380px) {
   .brand-row { gap: 4px; flex-wrap: nowrap; }
   .brand { gap: 6px; }
@@ -5284,15 +5285,7 @@ body.is-embed-body .pack-actions .btn-x10 {
   0% { transform: translate3d(-28%, -28%, 0); }
   100% { transform: translate3d(28%, 28%, 0); }
 }
-/* v24 长列表渲染隔离（跳过屏外样式/布局/绘制，严禁加在 3D 翻卡舞台上） */
-.codex-grid .tcg-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 280px;
-}
-.evo-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 150px;
-}
+/* v44 仅保留外层单层 content-visibility（避免双层嵌套与高度冲突） */
 .roadmap-stage {
   content-visibility: auto;
   contain-intrinsic-size: auto 200px;
@@ -5347,7 +5340,7 @@ html.fx-lite .tcg-card {
 }
 
 /* =====================================================================
-   v19 长列表渲染优化：图鉴 122 格 / 合成 94 条只渲染视口附近内容
+   v19 长列表渲染优化：图鉴 500 格 / 合成 440 条只渲染视口附近内容
    （屏外条目跳过样式、布局与绘制；overflow-clip-margin 保留卡牌外发光不被裁切）
    ===================================================================== */
 .codex-cell {
@@ -5565,12 +5558,196 @@ body.is-embed-body .account-modal .nav-tabs .nav-tab {
   padding: 8px 12px;
   font-size: 13px;
 }
+/* v34 500卡 16阶 扩展：14遗物紧凑网格、14资源条适配与高阶稀有度微光 */
+.relic-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 6px;
+}
+.relic-chip {
+  padding: 7px 9px;
+}
+@media (max-width: 520px) {
+  .relic-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .res-chip {
+    min-width: 98px;
+    padding: 4px 8px;
+  }
+}
+.badge.rarity[style*="#fef08a"],
+.badge.rarity[style*="#22d3ee"],
+.badge.rarity[style*="#f472b6"] {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rc, #fef08a) 55%, transparent);
+}
 @media (max-width: 385px) {
   .top-actions button,
   body.is-embed-body .top-actions button {
     padding: 4px 6px;
     font-size: 12px;
   }
+}
+/* v37 结果页「明天还会回来」留存提醒卡片 */
+.result-remind-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  background: rgba(99, 102, 241, 0.08);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.result-remind-card.compact {
+  margin-top: 8px;
+  padding: 10px 12px;
+}
+.result-remind-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.result-remind-meta {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.result-remind-title {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--text);
+}
+.result-remind-desc {
+  font-size: 12px;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.result-remind-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.result-remind-actions .pill {
+  font-size: 12px;
+  min-height: 32px;
+}
+.result-remind-ios {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.result-remind-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.result-remind-form[hidden] {
+  display: none;
+}
+.result-remind-form input[type="email"] {
+  flex: 1 1 210px;
+  min-width: 0;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--text);
+  font-size: 13px;
+}
+.result-remind-form button[type="submit"] {
+  height: 38px;
+  padding: 0 14px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.result-remind-msg {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent-2);
+}
+.result-remind-msg.good { color: var(--good); }
+.result-remind-msg.warn { color: var(--gold); }
+.result-remind-msg.muted { color: var(--text-dim); }
+:root[data-theme="light"] .result-remind-card {
+  background: rgba(99, 102, 241, 0.06);
+  border-color: rgba(79, 70, 229, 0.3);
+}
+:root[data-theme="light"] .result-remind-form input[type="email"] {
+  background: #fff;
+  color: #0f172a;
+}
+@media (max-width: 520px) {
+  .result-remind-form button[type="submit"] {
+    width: 100%;
+  }
+}
+
+/* v44 响应式精简分页条 & 登录门禁 Google 按钮预留槽 */
+.pager-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+  flex-wrap: wrap;
+}
+.pager-bar button {
+  min-width: 82px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.pager-info {
+  font-size: 13px;
+  color: var(--text-dim);
+  min-width: 112px;
+  text-align: center;
+}
+.gate-google-slot {
+  min-height: 0;
+  transition: min-height 0.15s ease;
+}
+.eco-slot.dormant {
+  border: 1.5px dashed rgba(251, 191, 36, 0.72);
+  background: rgba(251, 191, 36, 0.06);
+}
+.v4-dormant-pill {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--gold, #fbbf24);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px;
+  padding: 3px 6px;
+  text-align: center;
+}
+.v4-starmap-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(167, 139, 250, 0.12));
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 
@@ -5631,8 +5808,7 @@ body.is-site-body :focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(11, 15, 26, 0.92);
-  backdrop-filter: blur(12px);
+  background: rgba(11, 15, 26, 0.96);
   border-bottom: 1px solid var(--site-border);
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -6860,4 +7036,65 @@ body.is-direct-app #mainView:has(> .auth-gate) {
 .app-comm-btn {
   white-space: nowrap;
   min-height: 36px;
+}
+
+/* 页脚收录徽章（Featured on） */
+.footer-featured {
+  flex: 1 0 100%;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.site-footer-featured {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top-color: var(--site-border);
+}
+.footer-featured-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.site-footer-featured .footer-featured-label {
+  color: var(--site-muted);
+}
+.footer-featured a {
+  display: inline-flex;
+  line-height: 0;
+  opacity: 0.88;
+  transition: opacity 0.15s ease;
+}
+.footer-featured a:hover {
+  opacity: 1;
+}
+.footer-featured img {
+  height: 34px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+}
+:root[data-theme="light"] .footer-featured a {
+  background: #0d121d;
+  border-radius: 6px;
+  padding: 2px 5px;
+}
+:root[data-text-mode="1"] .footer-featured img,
+:root[data-text-mode="1"] .footer-featured {
+  display: none;
+}
+@media (max-width: 640px) {
+  .footer-featured {
+    gap: 8px 10px;
+  }
+  .footer-featured-label {
+    width: 100%;
+  }
+  .footer-featured img {
+    height: 30px;
+  }
 }
